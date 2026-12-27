@@ -204,6 +204,8 @@ func resume(run: Dictionary) -> bool:
 func _restore_leader(data: Dictionary) -> void:
 	progress.level = clampi(SaveFile.take_int(data, "level"), round_data.start_level, round_data.highest_level)
 	progress.points = maxi(0, SaveFile.take_int(data, "points"))
+	if progress.is_at_the_top(): # older versions kept all points there
+		progress.points = mini(progress.points, progress.needed())
 	finds.learned = SaveFile.take_float(data, "learned")
 	sheet.species = SpeciesData.leader(SaveFile.take_int(data, "species"), setup.shiny)
 	shape.restore(data)
@@ -542,6 +544,11 @@ func measure_out(order: WaveDirector.Order) -> void:
 
 
 func _level_up() -> void:
+	if progress.is_at_the_top() and CardDeck.is_complete(hand.situation()):
+		progress.wait_at_the_top()
+		tell_experience()
+		carry_on()
+		return
 	progress.rise()
 	sheet.level = progress.level
 	_usual.level = progress.level
@@ -770,10 +777,12 @@ func _await_boss() -> void:
 	_until_boss = round_data.rush_pause
 
 
+## At the top all of them together are one full bar.
 func gift_levels(count: int) -> void:
-	for i: int in count:
-		if progress.level + i < round_data.highest_level:
-			progress.add(round_data.points_for(progress.level + i))
+	for level: int in range(progress.level, mini(progress.level + count, round_data.highest_level)):
+		progress.add(round_data.points_for(level))
+	if progress.is_at_the_top():
+		progress.add(progress.needed())
 
 
 ## The moment after the last blow is over.

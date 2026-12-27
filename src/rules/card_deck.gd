@@ -60,6 +60,11 @@ static func draw(at: Situation, rng: RandomNumberGenerator, count: int = 3) -> A
 	return hand
 
 
+## Nothing but a berry is left.
+static func is_complete(at: Situation) -> bool:
+	return _pools(at).all(func(pool: Array) -> bool: return pool.is_empty())
+
+
 ## Another card for one place of a hand, null if there is nothing else.
 static func instead(at: Situation, hand: Array[Card], place: int, rng: RandomNumberGenerator) -> Card:
 	var usual: Array[String] = at.locked

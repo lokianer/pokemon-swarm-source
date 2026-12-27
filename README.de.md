@@ -6,7 +6,7 @@
 
 Ein Fanspiel im Stil von Vampire Survivors, mit Pokémon. Du läufst, dein Pokémon greift von selbst an, und bei jedem Level wählst du eine
 von drei Karten. Es ist mit Godot 4.8 gemacht und läuft auf Windows und Android, auch auf Geräten mit zwei Bildschirmen wie dem AYN Thor.
-Aktuelle Version: 1.0.6. Das Spiel gibt es auf Deutsch und Englisch.
+Aktuelle Version: 1.0.7. Das Spiel gibt es auf Deutsch und Englisch.
 
 **Grafiken, Musik und Daten der Pokémon-Spiele sind nicht in diesem Repository, und ohne sie startet das Spiel nicht.** Ein Skript holt sie
 aus der öffentlichen Vorlage, siehe [Einrichten](#einrichten).
@@ -19,6 +19,8 @@ aus der öffentlichen Vorlage, siehe [Einrichten](#einrichten).
 - Eier im Nest, bezahlt mit besiegten Pokémon und Leveln
 - sechs Spielarten (Reise, Endlos, Tagesrunde, Boss-Rausch, Safari, Top Vier) und vier Schwierigkeitsstufen
 - eine Runde lässt sich unterbrechen und später fortsetzen, der Spielstand exportieren und importieren
+
+[Anleitung zu den Entwicklungen](docs/evolutions.de.md): was jedes Pokémon zum Entwickeln braucht.
 
 ## Einrichten
 

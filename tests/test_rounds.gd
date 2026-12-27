@@ -12,10 +12,13 @@ func test_who_lives_in_an_arena() -> void:
 	equal(stage.families.size(), 18, "an entry for every type")
 	for type: PokeType.Kind in stage.families:
 		var living: PackedInt32Array = stage.families[type]
-		equal(living.size(), 3 if type == WATER else 2 if type == arena.types[1] else 1, "families on %s" % PokeType.title(type))
+		var regional: Array = Array(living).filter(func(first: int) -> bool: return SpeciesBook.is_regional(first))
+		var usual: Array = regional.map(func(first: int) -> int: return SpeciesBook.record(first).national)
+		var room: int = 3 if type == WATER else 2 if type == arena.types[1] else 1
+		check(living.size() >= room and living.size() <= room + regional.size(), "%d families on %s" % [living.size(), PokeType.title(type)])
 		for first: int in living:
 			check(SpeciesBook.record(first).hatches_with(1) and not FamilyBook.is_legend(first), "%s is a first stage" % SpeciesBook.record(first).title)
-			check(first in FamilyBook.of(1).of_type(type), "%s belongs to %s" % [SpeciesBook.record(first).title, PokeType.title(type)])
+			check(first in FamilyBook.of(1).of_type(type) or first in usual, "%s belongs to %s" % [SpeciesBook.record(first).title, PokeType.title(type)])
 	for first: int in stage.families[WATER]:
 		equal([stage.defeated[first], stage.prices[first]], [0, profile.entry(first).price], "the panel knows the egg of %s" % SpeciesBook.record(first).title)
 
@@ -27,7 +30,8 @@ func test_a_target_without_a_home_is_a_guest() -> void:
 	var offer: ArenaOffer = profile.offers()[1]
 	equal([offer.number, offer.stage.target], [147, 147], "the offer is about Dratini")
 	check(PokeType.Kind.DRAGON in offer.types and offer.types[0] != PokeType.Kind.DRAGON, "in an arena of another type with a little of its own")
-	equal([offer.stage.families[offer.types[0]][0], offer.stage.families[offer.types[0]].size()], [147, 3], "as one of the three on the main ground")
+	var beside: Array = Array(offer.stage.families[offer.types[0]])
+	equal([beside[0], beside.size()], [147, 3 + beside.filter(func(first: int) -> bool: return SpeciesBook.is_regional(first)).size()], "as one of the three on the main ground, a regional form brings the usual one")
 	check(not 147 in profile.stage_for(_arena(PokeType.Kind.ELECTRIC)).families[PokeType.Kind.ELECTRIC], "but not everywhere")
 
 

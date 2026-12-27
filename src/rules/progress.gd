@@ -1,6 +1,6 @@
 class_name Progress
 extends RefCounted
-## Level and experience points of the leader.
+## Level and experience points of the leader. At the highest level a full bar still brings a card, but no further level.
 
 var level: int
 var points: int = 0
@@ -23,13 +23,23 @@ func add(amount: int) -> void:
 
 
 func can_rise() -> bool:
-	return points >= needed() and level < _data.highest_level
+	return points >= needed()
 
 
-## Goes up one level if there are enough points. Call it again until it says no.
+func is_at_the_top() -> bool:
+	return level >= _data.highest_level
+
+
+## Uses up a full bar and goes up one level, except at the top. Call it again until it says no.
 func rise() -> bool:
 	if not can_rise():
 		return false
 	points -= needed()
-	level += 1
+	if not is_at_the_top():
+		level += 1
 	return true
+
+
+## Nothing is left to choose at the top: the bar stays as good as full, and the next point asks again.
+func wait_at_the_top() -> void:
+	points = needed() - 1

@@ -20,7 +20,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | nach 200 Leveln die Chance auf ein Shiny-Ei | Jede zweite Marke: 10 %, nach jedem Fehlschlag 5 Punkte mehr. Nur Aussehen, keine Stärke |
 | immer mehr und immer stärkere Gegner, die sich entwickeln | Menge, KP und Level steigen mit der Rundenuhr, über die Etappen hinweg. Gegner kommen entwickelt, sobald ihr Level reicht |
 | erst 151, dann Generation 2 und so weiter | Eine Generation öffnet, wenn jede Art der vorigen im Besitz ist, auch Legendäre. Regionalformen zählen dafür nicht |
-| Regionalformen als eigene Pokémon | 57 aus Alola, Galar, Hisui und Paldea (Nr. 1026 bis 1082), zu treffen mit der Generation der Normalform. Wird ein normales Pokémon dazu (Pikachu → Alola-Raichu), braucht es ein Andenken aus der Region |
+| Regionalformen als eigene Pokémon | 57 aus Alola, Galar, Hisui und Paldea (Nr. 1026 bis 1082), zu treffen mit der Generation der Normalform. Wo eine lebt, lebt auch die normale Form, höchstens eine Regionalform je Hauptboden, und nur jeder vierte Boss ist eine. Wird ein normales Pokémon dazu (Pikachu → Alola-Raichu), braucht es ein Andenken aus der Region |
 | Arenen mit verschiedenen Tiles, die Tiles entscheiden, wer spawnt, mehrere je Typ | 54 Arenen, drei je Typ. Der Boden am Ort des Erscheinens bestimmt den Typ |
 | Welten immer etwas anders | Startzahl, Arena, Jahreszeit oder Wetter, Mischung der Böden, Familien, Boss |
 | zwei Bildschirme | oben das Feld, unten alles, was man liest oder antippt |
@@ -56,7 +56,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | KP eines Gegners | Basiswertsumme / 33 · 1,15 · 2^(x / 4,4) · K^0,7 |
 | Berührung | (5 % + 0,3 %·x) · K^0,5 der eigenen KP nach Verteidigung und Typ, danach 0,7 s Schutz |
 | EP je Gegner | EP-Wert / 45, zwischen 1 und 8 |
-| Kosten eines Levels | 3 + n² / 12,5; Start Lv. 5, Grenze Lv. 100 |
+| Kosten eines Levels | 3 + n² / 12,5; Start Lv. 5, Grenze Lv. 100. Dort bringt jeder volle Balken weiter Karten, aber kein Level, bis alles voll ist |
 | Boss-KP | rund 1200 / 3000 / 4800, danach weiter wie die Gegner; währenddessen kommen 35 % des Schwarms |
 
 - **Regisseur K** passt sich nach jeder Welle an: unter 10 % KP verloren · 1,10, bis 35 % gleich, bis 70 % · 0,90, darüber

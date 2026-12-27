@@ -51,6 +51,11 @@ const _FILE: String = "res://data/growth.tres"
 @export var families_main: int = 3
 @export var families_beside: int = 2
 @export var families_guest: int = 1
+## So many families of a main ground can be regional forms, and none on the other grounds. More only if there are not enough others,
+## or if the stage is about one.
+@export var regional_main: int = 1
+## Share of the bosses that are regional forms, if there are both.
+@export_range(0.0, 1.0) var regional_bosses: float = 0.25
 ## The species a stage is about appears so many times as often.
 @export var target_weight: float = 2.0
 ## How much rarer species appear less often: (catch rate / 255) to this power.

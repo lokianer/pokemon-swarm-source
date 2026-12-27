@@ -55,6 +55,31 @@ func test_everything_is_handed_out_before_the_rest() -> void:
 	_end()
 
 
+## At the highest level a full bar still brings cards, until there is nothing left to choose.
+func test_cards_go_on_at_the_highest_level() -> void:
+	_begin()
+	_is_unhurt = true
+	_field.progress.level = _field.round_data.highest_level
+	_field.sheet.level = _field.progress.level
+	var health: int = _field.sheet.max_hp()
+	var hands: Array[int] = [0]
+	_field.cards_offered.connect(func(_cards: Array[Card]) -> void: hands[0] += 1)
+	for i: int in 400:
+		if CardDeck.is_complete(_field.hand.situation()):
+			break
+		_field.progress.points = _field.progress.needed()
+		_steps(_TICK * 2.0)
+	check(hands[0] > 20, "%d hands" % hands[0])
+	check(CardDeck.is_complete(_field.hand.situation()), "everything is complete")
+	equal([_field.progress.level, _field.sheet.level], [100, 100], "no further level")
+	check(_field.sheet.max_hp() >= health, "nothing is lost")
+	var before: int = hands[0]
+	_field.progress.points = _field.progress.needed()
+	_steps(_TICK * 2.0)
+	equal([hands[0], _field.state], [before, Battlefield.State.RUNNING], "then nothing interrupts the round")
+	_end()
+
+
 func test_on_to_the_next_arena() -> void:
 	_begin()
 	_to_boss()

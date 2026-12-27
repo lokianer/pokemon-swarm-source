@@ -76,7 +76,7 @@ func daily_for(leader: int, day: int) -> RoundSetup:
 	for type: PokeType.Kind in PokeType.Kind.values():
 		var living: Array = Array(_families_on(type, arena))
 		Luck.shuffle(living, rng)
-		stage.families[type] = PackedInt32Array(living.slice(0, _room_on(type, arena)))
+		stage.families[type] = _settled(PackedInt32Array(living), type, arena, [])
 	_note_prices(stage)
 	setup.stage = stage
 	RoundMode.prepare(setup, RoundMode.Kind.DAILY, 0)
@@ -108,10 +108,10 @@ func stage_for(id: StringName, target: int = 0) -> StageSetup:
 	var hunted: Array[int] = _hunted_in(arena, target)
 	stage.target = hunted[0] if not hunted.is_empty() else 0
 	for type: PokeType.Kind in PokeType.Kind.values():
-		stage.families[type] = _inhabitants(type, arena, hunted, rng).slice(0, _room_on(type, arena))
+		stage.families[type] = _settled(_inhabitants(type, arena, hunted, rng), type, arena, hunted)
 	if stage.target > 0 and not arena.is_near(FamilyBook.of(_collection.generation).grounds_of(stage.target)):
 		# its own ground is rare here, so it is a guest on the main ground
-		stage.families[arena.types[0]] = PackedInt32Array([stage.target]) + stage.families[arena.types[0]].slice(0, _rules.families_main - 1)
+		stage.families[arena.types[0]] = _with_usual(PackedInt32Array([stage.target]) + stage.families[arena.types[0]].slice(0, _rules.families_main - 1))
 	_note_prices(stage)
 	stage.boss = _legend_in(arena)
 	stage.boss_is_legend = stage.boss > 0
@@ -314,6 +314,33 @@ func _inhabitants(type: PokeType.Kind, arena: ArenaTable.Arena, hunted: Array[in
 	return groups[0] + groups[1] + groups[2] + groups[3]
 
 
+## As many of them as there is room for. Regional forms do not take the places of the usual ones, only whoever is hunted keeps its place.
+func _settled(living: PackedInt32Array, type: PokeType.Kind, arena: ArenaTable.Arena, hunted: Array[int]) -> PackedInt32Array:
+	var here: PackedInt32Array = []
+	var later: PackedInt32Array = []
+	var regional: int = 0
+	for number: int in living:
+		if number in hunted or not SpeciesBook.is_regional(number):
+			here.append(number)
+		elif type == arena.types[0] and regional < _rules.regional_main:
+			regional += 1
+			here.append(number)
+		else:
+			later.append(number)
+	return _with_usual((here + later).slice(0, _room_on(type, arena)))
+
+
+## Where a regional form lives, the usual one is there as well, whatever the ground is.
+func _with_usual(families: PackedInt32Array) -> PackedInt32Array:
+	var all: PackedInt32Array = families.duplicate()
+	for number: int in families:
+		if SpeciesBook.is_regional(number):
+			var usual: int = FamilyBook.of(_collection.generation).first_stage(SpeciesBook.record(number).national)
+			if not usual in all:
+				all.append(usual)
+	return all
+
+
 ## If nobody has the type yet, those from the other grounds of the arena come, first from the main ground.
 func _families_on(type: PokeType.Kind, arena: ArenaTable.Arena) -> PackedInt32Array:
 	var book: FamilyBook = FamilyBook.of(_collection.generation)
@@ -365,7 +392,11 @@ func _strong_one_in(arena: ArenaTable.Arena, rng: RandomNumberGenerator) -> int:
 	for type: PokeType.Kind in near:
 		weights.append(arena.shares[type])
 	var strong: PackedInt32Array = FamilyBook.of(_collection.generation).strongest_of(near[rng.rand_weighted(weights)])
-	return strong[rng.randi_range(0, strong.size() - 1)]
+	var is_regional: bool = rng.randf() < _rules.regional_bosses
+	var wanted: Array = Array(strong).filter(func(number: int) -> bool: return SpeciesBook.is_regional(number) == is_regional)
+	if wanted.is_empty():
+		wanted = Array(strong)
+	return wanted[rng.randi_range(0, wanted.size() - 1)]
 
 
 func _plan_evolutions(setup: RoundSetup) -> void:

@@ -165,4 +165,6 @@ func test_nobody_gets_above_the_highest_level() -> void:
 	while progress.rise():
 		pass
 	equal(progress.level, 100, "highest level")
-	check(not progress.can_rise(), "that is the end")
+	progress.points = progress.needed() + 3
+	check(progress.rise(), "a full bar still counts")
+	equal([progress.level, progress.points], [100, 3], "but brings no level")
