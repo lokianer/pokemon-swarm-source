@@ -158,7 +158,7 @@ func _on_hatching(part: NestVisit.Part, visit: NestVisit) -> void:
 			jukebox.play_effect(&"egg_hatch")
 		NestVisit.Part.REWARD:
 			if visit.result.number > 0:
-				jukebox.play_effect(&"shiny" if visit.result.golden else &"egg_hatch")
+				jukebox.play_effect(&"shiny" if visit.result.is_exciting() else &"egg_hatch")
 				jukebox.play_cry(visit.result.number)
 				jukebox.play_fanfare(&"new_generation" if visit.result.opened_generation > 0 else &"egg_hatched")
 			else:

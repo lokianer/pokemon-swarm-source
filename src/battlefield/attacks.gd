@@ -62,10 +62,10 @@ func learn(attack: AttackData, level: int = 1) -> void:
 	changed.emit()
 
 
-## Forgets one attack and learns another in its place, which is as well trained at once.
-func swap(old: AttackSlot, attack: AttackData) -> void:
+## Forgets one attack and learns another in its place. Without a level that is as well trained at once.
+func swap(old: AttackSlot, attack: AttackData, level: int = 0) -> void:
 	var fresh: AttackSlot = AttackSlot.new(attack) # what is still in the air belongs to the old one
-	fresh.level = old.level
+	fresh.level = level if level > 0 else old.level
 	slots[slots.find(old)] = fresh
 	changed.emit()
 

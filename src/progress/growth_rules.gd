@@ -15,8 +15,8 @@ const _FILE: String = "res://data/growth.tres"
 ## Every so many marks one is golden: a shiny can hatch.
 @export var golden_every: int = 2
 ## Chance of a golden mark, and how much it grows with every miss.
-@export_range(0.0, 1.0) var shiny_chance: float = 0.1
-@export_range(0.0, 1.0) var shiny_step: float = 0.05
+@export_range(0.0, 1.0) var shiny_chance: float = 0.02
+@export_range(0.0, 1.0) var shiny_step: float = 0.01
 ## Cards to choose from at a mark.
 @export var cards: int = 3
 
@@ -26,6 +26,9 @@ const _FILE: String = "res://data/growth.tres"
 ## Rarer ones cost as much as this one.
 @export var rarest_catch_rate: int = 25
 @export var lowest_price: int = 10
+## A second egg of a family that is there costs the same again. Chance that a shiny hatches, and how much it grows with every miss.
+@export_range(0.0, 1.0) var second_chance: float = 0.02
+@export_range(0.0, 1.0) var second_step: float = 0.05
 
 @export_group("Legends")
 ## How many ordinary bosses the health of a legend is worth.

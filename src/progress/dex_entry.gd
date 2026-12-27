@@ -45,6 +45,10 @@ var defeated: int = 0
 var defeated_alone: int = 0
 ## What the egg costs in defeated enemies. 0 if it has no egg.
 var price: int = 0
+## It is there but not shiny: how many of its family still have to be defeated for a second egg, and the chance of that one.
+var wants_second: bool = false
+var second_left: int = 0
+var second_chance: float = 0.0
 ## Share of its health that a legend has left, 1 for everybody else.
 var health: float = 1.0
 ## How to get it, one German sentence.

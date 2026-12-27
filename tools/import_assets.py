@@ -57,6 +57,7 @@ ITEMS = {
     "hard_stone": ("hard_stone", "hard_stone"), "spell_tag": ("spell_tag", "spell_tag"), "dragon_fang": ("dragon_fang", "dragon_fang"),
     "black_glasses": ("black_glasses", "black_type_enhancing_item"), "metal_coat": ("metal_coat", "metal_coat"),
     "silk_scarf": ("silk_scarf", "silk_scarf"), "fairy_feather": ("fairy_feather", "fairy_feather"),
+    **{f"tm_{kind}": ("tm", f"{kind}_tm_hm") for kind in ("normal", "fire", "water", "electric", "grass", "ice", "fighting", "poison", "ground", "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy")},
 }
 # The sources have no shiny egg: the usual one with golden spots on a bluish shell.
 SHINY_EGG = {(246, 246, 213): (232, 244, 255), (238, 230, 164): (196, 220, 248), (205, 197, 131): (142, 172, 222), (123, 205, 74): (255, 208, 72), (106, 148, 82): (220, 148, 32)}

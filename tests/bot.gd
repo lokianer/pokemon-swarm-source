@@ -130,6 +130,8 @@ func _watch(delta: float) -> void:
 func _pick(cards: Array[Card]) -> int:
 	if cards[0].kind == Card.Kind.EVOLVE:
 		return 0
+	if cards[0].kind == Card.Kind.MACHINE: # only into a free place
+		return 0 if field.attacks.slots.size() < AttackBook.rules().slots else 1
 	for i: int in cards.size():
 		if cards[i].attack and _rng.randf() < 0.7:
 			return i

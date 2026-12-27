@@ -59,7 +59,8 @@ func test_missing_ones_come_first() -> void:
 	for round_number: int in 10:
 		var stage: StageSetup = _profile(owned, { "numbers": { "rounds": round_number } }).stage_for(_arena(WATER))
 		check(60 in stage.families[WATER] and 116 in stage.families[WATER], "Quapsel and Seeper are missing")
-		equal(stage.prices.keys().filter(func(first: int) -> bool: return not first in [60, 116]), [], "who is there has no price")
+		equal(stage.prices.keys().filter(func(first: int) -> bool: return stage.is_missing(first) and not first in [60, 116]), [], "who is there has only the price of a second egg")
+		check(stage.seconds.all(func(first: int) -> bool: return first in owned and stage.prices.has(first)), "and only who is there")
 
 
 func test_the_target_comes_more_often() -> void:

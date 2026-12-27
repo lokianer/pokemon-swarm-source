@@ -1,7 +1,7 @@
 class_name CardHand
 extends RefCounted
 ## The cards that a new level brings, and what the player does with them: choose one, draw others or lock one. Whether somebody
-## evolves is a question of the same kind.
+## evolves is a question of the same kind, and what to do with a TM.
 
 signal offered(cards: Array[Card])
 signal choices_changed(redraws: int, locks: int)
@@ -12,6 +12,8 @@ var redraws: int = 0
 var locks: int = 0
 ## Subjects of cards that do not come any more.
 var locked: Array[String] = []
+## The attack of the TM that the player is asked about, null if it is about something else.
+var machine: AttackData
 
 var _ask_from: int = 0 # level at which evolving is offered again after it was declined
 var _dice_before: int = 0 # their state, before the cards were drawn
@@ -26,6 +28,7 @@ func begin() -> void:
 	redraws = _field.round_data.redraws
 	locks = _field.round_data.locks
 	locked = []
+	machine = null
 	_ask_from = 0
 
 
@@ -36,6 +39,7 @@ func to_table() -> Dictionary:
 		"redraws": redraws,
 		"locks": locks,
 		"locked": locked.duplicate(),
+		"machine": machine.key if machine else "",
 		"hand": cards.map(func(card: Card) -> String: return card.subject()) if is_open else [],
 		"dice": str(_dice_before if _field.state == Battlefield.State.CHOOSING and not is_open else _field.dice.state), # as a text, it is too long for a number in JSON
 	}
@@ -48,11 +52,15 @@ func restore(data: Dictionary) -> void:
 	locks = clampi(SaveFile.take_int(data, "locks"), 0, _field.round_data.locks)
 	for subject: Variant in SaveFile.take_list(data, "locked"):
 		locked.append(str(subject))
+	var key: String = SaveFile.take_text(data, "machine")
+	machine = AttackBook.for_key(key) if key else null
 
 
 ## The same cards as before the round was put aside.
 func lay_out(subjects: Array) -> void:
-	if subjects.is_empty():
+	if machine:
+		offer_machine(machine)
+	elif subjects.is_empty():
 		offer_evolution()
 	else:
 		_show(CardDeck.find(situation(), subjects))
@@ -91,10 +99,20 @@ func choose(index: int) -> void:
 			_ask_from = _field.progress.level + _field.round_data.ask_again
 			offer()
 			return
+		Card.Kind.MACHINE:
+			if _is_full():
+				_ask_what_to_forget()
+				return
+			_field.attacks.learn(card.attack)
+			_note_machine()
+		Card.Kind.FORGET:
+			_field.attacks.swap(card.slot, machine, 1)
+			_note_machine()
+	machine = null
 	_field.carry_on()
 
 
-## The question whether to evolve stays as it is.
+## The question whether to evolve stays as it is, and that about a TM.
 func can_change() -> bool:
 	return _field.state == Battlefield.State.CHOOSING and not cards.is_empty() and cards[0].subject() != ""
 
@@ -128,10 +146,31 @@ func offer_evolution() -> void:
 		offer()
 		return
 	_dice_before = _field.dice.state
-	cards = [Card.for_evolution(SpeciesData.leader(next, _field.setup.shiny)), Card.for_staying(_field.sheet.species, _field.progress.level + _field.round_data.ask_again)]
-	_field.enter(Battlefield.State.CHOOSING)
-	choices_changed.emit(0, 0)
-	offered.emit(cards)
+	_ask([Card.for_evolution(SpeciesData.leader(next, _field.setup.shiny)), Card.for_staying(_field.sheet.species, _field.progress.level + _field.round_data.ask_again)])
+
+
+## Learn it or not. Who has no free place says after that which attack has to go.
+func offer_machine(attack: AttackData) -> void:
+	machine = attack
+	_dice_before = _field.dice.state
+	_ask([Card.for_machine(attack), Card.for_declining(attack)])
+
+
+func _ask_what_to_forget() -> void:
+	var hand: Array[Card] = []
+	for slot: AttackSlot in _field.attacks.slots:
+		hand.append(Card.for_forgetting(slot, machine))
+	_ask(hand)
+
+
+func _is_full() -> bool:
+	return _field.attacks.slots.size() >= AttackBook.rules().slots
+
+
+func _note_machine() -> void:
+	_field.log_book.learned(machine.key)
+	_field.log_book.took_card(machine)
+	_field.say(Say.text("%s gelernt!") % machine.title)
 
 
 ## Not every level brings cards.
@@ -156,11 +195,23 @@ func situation() -> CardDeck.Situation:
 	return at
 
 
-func _show(hand: Array[Card]) -> void:
+## Cards that can neither be drawn again nor locked.
+func _ask(hand: Array[Card]) -> void:
+	_take_up(hand)
+	_field.enter(Battlefield.State.CHOOSING)
+	choices_changed.emit(0, 0)
+	offered.emit(cards)
+
+
+func _take_up(hand: Array[Card]) -> void:
 	cards = hand
 	for card: Card in cards:
 		card.sheet = _field.sheet
 		card.slots = _field.attacks.slots
+
+
+func _show(hand: Array[Card]) -> void:
+	_take_up(hand)
 	if cards.is_empty(): # everything is complete
 		_field.carry_on()
 		return

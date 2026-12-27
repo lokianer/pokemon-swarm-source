@@ -41,9 +41,7 @@ func _init(new_size: Vector2) -> void:
 	build = Rect2(-_BEYOND, leader.end.y + GAP, wide, _BUILD)
 	families = Rect2(-_BEYOND, size.y - _FAMILIES, wide, _FAMILIES + _BEYOND)
 	play = Rect2(-_BEYOND, build.end.y + GAP, wide, families.position.y - build.end.y - 2.0 * GAP)
-	var high: float = floorf((size.y - leader.end.y) / _CARDS) - GAP
-	for i: int in _CARDS:
-		rows.append(Rect2(-_BEYOND, leader.end.y + GAP + i * (high + GAP), wide, high))
+	divide(_CARDS)
 	var beside: float = _COLUMN if not is_narrow() else _COLUMN - 14.0
 	var pause_high: float = minf(38.0, play.size.y * 0.42)
 	boss = _at_the_right(play.position.y + 5.0, play.size.y - pause_high - 15.0, beside)
@@ -55,6 +53,15 @@ func _init(new_size: Vector2) -> void:
 			var v: float = top + i * (tall + 2.0)
 			var from: float = column(6.0, v + tall)
 			table.append(Rect2(from, v, boss.position.x - 12.0 - from, tall))
+
+
+## Makes room for so many cards, but the rows never get higher than with the usual ones.
+func divide(cards: int) -> void:
+	var count: int = maxi(_CARDS, cards)
+	var high: float = floorf((size.y - leader.end.y) / count) - GAP
+	rows.clear()
+	for i: int in count:
+		rows.append(Rect2(-_BEYOND, leader.end.y + GAP + i * (high + GAP), leader.size.x, high))
 
 
 func is_narrow() -> bool:

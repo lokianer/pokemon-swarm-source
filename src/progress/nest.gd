@@ -7,6 +7,9 @@ extends RefCounted
 ## A mark was opened.
 signal opened(result: NestResult)
 
+const _OLD_CHANCE: float = 0.1
+const _OLD_STEP: float = 0.05
+
 ## Levels in the current mark, 0 to 99.
 var levels: int = 0
 var total_levels: int = 0
@@ -69,6 +72,9 @@ func take(index: int) -> NestResult:
 	result.card = card
 	result.golden = is_golden_next
 	result.shiny = card.is_shiny or result.golden and _is_lucky()
+	if card.is_second:
+		result.shiny = result.shiny or Luck.of(_luck, "second", _opened).randf() < _collection.second_chance(card.number)
+		_collection.use_second(card.number, result.shiny)
 	_opened += 1
 	open_marks -= 1
 	match card.kind:
@@ -82,7 +88,7 @@ func take(index: int) -> NestResult:
 	if result.shiny and result.number == 0: # the shiny egg comes on top
 		result.number = _shiny_extra()
 		result.shiny = result.number > 0
-	if result.number > 0 and not _collection.add(result.number, result.shiny, DexEntry.Origin.EGG):
+	if result.number > 0 and not _collection.add(result.number, result.shiny, DexEntry.Origin.EGG) and result.shiny:
 		_collection.make_shiny(result.number)
 	result.shiny = result.number > 0 and (result.shiny or _collection.is_shiny(result.number))
 	if _collection.generation > generation:
@@ -96,10 +102,13 @@ func take(index: int) -> NestResult:
 ## Call it after everything that changes the collection: cards that have become useless go, and an open mark gets its cards.
 func refresh() -> void:
 	_hand = _hand.filter(_is_useful)
+	if _hand.all(func(card: NestCard) -> bool: return card.is_second): # somebody who is missing may have become possible
+		_hand.clear()
 	if open_marks > 0 and _hand.is_empty():
 		_hand = _draw()
 	for card: NestCard in _hand:
 		card.is_last_fight = card.kind == NestCard.Kind.LEGEND and _collection.fights_left(card.number) <= 1
+		card.chance = _collection.second_chance(card.number) if card.is_second else 0.0
 
 
 func to_table() -> Dictionary:
@@ -109,6 +118,7 @@ func to_table() -> Dictionary:
 	data["open_marks"] = open_marks
 	data["opened"] = _opened
 	data["shiny_chance"] = shiny_chance
+	data["shiny_from"] = _rules.shiny_chance
 	data["cards"] = _hand.map(func(card: NestCard) -> Dictionary: return card.to_table())
 	return data
 
@@ -120,6 +130,9 @@ func restore(data: Dictionary) -> void:
 	open_marks = maxi(0, SaveFile.take_int(data, "open_marks"))
 	_opened = maxi(0, SaveFile.take_int(data, "opened"))
 	shiny_chance = clampf(SaveFile.take_float(data, "shiny_chance", _rules.shiny_chance), 0.0, 1.0)
+	if not data.has("shiny_from") and shiny_chance > 0.0 and shiny_chance < 1.0: # up to 1.0.8 it began at 10 % and grew by 5: the misses stay
+		shiny_chance = _rules.shiny_chance + _rules.shiny_step * maxf(0.0, roundf((shiny_chance - _OLD_CHANCE) / _OLD_STEP))
+	data.erase("shiny_from")
 	_hand.clear()
 	for saved: Variant in SaveFile.take_list(data, "cards"):
 		var card: NestCard = NestCard.from_table(saved as Dictionary) if saved is Dictionary else null
@@ -133,7 +146,7 @@ func _is_lucky() -> bool:
 	if Luck.of(_luck, "shiny", _opened).randf() < shiny_chance:
 		shiny_chance = _rules.shiny_chance
 		return true
-	shiny_chance = minf(1.0, shiny_chance + _rules.shiny_step)
+	shiny_chance = roundf(minf(1.0, shiny_chance + _rules.shiny_step) * 1000.0) / 1000.0 # a file keeps no more places
 	return false
 
 
@@ -143,22 +156,29 @@ func _is_useful(card: NestCard) -> bool:
 			return not _collection.owns(card.into) and not _collection.is_in_bag(card.into) and _collection.owns(card.number)
 		NestCard.Kind.LEGEND:
 			return card.number in _collection.trails()
+	if card.is_second:
+		return _collection.is_second_ready(card.number)
 	return not _collection.is_shiny(card.number) if card.is_shiny else not _collection.owns(card.number)
 
 
 ## Eggs and things if there are any, both kinds if possible. Else what helps with the last ones. If nobody is missing, shiny ones.
+## A second egg that is paid takes one of the places, and all of them if there is nothing else.
 func _draw() -> Array[NestCard]:
 	var rng: RandomNumberGenerator = Luck.of(_luck, "cards", _opened)
-	var hand: Array[NestCard] = _mix(_eggs(), _things(_collection.things()), rng)
+	var seconds: Array[NestCard] = []
+	for number: int in _collection.second_eggs().slice(0, _rules.cards):
+		seconds.append(NestCard.for_second(number))
+	var most: int = _rules.cards - mini(1, seconds.size())
+	var hand: Array[NestCard] = _mix(_eggs(), _things(_collection.things()), rng, most)
 	if hand.is_empty():
-		hand = _mix(_trails(), _things(_collection.candies()), rng)
+		hand = _mix(_trails(), _things(_collection.candies()), rng, most)
 	if hand.is_empty() and _collection.missing().is_empty():
-		hand = _mix(_shiny_eggs(), [], rng)
-	return hand
+		return _mix(_shiny_eggs(), [], rng, _rules.cards)
+	return hand + seconds.slice(0, 1) if not hand.is_empty() else seconds
 
 
 ## At least one of both, the wanted one for sure, the rest by chance.
-func _mix(first: Array[NestCard], second: Array[NestCard], rng: RandomNumberGenerator) -> Array[NestCard]:
+func _mix(first: Array[NestCard], second: Array[NestCard], rng: RandomNumberGenerator, most: int) -> Array[NestCard]:
 	var hand: Array[NestCard] = []
 	var rest: Array[NestCard] = []
 	var next: int = _collection.next_step_to(wanted) if wanted > 0 else 0
@@ -169,7 +189,7 @@ func _mix(first: Array[NestCard], second: Array[NestCard], rng: RandomNumberGene
 			hand.append(pile.pop_at(maxi(0, at)))
 		rest.append_array(pile)
 	Luck.shuffle(rest, rng)
-	while hand.size() < _rules.cards and not rest.is_empty():
+	while hand.size() < most and not rest.is_empty():
 		hand.append(rest.pop_back())
 	hand.sort_custom(func(a: NestCard, b: NestCard) -> bool: return a.kind < b.kind if a.kind != b.kind else a.number * 10000 + a.into < b.number * 10000 + b.into)
 	return hand

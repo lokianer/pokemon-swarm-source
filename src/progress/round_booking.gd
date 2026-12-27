@@ -29,12 +29,15 @@ func book(result: RoundResult) -> RoundReward:
 
 func _book_defeated(result: RoundResult, partners: Array[int], reward: RoundReward) -> void:
 	var before: Dictionary[int, int] = {}
+	var seconds: Dictionary[int, int] = {}
 	for number: int in result.defeated_by_species:
 		if result.defeated_by_species[number] <= 0 or not FamilyBook.exists(number) or _collection.way_to(number) == FamilyBook.Way.LATER:
 			continue
 		var first: int = _collection.first_stage(number)
 		if not before.has(first):
 			before[first] = _collection.paid_of_family(first)
+			if _collection.wants_second(first):
+				seconds[first] = _collection.paid_for_second(first)
 		_collection.count(number, result.defeated_by_species[number])
 	for first: int in result.fossils:
 		_pay(first, before)
@@ -47,6 +50,15 @@ func _book_defeated(result: RoundResult, partners: Array[int], reward: RoundRewa
 			step.before = before[first]
 			step.after = _collection.paid_of_family(first)
 			step.price = _collection.price(first)
+			reward.families.append(step)
+	for first: int in seconds: # only those that are ready now, there are too many others
+		var step: FamilyStep = FamilyStep.new()
+		step.number = first
+		step.before = seconds[first]
+		step.after = _collection.paid_for_second(first)
+		step.price = _collection.price(first)
+		step.is_second = true
+		if step.is_new_egg():
 			reward.families.append(step)
 	reward.families.sort_custom(FamilyStep.is_first)
 

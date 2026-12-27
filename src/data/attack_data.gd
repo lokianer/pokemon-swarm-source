@@ -12,7 +12,7 @@ enum Form { QUAKE, CHAIN, POOL, ORBIT, RUSH, SLASH, FAN, IMPACT, BEAM, SHOT }
 @export var title: String = "":
 	get:
 		if not parts.is_empty():
-			return "%s + %s" % [PokeType.title(parts[0].type), PokeType.title(parts[1].type)]
+			return FusionBook.title(parts[0].type, parts[1].type)
 		return move.title if move else Say.text(title)
 @export var type: PokeType.Kind = PokeType.Kind.NORMAL
 @export var form: Form = Form.SHOT

@@ -59,5 +59,6 @@ Laufbilder von Krabby und Kingler sind umsortiert. Kacheln sind umgefärbt und n
 | Was | Woher |
 |---|---|
 | Deutsche Namen der Pokémon und Attacken, geholt von `tools/fetch_names.py` | [PokéAPI](https://github.com/PokeAPI/pokeapi) (Code BSD-3-Clause) |
+| Welche Attacken ein Pokémon per TM lernt, geholt von `tools/fetch_machines.py` | [PokéAPI](https://github.com/PokeAPI/pokeapi) (Code BSD-3-Clause) |
 | Fähigkeiten und Wesen | mit PokéAPI abgeglichen |
 | Top Vier und Champs | mit [PokéWiki](https://www.pokewiki.de) abgeglichen |

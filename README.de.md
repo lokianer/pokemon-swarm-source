@@ -6,7 +6,7 @@
 
 Ein Fanspiel im Stil von Vampire Survivors, mit Pokémon. Du läufst, dein Pokémon greift von selbst an, und bei jedem Level wählst du eine
 von drei Karten. Es ist mit Godot 4.8 gemacht und läuft auf Windows und Android, auch auf Geräten mit zwei Bildschirmen wie dem AYN Thor.
-Aktuelle Version: 1.0.8. Das Spiel gibt es auf Deutsch und Englisch. Beim Start fragt es auf GitHub nach einer neuen Version, das lässt
+Aktuelle Version: 1.0.9. Das Spiel gibt es auf Deutsch und Englisch. Beim Start fragt es auf GitHub nach einer neuen Version, das lässt
 sich in den Einstellungen abschalten.
 
 **Grafiken, Musik und Daten der Pokémon-Spiele sind nicht in diesem Repository, und ohne sie startet das Spiel nicht.** Ein Skript holt sie

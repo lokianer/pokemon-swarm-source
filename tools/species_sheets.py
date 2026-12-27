@@ -4,7 +4,7 @@ assets/pokemon/gen1.png to gen10.png, the same as gen1_shiny.png and so on, spec
 A strip holds six pictures: down, up, left, two of each. Right is left mirrored, also for the few kinds that have an own
 picture for it in the sources.
 """
-import json
+import json, os
 from PIL import Image
 import species_source as source
 
@@ -58,8 +58,15 @@ def taught(kind, moves, possible, count=6):
     return sorted([1 if moves[m]["power"] <= 60 else 14, m] for m in found)
 
 
+def from_machines(out):
+    """Keys of all attacks that fetch_machines.py has found. Most of them are learned by level as well."""
+    if not os.path.exists(out + "pokemon/machines.json"): raise SystemExit("assets/pokemon/machines.json is missing: python tools/fetch_machines.py")
+    with open(out + "pokemon/machines.json", encoding="utf-8") as f: return json.load(f)["moves"]
+
+
 def names_and_lessons(moves, lines):
-    """Puts the English names and what they can be taught into the lines of all kinds."""
+    """Puts the English names and what they can be taught into the lines of all kinds. Attacks that only come from machines are not taught."""
+    levelled = {m for line in lines for _, m in line["moves"]}; moves = {m: v for m, v in moves.items() if m in levelled}
     english, _ = source.english(); learnable = source.learnables(); kinds, _ = source.load()
     for line in lines:
         line["abilities"] = kinds[line["number"]]["abilities"]
@@ -90,7 +97,7 @@ def write(out, generations, moves, lines):
 def refresh_moves(out):
     """Only the values of the moves, the English names and what can be taught anew. Pictures and everything else stay as they are."""
     with open(out + "pokemon/species.json", encoding="utf-8") as f: data = json.load(f)
-    fresh = {m[5:].lower(): v for m, v in real_moves(source.moves()).items()}; data["moves"] = {m: fresh[m] for m in data["moves"]}; names_and_lessons(data["moves"], data["species"]); write(out, data["generations"], data["moves"], data["species"]); print(len(data["moves"]), "moves")
+    fresh = {m[5:].lower(): v for m, v in real_moves(source.moves()).items()}; data["moves"] = {m: fresh[m] for m in sorted({*data["moves"], *(m for m in from_machines(out) if m in fresh)})}; names_and_lessons(data["moves"], data["species"]); write(out, data["generations"], data["moves"], data["species"]); print(len(data["moves"]), "moves")
 
 
 def place(kinds, sides):
@@ -127,6 +134,6 @@ def build(picture, save, out):
             lines.append({"number": n, "key": k["key"], "title": k["title"], "generation": generation, "types": k["types"], "stats": k["stats"], "stage": k["stage"], "hatches": k["stage"] == 1, "flags": (["baby"] if n in BABIES else []) + [f for f in FLAGS if k[f]],
                 "from": k["from"] or None, "evolutions": k["evolutions"], "catch_rate": k["catch_rate"], "experience": k["experience"], "moves": [[l, m[5:].lower()] for l, m in own], "borrowed": borrowed, "at": at[n], "side": side, "body": [box[0], box[1], box[2] - box[0], box[3] - box[1]], **({f: k[f] for f in ("national", "region", "since", "english")} if "region" in k else {})})
         print(f"generation {generation}: {len(group)} kinds, sheet {WIDTH}x{height}")
-    used = {m[5:].lower(): moves[m] for m in sorted(needed)}; names_and_lessons(used, lines); write(out, source.GENERATIONS, used, lines)
+    needed |= {"MOVE_" + m.upper() for m in from_machines(out)} & set(moves); used = {m[5:].lower(): moves[m] for m in sorted(needed)}; names_and_lessons(used, lines); write(out, source.GENERATIONS, used, lines)
     print(len(lines), "kinds,", len(needed), "moves,", sum(l["borrowed"] for l in lines), "kinds with borrowed moves:", ", ".join(l["title"] for l in lines if l["borrowed"]))
     return kinds

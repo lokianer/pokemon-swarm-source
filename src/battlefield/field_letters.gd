@@ -57,10 +57,17 @@ static func boss_fits(title: String, is_legend: bool, wide: float) -> bool:
 	return end <= wide - _SIDE and _NAME - end * Slant.RISE - Lettering.CAPITAL[font] >= 0.0 and not Lettering.has_gaps(font, capitals(title))
 
 
-## Long names rise out of the screen in large letters.
+## Long names rise out of the screen in large letters, and two at once need the smallest ones.
 static func _boss_font(title: String, _legend: bool) -> FontFile:
 	var end: float = 10.0 + Lettering.width(Lettering.MEDIUM, capitals(title))
-	return Lettering.MEDIUM if _NAME - end * Slant.RISE - Lettering.CAPITAL[Lettering.MEDIUM] >= 1.0 else Lettering.SMALL
+	if _NAME - end * Slant.RISE - Lettering.CAPITAL[Lettering.MEDIUM] >= 1.0:
+		return Lettering.MEDIUM
+	end = 10.0 + Lettering.width(Lettering.SMALL, capitals(title))
+	return Lettering.SMALL if _NAME - end * Slant.RISE - Lettering.CAPITAL[Lettering.SMALL] >= 0.0 else Lettering.FINE
+
+
+static func boss_title(record: SpeciesRecord, partner: SpeciesRecord = null) -> String:
+	return capitals("%s & %s" % [record.title, partner.title] if partner else record.title)
 
 
 func show_title(title: String, hint: String, type: PokeType.Kind) -> void:
@@ -81,11 +88,12 @@ func show_news(text: String) -> void:
 	_news_age = 0.0
 
 
-func show_boss(record: SpeciesRecord, is_legend: bool, share: float) -> void:
+## `partner` is there only as long as two of them fight. Whoever is left stands there alone.
+func show_boss(record: SpeciesRecord, is_legend: bool, share: float, partner: SpeciesRecord = null) -> void:
+	_boss = boss_title(record, partner)
+	_is_legend = is_legend
+	_boss_ramp = Ramp.of(record.types[0])
 	if _boss_goal == 0.0:
-		_boss = capitals(record.title)
-		_is_legend = is_legend
-		_boss_ramp = Ramp.of(record.types[0])
 		_boss_goal = 1.0
 		_shown = share
 	_share = share

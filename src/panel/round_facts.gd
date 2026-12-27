@@ -26,6 +26,7 @@ var hint: String = ""
 ## The table of the attacks lies below: wave, time and score share one line.
 var is_low: bool = false
 
+var _seconds: Array[int] = [] # families whose second egg is counted
 var _counts: Dictionary[int, Vector2i] = {} # defeated and price of each family that still has something to win
 var _time: float = 0.0
 var _is_second: bool = false
@@ -43,6 +44,7 @@ func show_stage(stage: StageSetup) -> void:
 	_counts = {}
 	for number: int in stage.prices:
 		_counts[number] = Vector2i(stage.defeated.get(number, 0), stage.prices[number])
+	_seconds = stage.seconds
 	boss = stage.boss
 	is_legend = stage.boss_is_legend
 	boss_share = -1.0
@@ -89,6 +91,8 @@ func _draw_family(i: int, number: int) -> void:
 	var is_paid: bool = count.y > 0 and count.x >= count.y
 	var feet: Vector2 = Vector2(x + 17.0, v + 27.0 - (x + 17.0) * Slant.RISE)
 	Herd.paint(self, number, 0, _is_second, feet.floor())
+	if number in _seconds: # it can hatch shiny
+		Sparkle.paint(self, Rect2(feet + Vector2(-13, -22), Vector2(26, 20)), 3, _time, 3.0, _GOLD)
 	var u: float = plan.column(x + 34.0, v + 16.0)
 	var color: Color = _GOLD if is_paid else ramp[Ramp.LIGHT] if count.y > 0 else Ramp.pale(ramp).lerp(ramp[Ramp.INK], 0.35)
 	Lettering.write(self, Lettering.FINE if plan.size.x < 300.0 else Lettering.TEXT, Slant.to_screen(u, v + 16.0).floor(), family_text(count.x, count.y), color)

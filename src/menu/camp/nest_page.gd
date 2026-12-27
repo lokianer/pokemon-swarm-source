@@ -62,9 +62,9 @@ func heights() -> Array[float]:
 func kind(entry: StringName) -> PokeType.Kind:
 	if visit.result != null:
 		return Hatching.kind(visit) if visit.result.number > 0 else EggPicture.kind(visit.result.card.number)
-	if _number_of(entry) > 0 and not (visit.part == NestVisit.Part.CARDS and visit.is_golden() and visit.cards()[_place(entry)].kind == NestCard.Kind.EGG):
+	if _number_of(entry) > 0 and not (visit.part == NestVisit.Part.CARDS and (visit.is_golden() or visit.cards()[_place(entry)].is_second) and visit.cards()[_place(entry)].kind == NestCard.Kind.EGG):
 		return EggPicture.kind(_number_of(entry))
-	return PokeType.Kind.ELECTRIC if visit.is_golden() else PokeType.Kind.ICE
+	return PokeType.Kind.ELECTRIC if visit.is_golden() or _number_of(entry) > 0 else PokeType.Kind.ICE
 
 
 func look(entry: StringName) -> EntryLook:
@@ -103,7 +103,7 @@ func look(entry: StringName) -> EntryLook:
 			return EntryLook.make(SpeciesBook.record(card.number).title.to_upper(), Lettering.MEDIUM,
 					[Say.text("Letzter Kampf") if card.is_last_fight else Say.text("Ein Kampf weniger")], kind(entry), EggPicture.shape(card.number))
 	return EntryLook.make(SpeciesBook.record(card.number).title.to_upper(), Lettering.MEDIUM,
-			[Say.text("Schlüpft schillernd") if card.is_shiny else Say.text("Schlüpft sofort") if card.is_gift else Say.text("Schlüpft sofort")], kind(entry),
+			[Say.text("Zweites Ei") if card.is_second else Say.text("Schlüpft schillernd") if card.is_shiny else Say.text("Schlüpft sofort") if card.is_gift else Say.text("Schlüpft sofort")], kind(entry),
 			_egg_picture(card.number))
 
 
@@ -121,13 +121,13 @@ func upper(entry: StringName) -> PageView:
 	if visit.part == NestVisit.Part.SHAPE:
 		return RewardUpper.new(_secret(), room)
 	if visit.part == NestVisit.Part.REWARD and visit.result.number > 0:
-		return RewardUpper.new(_who(), room, visit.result.shiny, visit.result.golden)
+		return RewardUpper.new(_who(), room, visit.result.shiny, visit.result.is_exciting())
 	var number: int = _number_of(entry)
 	if visit.part == NestVisit.Part.EGGS:
 		var share: float = 1.0 if _is_ready(entry) else visit.eggs[_place(entry)].share if number > 0 else 0.0
 		return NestUpper.new(_next_mark(), _the_camp(), _friends(), profile, number, share, _is_ready(entry))
 	if visit.part == NestVisit.Part.CARDS and visit.cards()[_place(entry)].kind == NestCard.Kind.EGG:
-		return NestUpper.new(_waiting(visit.cards()[_place(entry)]), _the_camp(), _friends(), profile, number, 1.0, true, visit.is_golden())
+		return NestUpper.new(_waiting(visit.cards()[_place(entry)]), _the_camp(), _friends(), profile, number, 1.0, true, visit.is_golden() or visit.cards()[_place(entry)].is_second)
 	return PosterUpper.new(poster(entry))
 
 
@@ -155,7 +155,7 @@ func poster(entry: StringName) -> Poster:
 
 ## The shell bursts over the entries, and whoever was in it jumps away.
 func draw_more(on: CanvasItem, view: EntriesLower) -> void:
-	if visit.part == NestVisit.Part.REWARD and visit.result.number > 0 and not visit.result.golden:
+	if visit.part == NestVisit.Part.REWARD and visit.result.number > 0 and not visit.result.is_exciting():
 		var light: PackedColorArray = Ramp.of(kind(&""))
 		Hatching.draw_leaving(on, HeroBook.picture(visit.result.number), EggWater.egg_in(room.lower), _way(), light, view.age)
 		Hatching.draw_pieces(on, EggWater.egg_in(room.lower), light, view.age)
@@ -308,6 +308,9 @@ func _who() -> Poster:
 	var words: Array[String] = [LocalText.types(record.types, Say.text("und")), Say.text("Pokémon Nr. %d in der Sammlung") % profile.owned().size()]
 	if visit.result.shiny:
 		words.append(Say.text("Schillernd"))
+	elif visit.result.card.is_second:
+		words.append(Say.text("Nicht schillernd."))
+		words.append(Say.text("Nächstes Ei: %s") % LocalText.percent(profile.entry(record.number).second_chance))
 	elif visit.result.golden:
 		words.append(Say.text("Nicht schillernd."))
 		words.append(Say.text("Nächste Chance: %s") % LocalText.percent(profile.nest.shiny_chance))
@@ -322,7 +325,7 @@ func _who() -> Poster:
 
 ## Somebody made of light: nobody knows yet whether it is shiny.
 func _secret() -> Poster:
-	var show: Poster = Poster.make(PokeType.Kind.ELECTRIC, Say.text("GOLDENE MARKE"), Say.text("SCHILLERND?"), [], HeroBook.picture(visit.result.number))
+	var show: Poster = Poster.make(PokeType.Kind.ELECTRIC, Say.text("GOLDENE MARKE") if visit.result.golden else Say.text("ZWEITES EI"), Say.text("SCHILLERND?"), [], HeroBook.picture(visit.result.number))
 	show.is_secret = true
 	return show
 

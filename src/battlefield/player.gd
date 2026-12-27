@@ -148,3 +148,7 @@ func _draw() -> void:
 	var share: float = float(hp) / max_hp
 	draw_rect(Rect2(-11, 4, 22, 4), Color("141a28"))
 	draw_rect(Rect2(-10, 5, ceilf(20.0 * share), 2), Palette.health(share))
+
+
+func _is_wild() -> bool:
+	return false

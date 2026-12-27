@@ -161,7 +161,7 @@ func choose(entry: StringName) -> void:
 		&"nature":
 			_choose_the_next_nature()
 		&"moves": # the next ones
-			_part = (_part + 1) % MovesUpper.parts(SpeciesBook.record(number), room.upper.y)
+			_part = (_part + 1) % MovesUpper.parts(_known, room.upper.y)
 			flow.change_picture()
 		&"family":
 			_go_on_in_the_family()

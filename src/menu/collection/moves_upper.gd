@@ -1,8 +1,9 @@
 class_name MovesUpper
 extends SectionUpper
-## The attacks a species can have, in the order it learns them, some at a time. Those it has not used in a round yet are shadows.
+## The attacks a species can have, in the order it learns them, some at a time. Behind them those it has learned from a TM. Those it has not used in a round yet are shadows.
 
 const _WINDOW: Vector2 = Vector2(32, 26)
+const _BY_MACHINE: int = -1 # in place of a level
 const _MOST_DOTS: int = 6 # beyond that the part is written as a number
 
 var moves: Array[LearnedMove] = []
@@ -11,13 +12,21 @@ var part: int = 0
 
 func _init(profile: Profile, number: int, shiny: bool, which_part: int = 0) -> void:
 	super(profile, number, shiny, Say.text("ATTACKEN"))
-	moves = AttackBook.possible(known.record())
+	moves = list_of(known)
 	part = which_part
+
+
+static func list_of(entry: DexEntry) -> Array[LearnedMove]:
+	var all: Array[LearnedMove] = AttackBook.possible(entry.record()).duplicate()
+	for key: String in MachineBook.of(entry.record()):
+		if key in entry.moves and not all.any(func(learned: LearnedMove) -> bool: return learned.move.key == key):
+			all.append(LearnedMove.new(_BY_MACHINE, SpeciesBook.move(key)))
+	return all
 
 
 ## "3 von 14"
 static func count_of(entry: DexEntry) -> String:
-	var all: Array[LearnedMove] = AttackBook.possible(entry.record())
+	var all: Array[LearnedMove] = list_of(entry)
 	return Say.text("%d von %d") % [all.filter(func(learned: LearnedMove) -> bool: return learned.move.key in entry.moves).size(), all.size()]
 
 
@@ -25,8 +34,8 @@ static func per_part(high: float) -> int:
 	return 5 if high >= 260.0 else 4
 
 
-static func parts(record: SpeciesRecord, high: float) -> int:
-	return maxi(1, ceili(float(AttackBook.possible(record).size()) / per_part(high)))
+static func parts(entry: DexEntry, high: float) -> int:
+	return maxi(1, ceili(float(list_of(entry).size()) / per_part(high)))
 
 
 func draw_section(on: CanvasItem) -> void:
@@ -34,7 +43,7 @@ func draw_section(on: CanvasItem) -> void:
 	var pitch: float = minf(36.0, floorf((size.y - 14.0 - top()) / (count - 0.65)))
 	for i: int in mini(count, moves.size() - part * count):
 		_draw_move(on, moves[part * count + i], Vector2(_title_at().x, top() + 4.0 + i * pitch), arrival(0.03 + PACE * i, 0.25))
-	var all: int = parts(known.record(), size.y)
+	var all: int = parts(known, size.y)
 	if all > 1: # which part this is
 		var from: Vector2 = Slant.to_plane(_title_at() + Vector2(Lettering.width(Lettering.MEDIUM if is_wide() else Lettering.SMALL, poster.kicker) + 12.0, -14.0 if is_wide() else -10.0))
 		if all > _MOST_DOTS:
@@ -49,7 +58,7 @@ func _draw_move(on: CanvasItem, learned: LearnedMove, at: Vector2, shown: float)
 	var is_open: bool = learned.move.key in known.moves
 	var light: PackedColorArray = Ramp.of(attack.type)
 	at.x -= roundf(14.0 * (1.0 - shown))
-	var level: String = Say.text("LV. %d") % maxi(1, learned.level)
+	var level: String = Say.text("TM") if learned.level == _BY_MACHINE else Say.text("LV. %d") % maxi(1, learned.level)
 	if is_wide():
 		Lettering.write(on, Lettering.SMALL, at + Vector2(0, 1), level, ramp[Ramp.LIGHT])
 		at += Vector2(50.0, -4.0)
@@ -66,8 +75,12 @@ func _draw_move(on: CanvasItem, learned: LearnedMove, at: Vector2, shown: float)
 	if not is_open:
 		Lettering.write(on, Lettering.SMALL, at, "???", ramp[Ramp.LIGHT].lerp(ramp[Ramp.INK], 0.3), Color(0, 0, 0, 0), 1, shown)
 		Lettering.write(on, Lettering.TEXT, at + Vector2(1, 13), PokeType.title(attack.type), light[Ramp.MID].lerp(light[Ramp.LIGHT], 0.4))
+		MoveTag.paint_behind(on, at + Vector2(1, 13), Lettering.width(Lettering.TEXT, PokeType.title(attack.type)) + 8.0, attack.category())
 		return
 	Lettering.write(on, Lettering.SMALL, at, attack.title.to_upper(), ramp[Ramp.GLOW], Color(0, 0, 0, 0), 1, shown)
+	var behind: float = Lettering.width(Lettering.SMALL, attack.title.to_upper()) + 8.0
+	var room: float = (edge(at.y) if is_wide() else size.x - 10.0 - Lettering.width(Lettering.SMALL, level) - 8.0) - at.x - behind
+	MoveTag.paint_behind(on, at + Vector2(0, -1), behind, attack.category(), MoveTag.width(attack.category()) > room)
 	var about: String = attack.text
 	if Lettering.width(Lettering.TEXT, about) > edge(at.y + 13.0) - at.x:
 		about = about.get_slice(". ", 0).trim_suffix(".") + "."

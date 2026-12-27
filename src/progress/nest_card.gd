@@ -19,6 +19,9 @@ var into: int = 0
 var is_gift: bool = false
 ## Hatches shiny for sure. Only when all species are there.
 var is_shiny: bool = false
+## Another egg of somebody who is there already. It can hatch shiny with `chance`.
+var is_second: bool = false
+var chance: float = 0.0
 ## One fight is all this legend has left, so it joins.
 var is_last_fight: bool = false
 
@@ -26,6 +29,12 @@ var is_last_fight: bool = false
 static func for_egg(species: int) -> NestCard:
 	var card: NestCard = NestCard.new()
 	card.number = species
+	return card
+
+
+static func for_second(species: int) -> NestCard:
+	var card: NestCard = for_egg(species)
+	card.is_second = true
 	return card
 
 
@@ -52,6 +61,7 @@ static func from_table(data: Dictionary) -> NestCard:
 	card.into = SaveFile.take_int(data, "into")
 	card.is_gift = SaveFile.take_bool(data, "gift")
 	card.is_shiny = SaveFile.take_bool(data, "shiny")
+	card.is_second = SaveFile.take_bool(data, "second")
 	if found == null or not FamilyBook.exists(card.number):
 		return null
 	card.kind = found
@@ -59,7 +69,7 @@ static func from_table(data: Dictionary) -> NestCard:
 
 
 func to_table() -> Dictionary:
-	return { "kind": _KINDS[kind], "number": number, "into": into, "gift": is_gift, "shiny": is_shiny }
+	return { "kind": _KINDS[kind], "number": number, "into": into, "gift": is_gift, "shiny": is_shiny, "second": is_second }
 
 
 ## The species that comes closer with this card.
@@ -78,6 +88,8 @@ func title() -> String:
 			return thing().label()
 		Kind.LEGEND:
 			return Say.text("Spur von %s") % SpeciesBook.record(number).title
+	if is_second:
+		return Say.text("Zweites Ei von %s") % SpeciesBook.record(number).title
 	return (Say.text("Schillerndes Ei von %s") if is_shiny else Say.text("Ei von %s")) % SpeciesBook.record(number).title
 
 
@@ -89,6 +101,8 @@ func text() -> String:
 			return Say.text("Spiele eine Runde mit %s, dann wird es zu %s.") % [who, SpeciesBook.record(into).title]
 		Kind.LEGEND:
 			return Say.text("Danach hast du %s.") % who if is_last_fight else Say.text("%s verliert so viele KP wie in einem Kampf.") % who
+	if is_second:
+		return Say.text("Shiny-Chance %s.") % LocalText.percent(chance)
 	if is_shiny:
 		return Say.text("%s wird schillernd.") % who
 	return Say.text("%s schlüpft sofort.") % who if is_gift else Say.text("%s schlüpft sofort.") % who

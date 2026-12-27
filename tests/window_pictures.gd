@@ -39,7 +39,7 @@ func _run() -> void:
 	await _wait(5)
 	_save(folder + "/playing.png")
 	field.player.hurt(ceili(field.player.max_hp * 0.8))
-	field.hud.show_boss(SpeciesBook.record(150), false, 0.7)
+	field.hud.show_boss(SpeciesBook.record(143), false, 0.7, SpeciesBook.record(6))
 	await _wait(60)
 	_save(folder + "/boss.png")
 	main._glass.stick.is_away = false

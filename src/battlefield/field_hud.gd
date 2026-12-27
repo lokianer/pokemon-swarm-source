@@ -40,8 +40,8 @@ func show_banner(text: String) -> void:
 	_letters.show_news(text)
 
 
-func show_boss(record: SpeciesRecord, is_legend: bool, share: float) -> void:
-	_letters.show_boss(record, is_legend, share)
+func show_boss(record: SpeciesRecord, is_legend: bool, share: float, partner: SpeciesRecord = null) -> void:
+	_letters.show_boss(record, is_legend, share, partner)
 
 
 ## So many pixels in the upper left corner are taken, the boss comes beside them.

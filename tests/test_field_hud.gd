@@ -14,6 +14,37 @@ func test_every_boss_fits() -> void:
 		check(bad.is_empty(), "%d names do not fit on %.0f: %s" % [bad.size(), wide, bad.slice(0, 5)])
 
 
+## Any two that can come together, in small letters if there is no other way.
+func test_two_bosses_fit() -> void:
+	var strong: Dictionary[int, bool] = {}
+	for generation: int in range(1, SpeciesBook.GENERATIONS + 1):
+		for type: PokeType.Kind in PokeType.Kind.values() as Array[PokeType.Kind]:
+			for number: int in FamilyBook.of(generation).strongest_of(type):
+				strong[number] = true
+	var longest: Array[int] = strong.keys()
+	longest.sort_custom(func(a: int, b: int) -> bool: return SpeciesBook.record(a).title.length() > SpeciesBook.record(b).title.length())
+	longest = longest.slice(0, 40)
+	for wide: float in _WIDTHS:
+		var bad: Array[String] = []
+		for first: int in longest:
+			for second: int in longest:
+				var title: String = FieldLetters.boss_title(SpeciesBook.record(first), SpeciesBook.record(second))
+				if first != second and not FieldLetters.boss_fits(title, false, wide):
+					bad.append(title)
+		check(bad.is_empty(), "%d pairs do not fit on %.0f: %s" % [bad.size(), wide, bad.slice(0, 5)])
+
+
+func test_the_bar_names_both_bosses() -> void:
+	var letters: FieldLetters = FieldLetters.new()
+	letters.size = Vector2(480, 270)
+	letters.show_boss(SpeciesBook.record(143), false, 1.0, SpeciesBook.record(6))
+	equal(letters._boss, "RELAXO & GLURAK", "both of them")
+	letters.show_boss(SpeciesBook.record(6), false, 0.5)
+	equal(letters._boss, "GLURAK", "the one who is left")
+	near(letters.shown_share(), 1.0, "the bar glides on", 0.001)
+	letters.free()
+
+
 func test_every_message_fits() -> void:
 	var longest: String = ""
 	for number: int in range(1, SpeciesBook.count() + 1):

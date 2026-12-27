@@ -23,6 +23,12 @@ var line: float
 ## The tag stands at the right end of the title, and there is no room for the rest of its line.
 var is_low: bool
 
+## MoveRecord.Category of its attack, -1 for none. It stands at the right end of the first line, or of the title
+## if something with a long name has to go.
+var category: int
+var category_down: float
+var is_category_short: bool
+
 var _title_room: float
 var _line_room: float
 var _most_lines: int = 2
@@ -32,6 +38,7 @@ func _init(card: Card, plan: PanelPlan) -> void:
 	is_low = plan.rows[0].size.y < _HIGH
 	tag = card.tag()
 	detail = card.detail()
+	category = card.category()
 	var text: String = card.text()
 	if card.change() == Card.Change.BETTER:
 		after = str(card.level)
@@ -41,7 +48,14 @@ func _init(card: Card, plan: PanelPlan) -> void:
 	label_down = 16.0 if is_low else 12.0
 	title_down = 17.0 if is_low else 29.0
 	_line_room = plan.room(0, label_down)
-	_title_room = plan.room(0, title_down) - (tag_width() + 6.0 if is_low else 0.0)
+	is_category_short = is_low
+	_title_room = plan.room(0, title_down) - (tag_width() + category_width() + 6.0 if is_low else 0.0)
+	category_down = label_down
+	if not is_low and line_width() > _line_room:
+		is_category_short = true
+	if not is_low and line_width() > _line_room:
+		category_down = title_down
+		_title_room -= category_width()
 	title_font = Lettering.FINE
 	for font: FontFile in [Lettering.MEDIUM, Lettering.SMALL]:
 		if Lettering.width(font, title) <= _title_room:
@@ -67,14 +81,19 @@ func tag_width() -> float:
 	return Lettering.width(Lettering.FINE, tag) + 2.0 * TAG_EDGE
 
 
-## The whole line with the tag.
+## With the gap before it, 0 if there is none.
+func category_width() -> float:
+	return MoveTag.width(category as MoveRecord.Category, is_category_short) + GAP if category >= 0 else 0.0
+
+
+## The whole line with both tags.
 func line_width() -> float:
 	var wide: float = tag_width()
 	if detail:
 		wide += GAP + Lettering.width(Lettering.FINE, detail)
 	if after:
 		wide += ARROW + Lettering.width(Lettering.FINE, after)
-	return wide
+	return wide + (category_width() if category_down == label_down else 0.0)
 
 
 func fits() -> bool:

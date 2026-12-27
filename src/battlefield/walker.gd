@@ -9,6 +9,7 @@ const _UP: int = 2
 const _LEFT: int = 4
 const _WHITE: ShaderMaterial = preload("res://src/battlefield/white.tres")
 const _BRIGHT: ShaderMaterial = preload("res://src/battlefield/flash.tres")
+const _SHINY: ShaderMaterial = preload("res://src/battlefield/shiny.tres")
 
 var species: SpeciesData
 var facing: Vector2 = Vector2.DOWN
@@ -17,6 +18,8 @@ var _row: int = _DOWN
 var _walked: float = 0.0
 var _white: float = 0.0
 var _middle: Vector2 = Vector2.ZERO
+var _usual: ShaderMaterial # what the picture wears between two hits
+var _glow: ShinyGlow
 
 @onready var _picture: Sprite2D = $Picture
 
@@ -24,7 +27,9 @@ var _middle: Vector2 = Vector2.ZERO
 func show_species(next: SpeciesData) -> void:
 	species = next
 	_wear(next)
-	_picture.material = null
+	_usual = _SHINY if next.shiny and _is_wild() else null
+	_picture.material = _usual
+	_light_up(next)
 	_middle = Vector2(0, -next.middle)
 
 
@@ -57,12 +62,29 @@ func fade_flash(delta: float) -> void:
 	if _white > 0.0:
 		_white -= delta
 		if _white <= 0.0:
-			_picture.material = null
+			_picture.material = _usual
 
 
 ## Middle of the body, for effects and numbers.
 func middle() -> Vector2:
 	return position + _middle
+
+
+## Not one of the player's own.
+func _is_wild() -> bool:
+	return true
+
+
+func _light_up(kind: SpeciesData) -> void:
+	if not kind.shiny:
+		if _glow:
+			_glow.go_out()
+		return
+	if _glow == null:
+		_glow = ShinyGlow.new()
+		_glow.is_wild = _is_wild()
+		_glow.put_on(self)
+	_glow.shine(kind)
 
 
 ## Changes only the picture. The feet stay where they are, also for the kinds with large pictures.

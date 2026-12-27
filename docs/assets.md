@@ -71,6 +71,7 @@ All of it is listed in `.gitignore`, so it does not get into a commit by acciden
 | Command | writes to | What |
 |---|---|---|
 | `python tools/fetch_names.py` | `tools/german_*.txt` | German names of Pokémon and attacks |
+| `python tools/fetch_machines.py` | `assets/pokemon/machines.json` | attacks from TMs |
 | `python tools/import_assets.py` | `assets/pokemon`, `effects`, `items`, `people`, `ui`, `fonts` | walking pictures, values, effects, items, letters. Parts: `--only pokemon`, `moves`, `effects`, `items`, `people`, `ui`, `font`, `own` |
 | `python tools/import_menu.py` | `assets/menu/heroes` | large pictures of all Pokémon |
 | `python tools/form_sheets.py` | `assets/pokemon/forms*`, `assets/items/mega_stones.png` | Mega Evolutions and other forms |

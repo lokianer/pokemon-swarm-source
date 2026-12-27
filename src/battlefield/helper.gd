@@ -25,3 +25,7 @@ func step(delta: float, place: Vector2) -> void:
 	position = position.lerp(place, 1.0 - exp(-_HURRY * delta))
 	var way: Vector2 = position - before
 	walk(way if way.length() > _STANDS else Vector2.ZERO)
+
+
+func _is_wild() -> bool:
+	return false

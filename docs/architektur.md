@@ -1,7 +1,7 @@
 # Architektur
 
 Die Spielregeln stehen in `design.md`, das Einrichten in [assets.de.md](assets.de.md).
-Stand: 2026-12-27, Version 1.0.8.
+Stand: 2026-12-27, Version 1.0.9.
 
 ## Überblick
 
@@ -202,8 +202,10 @@ Bildern so starten, nie direkt.
 
 - **Virtuelles Gerät als Handy:** `emulator.exe -avd thor -skin 1080x2400 …` startet es hochkant, `cmd overlay enable
   com.android.internal.display.cutout.emulation.tall` gibt ihm eine Kamera. Mit `wm size` geht das nicht, dann meldet Android keine.
-  Den zweiten Bildschirm schaltet `settings put global overlay_display_devices 1240x1080/320` ein. Nach jeder Installation bleibt das
-  Bild dort bis zu einer Minute dunkel, weil die Shader übersetzt werden. Nicht neu starten, sonst beginnt es von vorn.
+  Den zweiten Bildschirm schaltet `settings put global overlay_display_devices 1240x1080/320` ein. Bei jedem Start bleibt das Bild
+  dort 45 bis 60 Sekunden dunkel, auch mit 12 GB und auf der SSD, vermutlich wegen der Shader. Nicht neu starten, sonst beginnt es von vorn.
+  Gerät und SDK dafür liegen in `C:\Android`, der Build nimmt weiter das SDK auf D:. Herunterfahren mit `adb shell reboot -p`: Nach `emu kill`
+  kurz nach einer Installation fehlt die App.
 
 - **Warnungen sind Fehler,** beim Übersetzen und in den Tests. Häufig: fehlender Typ, Ganzzahl-Division (`floori(a / 4.0)`),
   Namen wie `log`, die etwas verdecken, ungenutzte Parameter (mit `_` beginnen lassen).

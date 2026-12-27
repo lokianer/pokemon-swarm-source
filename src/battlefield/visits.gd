@@ -3,8 +3,6 @@ extends RefCounted
 ## Who comes in the middle of a stage: a horde, somebody rare, Team Rocket and the rival. World and stage alone decide when and
 ## who, so a round that goes on later knows it as well.
 
-const _SPARKLE: Texture2D = preload("res://assets/effects/sparkle.png")
-
 var raid: RocketRaid = RocketRaid.new()
 var rival: RivalVisit = RivalVisit.new()
 ## Seconds of the waves of this stage.
@@ -54,7 +52,19 @@ func watch_horde() -> void:
 	_field.swarm.horde = family
 	_field.living_here = []
 	if family:
-		_field.say(Say.text("Schwarm: %s!") % SpeciesBook.record(family).title)
+		var last: float = _field.waves.minutes() + (from + _field.round_data.horde_time - _field.waves.time) / 60.0
+		_field.say(swarm_text(family, _field.round_data.wild_level_at(_field.waves.minutes(), _field.setup.generation), _field.round_data.wild_level_at(last, _field.setup.generation)))
+
+
+## Names who really comes at these wild levels, not the first stage of the family.
+func swarm_text(family: int, from: int, to: int) -> String:
+	var spread: int = _field.round_data.level_spread
+	var names: Array = _field.swarm.wildlife.members_between(family, from - spread, to + spread).map(func(number: int) -> String: return SpeciesBook.record(number).title)
+	if names.size() == 1:
+		return Say.text("Schwarm: %s!") % names[0]
+	if names.size() == 2:
+		return Say.text("Schwarm: %s und %s!") % names
+	return Say.text("Schwarm: Familie von %s!") % SpeciesBook.record(family).title
 
 
 func _family_of_horde(luck: RandomNumberGenerator) -> int:
@@ -63,9 +73,9 @@ func _family_of_horde(luck: RandomNumberGenerator) -> int:
 		for first: int in _field.stage.families[type]:
 			if not first in living:
 				living.append(first)
-	if _field.stage.target in living and _field.stage.prices.has(_field.stage.target):
+	if _field.stage.target in living and _field.stage.is_missing(_field.stage.target):
 		return _field.stage.target
-	var missing: Array[int] = living.filter(func(first: int) -> bool: return _field.stage.prices.has(first))
+	var missing: Array[int] = living.filter(func(first: int) -> bool: return _field.stage.is_missing(first))
 	var pool: Array[int] = missing if not missing.is_empty() else living
 	return pool[luck.randi() % pool.size()]
 
@@ -75,9 +85,6 @@ func _watch_rare(seen: Rect2) -> void:
 		if _field.waves.time < rare_from + 1.0 and _field.swarm.rare() == null: # else the round goes on from later
 			_call_rare(seen)
 		rare_from = INF
-	var rare: Enemy = _field.swarm.rare()
-	if rare and Engine.get_physics_frames() % 20 == 0:
-		_field.effects.play(_SPARKLE, 5, rare.middle() + Vector2.from_angle(_field.clock * 4.0) * 16.0, 9.0)
 
 
 func _call_rare(seen: Rect2) -> void:

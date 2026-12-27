@@ -49,6 +49,7 @@ static func attacks(field: Battlefield) -> Poster:
 		place.title = slot.attack.title
 		place.type = slot.attack.type
 		place.icon = slot.attack.icon
+		place.category = slot.attack.category()
 		place.level = slot.level
 		place.most = slot.attack.levels.size()
 		place.text = Figures.force(field.sheet.force_of(slot.attack, slot.level))
@@ -64,6 +65,7 @@ static func attack(field: Battlefield, slot: AttackSlot) -> Poster:
 	if slot.helper:
 		show.kicker = from.title.to_upper()
 	show.icon = slot.attack.icon
+	show.category = slot.attack.category()
 	show.lines.append(Say.text("Stufe %d von %d") % [slot.level, slot.attack.levels.size()])
 	var sheet: StatSheet = slot.sheet if slot.sheet else field.sheet
 	show.lines[-1] += ", " + Figures.force(sheet.force_of(slot.attack, slot.level) * slot.share)

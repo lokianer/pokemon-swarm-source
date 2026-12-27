@@ -80,6 +80,7 @@ static func of_stage(stage: StageSetup) -> Dictionary:
 		"target": stage.target,
 		"defeated": stage.defeated.duplicate(),
 		"prices": stage.prices.duplicate(),
+		"seconds": stage.seconds.duplicate(),
 		"boss": stage.boss,
 		"boss_is_legend": stage.boss_is_legend,
 		"boss_fights": stage.boss_fights,
@@ -108,6 +109,7 @@ static func stage_from(data: Dictionary) -> StageSetup:
 	var prices: Dictionary[int, float] = numbers(_table(data, "prices"))
 	for number: int in prices:
 		stage.prices[number] = int(prices[number])
+	stage.seconds = species(_list(data, "seconds"))
 	stage.boss = int(_number(data, "boss"))
 	if stage.boss != 0 and not _exists(stage.boss):
 		return null

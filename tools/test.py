@@ -23,6 +23,7 @@ def run(tests):
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace")
     parts = [a for a in sys.argv[1:] if not a.startswith("--")]
     at_once = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--at-once=")), 4))
     every = {p.stem.removeprefix("test_"): re.findall(r"^func (test_\w+)", p.read_text(encoding="utf-8"), re.M)

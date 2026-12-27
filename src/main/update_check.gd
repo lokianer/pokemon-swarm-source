@@ -13,6 +13,8 @@ const _LONGEST: int = 1024 * 1024 # bytes of an answer
 
 ## "1.0.9" if it can be had and is newer than this game, otherwise empty.
 static var newer: String = ""
+## The same as the release calls it: "v1.0.9".
+static var tag: String = ""
 
 
 func _init() -> void:
@@ -29,8 +31,10 @@ func ask() -> void:
 func _on_request_completed(how: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	if how != RESULT_SUCCESS or code != HTTPClient.RESPONSE_OK:
 		return
-	newer = read(body.get_string_from_utf8(), ProjectSettings.get_setting("application/config/version", "") as String)
+	var answer: String = body.get_string_from_utf8()
+	newer = read(answer, ProjectSettings.get_setting("application/config/version", "") as String)
 	if newer:
+		tag = str((JSON.parse_string(answer) as Dictionary)["tag_name"])
 		found.emit()
 
 
@@ -39,8 +43,8 @@ static func read(answer: String, own: String) -> String:
 	var json: JSON = JSON.new() # unlike JSON.parse_string() it does not complain about a broken answer
 	if json.parse(answer) != OK or not json.data is Dictionary:
 		return ""
-	var tag: String = str((json.data as Dictionary).get("tag_name", "")).trim_prefix("v").trim_prefix(".")
-	return tag if is_newer(tag, own) else ""
+	var version: String = str((json.data as Dictionary).get("tag_name", "")).trim_prefix("v").trim_prefix(".")
+	return version if is_newer(version, own) else ""
 
 
 ## Compares number by number: 1.0.10 is newer than 1.0.9.

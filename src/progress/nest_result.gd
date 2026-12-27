@@ -14,3 +14,8 @@ var thing: EvolutionThing
 var legend: LegendStep
 ## Generation that opened because of this, 0 if none.
 var opened_generation: int = 0
+
+
+## Whether it is shiny shows only at the very end: after a golden mark, and with a second egg.
+func is_exciting() -> bool:
+	return golden or card != null and card.is_second

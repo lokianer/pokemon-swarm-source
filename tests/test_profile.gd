@@ -307,7 +307,7 @@ func test_open_marks_come_first() -> void:
 	var profile: Profile = _profile([4], { "nest": { "open_marks": 1, "levels": 99 } })
 	var goals: Array[Goal] = profile.goals()
 	equal([goals[0].kind, goals[0].sentence, goals[0].share], [Goal.Kind.CARD, "Im Nest ist 1 Marke bereit.", 1.0], "one")
-	equal([goals[1].kind, goals[1].sentence], [Goal.Kind.NEST, "Noch 1 Level bis zur goldenen Marke (Shiny-Chance 10 %)."], "the next one is golden")
+	equal([goals[1].kind, goals[1].sentence], [Goal.Kind.NEST, "Noch 1 Level bis zur goldenen Marke (Shiny-Chance 2 %)."], "the next one is golden")
 	profile.nest.add_levels(201)
 	equal(profile.goals()[0].sentence, "Im Nest sind 4 Marken bereit." if profile.nest.open_marks == 4 else "Im Nest sind 3 Marken bereit.", "several")
 

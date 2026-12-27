@@ -109,10 +109,27 @@ func look(entry: StringName) -> EntryLook:
 		&"leave":
 			return EntryLook.make(Say.text("BEENDEN"), Lettering.SMALL, [Say.text("Spiel schließen") if profile.save_error == OK else Say.text("Speichern fehlgeschlagen")], light)
 		&"update":
-			var new_version: EntryLook = EntryLook.make(Say.text("VERSION %s IST DA") % UpdateCheck.newer, Lettering.SMALL, [], light)
+			var new_version: EntryLook = EntryLook.make(_update_title(), Lettering.SMALL, [], light)
 			new_version.glows = true
 			return new_version
 	return super(entry)
+
+
+func _update_title() -> String:
+	match UpdateLoader.current.state if UpdateLoader.current else UpdateLoader.State.WAITING:
+		UpdateLoader.State.LOADING: return Say.text("LÄDT %s") % LocalText.percent(UpdateLoader.current.share)
+		UpdateLoader.State.READY: return Say.text("NEU STARTEN")
+		UpdateLoader.State.FAILED: return Say.text("DOWNLOAD FEHLGESCHLAGEN")
+	return Say.text("VERSION %s IST DA") % UpdateCheck.newer
+
+
+## What a press does.
+func _update_hint() -> String:
+	match UpdateLoader.current.state if UpdateLoader.current else UpdateLoader.State.FAILED:
+		UpdateLoader.State.WAITING: return Say.text("Lädt und installiert sie")
+		UpdateLoader.State.LOADING: return Say.text("Du kannst weiterspielen")
+		UpdateLoader.State.READY: return Say.text("Startet die neue Version")
+	return Say.text("Öffnet die Download-Seite")
 
 
 func _found() -> int:
@@ -145,7 +162,7 @@ func poster(entry: StringName) -> Poster:
 			show.hero = HeroBook.picture(137)
 			show.kicker = Say.text("NEUE VERSION")
 			show.headline = UpdateCheck.newer
-			show.lines = [Say.text("Installiert ist %s") % SettingsPage.version(), Say.text("Öffnet die Download-Seite")]
+			show.lines = [Say.text("Installiert ist %s") % SettingsPage.version(), _update_hint()]
 			show.formation = Herd.Formation.GRID
 		&"leave":
 			show.hero = HeroBook.picture(143)
@@ -248,5 +265,11 @@ func choose(entry: StringName) -> void:
 		&"nest": flow.open(NestPage.new())
 		&"statistics": flow.open(StatisticsPage.new())
 		&"settings": flow.open(SettingsPage.new())
-		&"update": OS.shell_open(UpdateCheck.PAGE)
+		&"update":
+			if UpdateLoader.current:
+				if UpdateLoader.current.state == UpdateLoader.State.READY:
+					profile.save()
+				UpdateLoader.current.press()
+			else:
+				OS.shell_open(UpdateCheck.PAGE)
 		&"leave": flow.leave()

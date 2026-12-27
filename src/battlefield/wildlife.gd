@@ -100,14 +100,33 @@ func families_on(types: Dictionary[PokeType.Kind, float], count: int = 3) -> Arr
 func grown(family: int, level: int) -> int:
 	var record: SpeciesRecord = SpeciesBook.record(family)
 	while true:
-		var ready: Array[int] = []
-		for evolution: EvolutionRecord in record.evolutions_with(_generation):
-			if level >= (evolution.level if evolution.level > 0 else _level_without_one(record)):
-				ready.append(evolution.into)
+		var ready: Array[int] = _next_of(record, level)
 		if ready.is_empty():
 			break
 		record = SpeciesBook.record(ready[0] if ready.size() == 1 else ready[_rng.randi() % ready.size()])
 	return record.number
+
+
+## Everybody of a family who can come at these wild levels, the earliest first.
+func members_between(family: int, from: int, to: int) -> Array[int]:
+	var found: Array[int] = []
+	for level: int in range(from, to + 1):
+		var waiting: Array[int] = [family]
+		while not waiting.is_empty():
+			var number: int = waiting.pop_front()
+			var ready: Array[int] = _next_of(SpeciesBook.record(number), level)
+			waiting.append_array(ready)
+			if ready.is_empty() and not number in found:
+				found.append(number)
+	return found
+
+
+func _next_of(record: SpeciesRecord, level: int) -> Array[int]:
+	var ready: Array[int] = []
+	for evolution: EvolutionRecord in record.evolutions_with(_generation):
+		if level >= (evolution.level if evolution.level > 0 else _level_without_one(record)):
+			ready.append(evolution.into)
+	return ready
 
 
 ## National number of the boss. If the stage names none, some strong last stage.

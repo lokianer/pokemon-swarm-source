@@ -141,7 +141,9 @@ func spawn(order: WaveDirector.Order, player: Player, view: Rect2) -> SpeciesDat
 			kind = wildlife.one_of(family, order.level)
 		if _world.is_blocked(at, kind.blocked_by):
 			at = _edge_point(view, player.move, kind.blocked_by)
-		_let_in(kind, at, order)
+		var enemy: Enemy = _let_in(kind, at, order)
+		if kind.shiny:
+			shiny_came.emit(enemy)
 	return kind
 
 

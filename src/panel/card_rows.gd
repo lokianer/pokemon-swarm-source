@@ -23,6 +23,7 @@ const _RED: Color = Color("ff5c5c")
 const _TAGS: Dictionary[Card.Change, Color] = {
 	Card.Change.NEW: _GOLD, Card.Change.BETTER: Color("6fdc7c"), Card.Change.INSTEAD: Color("ff7a5c"), Card.Change.AT_ONCE: Color("7cc7ff"),
 	Card.Change.AS_IT_IS: Color("c9b8a8"), Card.Change.FUSED: Color("d79bff"), Card.Change.CURSED: Color("ff5c8a"),
+	Card.Change.FORGOTTEN: Color("ff7a5c"),
 }
 
 var cards: Array[Card] = []
@@ -42,6 +43,7 @@ var _held_button: int = -1
 
 func deal(hand: Array[Card]) -> void:
 	cards = hand
+	plan.divide(cards.size())
 	marked = 0
 	is_locking = false
 	_age = 0.0
@@ -51,6 +53,7 @@ func deal(hand: Array[Card]) -> void:
 
 func lay_out(new_plan: PanelPlan, new_ramp: PackedColorArray) -> void:
 	super(new_plan, new_ramp)
+	plan.divide(cards.size())
 	_write()
 
 
@@ -253,8 +256,13 @@ func _draw_words(card: Card, words: CardWords, i: int, light: PackedColorArray, 
 	var top: float = plan.rows[i].position.y
 	var pale: Color = Ramp.pale(ramp)
 	var title_at: Vector2 = Slant.to_screen(u, top + words.title_down).floor()
+	var end: float = plan.right(top + words.label_down) - 8.0
+	if words.category >= 0:
+		var beside: float = words.tag_width() + CardWords.GAP if words.is_low else 0.0
+		var down: float = top + words.category_down
+		MoveTag.paint(self, plan.right(down) - 8.0 - beside - words.category_width() + CardWords.GAP + late, down, words.category as MoveRecord.Category, words.is_category_short)
 	if words.is_low:
-		_draw_tag(card, words, plan.right(top + words.label_down) - 8.0 - words.tag_width(), top + words.label_down)
+		_draw_tag(card, words, end - words.tag_width(), top + words.label_down)
 	else:
 		_draw_change(card, words, u, top + words.label_down, light[Ramp.GLOW] if here else pale)
 	Lettering.write(self, words.title_font, title_at, words.title, light[Ramp.GLOW] if here else pale, light[Ramp.MID] if here else Color(0, 0, 0, 0))

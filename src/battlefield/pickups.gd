@@ -1,12 +1,12 @@
 class_name Pickups
 extends Node2D
 ## What defeated enemies leave behind: experience now and then a berry, and rarely the stone of a mega form or something that
-## brings all experience, stops everybody or beats them all. Flies to the player when close.
+## brings all experience, stops everybody, beats them all or teaches an attack. Flies to the player when close.
 ## Experience that lands next to other experience joins it, the fuller the field the sooner. So the ground stays visible.
 
 signal collected(kind: Kind, value: int)
 
-enum Kind { EXPERIENCE, BERRY, STONE, CHARM, CLOCK, BLAST, FOSSIL, BALL, CHEST }
+enum Kind { EXPERIENCE, BERRY, STONE, CHARM, CLOCK, BLAST, FOSSIL, BALL, CHEST, MACHINE }
 
 const _MOST: int = 260
 const _TOUCH: float = 9.0
@@ -16,7 +16,7 @@ const _GEMS: Array[Texture2D] = [preload("res://assets/items/gem_1.png"), preloa
 		preload("res://assets/items/gem_3.png"), preload("res://assets/items/gem_4.png")]
 const _GEM_FROM: Array[int] = [0, 4, 15, 60] # points a bundle needs to look like this
 const _RARE: Dictionary[Kind, Color] = {Kind.STONE: Palette.GOLD, Kind.CHARM: Color("6fb8ff"), Kind.CLOCK: Color("9ff0d0"), Kind.BLAST: Color("ff8a5c"), Kind.FOSSIL: Color("d9b98a"),
-	Kind.BALL: Color("ff7a6e"), Kind.CHEST: Palette.GOLD} # they shine and never have to go
+	Kind.BALL: Color("ff7a6e"), Kind.CHEST: Palette.GOLD, Kind.MACHINE: Color("d0b4ff")} # they shine and never have to go
 const _RARE_SIZE: float = 16.0 # pixels on the ground
 const _PICTURES: Dictionary[Kind, Texture2D] = {
 	Kind.CHARM: preload("res://assets/items/exp_charm.png"), Kind.CLOCK: preload("res://assets/items/metronome.png"), Kind.BLAST: preload("res://assets/items/adrenaline_orb.png"),
@@ -63,6 +63,9 @@ func leave(at: Vector2, kind: Kind, value: int) -> void:
 	elif kind == Kind.FOSSIL: # the value is the first stage of its family
 		drop.value = value
 		drop.picture = FossilBook.picture(value)
+	elif kind == Kind.MACHINE: # the value is the place of its attack in MachineBook.moves()
+		drop.value = value
+		drop.picture = MachineBook.picture(SpeciesBook.move(MachineBook.moves()[value]).type)
 	elif _PICTURES.has(kind):
 		drop.picture = _PICTURES[kind]
 	drops.append(drop)
@@ -140,7 +143,7 @@ func restore(list: Array) -> void:
 		if values.size() == 4 and values.all(RoundMemory.is_number):
 			var kind: Kind = clampi(int(values[0] as float), 0, Kind.size() - 1) as Kind
 			var value: int = maxi(0, int(values[1] as float))
-			if kind == Kind.FOSSIL and not value in FossilBook.all():
+			if kind == Kind.FOSSIL and not value in FossilBook.all() or kind == Kind.MACHINE and value >= MachineBook.moves().size():
 				continue
 			if kind != Kind.STONE or value < SpeciesForm.all().size() and SpeciesForm.all()[value].stone:
 				leave(RoundMemory.place(values.slice(2)), kind, value)

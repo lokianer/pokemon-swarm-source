@@ -358,7 +358,7 @@ func test_all_attacks_can_be_seen() -> void:
 	var record: SpeciesRecord = SpeciesBook.record(longest)
 	flow.mark(&"moves")
 	var parts: Dictionary[int, bool] = {}
-	for i: int in MovesUpper.parts(record, page.room.upper.y):
+	for i: int in MovesUpper.parts(page._known, page.room.upper.y):
 		parts[(page.upper(&"moves") as MovesUpper).part] = true
 		flow.choose()
 	equal(parts.size(), ceili(AttackBook.possible(record).size() / 5.0), "%s has %d of them, five at a time" % [record.title, AttackBook.possible(record).size()])

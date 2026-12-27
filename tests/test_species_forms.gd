@@ -65,12 +65,12 @@ func test_a_stone_is_rare() -> void:
 	var field: Battlefield = _field(6)
 	field.sheet.level = 40
 	var stones: int = 0
-	for i: int in 20000:
+	for i: int in 40000:
 		field.finds.leave(field.player.position + Vector2(200, 0))
 		stones += _stones(field).size()
 		if not _stones(field).is_empty():
 			field.pickups.clear()
-	check(stones >= 4 and stones <= 24, "%d stones from 20000 enemies" % stones)
+	check(stones >= 10 and stones <= 42, "%d stones from 40000 enemies" % stones)
 	_end()
 
 

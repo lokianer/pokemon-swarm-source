@@ -78,6 +78,11 @@ func _look_for_updates() -> void:
 	var check: UpdateCheck = UpdateCheck.new()
 	check.found.connect(profile.renew)
 	add_child(check)
+	if UpdateLoader.is_possible():
+		UpdateLoader.current = UpdateLoader.new()
+		UpdateLoader.current.changed.connect(profile.renew)
+		UpdateLoader.current.replaced.connect(func() -> void: get_tree().quit())
+		add_child(UpdateLoader.current)
 	check.ask()
 
 

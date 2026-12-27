@@ -31,6 +31,8 @@ var _rounds: Dictionary[int, int] = {} # that somebody has led
 var _by_type: Dictionary[int, int] = {} # defeated ones
 var _fossils: Dictionary[int, bool] = {} # families whose egg is paid with one or a present of the rival
 var _bright: Dictionary[int, bool] = {} # families whose egg will be shiny
+var _spent: Dictionary[int, int] = {} # defeated ones that have paid for eggs, by first stage
+var _misses: Dictionary[int, int] = {} # second eggs in a row that were not shiny
 var _is_copy: bool = false
 var _strangers: Array[Dictionary] = [] # saved Pokémon that this version does not know
 var _rest: Dictionary = {}
@@ -60,6 +62,8 @@ func copy() -> Collection:
 	twin._by_type = _by_type.duplicate()
 	twin._fossils = _fossils.duplicate()
 	twin._bright = _bright.duplicate()
+	twin._spent = _spent.duplicate()
+	twin._misses = _misses.duplicate()
 	return twin
 
 
@@ -103,6 +107,7 @@ func add(number: int, shiny: bool, origin: DexEntry.Origin) -> bool:
 	new.origin_round = round_number
 	new.origin_arena = round_arena
 	new.came_at = roundi(clock.call() as float)
+	_note_spent(number)
 	_order.append(number)
 	_owned[number] = shiny or _bright.has(first_stage(number))
 	_bright.erase(first_stage(number))
@@ -261,6 +266,52 @@ func unpaid_eggs() -> Array[int]:
 	return found
 
 
+## Somebody who hatched and is not shiny. More defeated ones of the family pay for another egg that can be.
+func wants_second(first: int) -> bool:
+	return owns(first) and not is_shiny(first) and way_to(first) == FamilyBook.Way.EGG
+
+
+## Defeated since the last egg of the family.
+func paid_for_second(first: int) -> int:
+	return maxi(0, defeated_of_family(first) - (_spent.get(first, 0) as int))
+
+
+func is_second_ready(first: int) -> bool:
+	return wants_second(first) and paid_for_second(first) >= price(first)
+
+
+## Those that are paid, the family that was hunted most first.
+func second_eggs() -> Array[int]:
+	var found: Array[int] = []
+	for number: int in _order:
+		if is_second_ready(number):
+			found.append(number)
+	found.sort_custom(func(a: int, b: int) -> bool:
+		var first: float = float(paid_for_second(a)) / price(a)
+		var second: float = float(paid_for_second(b)) / price(b)
+		return first > second if first != second else a < b)
+	return found
+
+
+func second_chance(first: int) -> float:
+	return minf(1.0, _rules.second_chance + _rules.second_step * (_misses.get(first, 0) as int))
+
+
+## A second egg was opened.
+func use_second(first: int, was_shiny: bool) -> void:
+	_spent[first] = (_spent.get(first, 0) as int) + price(first)
+	if was_shiny:
+		_misses.erase(first)
+	else:
+		_misses[first] = (_misses.get(first, 0) as int) + 1
+
+
+## What the first egg of a family has cost. One that came as a present has used up only what was there.
+func _note_spent(number: int) -> void:
+	if way_to(number) == FamilyBook.Way.EGG:
+		_spent[number] = mini(defeated_of_family(number), price(number))
+
+
 ## Up to date.
 func entry(number: int) -> DexEntry:
 	var found: DexEntry = _entry(number)
@@ -276,6 +327,10 @@ func entry(number: int) -> DexEntry:
 		found.state = DexEntry.State.EGG_READY if found.defeated >= found.price else DexEntry.State.COUNTING
 	else:
 		found.state = DexEntry.State.SEEN if found.defeated_alone > 0 or _met.has(number) else DexEntry.State.UNKNOWN
+	found.wants_second = wants_second(number)
+	if found.wants_second:
+		found.second_left = maxi(0, found.price - paid_for_second(number))
+		found.second_chance = second_chance(number)
 	found.how = hints().how_to_get(found, way)
 	return found
 
@@ -413,6 +468,8 @@ func to_table() -> Dictionary:
 	data["rival_wins"] = rival_wins
 	data["fossils"] = _fossils.keys()
 	data["bright"] = _bright.keys()
+	SaveFile.put_table(data, "spent", _by_text(_spent))
+	SaveFile.put_table(data, "misses", _by_text(_misses))
 	data["bag"] = _bag.map(func(thing: EvolutionThing) -> Array: return [thing.from, thing.into])
 	return data
 
@@ -454,6 +511,13 @@ func restore(data: Dictionary) -> void:
 			badges.append(int(id as float))
 	_missing.clear() # was right for nobody owned
 	_open_generations()
+	for number: int in _known_numbers(data, "spent"):
+		_spent[number] = maxi(0, SaveFile.take_int(data["spent"] as Dictionary, str(number)))
+	for number: int in _known_numbers(data, "misses"):
+		_misses[number] = maxi(0, SaveFile.take_int(data["misses"] as Dictionary, str(number)))
+	for number: int in _order: # hatched before there were second eggs
+		if not _spent.has(number):
+			_note_spent(number)
 	for pair: Variant in SaveFile.take_list(data, "bag"):
 		var thing: EvolutionThing = _thing_from(pair)
 		if thing != null and not owns(thing.into) and not is_in_bag(thing.into):

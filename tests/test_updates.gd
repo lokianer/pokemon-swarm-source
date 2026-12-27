@@ -37,3 +37,50 @@ func test_it_can_be_switched_off() -> void:
 	var again: GameSettings = GameSettings.new()
 	again.restore(settings.to_table())
 	check(not again.updates, "stays off")
+
+
+func test_the_entry_says_how_far_it_is() -> void:
+	var page: MainPage = MainPage.new()
+	page.profile = Profile.new()
+	page.read()
+	UpdateCheck.newer = "1.0.9"
+	UpdateLoader.current = UpdateLoader.new()
+	var titles: Array[String] = []
+	for state: UpdateLoader.State in UpdateLoader.State.values():
+		UpdateLoader.current.state = state
+		UpdateLoader.current.share = 0.45
+		titles.append(page.look(&"update").title)
+		check(page.poster(&"update").lines.size() == 2, "and what a press does")
+	equal(titles, ["VERSION 1.0.9 IST DA", "LÄDT 45 %", "NEU STARTEN", "DOWNLOAD FEHLGESCHLAGEN"] as Array[String], "one after the other")
+	UpdateLoader.current.free()
+	UpdateLoader.current = null
+	UpdateCheck.newer = ""
+
+
+func test_only_a_real_checksum_counts() -> void:
+	var sum: String = "55d3946508e6423a701a70ad9bb0c5092efbad36ff55022bf9c5dbb7211b531d"
+	equal(UpdateLoader.checksum_in(sum + " *pokemon-swarm-1.0.8.exe\n"), sum, "as sha256sum writes it")
+	for text: String in ["", "<html>", "Not Found", sum.left(63), sum.left(63) + "x"]:
+		equal(UpdateLoader.checksum_in(text), "", "not %s" % text)
+
+
+func test_the_new_file_takes_the_place() -> void:
+	var folder: String = OS.get_user_data_dir().path_join("update_test_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(folder)
+	var program: String = folder.path_join("game.exe")
+	_write(program, "old")
+	check(not UpdateLoader.swap(program, program + ".new"), "nothing was loaded")
+	equal(FileAccess.get_file_as_string(program), "old", "so the old one stays")
+	for text: String in ["new", "newer"]: # the second time the one before still lies there
+		_write(program + ".new", text)
+		check(UpdateLoader.swap(program, program + ".new"), "replaced")
+		equal(FileAccess.get_file_as_string(program), text, "by the new one")
+	for file: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)
+
+
+func _write(path: String, text: String) -> void:
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()

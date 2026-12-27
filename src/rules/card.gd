@@ -2,9 +2,9 @@ class_name Card
 extends RefCounted
 ## One of the choices after a level-up.
 
-enum Kind { NEW_ATTACK, STRONGER_ATTACK, ITEM, NEW_HELPER, STRONGER_HELPER, FORM, EVOLVE, STAY, FUSION }
+enum Kind { NEW_ATTACK, STRONGER_ATTACK, ITEM, NEW_HELPER, STRONGER_HELPER, FORM, EVOLVE, STAY, FUSION, MACHINE, DECLINE, FORGET }
 ## What taking it means for what is there already.
-enum Change { NEW, BETTER, INSTEAD, AT_ONCE, AS_IT_IS, FUSED, CURSED }
+enum Change { NEW, BETTER, INSTEAD, AT_ONCE, AS_IT_IS, FUSED, CURSED, FORGOTTEN }
 
 var kind: Kind = Kind.ITEM
 var attack: AttackData
@@ -18,6 +18,8 @@ var slot: AttackSlot
 var replaces: AttackSlot
 ## The other one of two that are fused.
 var other: AttackSlot
+## The attack of a TM, on the cards that say no to it or give up another one for it.
+var machine: AttackData
 ## Level the attack, item or helper has after taking the card.
 var level: int = 1
 ## The values of the leader, for the numbers in the text. Without it there are none.
@@ -78,6 +80,27 @@ static func for_staying(leader: SpeciesData, next_level: int) -> Card:
 	return card
 
 
+static func for_machine(offered: AttackData) -> Card:
+	var card: Card = for_attack(offered, 1)
+	card.kind = Kind.MACHINE
+	return card
+
+
+static func for_declining(offered: AttackData) -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.DECLINE
+	card.machine = offered
+	return card
+
+
+## Shows the attack that goes.
+static func for_forgetting(known: AttackSlot, offered: AttackData) -> Card:
+	var card: Card = for_attack(known.attack, known.level, known)
+	card.kind = Kind.FORGET
+	card.machine = offered
+	return card
+
+
 static func for_helper(number: int, is_shiny: bool = false) -> Card:
 	var card: Card = Card.new()
 	card.kind = Kind.NEW_HELPER
@@ -96,6 +119,8 @@ static func for_stronger_helper(present: AttackSlot) -> Card:
 
 ## What it is about, whatever level it brings. The same for everything that can be locked with it. Empty if it cannot be locked.
 func subject() -> String:
+	if kind in [Kind.MACHINE, Kind.DECLINE, Kind.FORGET]:
+		return ""
 	if attack:
 		return attack.key
 	if kind == Kind.EVOLVE or kind == Kind.STAY:
@@ -106,12 +131,14 @@ func subject() -> String:
 
 
 func title() -> String:
+	if kind == Kind.DECLINE:
+		return Say.text("Nicht lernen")
 	return form.title if form else attack.title if attack else helper.title if helper else item.title
 
 
 func text() -> String:
 	match kind:
-		Kind.NEW_ATTACK:
+		Kind.NEW_ATTACK, Kind.MACHINE:
 			return _with(Figures.force(sheet.force_of(attack, level)) + "." if sheet else "", attack.text)
 		Kind.STRONGER_ATTACK:
 			return _with(_stronger(sheet, attack, 1.0) if sheet else "", attack.levels[level - 1].text)
@@ -127,6 +154,10 @@ func text() -> String:
 			return Say.text("Typ %s. Volle KP.") % LocalText.types(helper.types, Say.text("und"))
 		Kind.STAY:
 			return Say.text("Nächste Frage ab Level %d.") % level
+		Kind.DECLINE:
+			return Say.text("Alle Attacken bleiben.")
+		Kind.FORGET:
+			return Say.text("Stufe %d. Mit %s: %s") % [level, machine.title, Figures.stronger(sheet.force_of(machine, 1), sheet.force_of(attack, level)) if sheet else ""]
 	var figures: String = Figures.item(sheet, slots, item) if sheet else ""
 	return figures if figures and item.stat in [StatUpgrade.Stat.HEAL, StatUpgrade.Stat.REGENERATION] else _with(figures, item.text)
 
@@ -141,11 +172,15 @@ func _with(figures: String, words: String) -> String:
 
 
 func icon() -> Texture2D:
+	if kind == Kind.DECLINE:
+		return MachineBook.picture(machine.type)
 	return HeroBook.picture(form.hero) if form else attack.icon if attack else helper.portrait() if helper else item.icon
 
 
 ## What happens if it is taken, in one word.
 func tag() -> String:
+	if kind == Kind.MACHINE:
+		return Say.text("TM")
 	match change():
 		Change.BETTER: return Say.text("VERBESSERT")
 		Change.INSTEAD: return Say.text("ERSETZT")
@@ -153,6 +188,7 @@ func tag() -> String:
 		Change.AS_IT_IS: return Say.text("BLEIBT")
 		Change.FUSED: return Say.text("VERSCHMELZEN")
 		Change.CURSED: return Say.text("VERFLUCHT")
+		Change.FORGOTTEN: return Say.text("VERGESSEN")
 	return Say.text("NEU")
 
 
@@ -161,8 +197,10 @@ func change() -> Change:
 		return Change.FUSED
 	if item and item.is_cursed:
 		return Change.CURSED
-	if kind == Kind.STAY:
+	if kind == Kind.STAY or kind == Kind.DECLINE:
 		return Change.AS_IT_IS
+	if kind == Kind.FORGET:
+		return Change.FORGOTTEN
 	if replaces:
 		return Change.INSTEAD
 	if item and item.most_levels == 0:
@@ -175,22 +213,36 @@ func detail() -> String:
 	match change():
 		Change.BETTER: return Say.text("Stufe %d") % (level - 1)
 		Change.INSTEAD: return replaces.attack.title
-		Change.AT_ONCE, Change.AS_IT_IS: return ""
+		Change.AT_ONCE, Change.AS_IT_IS, Change.FORGOTTEN: return ""
 		Change.FUSED: return Say.text("1 Platz frei")
 	if form:
 		return Say.text("Formwechsel")
 	if kind == Kind.EVOLVE:
 		return Say.text("Entwicklung")
+	if kind == Kind.MACHINE and slots.size() >= AttackBook.rules().slots:
+		return Say.text("Ersetzt eine Attacke")
 	return Say.text("Attacke") if attack else Say.text("Helfer") if helper else Say.text("Item")
 
 
 ## What sort of thing it is, for the line below the title.
 func sort() -> String:
+	if kind == Kind.DECLINE:
+		return Say.text("TM")
 	if kind == Kind.EVOLVE or kind == Kind.STAY:
 		return Say.text("Entwicklung")
 	return Say.text("Formwechsel") if form else PokeType.title(attack.type) if attack else Say.text("Helfer") if helper else Say.text("Item")
 
 
+## MoveRecord.Category of the attack that it brings or trains, -1 if it is about none.
+func category() -> int:
+	match kind:
+		Kind.NEW_HELPER: return AttackBook.first_for(helper.record()).category()
+		Kind.STRONGER_HELPER: return slot.attack.category()
+	return attack.category() if attack and kind != Kind.FORGET else -1
+
+
 ## Its colour if it has a type.
 func type() -> int:
+	if kind == Kind.DECLINE:
+		return machine.type
 	return form.record.types[0] if form else attack.type if attack else helper.types[0] if helper else item.type if item.stat == StatUpgrade.Stat.TYPE else -1

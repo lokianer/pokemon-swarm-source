@@ -89,7 +89,7 @@ static func has_move(key: String) -> bool:
 	return _raw_moves.has(key)
 
 
-## By its key: move("ember").title is "Glut". Only moves that do damage and are learned by level, and "struggle".
+## By its key: move("ember").title is "Glut". Only moves that do damage and are learned by level or from a machine, and "struggle".
 static func move(key: String) -> MoveRecord:
 	_open()
 	if not _moves.has(key):

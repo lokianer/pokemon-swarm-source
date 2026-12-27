@@ -88,10 +88,13 @@ func _fight(stage: StageSetup, has_fallen: bool, result: RoundResult) -> void:
 			result.bosses.append(stage.boss)
 
 
-## Every card has to bring something new, and there has to be one as long as the nest can help at all.
+## Second eggs are left alone, somebody who is missing comes first. Every other card has to bring something new, and there has to be one as long as the nest can help at all.
 func _open_marks() -> void:
 	while profile.nest.open_marks > 0:
-		var cards: Array[NestCard] = profile.nest.choices()
+		for second: NestCard in profile.nest.choices().filter(func(one: NestCard) -> bool: return one.is_second):
+			if profile.is_shiny(second.number) or not profile.is_owned(second.number):
+				complaints.append("round %d: „%s“ is of no use" % [rounds, second.title()])
+		var cards: Array[NestCard] = profile.nest.choices().filter(func(one: NestCard) -> bool: return not one.is_second)
 		if cards.is_empty():
 			waited += 1
 			if profile.bag().is_empty() and profile.owned().size() < SpeciesBook.numbers_up_to(profile.open_generation()).size():
@@ -101,6 +104,6 @@ func _open_marks() -> void:
 			if profile.is_shiny(card.brings()) if card.is_shiny else profile.is_owned(card.brings()):
 				complaints.append("round %d: „%s“ is of no use" % [rounds, card.title()])
 		var card: NestCard = cards[rng.randi_range(0, cards.size() - 1)]
-		var opened: NestResult = profile.nest.take(cards.find(card))
+		var opened: NestResult = profile.nest.take(profile.nest.choices().find(card))
 		if opened.number == 0 and opened.thing == null and opened.legend == null:
 			complaints.append("round %d: nothing came out of „%s“" % [rounds, card.title()])

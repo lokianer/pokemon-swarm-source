@@ -135,7 +135,7 @@ func step(delta: float) -> void:
 	clock += delta
 	if boss.is_met and boss.species.form == null and float(boss.hp) / boss.max_hp < _field.round_data.primal_below:
 		_awaken(boss)
-	_field.hud.show_boss(boss.species.record(), _field.stage.boss_is_legend, health())
+	_field.hud.show_boss(boss.species.record(), _field.stage.boss_is_legend, health(), _field.swarm.partner.species.record() if _field.swarm.partner else null)
 	var points: int = boss.hp + (_field.swarm.partner.hp if _field.swarm.partner else 0)
 	if points != _known_hp:
 		_known_hp = points

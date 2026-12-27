@@ -149,6 +149,8 @@ extends Resource
 @export var clock_chance: float = 0.0008
 @export var clock_time: float = 5.0
 @export var blast_chance: float = 0.0008
+## The same for a TM with an attack that the leader can learn.
+@export var machine_chance: float = 0.0002
 
 @export_group("Team Rocket")
 ## They come in this share of the stages, so many seconds after its beginning, and so many of them.

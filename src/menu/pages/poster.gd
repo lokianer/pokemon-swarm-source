@@ -25,6 +25,7 @@ class Slot:
 	var level: int = 1
 	var most: int = 1
 	var text: String = ""
+	var category: MoveRecord.Category = MoveRecord.Category.PHYSICAL
 
 
 var kind: PokeType.Kind = PokeType.Kind.NORMAL
@@ -39,6 +40,8 @@ var flock: PackedInt32Array = []
 ## Those of them that are only shapes.
 var unknown: PackedInt32Array = []
 var kicker: String = ""
+## MoveRecord.Category that stands behind the kicker, -1 for none.
+var category: int = -1
 var headline: String = ""
 var lines: Array[String] = []
 var share: float = -1.0

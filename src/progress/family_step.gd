@@ -7,6 +7,8 @@ var number: int = 0
 var before: int = 0
 var after: int = 0
 var price: int = 0
+## The first one has hatched already, this one can be shiny.
+var is_second: bool = false
 
 
 ## The egg was paid in this round.

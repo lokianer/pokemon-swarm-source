@@ -17,7 +17,7 @@ enum Part {
 	CRACK_1,
 	CRACK_2,
 	CRACK_3,
-	SHAPE, ## Golden: who hatched stands there as a shape of light, and nobody knows yet whether it is shiny.
+	SHAPE, ## Golden, or a second egg: who hatched stands there as a shape of light, and nobody knows yet whether it is shiny.
 	REWARD, ## What the mark has brought.
 }
 
@@ -69,9 +69,9 @@ func cards() -> Array[NestCard]:
 	return _profile.nest.choices()
 
 
-## The mark that is being opened, or the next one, is golden.
+## The mark that is being opened, or the next one, is golden. A second egg lies in golden light as well.
 func is_golden() -> bool:
-	return result.golden if result != null else _profile.nest.is_golden_next
+	return result.is_exciting() if result != null else _profile.nest.is_golden_next
 
 
 ## Somebody comes out of an egg, or something is shown before it does. There is nothing to choose, only taps count.
@@ -130,13 +130,13 @@ func share() -> float:
 
 
 func _next_part() -> Part:
-	if part == Part.CRACK_3 and not result.golden:
+	if part == Part.CRACK_3 and not result.is_exciting():
 		return Part.REWARD
 	return part + 1 as Part
 
 
 func _time() -> float:
-	return (_GOLDEN_TIMES if result.golden else _TIMES)[part]
+	return (_GOLDEN_TIMES if result.is_exciting() else _TIMES)[part]
 
 
 func _begin(next: Part) -> void:

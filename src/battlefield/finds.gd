@@ -8,6 +8,8 @@ const HEALED: Color = Color("70e090")
 var learned: float = 0.0
 ## Beats everybody at the end of this moment.
 var has_blast: bool = false
+## Key of the attack of a TM that was just picked up, for the end of this moment.
+var machine: String = ""
 
 var _field: Battlefield
 
@@ -23,11 +25,21 @@ func leave(at: Vector2) -> void:
 		if luck >= 0.0 and luck < chance and not _field.pickups.has(kind):
 			_field.pickups.leave(at - Vector2(8, -4), kind, 0)
 		luck -= chance
+	if luck >= 0.0 and luck < _field.round_data.machine_chance and not _field.pickups.has(Pickups.Kind.MACHINE):
+		leave_machine(at)
 	if not _field.setup.fossils.is_empty() and not _field.pickups.has(Pickups.Kind.FOSSIL) and PokeType.Kind.ROCK in ArenaTable.find(_field.stage.arena).types.slice(0, 2) and _field.dice.randf() < _field.round_data.fossil_chance:
 		_field.pickups.leave(at + Vector2(-8, 10), Pickups.Kind.FOSSIL, _field.setup.fossils[_field.dice.randi() % _field.setup.fossils.size()])
 		_field.say(Say.text("Fund: Fossil"))
 	if _field.shape.can_find_stone() and _field.dice.randf() < _field.round_data.stone_chance:
 		_field.shape.leave_stone(at)
+
+
+## A TM for this leader. A better attack comes more often.
+func leave_machine(at: Vector2) -> void:
+	var key: String = MachineBook.pick(_field.sheet, _field.attacks.slots, _field.dice)
+	if key:
+		_field.pickups.leave(at + Vector2(8, 10), Pickups.Kind.MACHINE, MachineBook.moves().find(key))
+		_field.say(Say.text("Fund: TM %s") % SpeciesBook.move(key).title)
 
 
 func collect(kind: Pickups.Kind, value: int) -> void:
@@ -54,6 +66,11 @@ func collect(kind: Pickups.Kind, value: int) -> void:
 		_field.say(Say.text("Fossil von %s gefunden!") % SpeciesBook.record(value).title)
 	elif kind == Pickups.Kind.BALL or kind == Pickups.Kind.CHEST:
 		_open(kind == Pickups.Kind.CHEST)
+	elif kind == Pickups.Kind.MACHINE:
+		machine = MachineBook.moves()[value]
+		var is_known: bool = _field.attacks.slots.any(func(slot: AttackSlot) -> bool: return machine in slot.attack.keys())
+		if is_known or not machine in MachineBook.of(_field.sheet.record): # it has learned or evolved since then
+			machine = MachineBook.pick(_field.sheet, _field.attacks.slots, _field.dice)
 	elif kind == Pickups.Kind.BLAST:
 		has_blast = true
 	else:
@@ -75,6 +92,15 @@ func _open(is_chest: bool) -> void:
 		_field.tell_experience()
 		if found == null:
 			_field.say(Say.text("Gefunden: EP für ein Level"))
+
+
+## Asks about a TM that was picked up. Says whether there was one.
+func ask_about_machine() -> bool:
+	if machine == "":
+		return false
+	_field.hand.offer_machine(AttackBook.for_move(SpeciesBook.move(machine)))
+	machine = ""
+	return true
 
 
 ## Everybody in sight is beaten, only a boss stands it.

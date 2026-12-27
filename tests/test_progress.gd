@@ -292,7 +292,7 @@ func test_a_mark_is_a_choice() -> void:
 	equal([result.number, result.golden, result.thing, result.legend], [egg, false, null, null], "an egg hatched")
 	check(collection.owns(egg), "it belongs to the player")
 	equal(nest.open_marks, 1, "one mark is used up")
-	equal(nest.choices().filter(func(card: NestCard) -> bool: return card.number == egg).size(), 0, "nobody hatches twice")
+	equal(nest.choices().filter(func(card: NestCard) -> bool: return card.number == egg and not card.is_second).size(), 0, "the first egg hatches only once")
 	check(nest.is_golden_next, "the second mark is golden")
 	var things: Array[NestCard] = nest.choices().filter(func(card: NestCard) -> bool: return card.kind == NestCard.Kind.THING)
 	result = nest.take(nest.choices().find(things[0]))
@@ -355,7 +355,7 @@ func test_only_late_evolutions_are_missing() -> void:
 	check(not nest.choices().is_empty() and collection.generation == 2, "generation 2 brings new cards for it")
 
 
-## Chance 10 %, 5 points more after every miss.
+## Chance 2 %, 1 point more after every miss.
 func test_every_second_mark_can_bring_a_shiny() -> void:
 	var golden: int = 0
 	var shinies: int = 0
@@ -364,7 +364,7 @@ func test_every_second_mark_can_bring_a_shiny() -> void:
 		_give(collection, 1)
 		var nest: Nest = Nest.new(collection, seed_number)
 		nest.add_levels(100 * 60)
-		var chance: float = 0.1
+		var chance: float = 0.02
 		for i: int in range(1, 61):
 			equal(nest.is_golden_next, i % 2 == 0, "mark %d" % i)
 			near(nest.shiny_chance, chance, "chance at mark %d" % i)
@@ -373,10 +373,21 @@ func test_every_second_mark_can_bring_a_shiny() -> void:
 			if result.golden:
 				golden += 1
 				shinies += 1 if result.shiny else 0
-				chance = 0.1 if result.shiny else chance + 0.05
+				chance = 0.02 if result.shiny else chance + 0.01
 			else:
 				check(not result.shiny, "only at golden marks")
-	near(float(shinies) / golden, 0.21, "one in five, because the chance grows", 0.045)
+	near(float(shinies) / golden, 0.09, "one in eleven, because the chance grows", 0.04)
+
+
+## Up to 1.0.8 the chance began at 10 % and grew by 5 points. Whoever has waited keeps the misses.
+func test_an_old_chance_is_put_right() -> void:
+	for pair: Array in [[0.1, 0.02], [0.15, 0.03], [0.3, 0.06]]:
+		var nest: Nest = Nest.new(_team(), 1)
+		nest.restore({ "shiny_chance": pair[0] })
+		near(nest.shiny_chance, pair[1] as float, "%s before" % pair[0])
+		var again: Nest = Nest.new(_team(), 1)
+		again.restore(JSON.parse_string(JSON.stringify(nest.to_table())) as Dictionary)
+		near(again.shiny_chance, pair[1] as float, "only once")
 
 
 ## A golden mark that hits always brings a shiny Pokémon, also when the card was a thing.
@@ -394,7 +405,86 @@ func test_a_shiny_egg_on_top() -> void:
 		if result.shiny:
 			extra += 1
 			check(collection.owns(result.number) and collection.is_shiny(result.number), "it hatched")
-	check(extra > 5 and extra < 45, "about one in ten: %d of 200" % extra)
+	check(extra > 0 and extra < 12, "about one in fifty: %d of 200" % extra)
+
+
+## Whoever is there already can hatch once more, and then it can be shiny.
+func test_a_second_egg() -> void:
+	var collection: Collection = Collection.new()
+	collection.count(50, 300)
+	collection.count(51, 100)
+	var price: int = collection.price(50)
+	_give(collection, 50)
+	equal([collection.wants_second(50), collection.paid_for_second(50), collection.is_second_ready(50)], [true, 0, false], "what the first one has used up is gone")
+	collection.count(51, price - 1)
+	check(not collection.is_second_ready(50), "one is missing")
+	collection.count(50, 1)
+	equal(collection.second_eggs(), [50] as Array[int], "every stage of the family counts")
+	equal(collection.copy().second_eggs(), [50] as Array[int], "also for a copy")
+	var twin: Collection = Collection.new()
+	twin.restore(JSON.parse_string(JSON.stringify(collection.to_table())) as Dictionary)
+	equal([twin.second_eggs(), twin.paid_for_second(50)], [[50], price], "also after a restart")
+	collection.make_shiny(50)
+	check(not collection.wants_second(50) and collection.second_eggs().is_empty(), "a shiny one needs none")
+
+
+## 2 %, 5 points more after every miss.
+func test_a_second_egg_can_be_shiny() -> void:
+	var needed: Array[int] = []
+	needed.resize(12)
+	for seed_number: int in 200:
+		var collection: Collection = Collection.new()
+		_give(collection, 50)
+		collection.count(50, collection.price(50) * needed.size())
+		var nest: Nest = Nest.new(collection, seed_number, _never_golden())
+		nest.add_levels(100 * needed.size())
+		for i: int in needed.size():
+			near(collection.second_chance(50), 0.02 + 0.05 * i, "chance of egg %d" % i)
+			var at: int = nest.choices().find_custom(func(card: NestCard) -> bool: return card.is_second)
+			check(at >= 0 and nest.choices()[at].title() != "" and nest.choices().size() > 1, "beside those that are missing")
+			var paid: int = collection.paid_for_second(50)
+			var result: NestResult = nest.take(at)
+			equal([result.number, result.shiny, result.is_exciting()], [50, collection.is_shiny(50), true], "what is said is true")
+			equal(collection.owned().count(50), 1, "nobody is there twice")
+			if result.shiny:
+				needed[i] += 1
+				break
+			equal(collection.paid_for_second(50), paid - collection.price(50), "it is used up")
+	check(needed[0] < 12, "hardly ever at once: %d of 200" % needed[0])
+	var half: int = needed[0] + needed[1] + needed[2] + needed[3] + needed[4]
+	check(half > 70 and half < 130, "every second one after five eggs: %d of 200" % half)
+
+
+## Everything that is missing lies in the bag. The mark offers second eggs, and something new as soon as that is possible again.
+func test_second_eggs_do_not_block_a_mark() -> void:
+	var collection: Collection = _with_all(1, [6])
+	collection.put_into_bag(EvolutionThing.new(5, 6))
+	collection.count(50, 9999)
+	var nest: Nest = Nest.new(collection, 1)
+	nest.add_levels(100)
+	equal(_titles(nest), ["Zweites Ei von Digda"], "better than waiting")
+	_give(collection, 6)
+	nest.refresh()
+	check(nest.choices().any(func(card: NestCard) -> bool: return not card.is_second), "generation 2 is open: %s" % [_titles(nest)])
+
+
+## Saved before there were second eggs: what was beaten beyond the price of the first egg counts.
+func test_second_eggs_in_an_old_save() -> void:
+	var collection: Collection = Collection.new()
+	collection.count(50, 5000)
+	_give(collection, 50)
+	var data: Dictionary = collection.to_table()
+	data.erase("spent")
+	data.erase("misses")
+	var old: Collection = Collection.new()
+	old.restore(data)
+	equal(old.paid_for_second(50), 5000 - old.price(50), "all the others")
+
+
+func _never_golden() -> GrowthRules:
+	var rules: GrowthRules = GrowthRules.new()
+	rules.golden_every = 1000
+	return rules
 
 
 ## Everything is there: from now on the nest brings shiny ones.

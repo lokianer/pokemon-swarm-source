@@ -387,6 +387,8 @@ func _physics_process(delta: float) -> void:
 			_wait -= delta
 			pickups.leaves_berries = player.hp >= player.max_hp
 			pickups.step(delta, player.position, 0.0, view())
+			if finds.ask_about_machine():
+				return
 			if _wait <= 0.0:
 				_leave_fight()
 		State.TRAVELLING:
@@ -460,7 +462,7 @@ func _step(delta: float) -> void:
 		measure_out(order)
 		var kind: SpeciesData = swarm.spawn(order, player, seen)
 		if order.rush and kind and not swarm.horde: # that one has been told already
-			say(Say.text("Schwarm: %s!") % kind.title)
+			say(visits.swarm_text(kind.record().first_stage(setup.generation).number, order.level, order.level))
 	_watch_time()
 	visits.watch_horde()
 	_watch_ground(delta)
@@ -489,6 +491,8 @@ func _step(delta: float) -> void:
 	pickups.step(delta, player.position, sheet.pickup_radius(), seen)
 	if finds.has_blast:
 		finds.blast(seen)
+	if finds.ask_about_machine():
+		return
 	if progress.can_rise():
 		_level_up()
 

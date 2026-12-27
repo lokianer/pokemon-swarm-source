@@ -17,7 +17,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | alle 100 Level ein Ei oder die Chance auf Entwicklung | Die Level aller Runden zählen zusammen, auch nach Niederlagen. Alle 100 eine **Marke**: bis zu drei Karten, Eier und Entwicklungshilfen (Stein, Tausch), immer etwas, das noch fehlt |
 | Eier durch besiegte Gegner, je seltener, desto mehr | Preis = Preisfaktor* / Fangrate (mindestens 25), jede Stufe der Familie zählt |
 | nur Stufe 1, die anderen durch Entwicklung in einer Runde | Stufe 1 = niedrigste Form der offenen Generationen. Entwickelt wird beim echten Level in der Runde; ohne Level mit der Entwicklungshilfe, wenn das Pokémon anführt, oder durch Freundschaft nach drei Runden als Anführer. Vorher wird gefragt: Wer ablehnt, bleibt so und wird fünf Level später wieder gefragt |
-| nach 200 Leveln die Chance auf ein Shiny-Ei | Jede zweite Marke: 10 %, nach jedem Fehlschlag 5 Punkte mehr. Nur Aussehen, keine Stärke |
+| nach 200 Leveln die Chance auf ein Shiny-Ei | Jede zweite Marke: 2 %, nach jedem Fehlschlag 1 Punkt mehr. Nur Aussehen, keine Stärke |
 | immer mehr und immer stärkere Gegner, die sich entwickeln | Menge, KP und Level steigen mit der Rundenuhr, über die Etappen hinweg. Gegner kommen entwickelt, sobald ihr Level reicht |
 | erst 151, dann Generation 2 und so weiter | Eine Generation öffnet, wenn jede Art der vorigen im Besitz ist, auch Legendäre. Regionalformen zählen dafür nicht |
 | Regionalformen als eigene Pokémon | 57 aus Alola, Galar, Hisui und Paldea (Nr. 1026 bis 1082), zu treffen mit der Generation der Normalform. Wo eine lebt, lebt auch die normale Form, höchstens eine Regionalform je Hauptboden, und nur jeder vierte Boss ist eine. Wird ein normales Pokémon dazu (Pikachu → Alola-Raichu), braucht es ein Andenken aus der Region |
@@ -67,14 +67,19 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Gegner aus Daten:** Werte, Tempo und Größe kommen aus der echten Art. Flug schwebt über Bäume und Wasser, Geist geht
   durch alles, Wasser schwimmt. Entwicklung ohne Level: wildes Lv. 28, dritte Form 36.
 - **Schwarm einer Familie:** In 60 % der Etappen kommt ab Welle 2 bis 4 eine Minute lang nur eine Familie, wenn möglich eine, deren Ei noch fehlt. Sie ist 30 % schwächer.
+  Die Meldung nennt, wer auf dem wilden Level wirklich kommt, nicht die erste Stufe.
 - **Seltene Funde:** EP-Magnet (0,15 % je Besiegtem), Metronom (0,08 %, alle außer dem Boss stehen 5 s still), Zitterorb (0,08 %,
-  räumt alles außer dem Boss aus dem Bild), Mega-Stein.
+  räumt alles außer dem Boss aus dem Bild), Mega-Stein, TM (0,02 %).
+- **TMs:** Es fällt nur eine, deren Attacke der Anführer lernen kann und noch nicht hat, bessere öfter. Wer sie aufhebt, kann ablehnen. Die neue Attacke
+  beginnt immer bei Stufe 1, auf einem freien Platz oder statt einer eigenen, die man selbst wählt. Die Listen kommen aus PokéAPI: alle TMs, VMs und TPs aller Spiele, die Schaden
+  machen. Ditto lernt alles, Karpador nur Wasser. Im Pokédex stehen gelernte hinter den übrigen Attacken.
 - **Bosse:** eine starke Endform aus den Typen der Arena oder ein Legendäres. Was er am besten kann, folgt aus den Werten:
   Stampfer (zäh), Rammer (schnell), Werfer (Spezial-Angriff), Springer (Psycho, Geist, Flug). Dazu kommen je nach Pokémon zwei
   weitere Angriffe und unter halben KP ein vierter: drei Strahlen, Wellen nach außen, Risse im Boden, Ramme, Wurf oder Stampfer. Jeder Angriff kündigt sich am Boden an.
 - **Team Rocket:** In 35 % der Etappen kommen einmal drei Rüpel, sammeln EP vom Boden ein und fliehen nach 14 s. Sie tun nicht weh und
   zählen nicht als Besiegte. Wer sie besiegt, bekommt doppelt so viel zurück, und 15 EP dazu.
-- **Zwei Bosse:** ab der dritten Etappe einer Reise in 60 % der Etappen, jeder mit 60 % der KP und einer gemeinsamen Leiste. Der zweite hält
+- **Zwei Bosse:** ab der dritten Etappe einer Reise in 60 % der Etappen, jeder mit 60 % der KP und einer gemeinsamen Leiste, auf der
+  beide Namen stehen, bis einer fällt. Der zweite hält
   aus, wogegen der erste schwach ist. Legendäre und Arenaleiter kommen allein.
 - **Fossilien:** In Arenen mit Gestein als erstem oder zweitem Boden lässt 0,07 % der Besiegten eines fallen, höchstens eines je Etappe. Es bezahlt
   das Ei seiner Familie.
@@ -90,6 +95,9 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
   Sieg über ihn, höchstens sechs. Es ist auf dem Level des Anführers, jedes hat 10-fache KP. Sein erstes Pokémon ist ein Starter, der gegen den Anführer stark
   ist. Wer alle besiegt, bekommt eine Kiste. Jeder fünfte Sieg bezahlt das Ei dieses Starters. Ist er schon da, dann das eines anderen, und fehlt keiner mehr,
   wird ein eigener schillernd. Team Rocket kommt in diesen Etappen nicht.
+- **Zweites Ei:** Wer eine Familie schon hat, aber nicht schillernd, bezahlt mit weiteren Besiegten noch ein Ei zum selben Preis. Es liegt als eine der
+  Karten im Nest und schillert mit 2 %, nach jedem Fehlschlag 5 Punkte mehr. Unten im Lauf glitzern diese Familien.
+- **Schillernde im Lauf:** Wilde haben einen goldenen Rand, Strahlen, einen Ring am Boden und Sterne, eigene nur einen Schein und Sterne.
 - **Seltene Gegner:** In 20 % der Etappen kommt einmal ein schillerndes Pokémon mit 14-fachen KP. Es lässt immer eine Kiste fallen und zählt als
   schillernder Fund.
 - **Arenaleiter:** acht je Generation (`GymBook`). In einer Arena ihres Typs warten sie als Boss, sobald vier Arten gefangen sind, die früheste Generation
@@ -153,7 +161,7 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
   Drei zur Wahl, verschiedene Sorten: neue Attacke, Aufwertung, Item, Helfer. Unter 40 % KP ist eine Beere dabei (15 % KP, vom Boden 10 %). Vier
   Item-Plätze. Angeboten wird nur, was nützt: Holzkohle nur mit einer Feuer-Attacke, Evolith nur, solange sich das Pokémon
   noch entwickeln kann. Eine fünfte Attacke ersetzt die schwächste, behält deren Stufe und kommt nur, wenn sie klar besser ist.
-- **Verschmelzen:** Zwei voll ausgebaute Attacken werden auf einer Karte zu einer mit 2,3-facher Kraft der stärkeren. Sie hat beide Typen (es zählt der
+- **Verschmelzen:** Der Name hängt am Typenpaar, 171 feste Namen in `data/attacks/fusions.json`. Zwei voll ausgebaute Attacken werden auf einer Karte zu einer mit 2,3-facher Kraft der stärkeren. Sie hat beide Typen (es zählt der
   bessere) und die Zustände beider, und ein Platz wird frei. Verschmolzene verschmelzen nicht noch einmal.
 - **Neu ziehen und sperren:** je zweimal pro Runde. Neu ziehen (Taste R oder X) bringt drei andere Karten. Sperren (Taste Q oder Y, dann die Karte wählen)
   nimmt eine Karte für den Rest der Runde heraus, eine andere rückt nach. Die Knöpfe liegen über dem Bild des Pokémon.

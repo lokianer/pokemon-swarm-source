@@ -134,6 +134,11 @@ func _note_prices(stage: StageSetup) -> void:
 			if not _collection.owns(first):
 				stage.defeated[first] = _collection.paid_of_family(first)
 				stage.prices[first] = _collection.price(first)
+			elif _collection.wants_second(first):
+				stage.defeated[first] = _collection.paid_for_second(first)
+				stage.prices[first] = _collection.price(first)
+				if not first in stage.seconds:
+					stage.seconds.append(first)
 
 
 ## The home of the nearest egg, the way to the pinned species, and a surprise. Is there no egg any more, then a legend or an evolution.

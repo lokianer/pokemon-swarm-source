@@ -63,6 +63,8 @@ func _corner() -> Vector2:
 	low += maxf(0.0, poster.values.size() * _value_pitch() - 12.0) + maxf(0.0, poster.slots.size() * 46.0 - 14.0)
 	if is_wide():
 		var words: float = Slant.to_plane(_title_at()).x + Lettering.width(Lettering.MEDIUM, poster.kicker) + 14.0
+		if poster.category >= 0:
+			words += 10.0 + MoveTag.width(poster.category as MoveRecord.Category)
 		return Vector2(roundf(maxf(size.x * 0.52, words)), roundf(low + 22.0))
 	return Vector2(size.x + size.y * Slant.LEAN + 200.0, roundf(low + 26.0))
 
@@ -117,7 +119,10 @@ func draw_surfaces(on: CanvasItem) -> void:
 
 func draw_words(on: CanvasItem) -> void:
 	var at: Vector2 = _title_at()
-	Lettering.write(on, Lettering.MEDIUM if is_wide() else Lettering.SMALL, at, poster.kicker, ramp[Ramp.LIGHT], Color(0, 0, 0, 0), 1, arrival(0.0, 0.2))
+	var small: FontFile = Lettering.MEDIUM if is_wide() else Lettering.SMALL
+	Lettering.write(on, small, at, poster.kicker, ramp[Ramp.LIGHT], Color(0, 0, 0, 0), 1, arrival(0.0, 0.2))
+	if poster.category >= 0:
+		MoveTag.paint_behind(on, at + Vector2(0, -1), Lettering.width(small, poster.kicker) + 10.0, poster.category as MoveRecord.Category)
 	if poster.headline:
 		var font: FontFile = _headline_font()
 		var base: Vector2 = Vector2(at.x - 8.0 * (1.0 - arrival(0.04, 0.25)), _headline_line())
@@ -187,6 +192,7 @@ func _draw_slot(on: CanvasItem, slot: Poster.Slot, at: Vector2) -> void:
 	for i: int in slot.most:
 		Slant.fill(on, Rect2(Slant.to_plane(at + Vector2(44, 9)) + Vector2(i * 12.0, 0), Vector2(9, 5)), light[Ramp.LIGHT] if i < slot.level else light[Ramp.DEEP])
 	Lettering.write(on, Lettering.TEXT, at + Vector2(52.0 + slot.most * 12.0, 17), slot.text, Ramp.pale(ramp))
+	MoveTag.paint_behind(on, at + Vector2(52.0 + slot.most * 12.0, 17), Lettering.width(Lettering.TEXT, slot.text) + 8.0, slot.category)
 
 
 ## A bar that lies on the plane, `at` is its upper left corner on the screen.

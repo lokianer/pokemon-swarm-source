@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\",
 PLACES = HERE + "/tools/places.json"
 STEPS = (
     ("German names", ["fetch_names.py"]),
+    ("attacks from machines", ["fetch_machines.py"]),
     ("Pokémon, attacks, items, letters", ["import_assets.py"]),
     ("pictures of the menus", ["import_menu.py"]),
     ("other forms", ["form_sheets.py"]),

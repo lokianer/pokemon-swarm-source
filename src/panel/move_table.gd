@@ -1,7 +1,7 @@
 class_name MoveTable
 extends PanelLayer
-## Takes the place of the stick for those who play with a real one: every attack in a row of its own, with its level, its damage per
-## second, and its share of all damage of this round.
+## Takes the place of the stick for those who play with a real one: every attack in a row of its own, with its level, whether it is
+## physical or special, its damage per second, and its share of all damage of this round.
 
 const _TICK: float = 8.0 # pixels from one tick of the level to the next
 const _PER_SECOND: String = "/s"
@@ -55,8 +55,10 @@ func _draw_move(i: int, slot: AttackSlot) -> void:
 	for tick: int in most:
 		Slant.fill(self, Rect2(from + tick * _TICK, low, _TICK - 2.0, 4.0), (_GOLD if slot.level >= most else light[Ramp.LIGHT]) if tick < slot.level else light[Ramp.DEEP])
 	var share: float = _shares[i] if i < _shares.size() else 0.0
-	var bar: Rect2 = Rect2(from + most * _TICK + 6.0, low, 0.0, 4.0)
-	bar.size.x = to - 30.0 - bar.position.x
+	var category: MoveRecord.Category = slot.attack.category()
+	MoveTag.paint(self, from + most * _TICK + 4.0, row.end.y - 2.0, category, true)
+	var bar: Rect2 = Rect2(from + most * _TICK + 10.0 + MoveTag.width(category, true), low, 0.0, 4.0)
+	bar.size.x = maxf(0.0, to - 30.0 - bar.position.x)
 	Slant.fill(self, bar, light[Ramp.INK])
 	Slant.fill(self, Rect2(bar.position, Vector2(roundf(bar.size.x * clampf(share, 0.0, 1.0)), bar.size.y)), light[Ramp.LIGHT])
 	Lettering.write_right(self, Lettering.FINE, Slant.to_screen(to, row.end.y - 2.0).floor(), LocalText.percent(share), Ramp.pale(ramp))

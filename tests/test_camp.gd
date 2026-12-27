@@ -141,6 +141,21 @@ func test_a_golden_mark_that_waits() -> void:
 	page.flow.close_all()
 
 
+func test_a_second_egg_keeps_its_secret() -> void:
+	var page: NestPage = _open(_profile([4, 50], { 50: 99999 }, { "open_marks": 1 }))
+	var at: int = page.visit.cards().find_custom(func(card: NestCard) -> bool: return card.is_second)
+	check(at >= 0, "among the cards")
+	var egg: StringName = StringName("card_%d" % at)
+	page.flow.mark(egg)
+	equal([page.look(egg).facts[0], page.kind(egg)], ["Zweites Ei", PokeType.Kind.ELECTRIC], "it says what it is, in golden light")
+	page.flow.choose_entry(egg)
+	_wait_for(page, NestVisit.Part.SHAPE)
+	equal(_poster(page).kicker, "ZWEITES EI", "nobody knows yet")
+	_wait_for(page, NestVisit.Part.REWARD)
+	equal([page.visit.result.number, _poster(page).kicker], [50, "SCHILLERND" if page.profile.is_shiny(50) else "GESCHLÜPFT"], "now everybody does")
+	page.flow.close_all()
+
+
 func test_an_evolution_thing() -> void:
 	var page: NestPage = _open(_with_cards(1))
 	page.flow.choose_entry(_card(page.visit, NestCard.Kind.THING))

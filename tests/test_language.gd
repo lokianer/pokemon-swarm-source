@@ -91,7 +91,7 @@ func test_pages_in_english() -> void:
 
 func test_cards_and_names_in_english() -> void:
 	await _in_english(load("res://tests/test_panel.gd") as GDScript, ["test_every_card_fits", "test_every_name_fits"])
-	await _in_english(load("res://tests/test_field_hud.gd") as GDScript, ["test_every_boss_fits", "test_every_message_fits", "test_every_arena_fits"])
+	await _in_english(load("res://tests/test_field_hud.gd") as GDScript, ["test_every_boss_fits", "test_two_bosses_fit", "test_every_message_fits", "test_every_arena_fits"])
 
 
 func _in_english(script: GDScript, methods: Array[String]) -> void:
