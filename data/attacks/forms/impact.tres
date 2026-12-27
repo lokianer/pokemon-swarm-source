@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="AttackForm" format=3]
+
+[ext_resource type="Script" path="res://src/data/attack_form.gd" id="1_form"]
+[ext_resource type="Script" path="res://src/data/attack_level.gd" id="2_level"]
+
+[sub_resource type="Resource" id="level_1"]
+script = ExtResource("2_level")
+power = 10.00
+cooldown = 3.2
+count = 1
+pierce = 0
+size = 28.0
+time = 0.45
+text = "1 Einschlag."
+
+[sub_resource type="Resource" id="level_2"]
+script = ExtResource("2_level")
+power = 14.68
+cooldown = 3.2
+count = 1
+pierce = 0
+size = 34.0
+time = 0.45
+text = "Größer, mehr Schaden."
+
+[sub_resource type="Resource" id="level_3"]
+script = ExtResource("2_level")
+power = 14.62
+cooldown = 3.2
+count = 2
+pierce = 0
+size = 34.0
+time = 0.45
+text = "2 Einschläge."
+
+[sub_resource type="Resource" id="level_4"]
+script = ExtResource("2_level")
+power = 14.32
+cooldown = 2.8
+count = 2
+pierce = 0
+size = 39.0
+time = 0.45
+text = "Größer, kürzere Pause."
+
+[sub_resource type="Resource" id="level_5"]
+script = ExtResource("2_level")
+power = 18.93
+cooldown = 2.6
+count = 3
+pierce = 0
+size = 41.0
+time = 0.45
+text = "3 Einschläge."
+
+[resource]
+script = ExtResource("1_form")
+form = 7
+title = "Einschlag"
+text = "Trifft die größte Gruppe."
+factor = 0.272
+reach = 110.0
+speed = 0.0
+again = 0.0
+spread = 50.0
+levels = Array[ExtResource("2_level")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3"), SubResource("level_4"), SubResource("level_5")])

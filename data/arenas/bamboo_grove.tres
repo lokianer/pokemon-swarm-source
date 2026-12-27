@@ -1,0 +1,263 @@
+[gd_resource type="Resource" script_class="ArenaData" format=3]
+
+[ext_resource type="Script" path="res://src/world/decoration_data.gd" id="decoration_data"]
+[ext_resource type="Script" path="res://src/world/ground_data.gd" id="ground_data"]
+[ext_resource type="Script" path="res://src/world/growth_data.gd" id="growth_data"]
+[ext_resource type="Script" path="res://src/world/landmark_data.gd" id="landmark_data"]
+[ext_resource type="Script" path="res://src/world/layer_data.gd" id="layer_data"]
+[ext_resource type="Script" path="res://src/world/light_data.gd" id="light_data"]
+[ext_resource type="Script" path="res://src/world/weather_data.gd" id="weather_data"]
+[ext_resource type="Script" path="res://src/world/arena_data.gd" id="arena_data"]
+[ext_resource type="Texture2D" path="res://assets/world/leaf.png" id="air"]
+
+[sub_resource type="Resource" id="ground_floor"]
+script = ExtResource("ground_data")
+title = "Moosboden"
+tiles = &"floor"
+types = Dictionary[int, float]({
+4: 6.0,
+11: 1.0
+})
+
+[sub_resource type="Resource" id="ground_leaves"]
+script = ExtResource("ground_data")
+title = "Bambuslaub"
+tiles = &"leaves"
+types = Dictionary[int, float]({
+4: 4.0,
+11: 3.0
+})
+
+[sub_resource type="Resource" id="ground_shoots"]
+script = ExtResource("ground_data")
+title = "Junger Bambus"
+tiles = &"shoots"
+types = Dictionary[int, float]({
+4: 7.0,
+6: 1.0
+})
+
+[sub_resource type="Resource" id="ground_path"]
+script = ExtResource("ground_data")
+title = "Kiesweg"
+tiles = &"path"
+types = Dictionary[int, float]({
+0: 1.0,
+4: 3.0,
+6: 3.0
+})
+
+[sub_resource type="Resource" id="ground_brook"]
+script = ExtResource("ground_data")
+title = "Waldbach"
+tiles = &"brook"
+types = Dictionary[int, float]({
+2: 5.0,
+4: 2.0
+})
+
+[sub_resource type="Resource" id="layer_0"]
+script = ExtResource("layer_data")
+ground = SubResource("ground_leaves")
+spacing = 24
+share = 0.22
+
+[sub_resource type="Resource" id="layer_1"]
+script = ExtResource("layer_data")
+ground = SubResource("ground_shoots")
+spacing = 22
+share = 0.18
+
+[sub_resource type="Resource" id="layer_2"]
+script = ExtResource("layer_data")
+shape = 4
+wall = &"thicket"
+spacing = 22
+share = 0.7
+least = Vector2i(6, 4)
+most = Vector2i(14, 6)
+bend = 0.7
+
+[sub_resource type="Resource" id="layer_3"]
+script = ExtResource("layer_data")
+shape = 1
+ground = SubResource("ground_brook")
+spacing = 100
+least = Vector2i(6, 6)
+most = Vector2i(6, 6)
+chance = 0.8
+
+[sub_resource type="Resource" id="layer_4"]
+script = ExtResource("layer_data")
+shape = 2
+ground = SubResource("ground_path")
+spacing = 56
+least = Vector2i(4, 4)
+most = Vector2i(4, 4)
+
+[sub_resource type="Resource" id="growth_0"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"bamboo"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_floor"), SubResource("ground_leaves"), SubResource("ground_shoots")])
+weight = 3.0
+form = 2
+most = 2
+
+[sub_resource type="Resource" id="growth_1"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"canes"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_floor"), SubResource("ground_leaves"), SubResource("ground_shoots")])
+weight = 2.0
+
+[sub_resource type="Resource" id="growth_2"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"stone_1", &"stone_2"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_floor"), SubResource("ground_brook")])
+weight = 1.2
+form = 1
+most = 3
+
+[sub_resource type="Resource" id="growth_3"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"boulder"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_floor"), SubResource("ground_leaves")])
+weight = 0.7
+
+[sub_resource type="Resource" id="growth_4"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"fern"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_floor"), SubResource("ground_shoots")])
+weight = 1.4
+
+[sub_resource type="Resource" id="growth_5"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"sprout_1"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_shoots"), SubResource("ground_leaves")])
+weight = 1.8
+form = 1
+least = 2
+most = 4
+
+[sub_resource type="Resource" id="growth_6"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"lantern"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_path")])
+weight = 1.4
+
+[sub_resource type="Resource" id="growth_7"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"cairn"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_path"), SubResource("ground_floor")])
+weight = 0.6
+
+[sub_resource type="Resource" id="decoration_0"]
+script = ExtResource("decoration_data")
+things = Array[StringName]([&"leaf_1", &"leaf_2", &"leaf_3"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_leaves"), SubResource("ground_floor")])
+share = 0.04
+
+[sub_resource type="Resource" id="decoration_1"]
+script = ExtResource("decoration_data")
+things = Array[StringName]([&"tuft_1", &"tuft_2", &"tuft_3"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_floor"), SubResource("ground_shoots")])
+share = 0.03
+
+[sub_resource type="Resource" id="start"]
+script = ExtResource("landmark_data")
+title = "Tor im Hain"
+floor_plan = PackedStringArray("......", ".pppp.", ".pppp.", "..pp..")
+floor_signs = Dictionary[String, ExtResource("ground_data")]({
+"p": SubResource("ground_path")
+})
+thing_plan = PackedStringArray("............", "............", "...a........", "............", "............", ".b........b.", "............", "............")
+thing_signs = Dictionary[String, StringName]({
+"a": &"gate",
+"b": &"lantern"
+})
+
+[sub_resource type="Resource" id="landmark_0"]
+script = ExtResource("landmark_data")
+title = "Glockenplatz"
+floor_plan = PackedStringArray(".pppp.", "pppppp", "pppppp", ".pppp.")
+floor_signs = Dictionary[String, ExtResource("ground_data")]({
+"p": SubResource("ground_path")
+})
+thing_plan = PackedStringArray("............", "............", "....a.......", "............", "............", "..b......b..", "............", "............")
+thing_signs = Dictionary[String, StringName]({
+"a": &"bell",
+"b": &"lantern"
+})
+
+[sub_resource type="Resource" id="landmark_1"]
+script = ExtResource("landmark_data")
+title = "Bambusrund"
+floor_plan = PackedStringArray("ffffff", "ffffff", "ffffff", "ffffff")
+floor_signs = Dictionary[String, ExtResource("ground_data")]({
+"f": SubResource("ground_floor")
+})
+thing_plan = PackedStringArray(".....a......", "a.........a.", "............", "............", "............", "............", "a.........a.", "............")
+thing_signs = Dictionary[String, StringName]({
+"a": &"bamboo"
+})
+
+[sub_resource type="Resource" id="landmark_2"]
+script = ExtResource("landmark_data")
+title = "Laternenweg"
+floor_plan = PackedStringArray("pp", "pp", "pp", "pp")
+floor_signs = Dictionary[String, ExtResource("ground_data")]({
+"p": SubResource("ground_path")
+})
+thing_plan = PackedStringArray("a..a", "....", "....", "....", "a..a", "....", "....", "....")
+thing_signs = Dictionary[String, StringName]({
+"a": &"lantern"
+})
+
+[sub_resource type="Resource" id="landmark_3"]
+script = ExtResource("landmark_data")
+title = "Moossteine"
+weight = 0.6
+floor_plan = PackedStringArray("fffff", "fffff", "fffff")
+floor_signs = Dictionary[String, ExtResource("ground_data")]({
+"f": SubResource("ground_floor")
+})
+thing_plan = PackedStringArray("..........", ".a........", "....b.....", "......a...", "..........", "..........")
+thing_signs = Dictionary[String, StringName]({
+"a": &"boulder",
+"b": &"stone_1"
+})
+
+[sub_resource type="Resource" id="light"]
+script = ExtResource("light_data")
+tint = Color(0.9254902, 0.9568627, 0.8941176, 1.0)
+far = Color(0.9254902, 0.9568627, 0.8941176, 1.0)
+mist = Color(0.8627451, 0.9254902, 0.7843137, 0.1)
+mist_drift = Vector2(3.0, 1.0)
+clouds = 0.16
+
+[sub_resource type="Resource" id="weather"]
+script = ExtResource("weather_data")
+title = "Bambusblätter"
+picture = ExtResource("air")
+frames = 4
+speed = Vector2(-8.0, 17.0)
+amount = 14
+sway = 12.0
+sway_speed = 0.22
+alpha = 0.9
+
+[resource]
+script = ExtResource("arena_data")
+id = &"bamboo_grove"
+title = "Bambushain"
+main_type = 4
+music = &"garden"
+tiles = "res://assets/arenas/bamboo_grove.tres"
+light = SubResource("light")
+weather = SubResource("weather")
+grounds = Array[ExtResource("ground_data")]([SubResource("ground_floor"), SubResource("ground_leaves"), SubResource("ground_shoots"), SubResource("ground_path"), SubResource("ground_brook")])
+layers = Array[ExtResource("layer_data")]([SubResource("layer_0"), SubResource("layer_1"), SubResource("layer_2"), SubResource("layer_3"), SubResource("layer_4")])
+growth_share = 0.55
+growths = Array[ExtResource("growth_data")]([SubResource("growth_0"), SubResource("growth_1"), SubResource("growth_2"), SubResource("growth_3"), SubResource("growth_4"), SubResource("growth_5"), SubResource("growth_6"), SubResource("growth_7")])
+decorations = Array[ExtResource("decoration_data")]([SubResource("decoration_0"), SubResource("decoration_1")])
+start = SubResource("start")
+landmarks = Array[ExtResource("landmark_data")]([SubResource("landmark_0"), SubResource("landmark_1"), SubResource("landmark_2"), SubResource("landmark_3")])

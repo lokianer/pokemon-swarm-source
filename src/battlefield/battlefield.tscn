@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/battlefield/helpers.gd" id="helpers"]
+[ext_resource type="Script" path="res://src/battlefield/battlefield.gd" id="1"]
+[ext_resource type="Resource" path="res://data/round.tres" id="2"]
+[ext_resource type="PackedScene" path="res://src/world/world.tscn" id="3"]
+[ext_resource type="Script" path="res://src/battlefield/pickups.gd" id="4"]
+[ext_resource type="PackedScene" path="res://src/battlefield/player.tscn" id="5"]
+[ext_resource type="Script" path="res://src/battlefield/swarm.gd" id="6"]
+[ext_resource type="Script" path="res://src/battlefield/attacks.gd" id="7"]
+[ext_resource type="Script" path="res://src/battlefield/effects.gd" id="8"]
+[ext_resource type="Script" path="res://src/battlefield/damage_numbers.gd" id="9"]
+[ext_resource type="PackedScene" path="res://src/battlefield/field_hud.tscn" id="10"]
+[ext_resource type="Script" path="res://src/battlefield/ground_marks.gd" id="11"]
+[ext_resource type="Script" path="res://src/battlefield/spotlight.gd" id="12"]
+
+[sub_resource type="Gradient" id="fall"]
+offsets = PackedFloat32Array(0.02, 0.1, 0.3)
+colors = PackedColorArray(0.04, 0.05, 0.1, 0, 0.04, 0.05, 0.1, 0.62, 0.03, 0.04, 0.08, 0.78)
+
+[sub_resource type="GradientTexture2D" id="light"]
+gradient = SubResource("fall")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Battlefield" type="Node2D"]
+script = ExtResource("1")
+round_data = ExtResource("2")
+
+[node name="World" parent="." instance=ExtResource("3")]
+
+[node name="Pickups" type="Node2D" parent="."]
+z_index = -1
+script = ExtResource("4")
+
+[node name="Marks" type="Node2D" parent="."]
+z_index = -2
+script = ExtResource("11")
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Swarm" type="Node2D" parent="Actors"]
+y_sort_enabled = true
+script = ExtResource("6")
+
+[node name="Helpers" type="Node2D" parent="Actors"]
+y_sort_enabled = true
+script = ExtResource("helpers")
+
+[node name="Player" parent="Actors" instance=ExtResource("5")]
+
+[node name="Attacks" type="Node2D" parent="."]
+z_index = 6
+script = ExtResource("7")
+
+[node name="Effects" type="Node2D" parent="."]
+z_index = 7
+script = ExtResource("8")
+
+[node name="Numbers" type="Node2D" parent="."]
+z_index = 8
+script = ExtResource("9")
+
+[node name="Spotlight" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 2
+scale = Vector2(6, 6)
+texture = SubResource("light")
+script = ExtResource("12")
+
+[node name="Hud" parent="." instance=ExtResource("10")]

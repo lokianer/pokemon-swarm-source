@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/iron.png" id="1_g53nd"]
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="2_7juif"]
+
+[resource]
+script = ExtResource("2_7juif")
+title = "Eisen"
+text = "Verteidigung steigt um 12 %."
+icon = ExtResource("1_g53nd")
+stat = 2
+amount = 0.12

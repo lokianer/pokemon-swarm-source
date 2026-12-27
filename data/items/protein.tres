@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/protein.png" id="1_3ybvt"]
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="2_bbbm1"]
+
+[resource]
+script = ExtResource("2_bbbm1")
+title = "Protein"
+text = "Angriff steigt um 10 %."
+icon = ExtResource("1_3ybvt")

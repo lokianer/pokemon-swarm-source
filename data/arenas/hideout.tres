@@ -1,0 +1,278 @@
+[gd_resource type="Resource" script_class="ArenaData" format=3]
+
+[ext_resource type="Script" path="res://src/world/decoration_data.gd" id="decoration_data"]
+[ext_resource type="Script" path="res://src/world/ground_data.gd" id="ground_data"]
+[ext_resource type="Script" path="res://src/world/growth_data.gd" id="growth_data"]
+[ext_resource type="Script" path="res://src/world/landmark_data.gd" id="landmark_data"]
+[ext_resource type="Script" path="res://src/world/layer_data.gd" id="layer_data"]
+[ext_resource type="Script" path="res://src/world/light_data.gd" id="light_data"]
+[ext_resource type="Script" path="res://src/world/weather_data.gd" id="weather_data"]
+[ext_resource type="Script" path="res://src/world/arena_data.gd" id="arena_data"]
+[ext_resource type="Texture2D" path="res://assets/world/steam.png" id="air"]
+
+[sub_resource type="Resource" id="ground_tiles"]
+script = ExtResource("ground_data")
+title = "Kellerboden"
+tiles = &"tiles"
+types = Dictionary[int, float]({
+7: 5.0,
+15: 3.0
+})
+
+[sub_resource type="Resource" id="ground_lab"]
+script = ExtResource("ground_data")
+title = "Labor"
+tiles = &"lab"
+types = Dictionary[int, float]({
+3: 2.0,
+7: 5.0,
+10: 1.0
+})
+
+[sub_resource type="Resource" id="ground_carpet"]
+script = ExtResource("ground_data")
+title = "Roter Teppich"
+tiles = &"carpet"
+types = Dictionary[int, float]({
+0: 1.0,
+7: 3.0,
+15: 3.0
+})
+
+[sub_resource type="Resource" id="ground_belt"]
+script = ExtResource("ground_data")
+title = "Laufband"
+tiles = &"belt"
+types = Dictionary[int, float]({
+7: 3.0,
+16: 2.0
+})
+
+[sub_resource type="Resource" id="ground_goo"]
+script = ExtResource("ground_data")
+title = "Giftlache"
+tiles = &"goo"
+types = Dictionary[int, float]({
+7: 9.0
+})
+
+[sub_resource type="Resource" id="layer_0"]
+script = ExtResource("layer_data")
+shape = 5
+ground = SubResource("ground_lab")
+field = &"rooms"
+spacing = 24
+share = 0.42
+least = Vector2i(10, 8)
+most = Vector2i(18, 14)
+
+[sub_resource type="Resource" id="layer_1"]
+script = ExtResource("layer_data")
+shape = 5
+ground = SubResource("ground_carpet")
+field = &"rooms2"
+spacing = 48
+share = 0.4
+least = Vector2i(12, 10)
+most = Vector2i(16, 14)
+
+[sub_resource type="Resource" id="layer_2"]
+script = ExtResource("layer_data")
+shape = 6
+ground = SubResource("ground_belt")
+spacing = 48
+share = 0.6
+least = Vector2i(2, 2)
+most = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="layer_3"]
+script = ExtResource("layer_data")
+shape = 3
+wall = &"wall"
+field = &"rooms"
+spacing = 24
+share = 0.92
+least = Vector2i(12, 2)
+most = Vector2i(20, 4)
+
+[sub_resource type="Resource" id="layer_4"]
+script = ExtResource("layer_data")
+ground = SubResource("ground_goo")
+on = Array[ExtResource("ground_data")]([SubResource("ground_tiles"), SubResource("ground_lab")])
+spacing = 22
+share = 0.1
+
+[sub_resource type="Resource" id="growth_0"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"tank"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_lab"), SubResource("ground_tiles")])
+weight = 2.2
+form = 2
+most = 2
+
+[sub_resource type="Resource" id="growth_1"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"console"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_lab")])
+weight = 1.4
+
+[sub_resource type="Resource" id="growth_2"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"barrel_1", &"barrel_2"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_tiles"), SubResource("ground_goo"), SubResource("ground_lab")])
+weight = 1.8
+form = 1
+most = 4
+
+[sub_resource type="Resource" id="growth_3"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"crate"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_tiles")])
+weight = 1.2
+form = 1
+most = 3
+
+[sub_resource type="Resource" id="growth_4"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"crates"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_tiles")])
+weight = 0.9
+
+[sub_resource type="Resource" id="growth_5"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"valve"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_tiles"), SubResource("ground_lab")])
+weight = 1.0
+
+[sub_resource type="Resource" id="growth_6"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"bin"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_tiles"), SubResource("ground_carpet")])
+weight = 0.5
+
+[sub_resource type="Resource" id="growth_7"]
+script = ExtResource("growth_data")
+things = Array[StringName]([&"machine"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_carpet"), SubResource("ground_tiles")])
+weight = 0.5
+
+[sub_resource type="Resource" id="decoration_0"]
+script = ExtResource("decoration_data")
+things = Array[StringName]([&"drop_1", &"drop_2"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_lab"), SubResource("ground_tiles")])
+share = 0.018
+
+[sub_resource type="Resource" id="decoration_1"]
+script = ExtResource("decoration_data")
+things = Array[StringName]([&"note_1", &"note_2"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_carpet"), SubResource("ground_lab")])
+share = 0.02
+
+[sub_resource type="Resource" id="decoration_2"]
+script = ExtResource("decoration_data")
+things = Array[StringName]([&"crack_1"])
+on = Array[ExtResource("ground_data")]([SubResource("ground_tiles")])
+share = 0.012
+
+[sub_resource type="Resource" id="start"]
+script = ExtResource("landmark_data")
+title = "Eingang"
+floor_plan = PackedStringArray(".cccc.", ".cccc.", ".cccc.", "..cc..")
+floor_signs = Dictionary[String, ExtResource("ground_data")]({
+"c": SubResource("ground_carpet")
+})
+thing_plan = PackedStringArray("............", "...a...a....", "............", "............", "............", "............", "............", "............")
+thing_signs = Dictionary[String, StringName]({
+"a": &"neon"
+})
+
+[sub_resource type="Resource" id="landmark_0"]
+script = ExtResource("landmark_data")
+title = "Großes Labor"
+floor_plan = PackedStringArray("llllll", "llllll", "llllll", "llllll")
+floor_signs = Dictionary[String, ExtResource("ground_data")]({
+"l": SubResource("ground_lab")
+})
+thing_plan = PackedStringArray("............", ".a..a..a....", "............", "............", ".........b..", ".b..........", "............", "............")
+thing_signs = Dictionary[String, StringName]({
+"a": &"tank",
+"b": &"console"
+})
+
+[sub_resource type="Resource" id="landmark_1"]
+script = ExtResource("landmark_data")
+title = "Kistenlager"
+floor_plan = PackedStringArray("tttttt", "tttttt", "tttttt")
+floor_signs = Dictionary[String, ExtResource("ground_data")]({
+"t": SubResource("ground_tiles")
+})
+thing_plan = PackedStringArray("............", "a..a..b..c..", "..........d.", "............", ".......a....", "............")
+thing_signs = Dictionary[String, StringName]({
+"a": &"crates",
+"b": &"crate",
+"c": &"barrel_1",
+"d": &"barrel_2"
+})
+
+[sub_resource type="Resource" id="landmark_2"]
+script = ExtResource("landmark_data")
+title = "Generatorraum"
+floor_plan = PackedStringArray("llll", "llll", "llll", "llll")
+floor_signs = Dictionary[String, ExtResource("ground_data")]({
+"l": SubResource("ground_lab")
+})
+thing_plan = PackedStringArray("........", "b......b", "..a.....", "........", "........", "........", "........", "........")
+thing_signs = Dictionary[String, StringName]({
+"a": &"engine",
+"b": &"valve"
+})
+
+[sub_resource type="Resource" id="landmark_3"]
+script = ExtResource("landmark_data")
+title = "Überlauf"
+weight = 0.6
+floor_plan = PackedStringArray(".gggg.", "gggggg", ".gggg.")
+floor_signs = Dictionary[String, ExtResource("ground_data")]({
+"g": SubResource("ground_goo")
+})
+thing_plan = PackedStringArray("............", "..a..c......", "........b...", "............", "............", "............")
+thing_signs = Dictionary[String, StringName]({
+"a": &"barrel_1",
+"b": &"barrel_2",
+"c": &"valve"
+})
+
+[sub_resource type="Resource" id="light"]
+script = ExtResource("light_data")
+tint = Color(0.9254902, 0.9098039, 0.9411765, 1.0)
+far = Color(0.3607843, 0.3137255, 0.4392157, 1.0)
+reach = 135.0
+
+[sub_resource type="Resource" id="weather"]
+script = ExtResource("weather_data")
+title = "Dampf"
+picture = ExtResource("air")
+frames = 2
+speed = Vector2(3.0, -10.0)
+frame_speed = 1.5
+amount = 7
+sway = 5.0
+alpha = 0.4
+
+[resource]
+script = ExtResource("arena_data")
+id = &"hideout"
+title = "Rocket-Versteck"
+main_type = 7
+music = &"sewer"
+tiles = "res://assets/arenas/hideout.tres"
+light = SubResource("light")
+weather = SubResource("weather")
+climate = 3
+grounds = Array[ExtResource("ground_data")]([SubResource("ground_tiles"), SubResource("ground_lab"), SubResource("ground_carpet"), SubResource("ground_belt"), SubResource("ground_goo")])
+layers = Array[ExtResource("layer_data")]([SubResource("layer_0"), SubResource("layer_1"), SubResource("layer_2"), SubResource("layer_3"), SubResource("layer_4")])
+growth_share = 0.5
+growths = Array[ExtResource("growth_data")]([SubResource("growth_0"), SubResource("growth_1"), SubResource("growth_2"), SubResource("growth_3"), SubResource("growth_4"), SubResource("growth_5"), SubResource("growth_6"), SubResource("growth_7")])
+decorations = Array[ExtResource("decoration_data")]([SubResource("decoration_0"), SubResource("decoration_1"), SubResource("decoration_2")])
+start = SubResource("start")
+landmarks = Array[ExtResource("landmark_data")]([SubResource("landmark_0"), SubResource("landmark_1"), SubResource("landmark_2"), SubResource("landmark_3")])

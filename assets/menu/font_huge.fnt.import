@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://3uxhsqf7dxpc"
+path="res://.godot/imported/font_huge.fnt-b617127ac545792abf95b2bfbc643c09.fontdata"
+
+[deps]
+
+source_file="res://assets/menu/font_huge.fnt"
+dest_files=["res://.godot/imported/font_huge.fnt-b617127ac545792abf95b2bfbc643c09.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

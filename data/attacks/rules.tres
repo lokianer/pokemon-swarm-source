@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AttackRules" format=3]
+
+[ext_resource type="Script" path="res://src/data/attack_rules.gd" id="1_rules"]
+[ext_resource type="Script" path="res://src/data/attack_form.gd" id="2_form"]
+[ext_resource type="Resource" path="res://data/attacks/forms/quake.tres" id="quake"]
+[ext_resource type="Resource" path="res://data/attacks/forms/chain.tres" id="chain"]
+[ext_resource type="Resource" path="res://data/attacks/forms/pool.tres" id="pool"]
+[ext_resource type="Resource" path="res://data/attacks/forms/orbit.tres" id="orbit"]
+[ext_resource type="Resource" path="res://data/attacks/forms/rush.tres" id="rush"]
+[ext_resource type="Resource" path="res://data/attacks/forms/slash.tres" id="slash"]
+[ext_resource type="Resource" path="res://data/attacks/forms/fan.tres" id="fan"]
+[ext_resource type="Resource" path="res://data/attacks/forms/impact.tres" id="impact"]
+[ext_resource type="Resource" path="res://data/attacks/forms/beam.tres" id="beam"]
+[ext_resource type="Resource" path="res://data/attacks/forms/shot.tres" id="shot"]
+
+[resource]
+script = ExtResource("1_rules")
+forms = Array[ExtResource("2_form")]([ExtResource("quake"), ExtResource("chain"), ExtResource("pool"), ExtResource("orbit"), ExtResource("rush"), ExtResource("slash"), ExtResource("fan"), ExtResource("impact"), ExtResource("beam"), ExtResource("shot")])

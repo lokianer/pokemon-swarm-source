@@ -1,0 +1,104 @@
+class_name ArenasPage
+extends WorldPage
+## Where to go next: three arenas that are worth it, or any other one. At a rest it is the way on, with what the running
+## round has brought so far.
+
+var offers: Array[ArenaOffer] = []
+## The running round at a rest, else null.
+var so_far: RoundResult
+## Who leads for sure, 0 to take the recommended one.
+var leader: int = 0
+
+
+func _init(running: RoundResult = null, wanted_leader: int = 0) -> void:
+	so_far = running
+	leader = wanted_leader
+
+
+func read() -> void:
+	super()
+	offers = profile.offers(so_far)
+
+
+func rows() -> Array[Array]:
+	var all: Array[Array] = [[&"0"], [&"1"], [&"2"]]
+	if so_far == null:
+		all.append([&"all", &"league"])
+	all.append([BACK])
+	return all
+
+
+func heights() -> Array[float]:
+	var all: Array[float] = [72.0, 72.0, 72.0, 54.0]
+	if so_far == null:
+		all.append(46.0)
+	return all
+
+
+func splits() -> Array[float]:
+	return [1.0, 1.0, 1.0, 0.5, 1.0]
+
+
+func _offer(entry: StringName) -> ArenaOffer:
+	return offers[int(entry)] if String(entry).is_valid_int() else null
+
+
+func arena_of(entry: StringName) -> StringName:
+	return _offer(entry).arena if _offer(entry) else &""
+
+
+func stage_of(arena: StringName) -> StageSetup:
+	for offer: ArenaOffer in offers:
+		if offer.arena == arena:
+			return offer.stage
+	return super(arena)
+
+
+func kind(entry: StringName) -> PokeType.Kind:
+	return _offer(entry).types[0] if _offer(entry) else PokeType.Kind.DRAGON if entry == &"league" else PokeType.Kind.NORMAL
+
+
+func look(entry: StringName) -> EntryLook:
+	if entry == &"all":
+		return EntryLook.make(Say.text("ALLE ARENEN"), Lettering.SMALL, [Say.text("%d verfügbar") % profile.arenas().size()], kind(entry))
+	if entry == &"league":
+		return EntryLook.make(Say.text("TOP VIER"), Lettering.SMALL, [_league_text()], kind(entry))
+	if entry == BACK:
+		return super(entry)
+	var offer: ArenaOffer = _offer(entry)
+	var place: EntryLook = EntryLook.make(offer.title.to_upper(), Lettering.MEDIUM, [], kind(entry), HeroBook.picture(offer.stage.boss))
+	place.text = offer.sentence
+	place.is_secret = true
+	return place
+
+
+func poster(entry: StringName) -> Poster:
+	if entry == &"all":
+		var all: Poster = Poster.make(kind(entry), Say.text("AUSWAHL"), Say.text("%d ARENEN") % profile.arenas().size(), [Say.text("Pokémon und Boss sind"), Say.text("in jeder Arena anders.")])
+		all.flock = Flock.everybody(profile)
+		all.formation = Herd.Formation.GRID
+		return all
+	if entry == &"league":
+		var league: Poster = Poster.make(kind(entry), Say.text("TOP VIER"), Say.text("RUHMESHALLE"), [_league_text(), Say.text("Vier Kämpfe und der Champ, ohne Rast.")], HeroBook.picture(149))
+		league.formation = Herd.Formation.STAMPEDE
+		return league
+	return about(_offer(entry).arena, grounds(_offer(entry).types).to_upper())
+
+
+func _league_text() -> String:
+	var open: int = profile.open_leagues().size()
+	return Say.text("%d verfügbar") % open if open > 0 else Say.text("8 Orden nötig")
+
+
+func choose(entry: StringName) -> void:
+	if entry == &"all":
+		flow.open(AllArenasPage.new(leader))
+	elif entry == &"league":
+		flow.open(LeaguePage.new(&"", leader))
+	elif so_far != null:
+		flow.go_on(_offer(entry).stage)
+	else:
+		var offer: ArenaOffer = _offer(entry)
+		var next: DeparturePage = DeparturePage.new(offer.arena, leader if leader > 0 else offer.leader, offer.number)
+		next.take_over(offer.arena, world(offer.arena))
+		flow.open(next)

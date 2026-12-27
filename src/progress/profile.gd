@@ -1,0 +1,408 @@
+class_name Profile
+extends RefCounted
+## Everything that stays between two rounds: Pokémon, nest, numbers and settings. All screens read from here.
+##
+## Choosing, taking a card, pinning and finishing a round save by themselves. Only after changing settings call save().
+
+## Something in here is different, so read again.
+signal changed
+
+const PATH: String = "user://profile.json"
+const VERSION: int = 1
+
+## Species the player wants next, 0 for none.
+var pinned: int = 0:
+	set(value):
+		pinned = value if FamilyBook.exists(value) else 0
+		nest.wanted = pinned
+		_tell()
+var nest: Nest
+var numbers: PlayerNumbers = PlayerNumbers.new()
+var settings: GameSettings = GameSettings.new()
+## What the last round brought if the app was closed in the middle of it, else null. For showing it once after the start.
+var recovered: RoundReward
+## A round that was put aside and can go on, for Battlefield.resume(). Empty if there is none.
+var run: Dictionary = {}
+## Why the last attempt to save has failed, so that the menu can say it. OK if it worked.
+var save_error: Error = OK
+## Gives the Unix time, a test can put its own in here.
+var clock: Callable = Time.get_unix_time_from_system:
+	set(value):
+		clock = value
+		_collection.clock = value
+
+var _rules: GrowthRules = GrowthRules.values()
+var _path: String = ""
+var _checkpoint: Checkpoint # null without a path
+var _luck: int
+var _collection: Collection = Collection.new()
+var _director: float
+var _arenas: Array[StringName] = [] # that were played last
+var _plans: RoundPlanner # until something changes
+var _rest: Dictionary = {}
+var _is_loading: bool = true
+
+
+## From the content of a save file, or without anything. It has no path, so nothing is ever written: good for tests and bots.
+func _init(data: Dictionary = {}) -> void:
+	_fill(data)
+	_is_loading = false
+
+
+func _fill(data: Dictionary) -> void:
+	_luck = SaveFile.take_int(data, "luck", randi_range(1, 1 << 30))
+	_director = SaveFile.take_float(data, "director", _rules.first_director)
+	for id: Variant in SaveFile.take_list(data, "arenas"):
+		if id is String:
+			_arenas.append(StringName(id as String))
+	numbers.restore(SaveFile.take_table(data, "numbers"))
+	settings.restore(SaveFile.take_table(data, "settings"))
+	_collection.restore(SaveFile.take_table(data, "collection"))
+	_collection.round_number = numbers.rounds
+	_collection.round_arena = _arenas[-1] if not _arenas.is_empty() else &""
+	numbers.shinies = _collection.count_shinies()
+	nest = Nest.new(_collection, _luck)
+	pinned = SaveFile.take_int(data, "pinned")
+	nest.restore(SaveFile.take_table(data, "nest"))
+	nest.opened.connect(_on_nest_opened)
+	_rest = data
+
+
+## Reads the save file, or its copy if it is broken, or begins from nothing. A round that was interrupted can go on, see run. If it was
+## over already it is booked now, see recovered.
+static func load_or_new(path: String = PATH) -> Profile:
+	var profile: Profile = Profile.new(SaveFile.read(path))
+	profile._path = path
+	profile._checkpoint = Checkpoint.new(path.get_basename() + "_round.json")
+	var data: Dictionary = profile._checkpoint.read(profile.numbers.rounds)
+	var kept: Variant = data.get("run")
+	if kept is Dictionary and RoundMemory.is_usable(kept as Dictionary):
+		profile.run = kept
+		return profile
+	var interrupted: RoundResult = RoundMemory.result_from(data)
+	if interrupted.defeated > 0:
+		profile.recovered = profile.finish_round(interrupted)
+	return profile
+
+
+func save() -> Error:
+	save_error = SaveFile.write(_path, to_table()) if _path != "" else OK
+	return save_error
+
+
+## The content of the save file.
+func to_table() -> Dictionary:
+	var data: Dictionary = _rest.duplicate()
+	data["version"] = maxi(VERSION, SaveFile.take_int(data, "version"))
+	data["luck"] = _luck
+	data["pinned"] = pinned
+	data["director"] = _director
+	data["arenas"] = _arenas.map(func(id: StringName) -> String: return String(id))
+	data["collection"] = _collection.to_table()
+	data["nest"] = nest.to_table()
+	data["numbers"] = numbers.to_table()
+	data["settings"] = settings.to_table()
+	return data
+
+
+## Nobody is there yet: ask for one of first_choices() and give it to choose_first().
+func needs_first_choice() -> bool:
+	return _collection.owned().is_empty()
+
+
+func first_choices() -> PackedInt32Array:
+	return _rules.first_choices
+
+
+## Does nothing if there is somebody already or the number is none of the three.
+func choose_first(number: int) -> void:
+	if needs_first_choice() and number in first_choices():
+		_collection.add(number, false, DexEntry.Origin.FIRST)
+		_tell()
+
+
+## Highest open generation, 1 to 9. The next one opens when every species up to here is owned.
+func open_generation() -> int:
+	return _collection.generation
+
+
+func is_owned(number: int) -> bool:
+	return _collection.owns(number)
+
+
+func is_shiny(number: int) -> bool:
+	return _collection.is_shiny(number)
+
+
+## National numbers of everybody who can lead, in the order they came.
+func owned() -> Array[int]:
+	return _collection.owned().duplicate()
+
+
+func owned_in(generation: int) -> int:
+	return _collection.owned_in(generation)
+
+
+## Who led the last round, in its last form, for the title picture. Before the first round the first Pokémon, 0 if nobody is there.
+func partner() -> int:
+	var last: int = numbers.last_rounds[-1].leader if not numbers.last_rounds.is_empty() else 0
+	return last if is_owned(last) else 0 if needs_first_choice() else _collection.owned()[0]
+
+
+func entry(number: int) -> DexEntry:
+	return _collection.entry(number)
+
+
+## Those that were defeated most, each kind for itself: see DexEntry.defeated_alone.
+func most_defeated(most: int = 5) -> Array[DexEntry]:
+	var found: Array[DexEntry] = []
+	for number: int in _collection.most_defeated(most):
+		found.append(entry(number))
+	return found
+
+
+## An empty name gives it back its usual one.
+func rename(number: int, name_: String) -> void:
+	_collection.rename(number, name_)
+	_tell()
+
+
+## Keys of the natures it can choose from besides neutral, one for each heart.
+func natures(number: int) -> PackedStringArray:
+	return NatureBook.of(_luck, number, entry(number).hearts()) if is_owned(number) else PackedStringArray()
+
+
+## "" for neutral. One that it does not have changes nothing.
+func choose_nature(number: int, key: String) -> void:
+	if key == "" or key in natures(number):
+		_collection.choose_nature(number, key)
+		_tell()
+
+
+## Things that wait for their Pokémon to lead.
+func bag() -> Array[EvolutionThing]:
+	return _collection.bag().duplicate()
+
+
+## Everything that can be reached soon, nearest first. For the button next to one: setup_for(goal.leader, goal.arena, goal.number).
+func goals() -> Array[Goal]:
+	if needs_first_choice():
+		return []
+	return GoalFinder.new(_collection, nest, numbers, _planner(), pinned).find()
+
+
+## Three recommended arenas for the next round. At a rest give the running round: what it has brought so far counts already.
+func offers(so_far: RoundResult = null) -> Array[ArenaOffer]:
+	return _planner(so_far).offers()
+
+
+## Keys of all arenas that are open, for choosing freely before a round. A type opens its arenas when three families of the open generations have it.
+func arenas() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for arena: ArenaTable.Arena in ArenaTable.open_in(open_generation()):
+		found.append(arena.id)
+	return found
+
+
+## Who should lead there: somebody who can still become a missing species, else the best types.
+func best_leader(arena: StringName) -> int:
+	return _planner().best_leader(arena)
+
+
+## A whole round with its first stage. Leader 0 means the best one, an empty arena any one.
+## The target is a species that the round is about, for example Goal.number. Without it, that is the pinned one or the nearest egg.
+func setup_for(leader: int, arena: StringName, target: int = 0, mode: RoundMode.Kind = RoundMode.Kind.JOURNEY, grade: int = 0) -> RoundSetup:
+	return _planner().setup_for(leader, arena, _director, target, mode, mini(grade, open_grades() - 1))
+
+
+## The day on this device, see LocalText.day_number().
+func today() -> int:
+	return LocalText.day_number(roundi(clock.call() as float))
+
+
+## The round of today. Leader 0 means the best one.
+func daily_setup(leader: int = 0) -> RoundSetup:
+	return _planner().daily_for(leader, today())
+
+
+## The longest one of today, null if there was none.
+func best_today() -> BestRun:
+	return numbers.best_of_day(today())
+
+
+## Generations whose Elite Four can be challenged, because all eight badges are there.
+func open_leagues() -> Array[int]:
+	return _collection.open_leagues()
+
+
+## Leader 0 means the best one.
+func league_setup(league: int, leader: int = 0, grade: int = 0) -> RoundSetup:
+	return _planner().league_for(leader, league, _director, mini(grade, open_grades() - 1))
+
+
+## How many grades can be chosen. The first win opens the second one, a win there the third one.
+func open_grades() -> int:
+	return 1 if numbers.wins == 0 else clampi(numbers.best_grade + 2, 2, RoundMode.GRADES.size())
+
+
+## GymBook numbers.
+func badges() -> Array[int]:
+	return _collection.badges
+
+
+## Who lives in an arena now and who is its boss. At a rest give the running round: what it has brought so far counts already.
+func stage_for(arena: StringName, so_far: RoundResult = null) -> StageSetup:
+	return _planner(so_far).stage_for(arena)
+
+
+## Call it every ten seconds in a round, and when it is put aside. After the next start it goes on from here. Without
+## `going_on` it is over, and counts as it is.
+func checkpoint(so_far: RoundResult, going_on: Dictionary = {}) -> void:
+	run = going_on
+	if _checkpoint != null:
+		_checkpoint.write(so_far, numbers.rounds, going_on)
+
+
+## Another language: what was put into words before has to be said anew.
+func renew() -> void:
+	_plans = null
+	changed.emit()
+
+
+func has_run() -> bool:
+	return not run.is_empty()
+
+
+## Forgets the round that was put aside, with everything it has brought.
+func drop_run() -> void:
+	run = {}
+	if _checkpoint != null:
+		_checkpoint.clear()
+
+
+## Everything for another device in one table, see SaveTransfer.
+func to_transfer() -> Dictionary:
+	return SaveTransfer.pack(to_table(), _checkpoint.content() if _checkpoint != null and has_run() else {})
+
+
+## Takes the place of everything that was here, only the settings of this device stay. What was here is kept in a file next to the
+## save, in the same form. If something goes wrong before that nothing has changed.
+func take_over(transfer: SaveTransfer) -> Error:
+	if transfer.problem != SaveTransfer.Problem.NONE:
+		return ERR_INVALID_DATA
+	if _path != "" and not needs_first_choice():
+		var kept: Error = SaveFile.write(_path.get_basename() + "_before_import.json", to_transfer())
+		if kept != OK:
+			return kept
+	drop_run()
+	recovered = null
+	_is_loading = true
+	numbers = PlayerNumbers.new()
+	_collection = Collection.new()
+	_collection.clock = clock
+	_arenas = []
+	var data: Dictionary = transfer.profile.duplicate(true)
+	data["settings"] = settings.to_table()
+	_fill(data)
+	_is_loading = false
+	if transfer.has_run():
+		run = (transfer.round_data["run"] as Dictionary).duplicate(true)
+		if _checkpoint != null:
+			_checkpoint.put(transfer.round_data)
+	_tell()
+	return save_error
+
+
+## Forgets everything, also what was put aside, and begins as after the first start. Only the language stays.
+func erase() -> void:
+	drop_run()
+	if _path != "":
+		var folder: String = _path.get_base_dir()
+		var own: String = _path.get_file().get_basename()
+		for file: String in DirAccess.get_files_at(folder):
+			if file.begins_with(own + ".json") or file.begins_with(own + "_round.json") or file.begins_with(own + "_before_import.json"):
+				DirAccess.remove_absolute(folder.path_join(file))
+	recovered = null
+	_is_loading = true
+	numbers = PlayerNumbers.new()
+	_collection = Collection.new()
+	_collection.clock = clock
+	_arenas = []
+	var fresh: GameSettings = GameSettings.new()
+	fresh.language = settings.language
+	_fill({ "settings": fresh.to_table() })
+	_is_loading = false
+	_tell()
+
+
+## Books a round, won or lost. Afterwards the nest may have open marks. A round without a defeated enemy does not count.
+func finish_round(result: RoundResult) -> RoundReward:
+	var reward: RoundReward = RoundReward.new()
+	run = {}
+	if result.defeated > 0:
+		reward = _book(result)
+		_tell()
+	if _checkpoint != null and save_error == OK:
+		_checkpoint.clear()
+	return reward
+
+
+func _book(result: RoundResult) -> RoundReward:
+	_collection.round_number = numbers.rounds + 1
+	var reward: RoundReward = _collection.book(result)
+	for number: int in reward.new_species:
+		if _collection.entry(number).origin == DexEntry.Origin.BOSS:
+			numbers.legends += 1
+		else:
+			numbers.evolutions += 1
+	if result.mode == RoundMode.Kind.LEAGUE and result.won and result.league > 0 and not result.leader_stages.is_empty():
+		reward.hall = _hall_entry(result)
+		numbers.hall.append(reward.hall)
+	var levels: Vector2i = _rules.levels_of(result)
+	reward.levels = levels.x
+	reward.bonus = levels.y
+	reward.levels_before = nest.levels
+	reward.marks = nest.add_levels(reward.levels)
+	var best_before: BestRun = numbers.daily
+	reward.place = numbers.enter(result, roundi(clock.call() as float))
+	reward.is_best_of_day = numbers.daily != best_before
+	reward.records = numbers.count(result, reward.levels, roundi(clock.call() as float))
+	numbers.shinies = _collection.count_shinies()
+	_arenas = (_arenas + result.arenas).slice(-_rules.arenas_to_skip)
+	if is_finite(result.director) and result.director > 0.0 and result.grade == 0 and result.mode == RoundMode.Kind.JOURNEY:
+		_director = result.director
+	return reward
+
+
+func _hall_entry(result: RoundResult) -> HallEntry:
+	var entered: HallEntry = HallEntry.new()
+	entered.generation = result.league
+	entered.leader = result.leader_stages[-1]
+	entered.shiny = is_shiny(entered.leader)
+	entered.nickname = entry(result.leader_stages[0]).nickname
+	entered.level = result.level
+	entered.seconds = result.seconds
+	entered.grade = result.grade
+	entered.at = roundi(clock.call() as float)
+	return entered
+
+
+func _planner(so_far: RoundResult = null) -> RoundPlanner:
+	if _plans == null:
+		_plans = RoundPlanner.new(_collection, _luck, numbers.rounds, pinned, _arenas)
+	return _plans.during(so_far) if so_far != null else _plans
+
+
+func _on_nest_opened(result: NestResult) -> void:
+	numbers.eggs += 1 if result.number > 0 else 0
+	numbers.legends += 1 if result.legend != null and result.legend.has_joined() else 0
+	numbers.shinies = _collection.count_shinies()
+	_tell()
+
+
+## Something has changed: plan anew, save, and tell everybody.
+func _tell() -> void:
+	_plans = null
+	if not _is_loading:
+		save()
+		changed.emit()

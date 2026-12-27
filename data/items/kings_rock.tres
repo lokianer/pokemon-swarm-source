@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/kings_rock.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "King-Stein"
+text = "7 % der Treffer stoßen weit zurück."
+icon = ExtResource("icon")
+stat = 10
+amount = 0.07
+most_levels = 3

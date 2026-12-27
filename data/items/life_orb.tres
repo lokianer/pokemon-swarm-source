@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/life_orb.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Leben-Orb"
+text = "Angriff 25 % höher, dafür 10 % weniger KP."
+icon = ExtResource("icon")
+stat = 1
+amount = 0.25
+most_levels = 2
+other_stat = 0
+other_amount = -0.1

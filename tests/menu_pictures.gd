@@ -1,0 +1,299 @@
+extends SceneTree
+## Walks through the menus and saves pictures of what is on the screens:
+##   godot --path . --fixed-fps 60 --disable-vsync --script res://tests/menu_pictures.gd -- --view=two|tall|short|wide|handheld|narrow --to=FOLDER
+##       [--scale=2] [--only=title,main_go] [--save=evenings|with_a_mark|everything|newcomer|fresh] [--play=150] [--frames=2,8,40] [--language=en]
+## Needs real rendering, so not with --headless. With --frames there is a picture so many frames after each step instead of one
+## when everything stands in its place.
+
+const _SIZES: Dictionary[String, Vector2i] = {"tall": Vector2i(270, 600), "short": Vector2i(270, 480), "wide": Vector2i(600, 270), "handheld": ScreenPlan.WIDE, "narrow": Vector2i(540, 270)}
+const _CALM: int = 100 # frames until everything has arrived
+
+var _main: Main
+var _folder: String = ""
+var _view: String = ""
+var _save_title: String = ""
+var _only: PackedStringArray = []
+var _frames: PackedStringArray = []
+var _count: int = 0
+var _has_played: bool = false
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_volume_linear(0, 0.01) # somebody may sit beside it
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var errors: ErrorLog = ErrorLog.new()
+	OS.add_logger(errors)
+	Say.is_english = _option("--language") == "en"
+	_folder = _option("--to")
+	DirAccess.make_dir_recursive_absolute(_folder)
+	_view = _option("--view")
+	_save_title = _option("--save") if _option("--save") else "evenings"
+	_only = _option("--only").split(",", false)
+	_frames = _option("--frames").split(",", false)
+	RenderingServer.render_loop_enabled = false # drawn only when a picture is taken
+	_main = (load("res://src/main/main.tscn") as PackedScene).instantiate()
+	_main.profile = Callable(Profiles, _save_title).call()
+	root.add_child(_main)
+	await _wait(20)
+	_show_large(maxi(1, int(_option("--scale"))))
+	await _wait(10)
+	await _walk()
+	var told: Dictionary[String, bool] = {}
+	for line: String in errors.found:
+		if not told.has(line) and told.size() < 20:
+			print("ENGINE: ", line)
+		told[line] = true
+	print("done, %d pictures, %d errors" % [_count, errors.found.size()])
+	quit(0 if errors.found.is_empty() else 1)
+
+
+func _walk() -> void:
+	await _save("title")
+	if _main.profile.needs_first_choice():
+		_main.menus.flow.start()
+		for number: int in _main.profile.first_choices():
+			_main.menus.flow.mark(StringName(str(number)))
+			await _save("first_%d" % number)
+		return
+	for entry: StringName in [&"go", &"arenas", &"daily", &"pokemon", &"dex", &"nest", &"statistics", &"settings", &"leave"]:
+		await _menu("main_" + entry, [], entry)
+	for entry: StringName in [&"0", &"1", &"2", &"all"]:
+		await _menu("arenas_" + entry, [&"arenas"], entry)
+	await _menu("all_arenas", [&"arenas", &"all"])
+	for entry: StringName in [&"go", &"leader", &"mode"]:
+		await _menu("departure_" + entry, [&"arenas", &"0"], entry)
+	await _menu("daily", [&"daily"])
+	await _menu("arenas_league", [&"arenas"], &"league")
+	await _menu("league_locked", [&"arenas", &"league"])
+	await _menu("nature", [&"pokemon", _first_owned(), &"nature"], &"nature")
+	await _menu("ability", [&"dex", _first_owned()], &"ability")
+	await _champion()
+	await _menu("leader", [&"arenas", &"0", &"leader"])
+	await _menu("pokemon", [&"pokemon"])
+	await _menu("dex", [&"dex"], &"25")
+	await _menu("species", [&"dex", &"25"])
+	await _menu("name", [&"dex", &"25", &"name"], &"letter_K")
+	await _menu("moves", [&"dex", &"25"], &"moves")
+	await _menu("ditto", [&"dex", &"132"], &"moves")
+	await _menu("transfer", [&"settings", &"transfer"])
+	await _menu("settings_erase", [&"settings"], &"erase")
+	await _menu("erase", [&"settings", &"erase"])
+	await _menu("nest", [&"nest"])
+	for entry: StringName in [&"foes", &"rounds", &"finds", &"badges", &"runs"]:
+		await _menu("statistics_" + entry, [&"statistics"], entry)
+	for entry: StringName in [&"music", &"light", &"stick_size", &"vibration"]:
+		await _menu("settings_" + entry, [&"settings"], entry)
+	for entry: StringName in [&"resume", &"values", &"attacks", &"dex", &"settings", &"put_aside", &"give_up"]:
+		await _in_round("start_" + entry, [], entry)
+	for entry: StringName in [&"values", &"attacks", &"give_up"]:
+		await _in_round("start_page_" + entry, [entry])
+	await _in_round("start_page_item", [&"values"], &"item_1")
+	await _in_round("start_page_attack", [&"attacks"], &"attack_1")
+	await _in_round("start_page_helper", [&"attacks"], &"helper_0")
+	await _in_round("give_up_now", [&"give_up"], &"give_up_now")
+	for entry: StringName in [&"home", &"on", &"put_aside"]:
+		await _rest("rest_" + entry, entry)
+	await _result("result")
+	await _saved("saved", [], &"go")
+	await _saved("saved_new_round", [&"arenas", &"0", &"go"])
+
+
+## From the main menu through these entries to the last one, which is only marked.
+func _menu(title: String, way: Array[StringName], marked: StringName = &"") -> void:
+	if not _is_wanted(title):
+		return
+	_main.menus.flow.open_main()
+	await _go(way, marked)
+	await _save(title)
+
+
+## The same from the start menu, in a round that has gone on for a while.
+func _in_round(title: String, way: Array[StringName], marked: StringName = &"") -> void:
+	if not _is_wanted(title):
+		return
+	_play()
+	_main.menus.flow.field = _main.field
+	_main.menus.flow.show_round()
+	_main.menus.flow.start()
+	await _go(way, marked)
+	await _save(title)
+
+
+func _rest(title: String, marked: StringName) -> void:
+	if not _is_wanted(title):
+		return
+	_play()
+	_main.menus.flow.field = _main.field
+	_main.menus.flow.show_round()
+	_main.menus.show_rest(_example(), 1)
+	await _go([], marked)
+	await _save(title)
+
+
+func _first_owned() -> StringName:
+	return StringName(str(_main.profile.owned()[0]))
+
+
+## All badges of the first generation are there, and the Elite Four has been beaten a few times.
+func _champion() -> void:
+	if not ["league", "league_leader", "hall", "result_hall"].any(_is_wanted):
+		return
+	for gym: GymBook.Gym in GymBook.of(1):
+		if not gym.id in _main.profile.badges():
+			_main.profile.badges().append(gym.id)
+	var result: RoundResult = _example()
+	result.mode = RoundMode.Kind.LEAGUE
+	result.league = 1
+	result.won = true
+	var reward: RoundReward
+	for i: int in 3:
+		result.seconds = 280 - i * 17
+		reward = _main.profile.finish_round(result)
+	await _menu("league", [&"arenas", &"league"])
+	await _menu("league_leader", [&"arenas", &"league"], &"leader")
+	await _menu("hall", [&"statistics"], &"hall")
+	if _is_wanted("result_hall"):
+		reward.new_species.clear()
+		reward.new_shinies.clear()
+		reward.bright_eggs.clear()
+		reward.badges.clear()
+		_main.menus.show_result(reward, result)
+		(_main.menus.flow.page() as ResultPage)._show(1)
+		await _save("result_hall")
+
+
+## Another round was put aside.
+func _saved(title: String, way: Array[StringName], marked: StringName = &"") -> void:
+	if not _is_wanted(title):
+		return
+	_play()
+	_main.profile.checkpoint(_main.field.so_far(), _main.field.remember())
+	await _menu(title, way, marked)
+
+
+func _result(title: String) -> void:
+	if not _is_wanted(title):
+		return
+	var result: RoundResult = _example()
+	_main.menus.show_result(_main.profile.finish_round(result), result)
+	await _save(title)
+	if _is_wanted("history"):
+		await _wait(120) # a tap that comes at once does not count
+		_main.menus.flow.page().tap() # everything at once
+		await _wait(20)
+		_main.menus.flow.mark(&"history")
+		await _save("history")
+
+
+## A good round with two bosses.
+func _example() -> RoundResult:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5
+	var goal: Goal = _main.profile.goals()[0]
+	return Profiles.result_of(_main.profile, goal.arena, goal.leader, 2, rng)
+
+
+func _go(way: Array[StringName], marked: StringName) -> void:
+	for entry: StringName in way:
+		_main.menus.flow.choose_entry(entry)
+		await _wait(2)
+	if marked != &"":
+		_main.menus.flow.mark(marked)
+
+
+## Lets the bot play until that moment of the round, all at once.
+func _play() -> void:
+	if _has_played:
+		return
+	_has_played = true
+	_main.new_round(_main.profile.setup_for(0, _main.profile.offers()[0].arena))
+	var field: Battlefield = _main.field
+	var seconds: float = float(_option("--play")) if _option("--play") else 150.0
+	field.set_physics_process(false)
+	var bot: Bot = Bot.new(null, 5, false, field)
+	var ticks: int = 0
+	while field.clock < seconds and ticks < 60 * 400 and field.state != Battlefield.State.ENDED:
+		if field.state == Battlefield.State.EVOLVING: # takes its time
+			field.player.step_evolution(1.0 / 60.0)
+		else:
+			field.player.heal(1)
+			bot.act(1.0 / 60.0)
+			field._physics_process(1.0 / 60.0)
+		ticks += 1
+	field.set_physics_process(true)
+	field.set_move(Vector2.ZERO)
+	bot.free()
+	for item: StatUpgrade in field.round_data.upgrades: # what a longer round would have
+		if field.sheet.items.size() < 3:
+			field.sheet.add(item)
+	for number: int in _main.profile.owned().slice(0, 2):
+		if field.helpers.present.size() < 2:
+			field.helpers.add(number, field.player, field.progress.level)
+	print("round at %.0f s: level %d, %d enemies, %d of %d hp" % [field.clock, field.progress.level, field.swarm.enemies.size(), field.player.hp, field.player.max_hp])
+
+
+func _show_large(factor: int) -> void:
+	var arrangement: ScreenArrangement = _main.arrangement
+	if arrangement.mode == ScreenArrangement.Mode.TWO_SCREENS:
+		root.size = ScreenPlan.FIELD * factor
+		arrangement.panel.get_window().size = ScreenPlan.PANEL * factor
+	else:
+		root.size = _SIZES[_view] * factor
+
+
+func _wait(frames: int) -> void:
+	for i: int in frames:
+		await process_frame
+
+
+func _is_wanted(title: String) -> bool:
+	return _only.is_empty() or title in _only
+
+
+## Both screens as one picture, arranged like on the device.
+func _save(title: String) -> void:
+	if not _is_wanted(title):
+		return
+	if _frames.is_empty():
+		await _wait(_CALM)
+		await _take(title)
+	var gone: int = 0
+	for frame: String in _frames:
+		RenderingServer.render_loop_enabled = true # both sheets of a cut are needed
+		await _wait(int(frame) - gone)
+		gone = int(frame) + await _take("%s_%03d" % [title, int(frame)])
+
+
+## Says how many frames it took.
+func _take(title: String) -> int:
+	RenderingServer.render_loop_enabled = true
+	var waited: int = 3 if _frames.is_empty() else 0
+	await _wait(waited)
+	await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = not _frames.is_empty()
+	var arrangement: ScreenArrangement = _main.arrangement
+	var all: Image
+	if _view == "two":
+		var field: Image = arrangement.field.viewport.get_texture().get_image()
+		var panel: Image = arrangement.panel.viewport.get_texture().get_image()
+		all = Image.create_empty(maxi(field.get_width(), panel.get_width()), field.get_height() + 12 + panel.get_height(), false, Image.FORMAT_RGB8)
+		all.fill(Color("000000"))
+		field.convert(Image.FORMAT_RGB8)
+		panel.convert(Image.FORMAT_RGB8)
+		all.blit_rect(field, Rect2i(Vector2i.ZERO, field.get_size()), Vector2i(floori((all.get_width() - field.get_width()) * 0.5), 0))
+		all.blit_rect(panel, Rect2i(Vector2i.ZERO, panel.get_size()), Vector2i(floori((all.get_width() - panel.get_width()) * 0.5), field.get_height() + 12))
+	else:
+		all = root.get_texture().get_image()
+	all.save_png("%s/%s_%s%s.png" % [_folder, _view, title, "" if _save_title == "evenings" else "_" + _save_title])
+	_count += 1
+	return waited
+
+
+func _option(title: String) -> String:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with(title + "="):
+			return argument.get_slice("=", 1)
+	return ""

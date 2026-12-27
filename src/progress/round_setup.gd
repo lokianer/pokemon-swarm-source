@@ -1,0 +1,47 @@
+class_name RoundSetup
+extends RefCounted
+## Everything a round needs to know about the player's progress. Ask Profile.setup_for() for it.
+
+## National number of the Pokémon that leads.
+var leader: int = 0
+var shiny: bool = false
+## Highest open generation. Nobody from a later one appears.
+var generation: int = 1
+var world_seed: int = 0
+## How hard the enemies are at the beginning. Comes from RoundResult.director of the round before, 0.8 for the very first one.
+var director: float = 0.8
+## Owned species that can appear as a helper card, freshly hatched ones first, at most 12. Never the leader.
+var helpers: Array[int] = []
+## Those of them that are shiny.
+var shiny_helpers: Array[int] = []
+## Evolution from the bag that happens in this round, null if there is none.
+var prepared: EvolutionThing
+## What the leader and its later stages turn into, and at which level. Branches are decided already.
+var evolves_into: Dictionary[int, int] = {}
+var evolves_at: Dictionary[int, int] = {}
+## How it is played, and how hard: 0 to 3, see RoundMode.
+var mode: RoundMode.Kind = RoundMode.Kind.JOURNEY
+var grade: int = 0
+## Of a daily round, as LocalText.day_number(), else 0.
+var day: int = 0
+## Generation of the Elite Four in RoundMode.LEAGUE, else 0.
+var league: int = 0
+## How often the rival was beaten.
+var rival_wins: int = 0
+## Badges the player has. Each makes attacks a little stronger.
+var badges: int = 0
+## Hearts of the leader, 0 to 5. Each gives it a little more health.
+var hearts: int = 0
+## Key of the leader's nature, "" for neutral. See NatureBook.
+var nature: String = ""
+## What the player calls the leader, "" for its usual name.
+var nickname: String = ""
+## First stages of the fossils that would bring somebody new.
+var fossils: Array[int] = []
+## The first stage of the round.
+var stage: StageSetup
+
+
+## What the leader turns into when it has reached this level, 0 if it stays as it is. Ask at every level-up.
+func next_stage(current: int, level: int) -> int:
+	return evolves_into[current] if evolves_into.has(current) and level >= evolves_at[current] else 0

@@ -1,0 +1,92 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/main/main.gd" id="1"]
+[ext_resource type="Script" path="res://src/screens/screen_arrangement.gd" id="2"]
+[ext_resource type="PackedScene" path="res://src/screens/pixel_screen.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://src/panel/control_panel.tscn" id="4"]
+[ext_resource type="Script" path="res://src/screens/window_screen.gd" id="5"]
+[ext_resource type="Script" path="res://src/screens/android_screen.gd" id="6"]
+[ext_resource type="Script" path="res://src/menu/menus.gd" id="7"]
+[ext_resource type="PackedScene" path="res://src/menu/look/cut_screen.tscn" id="8"]
+[ext_resource type="Shader" path="res://src/menu/look/frozen.gdshader" id="9"]
+[ext_resource type="PackedScene" path="res://src/sound/soundtrack.tscn" id="10"]
+
+[sub_resource type="ShaderMaterial" id="frozen"]
+shader = ExtResource("9")
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Arrangement" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Field" parent="Arrangement" instance=ExtResource("3")]
+layout_mode = 0
+
+[node name="Cover" type="CanvasLayer" parent="Arrangement/Field/Viewport"]
+layer = 10
+
+[node name="Frozen" type="ColorRect" parent="Arrangement/Field/Viewport/Cover"]
+visible = false
+material = SubResource("frozen")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Upper" parent="Arrangement/Field/Viewport/Cover" instance=ExtResource("8")]
+
+[node name="Night" type="ColorRect" parent="Arrangement/Field/Viewport/Cover"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Panel" parent="Arrangement" instance=ExtResource("3")]
+layout_mode = 0
+
+[node name="ControlPanel" parent="Arrangement/Panel/Viewport" instance=ExtResource("4")]
+
+[node name="Cover" type="CanvasLayer" parent="Arrangement/Panel/Viewport"]
+layer = 10
+
+[node name="Lower" parent="Arrangement/Panel/Viewport/Cover" instance=ExtResource("8")]
+
+[node name="Night" type="ColorRect" parent="Arrangement/Panel/Viewport/Cover"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="WindowScreen" type="Node" parent="Arrangement"]
+script = ExtResource("5")
+
+[node name="AndroidScreen" type="Node" parent="Arrangement"]
+script = ExtResource("6")
+
+[node name="Menus" type="Node" parent="." node_paths=PackedStringArray("arrangement", "upper", "lower", "frozen", "nights")]
+script = ExtResource("7")
+arrangement = NodePath("../Arrangement")
+upper = NodePath("../Arrangement/Field/Viewport/Cover/Upper")
+lower = NodePath("../Arrangement/Panel/Viewport/Cover/Lower")
+frozen = NodePath("../Arrangement/Field/Viewport/Cover/Frozen")
+nights = [NodePath("../Arrangement/Field/Viewport/Cover/Night"), NodePath("../Arrangement/Panel/Viewport/Cover/Night")]
+
+[editable path="Arrangement/Field"]
+[editable path="Arrangement/Panel"]
+
+[node name="Soundtrack" parent="." instance=ExtResource("10")]

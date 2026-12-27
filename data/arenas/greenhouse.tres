@@ -1,0 +1,290 @@
+[gd_resource type="Resource" script_class="ArenaData" format=3]
+
+[ext_resource type="Script" path="res://src/world/decoration_data.gd" id="1_3cj8c"]
+[ext_resource type="Script" path="res://src/world/ground_data.gd" id="2_eafcd"]
+[ext_resource type="Script" path="res://src/world/growth_data.gd" id="3_wsm4i"]
+[ext_resource type="Script" path="res://src/world/landmark_data.gd" id="4_omlkl"]
+[ext_resource type="Script" path="res://src/world/layer_data.gd" id="5_ahs82"]
+[ext_resource type="Script" path="res://src/world/light_data.gd" id="6_juutl"]
+[ext_resource type="Script" path="res://src/world/arena_data.gd" id="7_f4jv5"]
+[ext_resource type="Texture2D" path="res://assets/world/spore.png" id="8_1iktu"]
+[ext_resource type="Script" path="res://src/world/weather_data.gd" id="9_ja6kn"]
+
+[sub_resource type="Resource" id="Resource_w0yo5"]
+script = ExtResource("2_eafcd")
+title = "Terrakottaboden"
+tiles = &"paving"
+types = Dictionary[int, float]({
+0: 1.0,
+4: 4.0,
+11: 1.0
+})
+variety = 0.12
+
+[sub_resource type="Resource" id="Resource_dw5kh"]
+script = ExtResource("2_eafcd")
+title = "Rasenstück"
+tiles = &"lawn"
+types = Dictionary[int, float]({
+4: 5.0,
+11: 2.0
+})
+
+[sub_resource type="Resource" id="Resource_moev4"]
+script = ExtResource("1_3cj8c")
+things = Array[StringName]([&"leaf_1", &"leaf_2", &"leaf_3"])
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_w0yo5"), SubResource("Resource_dw5kh")])
+share = 0.03
+drifts = 0.3
+
+[sub_resource type="Resource" id="Resource_0i8co"]
+script = ExtResource("1_3cj8c")
+things = Array[StringName]([&"bloom"])
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_dw5kh")])
+share = 0.03
+drifts = 0.12
+
+[sub_resource type="Resource" id="Resource_mprhd"]
+script = ExtResource("2_eafcd")
+title = "Saatbeet"
+tiles = &"beds"
+types = Dictionary[int, float]({
+4: 5.0,
+8: 2.0
+})
+
+[sub_resource type="Resource" id="Resource_kmsyg"]
+script = ExtResource("2_eafcd")
+title = "Orchideenbeet"
+tiles = &"orchids"
+types = Dictionary[int, float]({
+4: 5.0,
+17: 3.0
+})
+
+[sub_resource type="Resource" id="Resource_1qf4o"]
+script = ExtResource("2_eafcd")
+title = "Wasserbecken"
+tiles = &"pool"
+types = Dictionary[int, float]({
+2: 4.0,
+4: 2.0
+})
+way = 1
+
+[sub_resource type="Resource" id="Resource_ao3c5"]
+script = ExtResource("3_wsm4i")
+things = Array[StringName]([&"palm"])
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_dw5kh"), SubResource("Resource_w0yo5")])
+weight = 1.6
+
+[sub_resource type="Resource" id="Resource_a1wdb"]
+script = ExtResource("3_wsm4i")
+things = Array[StringName]([&"bed_1", &"bed_2", &"bed_3", &"bed_4", &"bed_5"])
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_w0yo5")])
+weight = 2.2
+form = 3
+least = 2
+most = 3
+gap = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_wd0no"]
+script = ExtResource("3_wsm4i")
+things = Array[StringName]([&"vines_1", &"vines_2"])
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_w0yo5"), SubResource("Resource_dw5kh"), SubResource("Resource_mprhd")])
+weight = 1.6
+
+[sub_resource type="Resource" id="Resource_iw1cu"]
+script = ExtResource("3_wsm4i")
+things = Array[StringName]([&"sun"])
+weight = 2.6
+
+[sub_resource type="Resource" id="Resource_u51se"]
+script = ExtResource("3_wsm4i")
+things = Array[StringName]([&"pot_1", &"pot_2", &"pot_3"])
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_w0yo5")])
+weight = 1.4
+form = 2
+least = 2
+most = 4
+gap = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_rekmw"]
+script = ExtResource("3_wsm4i")
+things = Array[StringName]([&"pots", &"can", &"sign"])
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_w0yo5"), SubResource("Resource_mprhd")])
+weight = 0.8
+
+[sub_resource type="Resource" id="Resource_0w271"]
+script = ExtResource("3_wsm4i")
+things = Array[StringName]([&"snapper"])
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_dw5kh"), SubResource("Resource_kmsyg")])
+form = 1
+most = 2
+
+[sub_resource type="Resource" id="Resource_1efm4"]
+script = ExtResource("3_wsm4i")
+things = Array[StringName]([&"bush"])
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_dw5kh")])
+form = 1
+most = 3
+
+[sub_resource type="Resource" id="Resource_fo778"]
+script = ExtResource("4_omlkl")
+title = "Palmenhaus"
+floor_plan = PackedStringArray(".llll.", "llllll", "llllll", ".llll.")
+floor_signs = Dictionary[String, ExtResource("2_eafcd")]({
+"l": SubResource("Resource_dw5kh")
+})
+thing_plan = PackedStringArray("............", "............", "............", "............", ".p......p...", "............", "...b..b.....", "............")
+thing_signs = Dictionary[String, StringName]({
+"b": &"bloom",
+"p": &"palm"
+})
+
+[sub_resource type="Resource" id="Resource_viv57"]
+script = ExtResource("4_omlkl")
+title = "Kleines Glashaus"
+floor_plan = PackedStringArray("llllll", "llllll", "llllll", ".pppp.")
+floor_signs = Dictionary[String, ExtResource("2_eafcd")]({
+"l": SubResource("Resource_dw5kh"),
+"p": SubResource("Resource_w0yo5")
+})
+thing_plan = PackedStringArray("............", "............", "...g........", "............", ".b......b...", "............", "..c......s..", "............")
+thing_signs = Dictionary[String, StringName]({
+"b": &"bush",
+"c": &"can",
+"g": &"glasshouse",
+"s": &"sign"
+})
+
+[sub_resource type="Resource" id="Resource_mhre8"]
+script = ExtResource("4_omlkl")
+title = "Orchideenkammer"
+floor_plan = PackedStringArray("gggggg", "goooog", "goooog", "......")
+floor_signs = Dictionary[String, ExtResource("2_eafcd")]({
+"o": SubResource("Resource_kmsyg")
+})
+wall_signs = Dictionary[String, StringName]({
+"g": &"glass"
+})
+thing_plan = PackedStringArray("............", "............", "............", "............", "............", "............", "............", "............")
+
+[sub_resource type="Resource" id="Resource_eqd7j"]
+script = ExtResource("4_omlkl")
+title = "Riesenblüte"
+weight = 0.4
+floor_plan = PackedStringArray(".oooo.", "oooooo", "oooooo", ".oooo.")
+floor_signs = Dictionary[String, ExtResource("2_eafcd")]({
+"o": SubResource("Resource_kmsyg")
+})
+thing_plan = PackedStringArray("............", "............", "............", "...g........", "............", "............", "............", "............")
+thing_signs = Dictionary[String, StringName]({
+"g": &"giant"
+})
+
+[sub_resource type="Resource" id="Resource_cyp6j"]
+script = ExtResource("5_ahs82")
+shape = 5
+ground = SubResource("Resource_dw5kh")
+field = &"halls"
+spacing = 24
+share = 0.42
+least = Vector2i(12, 10)
+most = Vector2i(18, 16)
+
+[sub_resource type="Resource" id="Resource_xckh1"]
+script = ExtResource("5_ahs82")
+shape = 5
+ground = SubResource("Resource_mprhd")
+field = &"beds"
+spacing = 24
+share = 0.36
+least = Vector2i(8, 6)
+most = Vector2i(14, 8)
+
+[sub_resource type="Resource" id="Resource_umcia"]
+script = ExtResource("5_ahs82")
+shape = 5
+ground = SubResource("Resource_mprhd")
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_w0yo5")])
+field = &"rows"
+spacing = 20
+share = 0.22
+least = Vector2i(4, 8)
+most = Vector2i(4, 14)
+
+[sub_resource type="Resource" id="Resource_t05jv"]
+script = ExtResource("5_ahs82")
+ground = SubResource("Resource_kmsyg")
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_dw5kh"), SubResource("Resource_w0yo5")])
+spacing = 24
+share = 0.14
+
+[sub_resource type="Resource" id="Resource_ba1us"]
+script = ExtResource("5_ahs82")
+shape = 3
+wall = &"glass"
+field = &"halls"
+spacing = 24
+share = 1.0
+least = Vector2i(14, 2)
+most = Vector2i(22, 4)
+
+[sub_resource type="Resource" id="Resource_anwjo"]
+script = ExtResource("5_ahs82")
+ground = SubResource("Resource_1qf4o")
+on = Array[ExtResource("2_eafcd")]([SubResource("Resource_dw5kh"), SubResource("Resource_w0yo5")])
+spacing = 24
+share = 0.035
+
+[sub_resource type="Resource" id="Resource_37sws"]
+script = ExtResource("6_juutl")
+tint = Color(0.95686275, 0.972549, 0.93333334, 1)
+far = Color(0.95686275, 0.972549, 0.93333334, 1)
+mist = Color(0.9098039, 0.95686275, 0.8784314, 0.14117648)
+mist_drift = Vector2(4, 1)
+
+[sub_resource type="Resource" id="Resource_8mitb"]
+script = ExtResource("4_omlkl")
+title = "Brunnenhalle"
+floor_plan = PackedStringArray("pppppp", "pppppp", "pppppp", ".pppp.")
+floor_signs = Dictionary[String, ExtResource("2_eafcd")]({
+"p": SubResource("Resource_w0yo5")
+})
+thing_plan = PackedStringArray("............", ".a..b..c..a.", "............", ".....f......", "............", "............", "............", "............")
+thing_signs = Dictionary[String, StringName]({
+"a": &"pot_1",
+"b": &"pot_2",
+"c": &"pot_3",
+"f": &"fountain"
+})
+
+[sub_resource type="Resource" id="Resource_4k6dg"]
+script = ExtResource("9_ja6kn")
+title = "Blütenstaub"
+picture = ExtResource("8_1iktu")
+frames = 4
+frame_speed = 2.5
+amount = 14
+speed = Vector2(5, -5)
+sway = 12.0
+sway_speed = 0.18
+
+[resource]
+script = ExtResource("7_f4jv5")
+id = &"greenhouse"
+title = "Altes Gewächshaus"
+main_type = 4
+music = &"greenhouse"
+tiles = "res://assets/arenas/greenhouse.tres"
+light = SubResource("Resource_37sws")
+weather = SubResource("Resource_4k6dg")
+climate = 3
+grounds = Array[ExtResource("2_eafcd")]([SubResource("Resource_w0yo5"), SubResource("Resource_dw5kh"), SubResource("Resource_mprhd"), SubResource("Resource_kmsyg"), SubResource("Resource_1qf4o")])
+layers = Array[ExtResource("5_ahs82")]([SubResource("Resource_cyp6j"), SubResource("Resource_xckh1"), SubResource("Resource_umcia"), SubResource("Resource_t05jv"), SubResource("Resource_ba1us"), SubResource("Resource_anwjo")])
+growth_share = 0.78
+growths = Array[ExtResource("3_wsm4i")]([SubResource("Resource_ao3c5"), SubResource("Resource_a1wdb"), SubResource("Resource_wd0no"), SubResource("Resource_iw1cu"), SubResource("Resource_u51se"), SubResource("Resource_rekmw"), SubResource("Resource_0w271"), SubResource("Resource_1efm4")])
+decorations = Array[ExtResource("1_3cj8c")]([SubResource("Resource_moev4"), SubResource("Resource_0i8co")])
+start = SubResource("Resource_8mitb")
+landmarks = Array[ExtResource("4_omlkl")]([SubResource("Resource_fo778"), SubResource("Resource_viv57"), SubResource("Resource_mhre8"), SubResource("Resource_eqd7j")])

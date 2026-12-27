@@ -1,0 +1,216 @@
+class_name CardDeck
+extends RefCounted
+## Draws the cards for a level-up: different sorts, nothing twice and nothing that is of no use.
+
+## In the order of RoundData.card_weights.
+enum Sort { NEW_ATTACK, STRONGER_ATTACK, NEW_ITEM, STRONGER_ITEM, NEW_HELPER, STRONGER_HELPER, FORM, FUSION }
+
+const _NEW_FORM: float = 1.6 # a form that is not there yet comes more often
+const _BETTER: float = 1.1 # a fifth attack has to be worth so many times as much as the one that goes
+const _WAITING: int = 3 # helpers to choose from at a time
+
+
+## What the cards depend on.
+class Situation:
+	extends RefCounted
+	var data: RoundData
+	var sheet: StatSheet
+	## Attacks of the leader.
+	var slots: Array[AttackSlot] = []
+	## Attacks of the helpers that walk along.
+	var helpers: Array[AttackSlot] = []
+	## National numbers of those that could.
+	var waiting: Array[int] = []
+	var shiny: Array[int] = []
+	## Share of the health that is left.
+	var health: float = 1.0
+	## It has taken another form already.
+	var has_form: bool = false
+	## Subjects of the cards that do not come any more.
+	var locked: Array[String] = []
+
+	func _init(round_data: RoundData, leader: StatSheet) -> void:
+		data = round_data
+		sheet = leader
+
+
+## Fewer than `count` if there is nothing else that helps, none at all when everything is complete.
+static func draw(at: Situation, rng: RandomNumberGenerator, count: int = 3) -> Array[Card]:
+	var pools: Array[Array] = _pools(at)
+	var weights: PackedFloat32Array = at.data.card_weights.duplicate()
+	var berry: Card = _berry(at)
+	var hungry: bool = berry != null and at.health < at.data.berry_below
+	var hand: Array[Card] = []
+	if at.slots.size() == 1 and at.sheet.items.is_empty() and not pools[Sort.NEW_ATTACK].is_empty(): # the very first cards
+		hand.append(_take(pools[Sort.NEW_ATTACK], rng))
+		weights[Sort.NEW_ATTACK] *= at.data.card_again
+	while hand.size() < (count - 1 if hungry else count):
+		var chances: PackedFloat32Array = []
+		var sum: float = 0.0
+		for sort: int in pools.size():
+			chances.append(0.0 if pools[sort].is_empty() else weights[sort])
+			sum += chances[sort]
+		if sum <= 0.0:
+			break
+		var chosen: int = rng.rand_weighted(chances)
+		hand.append(_take(pools[chosen], rng))
+		weights[chosen] *= at.data.card_again
+	if berry and hand.size() < count and at.health < 1.0:
+		hand.append(berry)
+	return hand
+
+
+## Another card for one place of a hand, null if there is nothing else.
+static func instead(at: Situation, hand: Array[Card], place: int, rng: RandomNumberGenerator) -> Card:
+	var usual: Array[String] = at.locked
+	at.locked = usual.duplicate()
+	for i: int in hand.size():
+		if i != place:
+			at.locked.append(hand[i].subject())
+	var found: Array[Card] = draw(at, rng, 1)
+	at.locked = usual
+	return found[0] if not found.is_empty() else null
+
+
+## The cards with these subjects, for a hand that lay there before. Fewer if one of them is not possible any more.
+static func find(at: Situation, subjects: Array) -> Array[Card]:
+	var all: Array[Card] = []
+	for pool: Array in _pools(at):
+		all.append_array(pool)
+	var berry: Card = _berry(at)
+	if berry:
+		all.append(berry)
+	var hand: Array[Card] = []
+	for subject: Variant in subjects:
+		for card: Card in all:
+			if card.subject() == str(subject):
+				hand.append(card)
+				break
+	return hand
+
+
+## An item for somebody who has found one: a new one or a higher level. Null if none is of use.
+static func found_item(at: Situation, rng: RandomNumberGenerator) -> StatUpgrade:
+	var pool: Array[Card] = _items(at, false) + _items(at, true)
+	pool = pool.filter(func(card: Card) -> bool: return not card.item.is_cursed and not card.subject() in at.locked)
+	return _take(pool, rng).item if not pool.is_empty() else null
+
+
+static func _pools(at: Situation) -> Array[Array]:
+	var pools: Array[Array] = [_new_attacks(at), _stronger_attacks(at), _items(at, false), _items(at, true), _new_helpers(at), _stronger_helpers(at), _forms(at), _fusions(at)]
+	for i: int in pools.size():
+		pools[i] = pools[i].filter(func(card: Card) -> bool: return not card.subject() in at.locked)
+	return pools
+
+
+## How much an attack does for this leader, compared to others.
+static func worth(attack: AttackData, sheet: StatSheet) -> float:
+	var own: float = AttackBook.rules().own_type if attack.type in sheet.record.types else 1.0
+	return AttackBook.strength_of(attack.move) * attack.factor * sheet.attack(attack.category()) * own
+
+
+static func _new_attacks(at: Situation) -> Array[Card]:
+	var found: Array[Card] = []
+	var weakest: AttackSlot = null
+	var forms: Dictionary[AttackData.Form, bool] = {}
+	for slot: AttackSlot in at.slots:
+		forms[slot.attack.form] = true
+		if weakest == null or worth(slot.attack, at.sheet) < worth(weakest.attack, at.sheet):
+			weakest = slot
+	var is_full: bool = at.slots.size() >= AttackBook.rules().slots
+	for attack: AttackData in AttackBook.learnable(at.sheet.record, at.sheet.level):
+		if at.slots.any(func(slot: AttackSlot) -> bool: return attack.key in slot.attack.keys()):
+			continue
+		if is_full and worth(attack, at.sheet) < worth(weakest.attack, at.sheet) * _BETTER:
+			continue
+		var card: Card = Card.for_attack(attack, weakest.level if is_full else 1)
+		card.replaces = weakest if is_full else null
+		card.weight = pow(worth(attack, at.sheet), 1.5) * (1.0 if forms.has(attack.form) else _NEW_FORM)
+		found.append(card)
+	return found
+
+
+static func _stronger_attacks(at: Situation) -> Array[Card]:
+	var found: Array[Card] = []
+	for slot: AttackSlot in at.slots:
+		if not slot.is_complete():
+			found.append(Card.for_attack(slot.attack, slot.level + 1, slot))
+	return found
+
+
+static func _items(at: Situation, known: bool) -> Array[Card]:
+	var found: Array[Card] = []
+	if not known and at.sheet.items.size() >= at.data.item_slots:
+		return found
+	for item: StatUpgrade in at.data.upgrades:
+		var level: int = at.sheet.level_of(item)
+		if item.most_levels > 0 and (level > 0) == known and level < item.most_levels and _is_of_use(item, at):
+			found.append(Card.for_item(item, level + 1))
+			found[-1].weight = at.data.cursed_weight if item.is_cursed else 1.0
+	return found
+
+
+static func _is_of_use(item: StatUpgrade, at: Situation) -> bool:
+	match item.stat:
+		StatUpgrade.Stat.TYPE:
+			return at.slots.any(func(slot: AttackSlot) -> bool: return slot.attack.has_type(item.type))
+		StatUpgrade.Stat.PHYSICAL:
+			return at.slots.any(func(slot: AttackSlot) -> bool: return slot.attack.category() == MoveRecord.Category.PHYSICAL)
+		StatUpgrade.Stat.SPECIAL:
+			return at.slots.any(func(slot: AttackSlot) -> bool: return slot.attack.category() == MoveRecord.Category.SPECIAL)
+		StatUpgrade.Stat.YOUNG:
+			return at.sheet.is_young
+	return true
+
+
+static func _new_helpers(at: Situation) -> Array[Card]:
+	var found: Array[Card] = []
+	if at.helpers.size() < at.data.most_helpers:
+		for i: int in mini(_WAITING, at.waiting.size()):
+			var card: Card = Card.for_helper(at.waiting[i], at.waiting[i] in at.shiny)
+			card.weight = _WAITING - i
+			found.append(card)
+	return found
+
+
+static func _stronger_helpers(at: Situation) -> Array[Card]:
+	var found: Array[Card] = []
+	for slot: AttackSlot in at.helpers:
+		if not slot.is_complete():
+			found.append(Card.for_stronger_helper(slot))
+	return found
+
+
+static func _forms(at: Situation) -> Array[Card]:
+	var found: Array[Card] = []
+	if not at.has_form and not at.sheet.is_young and at.sheet.level >= at.data.form_level:
+		for form: SpeciesForm in SpeciesForm.of(at.sheet.record.number):
+			if form.lasting: # the others need their stone
+				found.append(Card.for_form(form))
+	return found
+
+
+## Any two attacks that are complete and were not fused before.
+static func _fusions(at: Situation) -> Array[Card]:
+	var found: Array[Card] = []
+	var ready: Array[AttackSlot] = at.slots.filter(func(slot: AttackSlot) -> bool: return slot.is_complete() and slot.attack.parts.is_empty() and slot.attack.move != null)
+	for i: int in ready.size():
+		for k: int in range(i + 1, ready.size()):
+			var is_first: bool = worth(ready[i].attack, at.sheet) >= worth(ready[k].attack, at.sheet)
+			found.append(Card.for_fusion(ready[i] if is_first else ready[k], ready[k] if is_first else ready[i]))
+	return found
+
+
+static func _berry(at: Situation) -> Card:
+	for item: StatUpgrade in at.data.upgrades:
+		if item.stat == StatUpgrade.Stat.HEAL:
+			var card: Card = Card.for_item(item, 1)
+			return card if not card.subject() in at.locked else null
+	return null
+
+
+static func _take(pool: Array, rng: RandomNumberGenerator) -> Card:
+	var weights: PackedFloat32Array = []
+	for card: Card in pool:
+		weights.append(card.weight)
+	return pool.pop_at(rng.rand_weighted(weights))

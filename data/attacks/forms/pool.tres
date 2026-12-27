@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="AttackForm" format=3]
+
+[ext_resource type="Script" path="res://src/data/attack_form.gd" id="1_form"]
+[ext_resource type="Script" path="res://src/data/attack_level.gd" id="2_level"]
+
+[sub_resource type="Resource" id="level_1"]
+script = ExtResource("2_level")
+power = 10.00
+cooldown = 4.4
+count = 1
+pierce = 0
+size = 20.0
+time = 2.30
+text = "1 Fläche."
+
+[sub_resource type="Resource" id="level_2"]
+script = ExtResource("2_level")
+power = 10.24
+cooldown = 4.4
+count = 1
+pierce = 0
+size = 23.0
+time = 3.30
+text = "Größer, hält länger."
+
+[sub_resource type="Resource" id="level_3"]
+script = ExtResource("2_level")
+power = 11.08
+cooldown = 4.4
+count = 2
+pierce = 0
+size = 23.0
+time = 3.30
+text = "2 Flächen."
+
+[sub_resource type="Resource" id="level_4"]
+script = ExtResource("2_level")
+power = 13.30
+cooldown = 3.8
+count = 2
+pierce = 0
+size = 26.0
+time = 3.30
+text = "Größer, kürzere Pause."
+
+[sub_resource type="Resource" id="level_5"]
+script = ExtResource("2_level")
+power = 15.65
+cooldown = 3.8
+count = 3
+pierce = 0
+size = 27.0
+time = 3.30
+text = "3 Flächen."
+
+[resource]
+script = ExtResource("1_form")
+form = 2
+title = "Lache"
+text = "Fläche am Boden, die Schaden macht."
+factor = 0.107
+reach = 110.0
+speed = 0.0
+again = 1.0
+spread = 42.0
+levels = Array[ExtResource("2_level")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3"), SubResource("level_4"), SubResource("level_5")])

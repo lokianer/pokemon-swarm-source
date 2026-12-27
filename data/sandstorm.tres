@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeatherData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/world/weather_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/sand.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Sandsturm"
+picture = ExtResource("2")
+frames = 2
+frame_speed = 1.0
+amount = 110
+speed = Vector2(-190, 20)
+sway = 3.0
+alpha = 0.7
+kind = 3
+tint = Color(1, 0.9, 0.72, 1)

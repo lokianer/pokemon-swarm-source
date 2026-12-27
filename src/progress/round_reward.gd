@@ -1,0 +1,32 @@
+class_name RoundReward
+extends RefCounted
+## What a round brought, in the order the screens show it.
+
+## Levels that went into the nest, how many of them for beaten bosses, and what the nest held before: 62 + 77.
+var levels: int = 0
+var bonus: int = 0
+var levels_before: int = 0
+## Marks that were filled. They wait in Profile.nest.
+var marks: int = 0
+## National numbers that joined in this round, by evolution or as a beaten legend.
+var new_species: Array[int] = []
+## Owned before, but shiny only since this round.
+var new_shinies: Array[int] = []
+## Families with an egg that came closer, new eggs first, then the nearest.
+var families: Array[FamilyStep] = []
+## Legends that were bosses in this round.
+var legends: Array[LegendStep] = []
+## Records that fell.
+var records: Array[PlayerRecord] = []
+## Families whose next egg hatches shiny, because a shiny one was beaten.
+var bright_eggs: Array[int] = []
+## Badges that were won, by GymBook number.
+var badges: Array[int] = []
+## Place in the list of the best runs of its mode, 0 for none.
+var place: int = 0
+## The longest daily round of its day so far.
+var is_best_of_day: bool = false
+## For a win against an Elite Four, else null.
+var hall: HallEntry
+## Generation that opened because of this round, 0 if none.
+var opened_generation: int = 0

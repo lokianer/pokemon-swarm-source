@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/iron_ball.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Eisenkugel"
+text = "Doppelte Verteidigung, 35 % langsamer."
+icon = ExtResource("icon")
+stat = 2
+amount = 1.0
+most_levels = 1
+other_stat = 3
+other_amount = -0.35
+is_cursed = true

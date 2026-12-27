@@ -1,0 +1,213 @@
+# Spielregeln
+
+Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie im Code.
+
+## 1. Kern
+
+1. Man spielt abends im Bett: Alle fünf bis sechs Minuten kommt ein guter Schluss, und nichts geht je verloren.
+2. In der Runde wächst der Druck bis knapp über das, was man kann, löst sich am Boss, und genau dort darf man aufhören.
+3. Zwischen den Runden zieht Neues, nicht Stärke. Dauerhaft stärker machen nur Orden und Freundschaft, und beide wenig. 1025 Arten und 57 Regionalformen machen es breiter.
+4. Der Zufall entscheidet, was kommt, nie, ob etwas kommt. Einzige Ausnahme ist das Shiny.
+5. Der Boden entscheidet, wer kommt. Wer eine Art will, läuft dorthin, wo sie lebt.
+
+## 2. Die Regeln im Überblick
+
+| Was | Regel |
+|---|---|
+| alle 100 Level ein Ei oder die Chance auf Entwicklung | Die Level aller Runden zählen zusammen, auch nach Niederlagen. Alle 100 eine **Marke**: bis zu drei Karten, Eier und Entwicklungshilfen (Stein, Tausch), immer etwas, das noch fehlt |
+| Eier durch besiegte Gegner, je seltener, desto mehr | Preis = Preisfaktor* / Fangrate (mindestens 25), jede Stufe der Familie zählt |
+| nur Stufe 1, die anderen durch Entwicklung in einer Runde | Stufe 1 = niedrigste Form der offenen Generationen. Entwickelt wird beim echten Level in der Runde; ohne Level mit der Entwicklungshilfe, wenn das Pokémon anführt, oder durch Freundschaft nach drei Runden als Anführer. Vorher wird gefragt: Wer ablehnt, bleibt so und wird fünf Level später wieder gefragt |
+| nach 200 Leveln die Chance auf ein Shiny-Ei | Jede zweite Marke: 10 %, nach jedem Fehlschlag 5 Punkte mehr. Nur Aussehen, keine Stärke |
+| immer mehr und immer stärkere Gegner, die sich entwickeln | Menge, KP und Level steigen mit der Rundenuhr, über die Etappen hinweg. Gegner kommen entwickelt, sobald ihr Level reicht |
+| erst 151, dann Generation 2 und so weiter | Eine Generation öffnet, wenn jede Art der vorigen im Besitz ist, auch Legendäre. Regionalformen zählen dafür nicht |
+| Regionalformen als eigene Pokémon | 57 aus Alola, Galar, Hisui und Paldea (Nr. 1026 bis 1082), zu treffen mit der Generation der Normalform. Wird ein normales Pokémon dazu (Pikachu → Alola-Raichu), braucht es ein Andenken aus der Region |
+| Arenen mit verschiedenen Tiles, die Tiles entscheiden, wer spawnt, mehrere je Typ | 54 Arenen, drei je Typ. Der Boden am Ort des Erscheinens bestimmt den Typ |
+| Welten immer etwas anders | Startzahl, Arena, Jahreszeit oder Wetter, Mischung der Böden, Familien, Boss |
+| zwei Bildschirme | oben das Feld, unten alles, was man liest oder antippt |
+| ein Bildschirm | nur das Feld, oben links das Pokémon mit Level, KP und EP. Was sonst unten steht, kommt mit Start als Menü über das Spiel, die Karten kommen von selbst |
+| Titelbild, Hauptmenü, Startmenü, Statistik, besonders statt Standard | eigene Seiten und Schriften |
+| schlichte Texte | sagen, was etwas tut oder ist: „Runde beenden“, nicht „Genug für heute?“. Keine Anrede, keine Sprüche |
+| Deutsch und Englisch | umschaltbar in den Einstellungen, auch Namen und Attacken. Am Anfang gilt die Sprache des Geräts |
+| Runde unterbrechen | Startmenü oder Rast → „Ins Hauptmenü“ speichert. Es gibt einen Platz: Eine neue Runde löscht die alte, nach Rückfrage |
+| Geräte abgleichen | der ganze Spielstand in einer Datei. Einstellungen bleiben beim Gerät |
+| Karten zeigen, was sie ändern | „Neu“, „Verbessert“ mit alter und neuer Stufe, „Ersetzt“ mit Name und durchgestrichenem Bild, „Sofort“ |
+| Attacken passen zum Pokémon | nur, was die Art in den Spielen lernen kann. Ausnahmen: Ditto kann alles, Karpador außerdem Wasser |
+| nichts am Boden ist groß | höchstens 11 Pixel |
+
+## 3. Die Runde
+
+**Ablauf:** Etappe 1 → Boss → Rast → Etappe 2 → … ohne feste Grenze. Eine Etappe sind sechs Wellen zu 40 s, danach der Boss.
+
+- **Rast:** nach jedem Boss. +50 % KP, alles ist gesichert, zwei gleich große Knöpfe: „Heim“ und „Weiter“. „Weiter“
+  zeigt drei Arenen, man zieht also nach jedem Boss um. Nach 40 Minuten oder drei Runden am Stück ist „Heim“ vorgewählt.
+- **Heim** ist ein voller Erfolg. Wer umfällt, behält Level, Besiegte und Marken, nur die Bosszugabe der laufenden Etappe fehlt.
+- **Zugabe** für das Nest: +10 / +15 / +25 Level für Boss 1 / 2 / 3 und jeden weiteren.
+- **Zweite Luft:** Einmal je Runde fängt sich das Pokémon beim Umfallen mit 40 % KP und stößt alle weg.
+- **Pause von selbst** nach 20 s ohne Eingabe.
+
+`x` = Minuten der Wellenuhr (steht beim Boss still), `n` = Level − 5, `K` = Regisseur.
+
+| Größe | Formel* |
+|---|---|
+| Gegner je Sekunde | (2 + 0,75·x) · Wellenfaktor (0,75 0,9 1,1 1 1,1 1,35) · Flut 1,32 (28 s) oder Ebbe 0,25 (12 s) |
+| Ring | zu Beginn der Wellen 3 und 6: 9 + 2,2·x Gegner |
+| zugleich im Bild | höchstens 170, Ringe dürfen darüber |
+| wildes Level | 3 + 5·x, je weiterer Generation etwas mehr |
+| KP eines Gegners | Basiswertsumme / 33 · 1,15 · 2^(x / 4,4) · K^0,7 |
+| Berührung | (5 % + 0,3 %·x) · K^0,5 der eigenen KP nach Verteidigung und Typ, danach 0,7 s Schutz |
+| EP je Gegner | EP-Wert / 45, zwischen 1 und 8 |
+| Kosten eines Levels | 3 + n² / 12,5; Start Lv. 5, Grenze Lv. 100 |
+| Boss-KP | rund 1200 / 3000 / 4800, danach weiter wie die Gegner; währenddessen kommen 35 % des Schwarms |
+
+- **Regisseur K** passt sich nach jeder Welle an: unter 10 % KP verloren · 1,10, bis 35 % gleich, bis 70 % · 0,90, darüber
+  · 0,80. Grenzen 0,5 bis 2, wird über Runden gemerkt, allererste Runde 0,8. Er wirkt auf Zähigkeit und Berührung und
+  nicht auf die Menge, denn mehr Gegner machen es wegen der EP leichter.
+- **Ziel der Eichung** (Etappe 1 / 2 / 3 geschafft): geschickter Bot 98 / 85 / 65 %, ungeschickter 85 / 60 / 30 %.
+- **Gegner aus Daten:** Werte, Tempo und Größe kommen aus der echten Art. Flug schwebt über Bäume und Wasser, Geist geht
+  durch alles, Wasser schwimmt. Entwicklung ohne Level: wildes Lv. 28, dritte Form 36.
+- **Schwarm einer Familie:** In 60 % der Etappen kommt ab Welle 2 bis 4 eine Minute lang nur eine Familie, wenn möglich eine, deren Ei noch fehlt. Sie ist 30 % schwächer.
+- **Seltene Funde:** EP-Magnet (0,15 % je Besiegtem), Metronom (0,08 %, alle außer dem Boss stehen 5 s still), Zitterorb (0,08 %,
+  räumt alles außer dem Boss aus dem Bild), Mega-Stein.
+- **Bosse:** eine starke Endform aus den Typen der Arena oder ein Legendäres. Was er am besten kann, folgt aus den Werten:
+  Stampfer (zäh), Rammer (schnell), Werfer (Spezial-Angriff), Springer (Psycho, Geist, Flug). Dazu kommen je nach Pokémon zwei
+  weitere Angriffe und unter halben KP ein vierter: drei Strahlen, Wellen nach außen, Risse im Boden, Ramme, Wurf oder Stampfer. Jeder Angriff kündigt sich am Boden an.
+- **Team Rocket:** In 35 % der Etappen kommen einmal drei Rüpel, sammeln EP vom Boden ein und fliehen nach 14 s. Sie tun nicht weh und
+  zählen nicht als Besiegte. Wer sie besiegt, bekommt doppelt so viel zurück, und 15 EP dazu.
+- **Zwei Bosse:** ab der dritten Etappe einer Reise in 60 % der Etappen, jeder mit 60 % der KP und einer gemeinsamen Leiste. Der zweite hält
+  aus, wogegen der erste schwach ist. Legendäre und Arenaleiter kommen allein.
+- **Fossilien:** In Arenen mit Gestein als erstem oder zweitem Boden lässt 0,07 % der Besiegten eines fallen, höchstens eines je Etappe. Es bezahlt
+  das Ei seiner Familie.
+- **Schillernde Jagd:** 1 von 12000 Gegnern schillert. Je 100 Besiegte derselben Familie in der Runde kommt die Grundchance noch einmal dazu, nach
+  2300 ist es etwa 1 von 500. Ein besiegter färbt das eigene Pokémon der Familie um, sonst wird das nächste Ei schillernd.
+- **Pokébälle und Kisten:** liegen verstreut in der Welt, höchstens drei je Etappe. Ein Ball bringt ein Item, eine Kiste (jede vierte) dazu EP für
+  ein Level. Sie fliegen nie von selbst her. Welt und Etappe legen die Plätze fest (`Treasures`).
+- **Nacht:** Unter freiem Himmel sind 30 % der Etappen Nacht, sieben Arenen sind immer dunkel. Jeder vierte Gegner ist dann ein Geist.
+- **Wetter:** In 40 % der Etappen kommt Wetter dazu. Es macht die Attacken eines Typs 1,3-mal so stark, auch die der Gegner: Regen Wasser, Sonne Feuer,
+  Sandsturm Gestein, Hagel Eis. Regen und Sonne gibt es fast überall unter freiem Himmel, Sonne nur am Tag, Sandsturm in Canyon, Steinbruch und Savanne
+  und immer in der Wüste, Hagel in Tundra, Gefrorenem See und Gebirgspass. In Höhlen und Häusern gibt es weder Nacht noch Wetter.
+- **Rivale:** In jeder dritten Etappe von Reise, Endlos und Tagesrunde kommt er für 50 s. Sein Team ist so groß wie das eigene, dazu ein Pokémon mehr für jeden
+  Sieg über ihn, höchstens sechs. Es ist auf dem Level des Anführers, jedes hat 10-fache KP. Sein erstes Pokémon ist ein Starter, der gegen den Anführer stark
+  ist. Wer alle besiegt, bekommt eine Kiste. Jeder fünfte Sieg bezahlt das Ei dieses Starters. Ist er schon da, dann das eines anderen, und fehlt keiner mehr,
+  wird ein eigener schillernd. Team Rocket kommt in diesen Etappen nicht.
+- **Seltene Gegner:** In 20 % der Etappen kommt einmal ein schillerndes Pokémon mit 14-fachen KP. Es lässt immer eine Kiste fallen und zählt als
+  schillernder Fund.
+- **Arenaleiter:** acht je Generation (`GymBook`). In einer Arena ihres Typs warten sie als Boss, sobald vier Arten gefangen sind, die früheste Generation
+  zuerst, Legendäre gehen vor. Sie haben 40 % mehr KP. Jeder Orden bringt 1 % Schaden.
+
+### Fähigkeiten und Wesen
+
+- **Fähigkeit:** Jede Familie hat eine feste, die eine ihrer Arten auch in den Spielen haben kann. Die Wirkung ist auf dieses Spiel übertragen. Sie gilt nur, solange
+  ein Pokémon der Familie anführt, nicht für Helfer und Gegner.
+- **Wesen:** Am Anfang ist jedes Pokémon neutral. Jedes Freundschaftsherz bringt ihm ein weiteres der 20 Wesen, höchstens fünf. Alle, die es hat, sind auf seiner
+  Seite jederzeit wählbar, auch neutral. Ein Wesen gibt einem Wert 10 % mehr und einem anderen 10 % weniger.
+- Gegner, deren Spezial-Angriff höher ist als ihr Angriff, treffen auf die Spezial-Verteidigung.
+
+### Spielarten und Schwierigkeit
+
+| Spielart | Regel |
+|---|---|
+| Reise | wie oben. Nur hier gibt es Legendäre, Arenaleiter und die allgemeinen Rekorde |
+| Endlos | eine Arena, keine Rast. Jeder besiegte Boss heilt 25 %. Rekordliste nach Zeit |
+| Tagesrunde | wie Endlos, immer normal schwer. Das Datum legt Arena, Welt, Bewohner, ersten Boss und Startstärke fest. Beliebig viele Versuche, die längste Zeit des Tages zählt. In der Rekordliste steht jeder Tag einmal |
+| Top Vier | Die vier und der Champ einer Generation nacheinander, sobald alle acht Orden von ihr da sind. Wie im Boss-Rausch Start mit Level 30 und je Sieg zwölf Level. 10 % mehr KP als dort, Treffer kosten ein Drittel statt der Hälfte. Schwierigkeit wählbar. Jeder Sieg kommt mit Pokémon, Level, Zeit und Tag in die Ruhmeshalle. Galar hat keine Top Vier, dort warten die Stärksten des Champ-Cups. |
+| Boss-Rausch | fünf Bosse. Start auf Level 30, je Boss 12 Level dazu und 60 % Heilung, Treffer halb so stark. Bestzeit zählt nur mit allen fünf. Ein geschickter Bot schafft im Schnitt gut drei |
+| Safari | kein Schaden, kein Boss, die Wellen beginnen immer wieder von vorn. Halbe Level für das Nest |
+
+Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 1,8 / 2,4, Berührung · 1 / 1,25 / 1,5 / 1,8 und Level für das Nest
++0 / 25 / 50 / 100 %. Ein Sieg öffnet die nächste Stufe. Der Regisseur lernt nur aus normalen Reisen.
+
+### Arenen
+
+- Böden im Verhältnis 60 / 25 / 15 (Haupt-, Neben-, Gastboden) in Flecken von etwa 25 Kacheln. Darauf leben 3 / 2 / 1
+  Familien, je Runde neu ausgesucht, fehlende zuerst.
+- Ein Typ ist Hauptboden, sobald drei Familien der offenen Generationen ihn tragen, sonst nur Nebenboden.
+- **Drei Angebote** vor der Runde und in jeder Rast: die Heimat des nächsten Ziels, die Heimat der angehefteten Art, eine
+  Überraschung. Vor der Runde darf man auch jede andere Arena wählen.
+
+## 4. Attacken und Karten
+
+- Jede Art benutzt ihre **echten Attacken ab ihrem echten Level**. Vier Plätze, eine fünfte ersetzt eine. Fünf Stufen.
+- **Zehn Formen**, aus den Daten abgeleitet, erste passende Regel gewinnt; der Typ gibt Farbe und Effekt:
+
+| Form | Was man sieht | Woran man sie erkennt |
+|---|---|---|
+| Beben | Ring vom Pokémon nach außen | trifft alle, Klang, Explosion |
+| Kette | springt von Gegner zu Gegner | Mehrfachtreffer; Elektro auf Ferne |
+| Lache | bleibt liegen und schadet | Fallen, Wickel, Gift auf Ferne |
+| Kreisel | umkreist das Pokémon | Walzer, Turbodreher, zufälliges Ziel |
+| Ramme | Schatten des Pokémon rast durch die Menge | Berührung mit Vorrang, Rückstoß oder Stärke ab 80 |
+| Hieb | schlägt neben dem Pokémon zu | übrige Berührung |
+| Fächer | mehrere Geschosse nebeneinander | trifft beide Gegner, Wind |
+| Einschlag | fällt auf die dichteste Stelle | Ladezeit, ab Stärke 110, physisch ohne Berührung ab 90 |
+| Strahl | durchschlägt eine Linie | speziell ab Stärke 75, Puls |
+| Geschoss | fliegt auf den nächsten Gegner | alles Übrige |
+
+  Absorber heilen einen Teil des Schadens, in jeder Form.
+- **Gleiches Maß:** Jede Form macht auf Stufe 1 gegen 40 Gegner gleich viel Schaden je Sekunde. Die Stärke der echten Attacke
+  zählt nur zur Hälfte, damit Raupy neben Mewtu spielbar bleibt. Nahe Formen wachsen mit der Menge, ferne kaum: Darin
+  unterscheiden sich die Arten.
+- **Werte des Pokémon:** 50 + Basiswert / 2, dann wie im Spiel mit dem Level.
+- **Typfaktor:** 1,5 / 0,7, doppelt 2,25 / 0,49, wirkungslos 0,35.
+- **Karten:** bei jedem zweiten Level bis Lv. 20, danach bei jedem vierten, also etwa 13 in Etappe 1 und 27 bis Etappe 3.
+  Drei zur Wahl, verschiedene Sorten: neue Attacke, Aufwertung, Item, Helfer. Unter 40 % KP ist eine Beere dabei (15 % KP, vom Boden 10 %). Vier
+  Item-Plätze. Angeboten wird nur, was nützt: Holzkohle nur mit einer Feuer-Attacke, Evolith nur, solange sich das Pokémon
+  noch entwickeln kann. Eine fünfte Attacke ersetzt die schwächste, behält deren Stufe und kommt nur, wenn sie klar besser ist.
+- **Verschmelzen:** Zwei voll ausgebaute Attacken werden auf einer Karte zu einer mit 2,3-facher Kraft der stärkeren. Sie hat beide Typen (es zählt der
+  bessere) und die Zustände beider, und ein Platz wird frei. Verschmolzene verschmelzen nicht noch einmal.
+- **Neu ziehen und sperren:** je zweimal pro Runde. Neu ziehen (Taste R oder X) bringt drei andere Karten. Sperren (Taste Q oder Y, dann die Karte wählen)
+  nimmt eine Karte für den Rest der Runde heraus, eine andere rückt nach. Die Knöpfe liegen über dem Bild des Pokémon.
+- **Verfluchte Items:** Toxik-Orb (doppelter Schaden, halbe KP), Eisenkugel (doppelte Verteidigung, 35 % langsamer), Wahlschal (Attacken 60 % öfter,
+  40 % weniger Verteidigung). Nur als Karte, etwas seltener als andere.
+- **41 Items** (`data/items/`): sieben für die Werte, 18 für je einen Typ (+20 %), drei verfluchte, 13 mit eigener Wirkung: Überreste heilen
+  langsam (1,8 % der KP pro Minute und Stufe), Scope-Linse bringt Volltreffer, King-Stein stößt zurück, Seegesang heilt durch Schaden (0,2 % je Stufe, durch Schaden höchstens 0,4 % der KP pro Sekunde), Beulenhelm sticht,
+  Flinkklaue lässt eine Attacke sofort wiederkommen, Fokusgurt steht noch einmal auf, Glücks-Ei bringt mehr EP und so weiter.
+- **Zustände** aus den echten Attacken: Brand und Gift schaden drei Sekunden lang, Frost, Schlaf und Verwirrung halten fest,
+  Paralyse bremst, gesenkte Verteidigung macht weich. Wer festsitzt, tut nicht weh. Bosse lassen sich nicht festhalten.
+- **Helfer:** ein Pokémon aus der eigenen Sammlung läuft mit und benutzt seine erste Attacke mit halber Kraft, höchstens drei,
+  jeder fünf Stufen. Frisch Geschlüpfte kommen zuerst.
+
+- **EP-Fund:** Etwa jeder 670. besiegte Gegner lässt einen blauen Pin fallen. Er holt alle EP auf dem Feld auf einmal.
+- **Zahlen:** Karten sagen vorher und nachher („33 Schaden/s statt 22“), die Attackenfelder und das Startmenü zeigen den Schaden pro
+  Sekunde gegen eine Gruppe. Langsame Heilung steht als KP pro Minute da und erscheint als grüne Zahl über dem Pokémon.
+- **Formwechsel:** ab Lv. 20, einmal je Runde, nur für fertig entwickelte Pokémon mit einer anderen Form.
+  **Mega-Stein und Proto-Stein** sind Funde: Ab Level 20 lässt etwa jeder 1700. besiegte Gegner den passenden Stein fallen, bei X und Y
+  entscheidet der Zufall. Ohne aufgehobenen Stein passiert nichts. Mit ihm: 30 s verwandelt mit deren Typen und Werten und 25 % mehr Schaden, dann 60 s Pause, und wieder.
+  **Andere Formen** (Zenit-Shaymin, Urform von Giratina, Dialga und Palkia, Rotom, Deoxys und so weiter) kommen als Karte und bleiben bis zum Ende.
+  Dabei sind nur Formen mit Laufbildern, zusammen 85. Groudon und Kyogre werden als Boss unter halben KP zur Proto-Form.
+
+## 5. Zwischen den Runden
+
+- **Attacken im Pokédex:** Sichtbar ist nur, was die Art in einer Runde benutzt hat, der Rest ist ein Schatten mit Typ und Level.
+
+- **Freundschaft:** ein Herz nach 1, 3, 6, 10 und 15 Runden als Anführer, jedes bringt 2 % KP. Ab zwei Herzen geht die Freundschafts-Entwicklung.
+- **Nest, Eier, Pokédex, Ziele, Statistik:** `src/progress/`.
+- **Legendäre** haben kein Ei. Sie stehen als Boss auf einer Arenakarte, Wunden bleiben zwischen den Kämpfen. Das letzte
+  einer Generation kommt, wenn nur noch es fehlt. Vorher haben sie eine Aufgabe (`LegendBook`): andere Legendäre besitzen, die aus früheren
+  Generationen je eine Runde führen lassen, oder 800 Gegner ihres Typs besiegen. Wer schon einmal Boss war, bleibt erreichbar.
+- **Spitznamen:** bis zu zehn Zeichen, gehen bei der Entwicklung mit.
+- **Verlauf:** Das Ergebnis zeigt den Schaden pro Sekunde als Kurve und die Attackenkarte, nach der er am meisten stieg.
+- **Hauptmenü:** oben das nächste Ziel als Satz mit Bild, daneben „Los“, das genau diese Runde startet. Dazu Arenen,
+  Pokémon, Pokédex, Nest, Statistik, Einstellungen.
+- **Statistik:** nächstes Ziel, Sammlung, je Pokémon, Rekorde, Summen. Nicht gezeigt werden Niederlagen, Siegquote,
+  Durchschnitte und Tage am Stück.
+- **Gespeichert** wird auf dem Gerät, ohne Netz und ohne Konto, alle zehn Sekunden auch in der Runde.
+
+## 6. Unterer Bildschirm in der Runde
+
+Dort steht nur, was mindestens zehn Sekunden wahr bleibt: Pokémon mit KP und EP, Attacken und Items, die Familien auf dem
+Boden unter den Füßen mit ihrem Stand bis zum Ei, der Boss mit der Zeit bis zu ihm, das Nest. In der Mitte der Stick.
+
+Wer mit einem echten Stick oder Tasten läuft, sieht statt des Touch-Sticks alle Attacken mit Stufe, Schaden/s und ihrem Anteil am
+Schaden der Runde. Sobald ein Finger die Fläche berührt, ist der Stick wieder da. Auf sehr schmalen Bildschirmen bleibt er immer.
+
+## 7. Wer kennt wen
+
+```
+Main ─┬─ Menüs (src/menu)      ── liest und bedient ──> Profile (src/progress)
+      ├─ Battlefield           <── RoundSetup, StageSetup ── Profile
+      │                        ── RoundResult ──> Profile.finish_round / checkpoint
+      ├─ ControlPanel          <── Signale ── Battlefield
+      └─ Jukebox (src/sound)   <── Signale ── beide
+```
+
+`Battlefield` kennt `Profile` nicht, `Profile` keine Szene. `RoundSetup` und `RoundResult` sind die einzigen Übergaben.

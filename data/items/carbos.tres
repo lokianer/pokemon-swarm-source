@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/carbos.png" id="1_xk1it"]
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="2_6yj4x"]
+
+[resource]
+script = ExtResource("2_6yj4x")
+title = "Carbon"
+text = "Läuft 7 % schneller."
+icon = ExtResource("1_xk1it")
+stat = 3
+amount = 0.07
+most_levels = 4

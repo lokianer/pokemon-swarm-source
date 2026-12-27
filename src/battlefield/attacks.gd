@@ -1,0 +1,199 @@
+class_name Attacks
+extends Node2D
+## Uses the learned attacks on its own as soon as they are ready and somebody is close enough.
+## How an attack moves, hits and looks is up to its form, see the folder forms.
+
+signal changed
+## The leader or a helper uses an attack.
+signal used(slot: AttackSlot)
+signal struck(enemy: Enemy, slot: AttackSlot, amount: int)
+
+const _PUSH: float = 95.0
+
+var slots: Array[AttackSlot] = []
+## Attacks of the helpers. They are used in the same way.
+var guests: Array[AttackSlot] = []
+var swarm: Swarm
+var ailments: Ailments
+
+var _motions: Array[AttackMotion] = []
+var _player: Player
+var _sheet: StatSheet
+var _numbers: DamageNumbers
+var _ground: Node2D
+var _idle: bool = true
+var _drain_left: float = 0.0 # health that damage may still give back, never more than for one second
+var _rng: RandomNumberGenerator
+var _everybody: Array[AttackSlot] = [] # leader and helpers
+var _hit: DamageRules.Hit = DamageRules.Hit.new() # one for all hits
+var _marks: HitMarks = HitMarks.new()
+
+
+func _ready() -> void:
+	ailments = Ailments.new(self)
+	_ground = Node2D.new()
+	_ground.z_index = -1 - z_index # below all Pokémon, like everything that lies there
+	_ground.draw.connect(_paint_ground)
+	add_child(_ground)
+	_motions = [
+		QuakeMotion.new(self, AttackData.Form.QUAKE), ChainMotion.new(self, AttackData.Form.CHAIN), PoolMotion.new(self, AttackData.Form.POOL), OrbitMotion.new(self, AttackData.Form.ORBIT),
+		RushMotion.new(self, AttackData.Form.RUSH), SlashMotion.new(self, AttackData.Form.SLASH), FanMotion.new(self, AttackData.Form.FAN), ImpactMotion.new(self, AttackData.Form.IMPACT),
+		BeamMotion.new(self, AttackData.Form.BEAM), ShotMotion.new(self, AttackData.Form.SHOT),
+	]
+
+
+func setup(player: Player, enemies: Swarm, _effects: Effects, numbers: DamageNumbers, rng: RandomNumberGenerator) -> void:
+	_player = player
+	swarm = enemies
+	_numbers = numbers
+	_rng = rng
+
+
+## Learns an attack or makes a known one stronger.
+func learn(attack: AttackData, level: int = 1) -> void:
+	for slot: AttackSlot in slots:
+		if slot.attack == attack:
+			slot.level = mini(slot.level + 1, attack.levels.size())
+			changed.emit()
+			return
+	var fresh: AttackSlot = AttackSlot.new(attack)
+	fresh.level = clampi(level, 1, attack.levels.size())
+	slots.append(fresh)
+	changed.emit()
+
+
+## Forgets one attack and learns another in its place, which is as well trained at once.
+func swap(old: AttackSlot, attack: AttackData) -> void:
+	var fresh: AttackSlot = AttackSlot.new(attack) # what is still in the air belongs to the old one
+	fresh.level = old.level
+	slots[slots.find(old)] = fresh
+	changed.emit()
+
+
+## Two complete attacks become one, and a place gets free.
+func fuse(first: AttackSlot, second: AttackSlot, attack: AttackData) -> void:
+	swap(first, attack)
+	slots.erase(second)
+	changed.emit()
+
+
+## Takes everything out of the air and off the ground: when the round is over and before it moves to another arena.
+func clear() -> void:
+	for motion: AttackMotion in _motions:
+		motion.clear()
+	ailments.clear()
+	_marks.clear()
+	_redraw()
+
+
+## How many things are in the air or on the ground right now.
+func on_the_way() -> int:
+	var count: int = 0
+	for motion: AttackMotion in _motions:
+		count += motion.bodies.size()
+	return count
+
+
+func step(delta: float, sheet: StatSheet) -> void:
+	_sheet = sheet
+	var limit: float = AttackBook.rules().drain_limit * _player.max_hp
+	_drain_left = minf(limit, _drain_left + limit * delta)
+	var haste: float = sheet.haste()
+	var again: float = sheet.bonus(StatUpgrade.Stat.AGAIN)
+	_everybody.assign(slots)
+	_everybody.append_array(guests)
+	for slot: AttackSlot in _everybody:
+		slot.wait -= delta * (haste if slot.user == null else 1.0)
+		if slot.wait <= 0.0 and _motions[slot.attack.form].use(slot):
+			var is_lucky: bool = again > 0.0 and slot.user == null and _rng.randf() < again
+			slot.wait = AttackBook.rules().again_after if is_lucky else slot.values().cooldown
+			used.emit(slot)
+	ailments.step(delta)
+	for motion: AttackMotion in _motions:
+		if not motion.bodies.is_empty():
+			motion.step(delta)
+	_marks.step(delta)
+	var idle: bool = _marks.is_empty() and on_the_way() == 0
+	if not (idle and _idle):
+		_redraw()
+	_idle = idle
+
+
+## Who uses an attack: the leader or a helper.
+func user(slot: AttackSlot) -> Walker:
+	return slot.user if slot.user else _player
+
+
+## One hit of an attack. `way` is where the enemy is pushed to, `later` the seconds until it can be seen.
+func strike(enemy: Enemy, slot: AttackSlot, way: Vector2, later: float = 0.0) -> void:
+	if not enemy.alive:
+		return
+	var attack: AttackData = slot.attack
+	var rules: AttackRules = AttackBook.rules()
+	var sheet: StatSheet = slot.sheet if slot.sheet else _sheet
+	var category: MoveRecord.Category = attack.category()
+	var type: PokeType.Kind = attack.type_against(enemy.species.types)
+	var effectiveness: float = PokeType.effectiveness(type, enemy.species.types)
+	var exact: float = DamageRules.exact(slot.values().power * enemy.softness(), type, sheet.attack(category), sheet.record.types,
+			_defense_of(enemy, category), enemy.species.types) * slot.share * _sheet.weather(type)
+	if slot.user == null:
+		exact *= _sheet.boost(attack, effectiveness)
+		if _happens(_sheet.bonus(StatUpgrade.Stat.CRITICAL)):
+			exact *= rules.critical
+			effectiveness = maxf(effectiveness, PokeType.STRONG) # shown in gold as well
+		if enemy is Boss:
+			exact *= _sheet.against_bosses()
+	_hit.amount = slot.whole(exact)
+	_hit.effectiveness = effectiveness
+	_numbers.show_hit(enemy.middle() - Vector2(0, 6.0 * enemy.species.picture_scale), _hit)
+	_marks.add(enemy.middle(), TypeLook.of(type), way, later, attack.form == AttackData.Form.POOL)
+	struck.emit(enemy, slot, _hit.amount)
+	var push: float = _PUSH
+	if _happens(_sheet.bonus(StatUpgrade.Stat.FLINCH) if slot.user == null else 0.0):
+		push *= rules.flinch_push
+		ailments.afflict(MoveExtra.Kind.FLINCH, enemy, _hit.amount, slot)
+	if attack.move:
+		push *= _add_extras(attack.move, enemy, slot)
+	if not attack.parts.is_empty():
+		push *= _add_extras(attack.parts[1].move, enemy, slot)
+	var drain: float = _sheet.bonus(StatUpgrade.Stat.DRAIN) + (attack.move.drain * rules.drain_share if attack.move else 0.0) + (attack.parts[1].move.drain * rules.drain_share if not attack.parts.is_empty() else 0.0)
+	if drain > 0.0:
+		var healed: float = minf(minf(_hit.amount, enemy.hp) * drain, _drain_left)
+		_drain_left -= healed
+		_player.mend(healed)
+	swarm.hurt(enemy, _hit.amount, way * push)
+
+
+## Gives back the factor for the push.
+func _add_extras(move: MoveRecord, enemy: Enemy, slot: AttackSlot) -> float:
+	var push: float = 1.0
+	for extra: MoveExtra in move.extras:
+		if _happens(extra.chance * (_sheet.extras() if slot.user == null else 1.0)):
+			push *= AttackBook.rules().flinch_push if extra.kind == MoveExtra.Kind.FLINCH else 1.0
+			ailments.afflict(extra.kind, enemy, _hit.amount, slot)
+	return push
+
+
+## Draws luck only if there is any, so that a round without such things stays as it was.
+func _happens(chance: float) -> bool:
+	return chance > 0.0 and _rng.randf() < chance
+
+
+func _defense_of(enemy: Enemy, category: MoveRecord.Category) -> float:
+	return enemy.species.special_defense if category == MoveRecord.Category.SPECIAL else enemy.species.defense
+
+
+func _redraw() -> void:
+	queue_redraw()
+	_ground.queue_redraw()
+
+
+func _paint_ground() -> void:
+	for motion: AttackMotion in _motions:
+		motion.paint_ground(_ground)
+
+
+func _draw() -> void:
+	for motion: AttackMotion in _motions:
+		motion.paint_air(self)
+	_marks.paint(self)

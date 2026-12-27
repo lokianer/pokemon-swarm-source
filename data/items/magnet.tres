@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/magnet.png" id="1_jb0qp"]
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="2_7mim6"]
+
+[resource]
+script = ExtResource("2_7mim6")
+title = "Magnet"
+text = "Zieht EP aus größerer Entfernung an."
+icon = ExtResource("1_jb0qp")
+stat = 5
+amount = 0.4
+most_levels = 3

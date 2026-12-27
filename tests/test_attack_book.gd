@@ -1,0 +1,108 @@
+extends TestCase
+## Every move of the games becomes an attack: its values, its form and its line of text.
+
+## A few by hand for every rule of the table in docs/design.md, so that a changed order is noticed.
+const _FORMS: Dictionary[AttackData.Form, Array] = {
+	AttackData.Form.QUAKE: ["earthquake", "hyper_voice", "explosion", "snore"],
+	AttackData.Form.CHAIN: ["fury_attack", "double_kick", "thunder_shock", "thunderbolt"],
+	AttackData.Form.POOL: ["fire_spin", "wrap", "sludge_bomb", "poison_sting"],
+	AttackData.Form.ORBIT: ["rollout", "rapid_spin", "outrage", "gyro_ball"],
+	AttackData.Form.RUSH: ["quick_attack", "take_down", "flare_blitz", "mega_kick"],
+	AttackData.Form.SLASH: ["scratch", "tackle", "vine_whip", "bite"],
+	AttackData.Form.FAN: ["razor_leaf", "gust", "swift", "rock_slide"],
+	AttackData.Form.IMPACT: ["solar_beam", "hydro_pump", "stone_edge", "fire_blast"],
+	AttackData.Form.BEAM: ["flamethrower", "ice_beam", "water_pulse", "psychic"],
+	AttackData.Form.SHOT: ["ember", "absorb", "water_gun", "rock_throw"],
+}
+
+
+func test_values_of_moves() -> void:
+	var quake: MoveRecord = SpeciesBook.move("earthquake")
+	equal([quake.pp, quake.accuracy, quake.target, quake.contact], [10, 100, MoveRecord.Target.ALL, false], "Erdbeben")
+	var quick: MoveRecord = SpeciesBook.move("quick_attack")
+	equal([quick.priority, quick.contact, quick.target], [1, true, MoveRecord.Target.ONE], "Ruckzuckhieb comes first")
+	var kick: MoveRecord = SpeciesBook.move("double_kick")
+	equal([kick.strikes, kick.strikes_vary], [2, false], "Doppelkick strikes twice")
+	check(SpeciesBook.move("fury_attack").strikes_vary, "Furienschlag strikes as often as it likes")
+	check(SpeciesBook.move("hyper_voice").sound and SpeciesBook.move("water_pulse").pulse and SpeciesBook.move("gust").wind, "sound, pulse and wind")
+	check(SpeciesBook.move("explosion").explosion and SpeciesBook.move("slash").slicing and SpeciesBook.move("bite").biting, "explosion, slicing and biting")
+	check(SpeciesBook.move("shadow_ball").ballistic and not SpeciesBook.move("ember").ballistic, "ballistic")
+	near(SpeciesBook.move("absorb").drain, 0.5, "Absorber heals half")
+	check(SpeciesBook.move("take_down").recoil > 0.2 and SpeciesBook.move("take_down").recoil < 0.3, "Bodycheck hurts its user")
+	var burns: Array[MoveExtra] = SpeciesBook.move("ember").extras
+	equal([burns.size(), burns[0].kind, burns[0].chance], [1, MoveExtra.Kind.BURN, 0.1], "Glut burns one in ten")
+
+
+func test_rules_of_the_forms() -> void:
+	equal(AttackData.Form.size(), 10, "forms")
+	for form: AttackData.Form in _FORMS:
+		for key: String in _FORMS[form]:
+			var found: AttackData.Form = AttackBook.form_of(SpeciesBook.move(key))
+			equal(AttackData.Form.keys()[found], AttackData.Form.keys()[form], SpeciesBook.move(key).title)
+
+
+func test_every_move_is_an_attack() -> void:
+	var count: Dictionary[AttackData.Form, int] = {}
+	for key: String in SpeciesBook.move_keys():
+		var move: MoveRecord = SpeciesBook.move(key)
+		var attack: AttackData = AttackBook.for_move(move)
+		count[attack.form] = count.get(attack.form, 0) + 1
+		check(attack == AttackBook.for_move(move), move.title + " is made once")
+		equal([attack.title, attack.type, attack.key], [move.title, move.type, move.key], "name and type of " + move.title)
+		equal(attack.levels.size(), 5, move.title + " has five levels")
+		check(attack.text.length() > 8 and attack.text.length() <= 90 and not "%" in attack.text.replace(" %", ""), "line of %s: %s" % [move.title, attack.text])
+		for level: AttackLevel in attack.levels:
+			check(level.power > 0.0 and level.cooldown > 0.2 and level.count > 0 and level.text != "", move.title + " has values")
+	equal(count.size(), 10, "every form is used")
+
+
+## The first card always has something new to offer, and four attacks are there when the first boss comes.
+func test_everybody_has_attacks() -> void:
+	for number: int in range(1, SpeciesBook.count() + 1):
+		var record: SpeciesRecord = SpeciesBook.record(number)
+		check(AttackBook.first_for(record) in AttackBook.learnable(record, 5), record.title + " starts with one it knows")
+		for level: int in [5, 10, 14, 25, 40, 100]:
+			var known: Array[AttackData] = AttackBook.learnable(record, level)
+			var least: int = 2 if level < 10 else 3 if level < 14 else 4
+			check(known.size() >= least, "%s has %d attacks at level %d" % [record.title, known.size(), level])
+			var different: Dictionary[AttackData, bool] = {}
+			for attack: AttackData in known:
+				different[attack] = true
+			equal(different.size(), known.size(), "%s has none twice at level %d" % [record.title, level])
+			for move: MoveRecord in record.attacks_at(level):
+				check(AttackBook.for_move(move) in known, "%s keeps %s of its own" % [record.title, move.title])
+
+
+## Who learns enough gets nothing that is not its own. The others are taught something, and only the last few inherit.
+func test_who_knows_little_inherits() -> void:
+	var own: Array[MoveRecord] = SpeciesBook.record(4).attacks_at(40)
+	equal(AttackBook.learnable(SpeciesBook.record(4), 40).size(), own.size(), "Glumanda needs no help")
+	var strangers: Array[String] = []
+	for number: int in range(1, SpeciesBook.count() + 1):
+		var record: SpeciesRecord = SpeciesBook.record(number)
+		var possible: Array[String] = []
+		for learned: LearnedMove in record.moves + record.taught:
+			possible.append(learned.move.key)
+		for level: int in [5, 14, 40, 100]:
+			if _keys(AttackBook.learnable(record, level)).any(func(key: String) -> bool: return not key in possible) and not record.title in strangers:
+				strangers.append(record.title)
+	check(strangers.size() <= 30, "%d kinds use something they never learn in the games: %s" % [strangers.size(), ", ".join(strangers)])
+	check(not "Pikachu" in strangers and not "Machollo" in strangers, "nobody that can be taught enough")
+	var fish: Array[String] = _keys(AttackBook.learnable(SpeciesBook.record(129), 25))
+	check(fish.all(func(key: String) -> bool: return key in ["tackle", "flail"] or SpeciesBook.move(key).type == PokeType.Kind.WATER), "Karpador is only taught water: %s" % ", ".join(fish))
+	check(AttackBook.learnable(SpeciesBook.record(132), 40).size() > 200, "Ditto can use everything")
+	var letter: Array[String] = _keys(AttackBook.learnable(SpeciesBook.record(201), 25))
+	check("hidden_power" in letter and "confusion" in letter, "Icognito has no family, so it gets what is usual for its type: %s" % ", ".join(letter))
+	for type: PokeType.Kind in PokeType.Kind.values():
+		var usual: Array[LearnedMove] = SpeciesBook.usual_moves(type)
+		equal(usual.size(), 4, "usual moves of " + PokeType.title(type))
+		for i: int in usual.size():
+			equal(usual[i].move.type, type, "type of " + usual[i].move.title)
+			check(usual[i].move.power > 0 and (i == 0 or usual[i].level >= usual[i - 1].level), usual[i].move.title + " can be used and comes in order")
+
+
+func _keys(attacks: Array[AttackData]) -> Array[String]:
+	var keys: Array[String] = []
+	for attack: AttackData in attacks:
+		keys.append(attack.key)
+	return keys

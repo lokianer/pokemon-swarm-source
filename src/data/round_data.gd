@@ -1,0 +1,302 @@
+class_name RoundData
+extends Resource
+## All values of a round and the formulas that use them: data/round.tres.
+## `minutes` is always the clock of the waves over all stages. It stands still while a boss is there.
+
+## All items that can be on a card.
+@export var upgrades: Array[StatUpgrade] = []
+
+@export_group("Level")
+@export var start_level: int = 5
+@export var highest_level: int = 100
+## Points for the next level = first_step + (levels gained in this round)² / step_divisor.
+@export var first_step: float = 3.0
+@export var step_divisor: float = 12.5
+## A card at every second level up to this one, afterwards at every fourth.
+@export var card_every: int = 2
+@export var cards_until: int = 20
+@export var card_every_later: int = 4
+
+@export_group("Cards")
+## How often each sort comes, in the order of CardDeck.Sort, and how much less often when it is in the hand already.
+@export var card_weights: PackedFloat32Array = [3.0, 3.5, 2.0, 2.6, 1.6, 1.4, 1.5, 3.0]
+@export var card_again: float = 0.25
+## Below this share of the health one of the cards is a berry.
+@export var berry_below: float = 0.4
+@export var item_slots: int = 4
+@export var most_helpers: int = 3
+## A helper is so strong compared to a leader of its kind.
+@export var helper_share: float = 0.5
+
+@export_group("Forms")
+## Another form is offered from this level on.
+@export var form_level: int = 20
+## Levels until a leader that has declined to evolve is asked again.
+@export var ask_again: int = 5
+## A mega form stays for so many seconds and comes back after so many.
+@export var mega_time: float = 30.0
+@export var mega_pause: float = 60.0
+@export var mega_power: float = 1.25
+## A boss with a primal form takes it below this share of its health.
+@export var primal_below: float = 0.5
+
+@export_group("Waves")
+## One after the other, then the boss comes.
+@export var waves: Array[WaveData] = []
+## Seconds of a wave, and how many of them belong to the flood. The rest is the ebb.
+@export var wave_time: float = 40.0
+@export var flood_time: float = 28.0
+@export var flood: float = 1.32
+@export var ebb: float = 0.25
+## Enemies per second at the start, and how many more with every minute.
+@export var per_second: float = 2.0
+@export var per_second_growth: float = 0.75
+## They come in bunches of up to so many, one more with every so many minutes.
+@export var largest_bunch: int = 5
+@export var minutes_per_bunch: float = 1.5
+## A usual ring, and how much it grows with every minute.
+@export var ring_size: float = 9.0
+@export var ring_growth: float = 2.2
+## Rushes in the first stage, one more in every further one. As large as a ring of that moment * rush_share.
+@export var rushes: int = 1
+@export var rush_share: float = 1.4
+## New ones come at once when there are fewer than this, and how much that grows with every minute.
+@export var fewest: float = 5.0
+@export var fewest_growth: float = 2.0
+## At the same time. Rings and rushes may bring so many more.
+@export var most_enemies: int = 170
+@export var most_on_top: int = 40
+
+@export_group("Enemies")
+## Wild level at the start, and how many more with every minute and every further generation.
+@export var wild_level: float = 3.0
+@export var wild_level_growth: float = 5.0
+@export var wild_level_per_generation: float = 1.0
+## Everyone is up to so many levels above or below.
+@export var level_spread: int = 2
+## Who needs no level to evolve in the games does it at this wild level, and the third stage at the other one.
+@export var level_without_one: int = 28
+@export var level_without_one_later: int = 36
+## Minutes in which their health doubles.
+@export var health_doubles: float = 4.4
+## Share of the usual health of the leader that a touch costs, and how much it grows with every minute.
+@export var touch: float = 0.05
+@export var touch_growth: float = 0.003
+## The first ones hardly hurt: this share of it at the very beginning, and all of it after so many minutes.
+@export var gentle_start: float = 0.4
+@export var gentle_minutes: float = 1.0
+## National number of somebody whose values lie in the middle of everything: that is the usual health.
+@export var usual_species: int = 2
+## One of so many looks different.
+@export var shiny_every: int = 12000
+## So many beaten ones of a family in a round make a shiny one of it as likely again as at the beginning.
+@export var shiny_hunt: int = 100
+
+## So long everybody stands still when a legend comes into sight.
+@export var legend_pause: float = 2.2
+## Seconds on the same ground until it counts as the one under the feet.
+@export var ground_time: float = 0.5
+
+@export_group("Boss")
+## Health of the first bosses. After the last one it grows like that of the enemies.
+@export var boss_health: PackedFloat32Array = [1200.0, 3000.0, 4800.0]
+## Base values together of a boss when the stage names none.
+@export var boss_total: int = 470
+## Share of the usual enemies that come while the boss is there.
+@export var boss_company: float = 0.35
+
+@export_group("Director")
+## Factor for a player who is not known yet, and the two limits.
+@export var director_first: float = 0.8
+@export var director_least: float = 0.5
+@export var director_most: float = 2.0
+## Who loses less than these shares of the health in a wave gets the step with the same place, who loses more the last one.
+@export var director_limits: PackedFloat32Array = [0.1, 0.35, 0.7]
+@export var director_steps: PackedFloat32Array = [1.1, 1.0, 0.9, 0.8]
+## The factor to these powers is what health and hits of the enemies are multiplied with.
+@export var director_on_health: float = 0.7
+@export var director_on_touch: float = 0.5
+
+@export_group("Second wind")
+## So many times in a round the leader gets up again, with this share of its health.
+@export var second_winds: int = 1
+@export var second_wind_heal: float = 0.4
+## Everybody is thrown back as far as this, in pixels.
+@export var second_wind_reach: float = 110.0
+## Seconds in which nobody can hurt it afterwards, and in which everything holds its breath before.
+@export var second_wind_safe: float = 2.0
+@export var second_wind_pause: float = 0.35
+
+@export_group("Rest")
+## Seconds between the last blow and the rest or the end. What lies on the ground comes flying meanwhile.
+@export var ending_time: float = 1.6
+## Share of the health that the rest gives back.
+@export var rest_heal: float = 0.5
+## Seconds until the next arena is there, in the dark.
+@export var travel_time: float = 0.7
+
+@export_group("Berries")
+## Share of defeated enemies that leave a berry, and how much of the health it gives back.
+@export var berry_chance: float = 0.012
+@export var berry_heal: float = 0.1
+
+@export_group("Rare finds")
+## Share of defeated enemies that leave the stone of a mega form, as long as the leader is ready for one and has none.
+@export var stone_chance: float = 0.0006
+## Share that leaves something that brings all experience on the ground at once.
+@export var charm_chance: float = 0.0015
+## The same for what makes everybody but a boss stand still for so many seconds, and for what beats everybody in sight but a boss.
+@export var clock_chance: float = 0.0008
+@export var clock_time: float = 5.0
+@export var blast_chance: float = 0.0008
+
+@export_group("Team Rocket")
+## They come in this share of the stages, so many seconds after its beginning, and so many of them.
+@export var raid_chance: float = 0.35
+@export var raid_from: float = 50.0
+@export var raid_until: float = 170.0
+@export var raid_size: int = 3
+## After so many seconds they run away with what they have.
+@export var raid_time: float = 14.0
+## So many times the health of an enemy of that moment, and the points each of them has with it.
+@export var raid_health: float = 5.0
+@export var raid_purse: int = 15
+
+@export_group("Modes")
+## Factors for health and touch of the enemies, by grade.
+@export var grade_health: PackedFloat32Array = [1.0, 1.35, 1.8, 2.4]
+@export var grade_touch: PackedFloat32Array = [1.0, 1.25, 1.5, 1.8]
+## Endless: a beaten boss heals this share of the health.
+@export var endless_heal: float = 0.25
+## Bosses only: how many there are, the level at the start and what each brings, the share of the usual health of each, and the
+## seconds before the next one comes.
+@export var rush_bosses: int = 5
+@export var rush_level: int = 30
+@export var rush_step: int = 12
+@export var rush_health: PackedFloat32Array = [0.7, 0.5, 0.4, 0.35, 0.35]
+## What a beaten boss heals there.
+@export var rush_heal: float = 0.6
+## Share of the usual damage that hits do there.
+@export var rush_harm: float = 0.5
+@export var rush_pause: float = 3.0
+## The Elite Four has so many times the health of the bosses there.
+@export var league_health: float = 1.1
+## Share of the usual damage that hits do in its fights.
+@export var league_harm: float = 0.33
+
+@export_group("Badges and friendship")
+## The boss of a gym leader has so many times the health.
+@export var gym_health: float = 1.4
+## What a badge adds to all attacks, and a heart to the health.
+@export var badge_attack: float = 0.01
+@export var heart_health: float = 0.02
+
+@export_group("Choices")
+## So many times in a round all cards can be drawn again, and so many of them can be locked for the rest of it.
+@export var redraws: int = 2
+@export var locks: int = 2
+## How often a cursed item comes, compared to others.
+@export var cursed_weight: float = 0.6
+
+@export_group("Treasures")
+## One in this share of all squares with sides of so many pixels, at most so many in a stage.
+@export var treasure_chance: float = 0.13
+@export var treasure_square: float = 640.0
+@export var treasures: int = 3
+## Share that is a chest: an item and a level. The others are balls with an item.
+@export var chest_share: float = 0.25
+
+@export_group("Rare enemy")
+## Somebody shiny and strong comes in this share of the stages and always leaves a chest.
+@export var rare_chance: float = 0.2
+@export var rare_from: float = 40.0
+@export var rare_until: float = 180.0
+@export var rare_levels: int = 5
+@export var rare_health: float = 14.0
+@export var rare_touch: float = 1.4
+
+@export_group("Sky")
+## Share of the stages under an open sky with night and with another weather.
+@export var night_chance: float = 0.3
+@export var weather_chance: float = 0.4
+## At night so many of all who come are ghosts. Attacks of the type of the weather are so many times as strong, those of everybody.
+@export var night_ghosts: float = 0.25
+@export var weather_power: float = 1.3
+
+@export_group("Rival")
+## Comes once in so many stages, so many seconds after the beginning, and goes after so many.
+@export var rival_every: int = 3
+@export var rival_from: float = 60.0
+@export var rival_until: float = 140.0
+@export var rival_time: float = 50.0
+## At most so many in the team, however often it was beaten. Each has so many times the health and the touch of an enemy of that moment.
+@export var rival_team: int = 6
+@export var rival_health: float = 10.0
+@export var rival_touch: float = 1.4
+
+@export_group("Fossils")
+## Per beaten enemy where rock is one of the two main grounds, one in a stage.
+@export var fossil_chance: float = 0.0007
+
+@export_group("Two bosses")
+## From this stage on, in this share of the stages, each with this share of the health.
+@export var pair_from: int = 3
+@export var pair_chance: float = 0.6
+@export var pair_health: float = 0.6
+
+@export_group("Horde")
+## In this share of the stages only one family comes for so many seconds. It begins in one of these waves, so many seconds after it.
+@export var horde_chance: float = 0.6
+@export var horde_time: float = 60.0
+@export var horde_waves: PackedInt32Array = [1, 2, 3]
+@export var horde_delay: float = 8.0
+## They are so much weaker, in health and in what a touch costs.
+@export var horde_strength: float = 0.7
+
+
+func enemies_per_second(minutes: float) -> float:
+	return per_second + per_second_growth * minutes
+
+
+func ring_at(minutes: float) -> float:
+	return ring_size + ring_growth * minutes
+
+
+func bunch_at(minutes: float) -> int:
+	return mini(largest_bunch, 1 + floori(minutes / minutes_per_bunch))
+
+
+func fewest_at(minutes: float) -> int:
+	return roundi(fewest + fewest_growth * minutes)
+
+
+func wild_level_at(minutes: float, generation: int) -> int:
+	return roundi(wild_level + wild_level_growth * minutes + wild_level_per_generation * (generation - 1))
+
+
+## Factor for the health of enemies.
+func toughness_at(minutes: float) -> float:
+	return pow(2.0, minutes / health_doubles)
+
+
+func touch_at(minutes: float) -> float:
+	return (touch + touch_growth * minutes) * lerpf(gentle_start, 1.0, minf(1.0, minutes / gentle_minutes))
+
+
+func boss_health_at(stage: int) -> float:
+	var last: int = boss_health.size() - 1
+	if stage <= last:
+		return boss_health[stage]
+	return boss_health[last] * toughness_at((stage - last) * stage_minutes())
+
+
+func stage_minutes() -> float:
+	return waves.size() * wave_time / 60.0
+
+
+func gives_card(level: int) -> bool:
+	return level % (card_every if level <= cards_until else card_every_later) == 0
+
+
+func points_for(level: int) -> int:
+	return roundi(first_step + (level - start_level) ** 2 / step_divisor)

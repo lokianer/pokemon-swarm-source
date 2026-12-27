@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeatherData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/world/weather_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/mote.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Sonne"
+picture = ExtResource("2")
+frames = 4
+amount = 45
+speed = Vector2(-6, -9)
+sway = 5.0
+alpha = 0.9
+kind = 2
+tint = Color(1.24, 1.12, 0.84, 1)

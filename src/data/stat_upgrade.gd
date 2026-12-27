@@ -1,0 +1,33 @@
+class_name StatUpgrade
+extends Resource
+## An item that makes the Pokémon better, once per level.
+
+## New ones go to the end, the files in data/items keep the number.
+## Regeneration: share of the full health per second. Second wind: gets up so many more times. Critical and flinch: chances.
+## Drain: share of the damage that heals. Expert: attacks that are very effective. Thorns: power of what hits back when somebody
+## touches the leader. Young: defense as long as it can still evolve. Again: chance that an attack is ready at once.
+## Type: attacks of `type`.
+enum Stat {
+	MAX_HP, ATTACK, DEFENSE, SPEED, HASTE, MAGNET, HEAL, REGENERATION, SECOND_WIND, CRITICAL, FLINCH, PHYSICAL, SPECIAL, DRAIN,
+	EXPERT, THORNS, YOUNG, AGAIN, EXPERIENCE, TYPE,
+}
+
+@export var title: String = "":
+	get:
+		return Say.text(title)
+@export var text: String = "":
+	get:
+		return Say.text(text)
+@export var icon: Texture2D
+@export var stat: Stat = Stat.ATTACK
+## Share per level: 0.1 is ten percent.
+@export var amount: float = 0.1
+## 0: as often as you like.
+@export var most_levels: int = 5
+## Only for Stat.TYPE.
+@export var type: PokeType.Kind = PokeType.Kind.NORMAL
+## What it changes as well, usually for the worse.
+@export var other_stat: Stat = Stat.MAX_HP
+@export var other_amount: float = 0.0
+## Very strong, with a drawback that hurts. Never lies in a ball, only a card brings it.
+@export var is_cursed: bool = false

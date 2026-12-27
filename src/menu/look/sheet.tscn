@@ -1,0 +1,124 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/menu/look/sheet.gd" id="1"]
+[ext_resource type="Shader" path="res://src/menu/look/backdrop.gdshader" id="2"]
+[ext_resource type="Shader" path="res://src/menu/look/shade.gdshader" id="3"]
+[ext_resource type="Shader" path="res://src/menu/look/tint.gdshader" id="4"]
+[ext_resource type="Shader" path="res://src/menu/look/hero.gdshader" id="5"]
+
+[ext_resource type="Shader" path="res://src/menu/look/logo.gdshader" id="6"]
+
+[ext_resource type="Shader" path="res://src/menu/look/list.gdshader" id="7"]
+
+[sub_resource type="ShaderMaterial" id="list"]
+resource_local_to_scene = true
+shader = ExtResource("7")
+
+[sub_resource type="ShaderMaterial" id="logo"]
+resource_local_to_scene = true
+shader = ExtResource("6")
+
+[sub_resource type="ShaderMaterial" id="backdrop"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="shade"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+
+[sub_resource type="ShaderMaterial" id="tint"]
+shader = ExtResource("4")
+
+[sub_resource type="ShaderMaterial" id="hero"]
+resource_local_to_scene = true
+shader = ExtResource("5")
+
+[node name="Sheet" type="Control"]
+physics_interpolation_mode = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Living" type="TextureRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("backdrop")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Shade" type="ColorRect" parent="."]
+material = SubResource("shade")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Behind" type="Control" parent="."]
+material = SubResource("tint")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="List" type="Control" parent="."]
+visible = false
+material = SubResource("list")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Surfaces" type="Control" parent="."]
+material = SubResource("tint")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Hero" type="ColorRect" parent="."]
+material = SubResource("hero")
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 216.0
+mouse_filter = 2
+
+[node name="Before" type="Control" parent="."]
+material = SubResource("tint")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Logo" type="Control" parent="."]
+material = SubResource("logo")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Words" type="Control" parent="."]
+material = SubResource("tint")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="AttackForm" format=3]
+
+[ext_resource type="Script" path="res://src/data/attack_form.gd" id="1_form"]
+[ext_resource type="Script" path="res://src/data/attack_level.gd" id="2_level"]
+
+[sub_resource type="Resource" id="level_1"]
+script = ExtResource("2_level")
+power = 10.00
+cooldown = 0.95
+count = 1
+pierce = 0
+size = 20.0
+time = 0.00
+text = "1 Hieb nach vorn."
+
+[sub_resource type="Resource" id="level_2"]
+script = ExtResource("2_level")
+power = 9.70
+cooldown = 0.85
+count = 1
+pierce = 0
+size = 23.0
+time = 0.00
+text = "Größer, kürzere Pause."
+
+[sub_resource type="Resource" id="level_3"]
+script = ExtResource("2_level")
+power = 11.01
+cooldown = 0.85
+count = 2
+pierce = 0
+size = 23.0
+time = 0.00
+text = "2 Hiebe, vor und zurück."
+
+[sub_resource type="Resource" id="level_4"]
+script = ExtResource("2_level")
+power = 12.81
+cooldown = 0.75
+count = 2
+pierce = 0
+size = 26.0
+time = 0.00
+text = "Größer, kürzere Pause."
+
+[sub_resource type="Resource" id="level_5"]
+script = ExtResource("2_level")
+power = 17.12
+cooldown = 0.75
+count = 4
+pierce = 0
+size = 26.0
+time = 0.00
+text = "4 Hiebe rundherum."
+
+[resource]
+script = ExtResource("1_form")
+form = 5
+title = "Hieb"
+text = "Trifft direkt neben dir."
+factor = 0.323
+reach = 22.0
+speed = 0.0
+again = 0.0
+spread = 0.0
+levels = Array[ExtResource("2_level")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3"), SubResource("level_4"), SubResource("level_5")])

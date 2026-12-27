@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/quick_claw.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Flinkklaue"
+text = "8 % Chance, dass eine Attacke doppelt kommt."
+icon = ExtResource("icon")
+stat = 17
+amount = 0.08
+most_levels = 3

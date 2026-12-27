@@ -1,0 +1,47 @@
+# Godot
+.godot/
+*.translation
+
+# Android build and signing
+/android/
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+
+# Never: ROM files
+*.gba
+*.sav
+
+# System
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Import tool, and places on this computer
+tools/.cache/
+tools/places.json
+
+# Pictures of test tools, only for looking at them
+/.pictures/
+__pycache__/
+
+# Taken from the games by tools/setup_assets.py, not part of this repository
+/tools/german_*.txt
+/tools/imported.json
+/assets/arenas/
+/assets/effects/*
+!/assets/effects/warning.png*
+/assets/fonts/
+/assets/items/*
+!/assets/items/gem_*
+!/assets/items/ground_berry.png*
+/assets/menu/camp/land.png*
+/assets/menu/camp/land_n.png*
+/assets/menu/heroes/
+/assets/people/
+/assets/pokemon/
+/assets/sound/
+/assets/ui/*
+!/assets/ui/shadow*

@@ -1,0 +1,196 @@
+class_name Card
+extends RefCounted
+## One of the choices after a level-up.
+
+enum Kind { NEW_ATTACK, STRONGER_ATTACK, ITEM, NEW_HELPER, STRONGER_HELPER, FORM, EVOLVE, STAY, FUSION }
+## What taking it means for what is there already.
+enum Change { NEW, BETTER, INSTEAD, AT_ONCE, AS_IT_IS, FUSED, CURSED }
+
+var kind: Kind = Kind.ITEM
+var attack: AttackData
+var item: StatUpgrade
+## Also who the leader becomes, or stays.
+var helper: SpeciesData
+var form: SpeciesForm
+## The known attack or the attack of the helper that gets stronger.
+var slot: AttackSlot
+## The attack that has to go for a new one, null as long as there is a free place.
+var replaces: AttackSlot
+## The other one of two that are fused.
+var other: AttackSlot
+## Level the attack, item or helper has after taking the card.
+var level: int = 1
+## The values of the leader, for the numbers in the text. Without it there are none.
+var sheet: StatSheet
+## All attacks of the leader, for what an item does to them together.
+var slots: Array[AttackSlot] = []
+## How often it comes among the cards of its sort.
+var weight: float = 1.0
+
+
+static func for_attack(offered: AttackData, next_level: int, known: AttackSlot = null) -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.NEW_ATTACK if known == null else Kind.STRONGER_ATTACK
+	card.attack = offered
+	card.slot = known
+	card.level = next_level
+	return card
+
+
+## The stronger one comes first.
+static func for_fusion(first: AttackSlot, second: AttackSlot) -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.FUSION
+	card.attack = AttackBook.fuse(first.attack, second.attack)
+	card.slot = first
+	card.other = second
+	card.level = card.attack.levels.size()
+	return card
+
+
+static func for_item(offered: StatUpgrade, next_level: int) -> Card:
+	var card: Card = Card.new()
+	card.item = offered
+	card.level = next_level
+	return card
+
+
+static func for_form(offered: SpeciesForm) -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.FORM
+	card.form = offered
+	return card
+
+
+static func for_evolution(into: SpeciesData) -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.EVOLVE
+	card.helper = into
+	return card
+
+
+## The question comes again at `next_level`.
+static func for_staying(leader: SpeciesData, next_level: int) -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.STAY
+	card.helper = leader
+	card.level = next_level
+	return card
+
+
+static func for_helper(number: int, is_shiny: bool = false) -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.NEW_HELPER
+	card.helper = SpeciesData.of(number, is_shiny)
+	return card
+
+
+static func for_stronger_helper(present: AttackSlot) -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.STRONGER_HELPER
+	card.helper = present.helper
+	card.slot = present
+	card.level = present.level + 1
+	return card
+
+
+## What it is about, whatever level it brings. The same for everything that can be locked with it. Empty if it cannot be locked.
+func subject() -> String:
+	if attack:
+		return attack.key
+	if kind == Kind.EVOLVE or kind == Kind.STAY:
+		return ""
+	if helper:
+		return "helper:%d" % helper.number
+	return "form:%s" % form.key if form else "item:%s" % item.resource_path.get_file().get_basename()
+
+
+func title() -> String:
+	return form.title if form else attack.title if attack else helper.title if helper else item.title
+
+
+func text() -> String:
+	match kind:
+		Kind.NEW_ATTACK:
+			return _with(Figures.force(sheet.force_of(attack, level)) + "." if sheet else "", attack.text)
+		Kind.STRONGER_ATTACK:
+			return _with(_stronger(sheet, attack, 1.0) if sheet else "", attack.levels[level - 1].text)
+		Kind.FUSION:
+			return _with(Figures.force(sheet.force_of(attack, level)) + "." if sheet else "", Say.text("Aus %s und %s.") % [slot.attack.title, other.attack.title])
+		Kind.NEW_HELPER:
+			return Say.text("Kämpft mit: %s.") % AttackBook.first_for(helper.record()).title
+		Kind.STRONGER_HELPER:
+			return Say.text("%s: %s") % [slot.attack.title, _with(_stronger(slot.sheet, slot.attack, slot.share) if slot.sheet else "", slot.attack.levels[level - 1].text)]
+		Kind.FORM:
+			return form.text()
+		Kind.EVOLVE:
+			return Say.text("Typ %s. Volle KP.") % LocalText.types(helper.types, Say.text("und"))
+		Kind.STAY:
+			return Say.text("Nächste Frage ab Level %d.") % level
+	var figures: String = Figures.item(sheet, slots, item) if sheet else ""
+	return figures if figures and item.stat in [StatUpgrade.Stat.HEAL, StatUpgrade.Stat.REGENERATION] else _with(figures, item.text)
+
+
+func _stronger(who: StatSheet, what: AttackData, share: float) -> String:
+	return Figures.stronger(who.force_of(what, level) * share, who.force_of(what, level - 1) * share)
+
+
+## The numbers come first.
+func _with(figures: String, words: String) -> String:
+	return figures + " " + words if figures else words
+
+
+func icon() -> Texture2D:
+	return HeroBook.picture(form.hero) if form else attack.icon if attack else helper.portrait() if helper else item.icon
+
+
+## What happens if it is taken, in one word.
+func tag() -> String:
+	match change():
+		Change.BETTER: return Say.text("VERBESSERT")
+		Change.INSTEAD: return Say.text("ERSETZT")
+		Change.AT_ONCE: return Say.text("SOFORT")
+		Change.AS_IT_IS: return Say.text("BLEIBT")
+		Change.FUSED: return Say.text("VERSCHMELZEN")
+		Change.CURSED: return Say.text("VERFLUCHT")
+	return Say.text("NEU")
+
+
+func change() -> Change:
+	if kind == Kind.FUSION:
+		return Change.FUSED
+	if item and item.is_cursed:
+		return Change.CURSED
+	if kind == Kind.STAY:
+		return Change.AS_IT_IS
+	if replaces:
+		return Change.INSTEAD
+	if item and item.most_levels == 0:
+		return Change.AT_ONCE
+	return Change.BETTER if level > 1 and kind != Kind.NEW_HELPER else Change.NEW
+
+
+## Beside the tag: what it is, which level it had, or what has to go.
+func detail() -> String:
+	match change():
+		Change.BETTER: return Say.text("Stufe %d") % (level - 1)
+		Change.INSTEAD: return replaces.attack.title
+		Change.AT_ONCE, Change.AS_IT_IS: return ""
+		Change.FUSED: return Say.text("1 Platz frei")
+	if form:
+		return Say.text("Formwechsel")
+	if kind == Kind.EVOLVE:
+		return Say.text("Entwicklung")
+	return Say.text("Attacke") if attack else Say.text("Helfer") if helper else Say.text("Item")
+
+
+## What sort of thing it is, for the line below the title.
+func sort() -> String:
+	if kind == Kind.EVOLVE or kind == Kind.STAY:
+		return Say.text("Entwicklung")
+	return Say.text("Formwechsel") if form else PokeType.title(attack.type) if attack else Say.text("Helfer") if helper else Say.text("Item")
+
+
+## Its colour if it has a type.
+func type() -> int:
+	return form.record.types[0] if form else attack.type if attack else helper.types[0] if helper else item.type if item.stat == StatUpgrade.Stat.TYPE else -1

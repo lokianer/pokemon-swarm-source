@@ -1,0 +1,820 @@
+class_name Battlefield
+extends Node2D
+## One round: stage after stage with waves, a boss and a rest, until somebody goes home or falls.
+## Everything others need to know leaves as a signal.
+
+signal state_changed(state: State)
+## The first stage has the number 1.
+signal stage_started(number: int, stage: StageSetup, arena: ArenaData)
+signal species_changed(species: SpeciesData)
+signal health_changed(hp: int, max_hp: int)
+signal experience_changed(level: int, points: int, needed: int)
+signal clock_changed(seconds: int)
+signal score_changed(defeated: int)
+## `damage` is what each attack does in a second against a crowd.
+signal build_changed(slots: Array[AttackSlot], items: Dictionary[StatUpgrade, int], damage: PackedInt32Array)
+## Which part of all damage of the round each attack of the leader has done, once a second.
+signal shares_changed(shares: PackedFloat32Array)
+signal helpers_changed(helpers: Array[Helper])
+signal cards_offered(cards: Array[Card])
+## How often the cards that come now can be drawn again and how many of them can be locked.
+signal choices_changed(redraws: int, locks: int)
+signal message(text: String)
+## The first one of a stage has the number 1.
+signal wave_started(number: int, count: int)
+## First stages that live on the ground under the feet, at most three. The one the stage is about comes first.
+signal families_changed(numbers: Array[int])
+## One more of a family whose egg is still missing was defeated. The egg costs `price` of them.
+signal family_counted(number: int, defeated: int, price: int)
+## Whole seconds until the boss of this stage comes, 0 when it is there. Who it is stands in StageSetup.boss.
+signal boss_expected(seconds: int)
+signal boss_appeared(number: int, is_legend: bool)
+signal boss_health_changed(share: float)
+## The fight goes on at once and somebody else is the next boss, without a new stage.
+signal boss_changed(number: int)
+## Beaten, or fled with its wounds as legends do.
+signal boss_gone(was_beaten: bool)
+## The leader fell and got up again. That happens once in a round.
+signal second_wind_used
+## The boss is beaten and nothing presses: now go_on() or go_home().
+signal rest_started(so_far: RoundResult)
+signal round_ended(result: RoundResult)
+
+enum State { READY, RUNNING, CHOOSING, EVOLVING, PAUSED, ENDING, RESTING, TRAVELLING, ENDED }
+
+const _THORNS_PUSH: float = 150.0
+const _TOUCH_POWER: float = 30.0 # of the hit that burning and poison are measured by
+const _START: Vector2 = Vector2(8, 60)
+const _PUFF: Texture2D = preload("res://assets/effects/hit.png")
+const _SPLASH: Texture2D = preload("res://assets/effects/water.png")
+
+@export var round_data: RoundData
+@export_group("Feel")
+## An attack of a boss costs so many times as much as a touch.
+@export var boss_power: float = 3.0
+
+var state: State = State.READY
+## Seconds of fighting, over all stages.
+var clock: float = 0.0
+var setup: RoundSetup
+var stage: StageSetup
+var waves: WaveDirector
+var sheet: StatSheet
+var progress: Progress
+var director: Director
+## How many times the leader can still get up again.
+var second_winds: int = 0
+var hand: CardHand = CardHand.new(self)
+var fight: BossFight = BossFight.new(self)
+var shape: LeaderForm = LeaderForm.new(self)
+var finds: Finds = Finds.new(self)
+var visits: Visits = Visits.new(self)
+var log_book: RoundLog
+var dice: RandomNumberGenerator = RandomNumberGenerator.new()
+## Seconds in which everything holds its breath.
+var pause: float = 0.0
+## Families that everybody knows of.
+var living_here: Array[int] = []
+
+var _usual: StatSheet # of somebody in the middle of everything, at the level of the leader
+var _second: int = -1
+var _part: int = 0 # of the stage: 0 to 5 are the waves, then comes the boss
+var _expected: int = -1 # seconds until the boss that everybody knows of
+var _families: FamilyCount
+var _ground: GroundData # under the feet
+var _ground_time: float = 0.0 # seconds on it
+var _lost: float = 0.0 # share of the full health, in this wave
+var _is_stage_done: bool = false # the boss is gone, only the rest is left
+var _went_home: bool = false
+var _wait: float = 0.0 # seconds until the ending or the way is over
+var _next_stage: StageSetup
+var _treasures: Treasures = Treasures.new()
+var _sky: ArenaSky = ArenaSky.new()
+var _until_boss: float = 0.0 # seconds in which the next boss is waited for, in a round with nothing but bosses
+
+@onready var world: World = $World
+@onready var pickups: Pickups = $Pickups
+@onready var marks: GroundMarks = $Marks
+@onready var player: Player = $Actors/Player
+@onready var swarm: Swarm = $Actors/Swarm
+@onready var helpers: Helpers = $Actors/Helpers
+@onready var attacks: Attacks = $Attacks
+@onready var effects: Effects = $Effects
+@onready var numbers: DamageNumbers = $Numbers
+@onready var spotlight: Spotlight = $Spotlight
+@onready var hud: FieldHud = $Hud
+
+
+func _ready() -> void:
+	species_changed.connect(hud.show_leader)
+	player.health_changed.connect(health_changed.emit)
+	player.evolved.connect(_on_player_evolved)
+	player.lost.connect(_on_player_hurt)
+	swarm.touched.connect(_on_enemy_touched)
+	swarm.defeated.connect(_on_enemy_defeated)
+	swarm.shiny_came.connect(func(enemy: Enemy) -> void: say(Say.text("Ein schillerndes %s ist da!") % enemy.species.title))
+	pickups.collected.connect(finds.collect)
+	attacks.changed.connect(tell_build)
+	player.mended.connect(func(points: int) -> void: numbers.show_text(player.middle() - Vector2(0, 10), "+%d" % points, Finds.HEALED, false))
+	attacks.struck.connect(_on_enemy_struck)
+	hand.offered.connect(cards_offered.emit)
+	hand.choices_changed.connect(choices_changed.emit)
+	fight.health_changed.connect(boss_health_changed.emit)
+	helpers.changed.connect(func() -> void: helpers_changed.emit(helpers.present))
+
+
+## Prepares a round. The same setup and the same input give the same round.
+func begin(new_setup: RoundSetup) -> void:
+	_prepare(new_setup)
+	player.start(sheet.species, sheet.max_hp())
+	_tell_everything()
+	sheet.is_young = _can_evolve()
+	attacks.learn(AttackBook.first_for(sheet.record))
+	log_book.learned(attacks.slots[0].attack.key)
+	_open_stage(setup.stage)
+	if RoundMode.is_rush(setup.mode):
+		gift_levels(round_data.rush_level - progress.level)
+		_await_boss()
+
+
+## Everything that is needed to go on later exactly from here, empty if this is no moment for that. See RoundMemory.
+func remember() -> Dictionary:
+	if state == State.ENDED or player.hp <= 0:
+		return {}
+	var boss: Boss = swarm.boss
+	return {
+		"version": RoundMemory.VERSION,
+		"setup": RoundMemory.of_setup(setup),
+		"stage": RoundMemory.of_stage(stage),
+		"result": RoundMemory.of_result(log_book.copy()),
+		"is_stage_done": _is_stage_done,
+		"is_resting": state == State.RESTING or state == State.TRAVELLING, # on the way to the next arena nothing has happened yet
+		"is_rising": state == State.CHOOSING or state == State.EVOLVING,
+		"clock": clock,
+		"waves": waves.to_table(),
+		"director": director.factor,
+		"level": progress.level,
+		"form": shape.form.key if shape.form else "",
+		"form_clock": shape.clock,
+		"is_changed": sheet.species.form != null,
+		"points": progress.points,
+		"species": sheet.species.number,
+		"hp": player.hp,
+		"second_winds": second_winds,
+		"treasures": _treasures.to_table(),
+		"attacks": attacks.slots.map(func(slot: AttackSlot) -> Array: return [slot.attack.key, slot.level]),
+		"items": sheet.items.keys().map(func(item: StatUpgrade) -> Array: return [_name_of(item), sheet.items[item]]),
+		"helpers": helpers.present.map(func(helper: Helper) -> Array: return [helper.species.number, helper.slot.level]),
+		"lost": _lost,
+		"learned": finds.learned,
+		"families": _families.to_table(),
+		"at": [player.position.x, player.position.y],
+		"drops": pickups.to_list(),
+		"enemies": swarm.to_list(),
+		"boss": fight.to_table(boss),
+		"partner": fight.to_table(swarm.partner),
+		"fallen_hp": fight.fallen_hp,
+	}.merged(hand.to_table())
+
+
+## Goes on with a round that was put aside. Says whether that was possible. The first step of the player sets it going.
+func resume(run: Dictionary) -> bool:
+	if not RoundMemory.is_usable(run):
+		return false
+	var data: Dictionary = run.duplicate(true) # reading takes things out of it
+	var current: StageSetup = RoundMemory.stage_from(SaveFile.take_table(data, "stage"))
+	_prepare(RoundMemory.setup_from(SaveFile.take_table(data, "setup"), current))
+	log_book.take_over(RoundMemory.result_from(SaveFile.take_table(data, "result")))
+	clock = SaveFile.take_float(data, "clock")
+	director.factor = SaveFile.take_float(data, "director", director.factor)
+	second_winds = SaveFile.take_int(data, "second_winds")
+	hand.restore(data)
+	_restore_leader(data)
+	_restore_team(data)
+	_tell_everything()
+	tell_build()
+	waves.restore(SaveFile.take_table(data, "waves"))
+	_open_stage(current, false, RoundMemory.place(data.get("at")))
+	_restore_stage(data)
+	dice.state = SaveFile.take_text(data, "dice").to_int()
+	_restore_moment(data)
+	return true
+
+
+func _restore_leader(data: Dictionary) -> void:
+	progress.level = clampi(SaveFile.take_int(data, "level"), round_data.start_level, round_data.highest_level)
+	progress.points = maxi(0, SaveFile.take_int(data, "points"))
+	finds.learned = SaveFile.take_float(data, "learned")
+	sheet.species = SpeciesData.leader(SaveFile.take_int(data, "species"), setup.shiny)
+	shape.restore(data)
+	sheet.level = progress.level
+	_usual.level = progress.level
+	sheet.is_young = _can_evolve()
+	for item: StatUpgrade in round_data.upgrades:
+		for held: Array in RoundMemory.pairs(data, "items"):
+			if held[0] == _name_of(item):
+				sheet.items[item] = held[1]
+	player.start(sheet.species, sheet.max_hp())
+	player.hurt_to(SaveFile.take_int(data, "hp"))
+
+
+## Attacks and helpers.
+func _restore_team(data: Dictionary) -> void:
+	for known: Array in RoundMemory.pairs(data, "attacks"):
+		var attack: AttackData = AttackBook.for_key(known[0] as String)
+		if attack:
+			attacks.learn(attack, known[1] as int)
+	if attacks.slots.is_empty():
+		attacks.learn(AttackBook.first_for(sheet.record))
+	for helper: Array in RoundMemory.pairs(data, "helpers"):
+		if not RoundMemory.species([(helper[0] as String).to_int()]).is_empty():
+			helpers.add((helper[0] as String).to_int(), player, progress.level, helper[1] as int)
+
+
+## Who and what is there, once the arena is open.
+func _restore_stage(data: Dictionary) -> void:
+	_lost = SaveFile.take_float(data, "lost")
+	_families.restore(SaveFile.take_table(data, "families"))
+	pickups.restore(SaveFile.take_list(data, "drops"))
+	swarm.restore(SaveFile.take_list(data, "enemies"))
+	var boss: Dictionary = SaveFile.take_table(data, "boss")
+	if not boss.is_empty():
+		fight.restore(boss, stage.boss)
+		fight.fallen_hp = SaveFile.take_int(data, "fallen_hp")
+		var partner: Dictionary = SaveFile.take_table(data, "partner")
+		if stage.partner > 0 and not partner.is_empty():
+			fight.restore(partner, stage.partner)
+		boss_appeared.emit(stage.boss, stage.boss_is_legend)
+	_treasures.restore(SaveFile.take_table(data, "treasures"))
+
+
+## The state it was in: a rest, a choice, the end of a fight or the fight itself.
+func _restore_moment(data: Dictionary) -> void:
+	var subjects: Array = SaveFile.take_list(data, "hand")
+	_is_stage_done = SaveFile.take_bool(data, "is_stage_done")
+	if _is_stage_done:
+		hud.hide_title()
+	if SaveFile.take_bool(data, "is_resting"):
+		enter(State.RESTING)
+		rest_started.emit(so_far())
+	elif SaveFile.take_bool(data, "is_rising"):
+		hud.hide_title()
+		hand.lay_out(subjects)
+	elif _is_stage_done:
+		pickups.pull_all()
+		_wait = round_data.ending_time
+		enter(State.ENDING)
+
+
+## Stops without an end, because the round goes on another time. Take what remember() gives before.
+func put_aside() -> void:
+	enter(State.ENDED)
+
+
+## The same round for a new one and for one that goes on.
+func _prepare(new_setup: RoundSetup) -> void:
+	setup = new_setup
+	dice.seed = setup.world_seed
+	log_book = RoundLog.new(setup)
+	progress = Progress.new(round_data)
+	sheet = StatSheet.new(SpeciesData.leader(setup.leader, setup.shiny), round_data.start_level)
+	_usual = StatSheet.new(SpeciesData.leader(round_data.usual_species), round_data.start_level)
+	sheet.trained = 1.0 + round_data.badge_attack * setup.badges
+	sheet.sturdy = 1.0 + round_data.heart_health * setup.hearts
+	sheet.ability = AbilityBook.of(setup.leader)
+	sheet.nature = NatureBook.find(setup.nature)
+	waves = WaveDirector.new(round_data, dice)
+	director = Director.new(setup.director, round_data)
+	second_winds = round_data.second_winds
+	hand.begin()
+	swarm.setup(world, dice)
+	swarm.most = round_data.most_enemies
+	swarm.most_on_top = round_data.most_on_top
+	attacks.setup(player, swarm, effects, numbers, dice)
+	helpers.setup(attacks, setup.helpers, round_data.helper_share, setup.shiny_helpers)
+
+
+func _tell_everything() -> void:
+	species_changed.emit(sheet.species)
+	helpers_changed.emit(helpers.present)
+	health_changed.emit(player.hp, player.max_hp)
+	score_changed.emit(log_book.count())
+	clock_changed.emit(floori(clock))
+	tell_experience()
+
+
+static func _name_of(item: StatUpgrade) -> String:
+	return item.resource_path.get_file().get_basename()
+
+
+## Leaves the rest for another arena. The Pokémon stays as it is.
+func go_on(next: StageSetup) -> void:
+	if state != State.RESTING:
+		return
+	_next_stage = next
+	_wait = round_data.travel_time
+	hud.close_curtain()
+	enter(State.TRAVELLING)
+
+
+## Ends the round: at a rest as a full success, from the start menu with whatever is done.
+func go_home() -> void:
+	if state in [State.RESTING, State.PAUSED, State.READY, State.CHOOSING]:
+		_went_home = state == State.RESTING
+		_end()
+
+
+## What the round has brought up to now. It never changes afterwards.
+func so_far() -> RoundResult:
+	var result: RoundResult = log_book.copy()
+	result.won = result.won or _went_home
+	result.seconds = floori(clock)
+	result.level = progress.level
+	result.species = sheet.species
+	result.director = director.factor
+	if swarm.boss and swarm.boss.alive:
+		RoundLog.wounded(result, swarm.boss.species.number, fight.lost_share())
+	return result
+
+
+## The part of the world that can be seen.
+func view() -> Rect2:
+	var size: Vector2 = get_viewport_rect().size
+	return Rect2(player.position + player.glance - size * 0.5, size)
+
+
+func set_move(direction: Vector2) -> void:
+	player.move = direction
+	if state == State.READY and direction.length() > 0.3:
+		hud.hide_title()
+		if _sky.text() and not _is_stage_done:
+			say(_sky.text())
+		enter(State.RUNNING)
+
+
+func toggle_pause() -> void:
+	if state == State.RUNNING:
+		enter(State.PAUSED)
+	elif state == State.PAUSED:
+		enter(State.RUNNING)
+
+
+## Where the stage stands, for the start menu.
+func progress_text() -> String:
+	if RoundMode.is_rush(setup.mode) or waves.is_boss_time():
+		return Say.text("Etappe %d") % waves.stage
+	return Say.text("Welle %d von %d, Boss in %s") % [waves.part() + 1, round_data.waves.size(), Lettering.minutes(ceili(waves.until_boss()))]
+
+
+func _physics_process(delta: float) -> void:
+	match state:
+		State.RUNNING:
+			marks.step(delta)
+			if pause > 0.0:
+				pause -= delta
+				fight.look_at_legend()
+			else:
+				_step(delta)
+				if player.hp == 0 and state == State.RUNNING:
+					_fall()
+		State.EVOLVING:
+			player.step_evolution(delta)
+		State.ENDING:
+			attacks.clear() # not at the last blow itself, that one comes out of the attacks
+			marks.step(delta)
+			_wait -= delta
+			pickups.leaves_berries = player.hp >= player.max_hp
+			pickups.step(delta, player.position, 0.0, view())
+			if _wait <= 0.0:
+				_leave_fight()
+		State.TRAVELLING:
+			_wait -= delta
+			if _wait <= 0.0:
+				waves.begin_stage(waves.stage + 1)
+				_open_stage(_next_stage)
+				hud.open_curtain()
+
+
+## A new arena, nobody and nothing is there yet. The first step of the player starts the stage.
+func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = _START) -> void:
+	stage = next
+	if is_new:
+		log_book.arrived_in(stage.arena)
+	_is_stage_done = false
+	_part = -1
+	_expected = -1
+	fight.begin()
+	_ground = null
+	living_here = []
+	_families = FamilyCount.new(stage, setup.generation)
+	_families.counted.connect(family_counted.emit)
+	_lost = 0.0
+	attacks.clear()
+	marks.clear()
+	pickups.clear()
+	swarm.clear()
+	swarm.wildlife = Wildlife.new(stage, setup.generation, round_data, dice)
+	var beaten: Dictionary[int, int] = log_book.defeated_kinds()
+	for number: int in beaten:
+		swarm.wildlife.note_beaten(number, beaten[number])
+	visits.plan()
+	_treasures.begin(round_data, setup.world_seed, waves.stage, not RoundMode.is_rush(setup.mode))
+	visits.plan_rare()
+	if stage.boss == 0 and setup.mode != RoundMode.Kind.SAFARI:
+		stage.boss = swarm.wildlife.boss()
+	if is_new:
+		stage.partner = fight.partner()
+	swarm.wildlife.load_pictures(visits.rival.families)
+	var world_seed: int = setup.world_seed if waves.stage == 0 or setup.mode != RoundMode.Kind.JOURNEY else absi(hash(Vector2i(setup.world_seed, waves.stage)))
+	var arena: ArenaData = ArenaBook.find(stage.arena)
+	if arena == null: # the stage names one that is not there
+		arena = ArenaBook.pick(world_seed)
+	_choose_sky()
+	world.begin(world_seed, arena, _sky)
+	player.position = place
+	player.reset_physics_interpolation()
+	helpers.gather(player)
+	world.keep_around(view(), true)
+	hud.show_title(arena.title, Say.text("Bewegen zum Weiterspielen") if not is_new else Say.text("Bewegen zum Starten") if waves.stage == 0 else Say.text("Etappe %d") % (waves.stage + 1), arena.main_type)
+	stage_started.emit(waves.stage + 1, stage, arena)
+	_watch_time()
+	_watch_ground(round_data.ground_time)
+	enter(State.READY)
+
+
+func _step(delta: float) -> void:
+	clock += delta
+	if floori(clock) != _second:
+		_second = floori(clock)
+		clock_changed.emit(_second)
+		log_book.pass_second(_second)
+		shares_changed.emit(log_book.shares_of(attacks.slots))
+	sheet.health = float(player.hp) / player.max_hp
+	sheet.defeated = log_book.count()
+	player.step(delta, sheet.speed(), world)
+	var seen: Rect2 = view()
+	world.keep_around(seen)
+	for order: WaveDirector.Order in waves.step(delta, swarm.enemies.size()):
+		measure_out(order)
+		var kind: SpeciesData = swarm.spawn(order, player, seen)
+		if order.rush and kind and not swarm.horde: # that one has been told already
+			say(Say.text("Schwarm: %s!") % kind.title)
+	_watch_time()
+	visits.watch_horde()
+	_watch_ground(delta)
+	_families.step(delta)
+	_until_boss -= delta
+	if waves.is_boss_time() and setup.mode == RoundMode.Kind.SAFARI:
+		waves.begin_stage(0)
+	elif swarm.boss == null and waves.is_boss_time() and _until_boss <= 0.0:
+		fight.start(seen)
+	visits.step(delta, seen)
+	_treasures.step(seen, world, pickups)
+	swarm.step(delta, player, seen)
+	if state != State.RUNNING:
+		return
+	helpers.step(delta, player, progress.level)
+	shape.step(delta)
+	player.mend(sheet.bonus(StatUpgrade.Stat.REGENERATION) * player.max_hp * delta)
+	attacks.step(delta, sheet)
+	if state != State.RUNNING:
+		return
+	if swarm.boss:
+		fight.step(delta)
+		if state != State.RUNNING:
+			return
+	pickups.leaves_berries = player.hp >= player.max_hp
+	pickups.step(delta, player.position, sheet.pickup_radius(), seen)
+	if finds.has_blast:
+		finds.blast(seen)
+	if progress.can_rise():
+		_level_up()
+
+
+func _choose_sky() -> void:
+	_sky = ArenaSky.over(ArenaBook.find(stage.arena) if ArenaBook.find(stage.arena) else ArenaBook.pick(setup.world_seed), round_data, setup.world_seed, waves.stage)
+	swarm.wildlife.ghosts = round_data.night_ghosts if _sky.is_night else 0.0
+	sheet.sky = _sky.weather
+	sheet.sky_power = round_data.weather_power
+	if not attacks.slots.is_empty():
+		tell_build()
+
+
+## Tells which wave it is and when the boss comes. The director looks back at every wave that is over.
+func _watch_time() -> void:
+	if waves.part() != _part:
+		if _part >= 0:
+			director.after_wave(_lost)
+		_part = waves.part()
+		_lost = 0.0
+		if not waves.is_boss_time():
+			wave_started.emit(_part + 1, round_data.waves.size())
+	var seconds: int = ceili(waves.until_boss())
+	if seconds != _expected:
+		_expected = seconds
+		boss_expected.emit(seconds)
+
+
+## Tells who lives under the feet, as soon as it is clear that the leader stays there for a moment.
+func _watch_ground(delta: float) -> void:
+	var ground: GroundData = world.ground_at(player.position)
+	_ground_time = _ground_time + delta if ground == _ground else delta
+	_ground = ground
+	if _ground_time < round_data.ground_time:
+		return
+	var living: Array[int] = swarm.wildlife.families_on(ground.types)
+	if swarm.horde:
+		living = [swarm.horde]
+	if living != living_here:
+		living_here = living
+		families_changed.emit(living)
+
+
+## Says how strong the enemies of an order are at this moment.
+func measure_out(order: WaveDirector.Order) -> void:
+	var minutes: float = waves.minutes()
+	order.level = round_data.wild_level_at(minutes, setup.generation)
+	order.strength = round_data.toughness_at(minutes) * director.toughness() * round_data.grade_health[setup.grade]
+	order.touch = round_data.touch_at(minutes) * director.touch() * round_data.grade_touch[setup.grade]
+	if swarm.horde:
+		order.strength *= round_data.horde_strength
+		order.touch *= round_data.horde_strength
+
+
+func _level_up() -> void:
+	progress.rise()
+	sheet.level = progress.level
+	_usual.level = progress.level
+	player.set_max_hp(sheet.max_hp())
+	tell_experience()
+	tell_build()
+	hand.offer_evolution()
+
+
+func evolve(into: SpeciesData) -> void:
+	say(Say.text("%s entwickelt sich!") % sheet.species.title)
+	spotlight.shine_on(player)
+	player.evolve(into)
+	enter(State.EVOLVING)
+
+
+func _on_player_evolved() -> void:
+	var before: String = sheet.species.title
+	sheet.species = player.species
+	sheet.is_young = _can_evolve()
+	log_book.evolved_into(sheet.species.number)
+	player.set_max_hp(sheet.max_hp())
+	player.heal(player.max_hp)
+	spotlight.fade()
+	hud.flash()
+	effects.sparkle(player.middle(), 8, 22.0)
+	species_changed.emit(sheet.species)
+	tell_build()
+	say(Say.text("%s wurde zu %s!") % [before, sheet.species.title])
+	hand.offer_evolution()
+
+
+func _can_evolve() -> bool:
+	return not sheet.record.evolutions_with(setup.generation).is_empty()
+
+
+func take_item(item: StatUpgrade) -> void:
+	match item.stat:
+		StatUpgrade.Stat.HEAL:
+			player.heal(ceili(player.max_hp * item.amount))
+			return
+		StatUpgrade.Stat.SECOND_WIND:
+			second_winds += roundi(item.amount)
+	sheet.add(item)
+	player.set_max_hp(sheet.max_hp())
+	tell_build()
+
+
+## Items and the stone, with their levels.
+func carried() -> Dictionary[StatUpgrade, int]:
+	var all: Dictionary[StatUpgrade, int] = sheet.items.duplicate()
+	if shape.form and shape.form.stone:
+		all[shape.form.stone] = 1
+	return all
+
+
+## What an item does. That of a stone depends on the form.
+func item_text(item: StatUpgrade) -> String:
+	if item.stat == StatUpgrade.Stat.REGENERATION:
+		return Figures.healing(sheet)
+	return shape.form.text() if shape.form and item == shape.form.stone else item.text
+
+
+## Back to where the level-up came from: the fight, or the moment after it.
+func carry_on() -> void:
+	enter(State.ENDING if _is_stage_done else State.RUNNING)
+
+
+func _on_player_hurt(share: float) -> void:
+	_lost += share
+
+
+func _on_enemy_touched(enemy: Enemy) -> void:
+	if player.is_safe() or state != State.RUNNING:
+		return
+	if enemy.species.touch_type == PokeType.Kind.WATER:
+		effects.play(_SPLASH, 4, player.middle(), 14.0)
+	hurt_player(hit_by(enemy, enemy.touch))
+	var thorns: float = sheet.bonus(StatUpgrade.Stat.THORNS)
+	if thorns > 0.0 and state == State.RUNNING:
+		var way: Vector2 = (enemy.position - player.position).normalized()
+		swarm.hurt(enemy, _back(enemy, thorns), way * _THORNS_PUSH)
+	if sheet.ability and sheet.ability.effect == AbilityBook.Effect.TOUCH and state == State.RUNNING and enemy.alive and dice.randf() < sheet.ability.amount:
+		attacks.ailments.afflict(sheet.ability.about[0] as MoveExtra.Kind, enemy, _back(enemy, _TOUCH_POWER), null)
+
+
+## Damage to somebody who touches the leader.
+func _back(enemy: Enemy, strength: float) -> int:
+	return maxi(1, roundi(strength * sheet.attack() / enemy.species.defense))
+
+
+## What a hit costs: a share of the health that is usual at this level, more or less by attack, defense and types.
+## So a high health value of the leader pays off, and so does every level of an item.
+func hit_by(enemy: Enemy, share: float) -> DamageRules.Hit:
+	var strength: float = enemy.species.attack / _usual.species.defense * _usual.defense()
+	if RoundMode.is_rush(setup.mode):
+		share *= round_data.league_harm if setup.mode == RoundMode.Kind.LEAGUE else round_data.rush_harm
+	share *= sheet.weather(enemy.species.touch_type) * sheet.harm_from(enemy.species.touch_type)
+	var values: SpeciesRecord = enemy.species.record()
+	var category: MoveRecord.Category = StatSheet.SPECIAL if values.special_attack > values.attack else StatSheet.PHYSICAL
+	return DamageRules.hit(share * _usual.max_hp(), enemy.species.touch_type, strength, enemy.species.types, sheet.defense(category), sheet.species.types)
+
+
+func hurt_player(hit: DamageRules.Hit) -> void:
+	if setup.mode == RoundMode.Kind.SAFARI:
+		return
+	player.hurt(hit.amount)
+	numbers.show_text(player.middle() - Vector2(0, 10), str(hit.amount), Color("ff6a58"), hit.effectiveness > 1.0)
+
+
+## No health is left: the leader gets up again, or the round is over.
+func _fall() -> void:
+	if second_winds > 0:
+		_catch_breath()
+		return
+	director.after_wave(1.0)
+	player.fall()
+	_wait = round_data.ending_time
+	hud.hide_boss()
+	enter(State.ENDING)
+
+
+## Once in a round it gets up again and throws everybody back.
+func _catch_breath() -> void:
+	second_winds -= 1
+	player.heal(ceili(player.max_hp * round_data.second_wind_heal))
+	player.protect(round_data.second_wind_safe)
+	swarm.throw_back(player.position, round_data.second_wind_reach)
+	pause = round_data.second_wind_pause
+	player.shake(4.0)
+	for i: int in 3:
+		marks.spread(player.position, round_data.second_wind_reach * (1.0 + i * 0.35), Palette.GOLD, 0.5 + 0.2 * i, 7.0)
+	effects.sparkle(player.middle(), 10, 18.0)
+	say(Say.text("Wiederbelebt!"))
+	second_wind_used.emit()
+
+
+func _on_enemy_struck(enemy: Enemy, slot: AttackSlot, amount: int) -> void:
+	log_book.damaged(slot.attack, mini(amount, enemy.hp))
+
+
+func _on_enemy_defeated(enemy: Enemy) -> void:
+	if enemy is Thief:
+		effects.play(_PUFF, 5, enemy.middle(), 22.0)
+		pickups.leave(enemy.position, Pickups.Kind.EXPERIENCE, visits.raid.ransom(enemy as Thief))
+		say(Say.text("Team Rocket besiegt!"))
+		return
+	log_book.defeated(enemy.species.number)
+	_families.add(enemy.species.number)
+	swarm.wildlife.note_beaten(enemy.species.number)
+	if enemy.species.shiny:
+		log_book.beat_shiny(enemy.species.number)
+		effects.sparkle(enemy.middle(), 8, 16.0)
+		say(Say.text("Schillerndes %s besiegt!") % enemy.species.title)
+	if enemy.is_rival:
+		visits.rival.lose(enemy)
+	if enemy.is_rare:
+		pickups.leave(enemy.position + Vector2(0, 12), Pickups.Kind.CHEST, 0)
+	score_changed.emit(log_book.count())
+	effects.play(_PUFF, 5, enemy.middle(), 22.0, false, enemy.species.picture_scale)
+	pickups.leave(enemy.position, Pickups.Kind.EXPERIENCE, enemy.species.experience)
+	if dice.randf() < round_data.berry_chance:
+		pickups.leave(enemy.position + Vector2(8, 4), Pickups.Kind.BERRY, 0)
+	else:
+		finds.leave(enemy.position)
+	if enemy is Boss and swarm.bosses().size() == 1:
+		say(Say.text("%s ist besiegt!") % enemy.species.title)
+		fight.lose(enemy as Boss)
+	elif enemy == swarm.boss:
+		say(Say.text("%s ist besiegt!") % enemy.species.title)
+		finish_stage(true)
+
+
+## The boss is gone. Everybody else goes too, and everything that lies around comes flying to the leader.
+func finish_stage(was_beaten: bool) -> void:
+	if _is_stage_done or state != State.RUNNING:
+		return
+	log_book.fought_boss(swarm.boss.species.number, fight.lost_share(), fight.clock, was_beaten)
+	if was_beaten and stage.gym:
+		log_book.won_badge(stage.gym)
+		say(Say.text("Orden von %s erhalten!") % GymBook.find(stage.gym).title)
+	hud.hide_boss()
+	if RoundMode.is_endless(setup.mode) or RoundMode.is_rush(setup.mode) and waves.stage + 1 < round_data.rush_bosses:
+		_go_on_at_once(was_beaten)
+		return
+	_is_stage_done = true
+	_wait = round_data.ending_time
+	visits.rival.stop()
+	for enemy: Enemy in swarm.enemies.duplicate():
+		effects.play(_PUFF, 5, enemy.middle(), 14.0)
+		swarm.remove(enemy)
+	pickups.pull_all()
+	boss_gone.emit(was_beaten)
+	enter(State.ENDING)
+
+
+## No rest: the next stage begins here and now, with another boss at its end.
+func _go_on_at_once(was_beaten: bool) -> void:
+	boss_gone.emit(was_beaten)
+	pickups.pull_experience()
+	player.heal(ceili(player.max_hp * (round_data.rush_heal if RoundMode.is_rush(setup.mode) else round_data.endless_heal)))
+	swarm.forget_boss()
+	waves.begin_stage(waves.stage + 1)
+	visits.plan()
+	swarm.wildlife.load_pictures(visits.rival.families)
+	_choose_sky()
+	world.change_sky(_sky)
+	if _sky.text():
+		say(_sky.text())
+	_part = -1
+	_expected = -1
+	fight.begin()
+	_lost = 0.0
+	RoundMode.put_boss(stage, RoundMode.boss_at(setup, waves.stage, dice))
+	boss_changed.emit(stage.boss)
+	_treasures.left = round_data.treasures if not RoundMode.is_rush(setup.mode) else 0
+	visits.plan_rare()
+	if RoundMode.is_rush(setup.mode):
+		gift_levels(round_data.rush_step)
+		_await_boss()
+
+
+## The waves are over before they have begun.
+func _await_boss() -> void:
+	waves.skip()
+	_until_boss = round_data.rush_pause
+
+
+func gift_levels(count: int) -> void:
+	for i: int in count:
+		if progress.level + i < round_data.highest_level:
+			progress.add(round_data.points_for(progress.level + i))
+
+
+## The moment after the last blow is over.
+func _leave_fight() -> void:
+	if player.hp == 0:
+		_end()
+	elif progress.can_rise():
+		_level_up()
+	elif RoundMode.is_rush(setup.mode):
+		_went_home = true
+		_end()
+	else:
+		player.heal(ceili(player.max_hp * round_data.rest_heal))
+		enter(State.RESTING)
+		rest_started.emit(so_far())
+
+
+func _end() -> void:
+	var result: RoundResult = so_far()
+	hud.dim(0.5)
+	enter(State.ENDED)
+	round_ended.emit(result)
+
+
+func enter(next: State) -> void:
+	state = next
+	state_changed.emit(next)
+
+
+func say(text: String) -> void:
+	hud.show_banner(text)
+	message.emit(text)
+
+
+func tell_experience() -> void:
+	experience_changed.emit(progress.level, progress.points, progress.needed())
+
+
+func tell_build() -> void:
+	var damage: PackedInt32Array = []
+	for slot: AttackSlot in attacks.slots:
+		damage.append(maxi(1, roundi(sheet.force_of(slot.attack, slot.level))))
+	build_changed.emit(attacks.slots, carried(), damage)
+	shares_changed.emit(log_book.shares_of(attacks.slots))

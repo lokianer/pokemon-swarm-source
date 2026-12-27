@@ -1,0 +1,169 @@
+class_name CardHand
+extends RefCounted
+## The cards that a new level brings, and what the player does with them: choose one, draw others or lock one. Whether somebody
+## evolves is a question of the same kind.
+
+signal offered(cards: Array[Card])
+signal choices_changed(redraws: int, locks: int)
+
+var cards: Array[Card] = []
+## How often the cards can still be drawn again, and how many can be locked.
+var redraws: int = 0
+var locks: int = 0
+## Subjects of cards that do not come any more.
+var locked: Array[String] = []
+
+var _ask_from: int = 0 # level at which evolving is offered again after it was declined
+var _dice_before: int = 0 # their state, before the cards were drawn
+var _field: Battlefield
+
+
+func _init(field: Battlefield) -> void:
+	_field = field
+
+
+func begin() -> void:
+	redraws = _field.round_data.redraws
+	locks = _field.round_data.locks
+	locked = []
+	_ask_from = 0
+
+
+func to_table() -> Dictionary:
+	var is_open: bool = can_change()
+	return {
+		"ask_from": _ask_from,
+		"redraws": redraws,
+		"locks": locks,
+		"locked": locked.duplicate(),
+		"hand": cards.map(func(card: Card) -> String: return card.subject()) if is_open else [],
+		"dice": str(_dice_before if _field.state == Battlefield.State.CHOOSING and not is_open else _field.dice.state), # as a text, it is too long for a number in JSON
+	}
+
+
+## Everything but the cards themselves, see lay_out().
+func restore(data: Dictionary) -> void:
+	_ask_from = SaveFile.take_int(data, "ask_from")
+	redraws = clampi(SaveFile.take_int(data, "redraws"), 0, _field.round_data.redraws)
+	locks = clampi(SaveFile.take_int(data, "locks"), 0, _field.round_data.locks)
+	for subject: Variant in SaveFile.take_list(data, "locked"):
+		locked.append(str(subject))
+
+
+## The same cards as before the round was put aside.
+func lay_out(subjects: Array) -> void:
+	if subjects.is_empty():
+		offer_evolution()
+	else:
+		_show(CardDeck.find(situation(), subjects))
+
+
+func choose(index: int) -> void:
+	if _field.state != Battlefield.State.CHOOSING or index < 0 or index >= cards.size():
+		return
+	var card: Card = cards[index]
+	cards = []
+	match card.kind:
+		Card.Kind.NEW_ATTACK, Card.Kind.STRONGER_ATTACK:
+			if card.replaces:
+				_field.attacks.swap(card.replaces, card.attack)
+			else:
+				_field.attacks.learn(card.attack)
+			_field.log_book.learned(card.attack.key)
+			_field.log_book.took_card(card.attack)
+		Card.Kind.FUSION:
+			_field.attacks.fuse(card.slot, card.other, card.attack)
+			_field.log_book.took_card(card.attack)
+			_field.say(Say.text("Attacken verschmolzen!"))
+		Card.Kind.NEW_HELPER:
+			_field.helpers.add(card.helper.number, _field.player, _field.progress.level)
+		Card.Kind.STRONGER_HELPER:
+			_field.helpers.strengthen(card.slot)
+		Card.Kind.ITEM:
+			_field.take_item(card.item)
+		Card.Kind.FORM:
+			_field.shape.form = card.form
+			_field.shape.change(true)
+		Card.Kind.EVOLVE:
+			_field.evolve(card.helper)
+			return
+		Card.Kind.STAY:
+			_ask_from = _field.progress.level + _field.round_data.ask_again
+			offer()
+			return
+	_field.carry_on()
+
+
+## The question whether to evolve stays as it is.
+func can_change() -> bool:
+	return _field.state == Battlefield.State.CHOOSING and not cards.is_empty() and cards[0].subject() != ""
+
+
+## Three other cards.
+func redraw() -> void:
+	if redraws > 0 and can_change():
+		redraws -= 1
+		_show(CardDeck.draw(situation(), _field.dice))
+
+
+## This card does not come any more in this round. Another one takes its place.
+func lock(index: int) -> void:
+	if locks <= 0 or not can_change() or index < 0 or index >= cards.size():
+		return
+	locks -= 1
+	locked.append(cards[index].subject())
+	var hand: Array[Card] = cards.duplicate()
+	var other: Card = CardDeck.instead(situation(), hand, index, _field.dice)
+	if other:
+		hand[index] = other
+	else:
+		hand.remove_at(index)
+	_show(hand)
+
+
+## Asks first: the player can also stay with who leads now.
+func offer_evolution() -> void:
+	var next: int = _field.setup.next_stage(_field.sheet.species.number, _field.progress.level)
+	if next == 0 or _field.progress.level < _ask_from:
+		offer()
+		return
+	_dice_before = _field.dice.state
+	cards = [Card.for_evolution(SpeciesData.leader(next, _field.setup.shiny)), Card.for_staying(_field.sheet.species, _field.progress.level + _field.round_data.ask_again)]
+	_field.enter(Battlefield.State.CHOOSING)
+	choices_changed.emit(0, 0)
+	offered.emit(cards)
+
+
+## Not every level brings cards.
+func offer() -> void:
+	if not _field.round_data.gives_card(_field.progress.level):
+		_field.carry_on()
+		return
+	_dice_before = _field.dice.state
+	_show(CardDeck.draw(situation(), _field.dice))
+
+
+## Everything the cards depend on at this moment.
+func situation() -> CardDeck.Situation:
+	var at: CardDeck.Situation = CardDeck.Situation.new(_field.round_data, _field.sheet)
+	at.slots = _field.attacks.slots
+	at.helpers = _field.attacks.guests
+	at.waiting = _field.helpers.waiting
+	at.shiny = _field.helpers.shiny
+	at.has_form = _field.shape.form != null
+	at.health = float(_field.player.hp) / _field.player.max_hp
+	at.locked = locked
+	return at
+
+
+func _show(hand: Array[Card]) -> void:
+	cards = hand
+	for card: Card in cards:
+		card.sheet = _field.sheet
+		card.slots = _field.attacks.slots
+	if cards.is_empty(): # everything is complete
+		_field.carry_on()
+		return
+	_field.enter(Battlefield.State.CHOOSING)
+	choices_changed.emit(redraws, locks)
+	offered.emit(cards)
