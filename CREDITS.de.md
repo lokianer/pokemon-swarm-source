@@ -1,17 +1,11 @@
-<div align="center">
-
-<img src="docs/banner.png" alt="Pokémon Swarm" width="640">
-
 # Quellen
 
 [English](CREDITS.md) · **Deutsch** · [zurück zur README](README.de.md)
 
-</div>
-
 Pokémon, alle Namen, Figuren, Musik und Rufe gehören **Nintendo, Creatures, Game Freak und The Pokémon Company**. Dies ist ein
 inoffizielles Fanprojekt, nicht mit ihnen verbunden.
 
-## 🎨 Für dieses Spiel gezeichnet
+## Für dieses Spiel gezeichnet
 
 Das liegt in diesem Repository.
 
@@ -23,25 +17,25 @@ Das liegt in diesem Repository.
 | Regen, Schnee, Nebel, Wolken, Blätter, Glühwürmchen | `tools/arena_tiles.py` |
 | EP-Kristalle und Beere am Boden | `tools/draw_ground_items.py` |
 | Häuser, Gewächshäuser, Boot, Bank, Brunnen, Pflanzen der Arenen | `tools/own_tilesets/`, `tools/arena_art.py` |
-| Titelbild oben | `tools/draw_banner.py` |
+| Bild in der README | `tools/draw_banner.py` |
 
 Code, Regeln und Texte des Spiels sind ebenfalls aus diesem Projekt.
 
-## 🧩 Software
+## Software
 
 | Was | Von | Lizenz |
 |---|---|---|
 | [Godot Engine](https://godotengine.org) | Juan Linietsky, Ariel Manzur und Mitwirkende | MIT |
 | [godot-dual-screen](https://github.com/P1tayaa/godot-dual-screen), zweiter Bildschirm auf Android, in `addons/android_second_screen` | P1tayaa | MIT, siehe `LICENSE` dort |
 
-## 📥 Kommt beim Einrichten dazu
+## Kommt beim Einrichten dazu
 
 **Nichts davon liegt in diesem Repository.** `tools/setup_assets.py` nimmt es aus
 [pokefirered-expansion](https://github.com/cawtds/pokefirered-expansion), siehe [Assets einfügen](docs/assets.de.md). Die Vorlage beruht auf
 der Arbeit von [pret](https://github.com/pret/pokefirered) und [pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion).
 
 Viele Laufbilder haben Fans gezeichnet. Ihre Namen stehen in den
-**[Credits von pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion/wiki/Credits)**. Danke!
+**[Credits von pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion/wiki/Credits)**.
 
 | Was | Woher |
 |---|---|
@@ -60,7 +54,7 @@ Viele Laufbilder haben Fans gezeichnet. Ihre Namen stehen in den
 Dabei geändert: Das schillernde Ei ist umgefärbt, weil die Vorlage keins hat. Einige Effekte sind umgefärbt und in 16 Richtungen gedreht. Die
 Laufbilder von Krabby und Kingler sind umsortiert. Kacheln sind umgefärbt und neu zusammengesetzt. Musik ist geschnitten, angeglichen und gepackt, neu komponiert ist nichts.
 
-## 📖 Namen
+## Namen
 
 | Was | Woher |
 |---|---|

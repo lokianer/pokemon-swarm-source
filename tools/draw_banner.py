@@ -68,7 +68,6 @@ def main():
     for name, x, y in (("reeds_0", 6, 196), ("boulder_1", 160, 188), ("fern", 178, 194), ("flower_0", 268, 194), ("mushrooms", 140, 196), ("boulder_0", 468, 190), ("reeds_2", 452, 198), ("flower_1", 48, 194), ("flower_2", 200, 198)): stand(picture(name), x, y)
     top = logo(); im.alpha_composite(top, ((WIDE - top.width) // 2 - 8, 5))
     im.convert("RGB").resize((WIDE * SCALE, HIGH * SCALE), Image.NEAREST).save(HERE + "/docs/banner.png", optimize=True)
-    strip = Image.open(CAMP + "eggs.png").convert("RGBA"); strip.save(HERE + "/docs/eggs.png", optimize=True)
 
 
 if __name__ == "__main__":

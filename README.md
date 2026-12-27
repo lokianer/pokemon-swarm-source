@@ -1,68 +1,45 @@
-<div align="center">
+# Pokémon Swarm
 
-<img src="docs/banner.png" alt="Pokémon Swarm: a camp at night with a nest full of eggs" width="960">
+[Deutsch](README.de.md)
 
-**Your Pokémon. An endless world. A swarm that never stops growing.**
+![A camp at night with a nest full of eggs](docs/banner.png)
 
-![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white)
-![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows-0078D4)
-![Languages](https://img.shields.io/badge/languages-English%20%7C%20Deutsch-E25820)
-![Version](https://img.shields.io/badge/version-1.0.5-8840AC)
+A fan game in the style of Vampire Survivors, with Pokémon. You walk, your Pokémon attacks on its own, and after each level you pick one of
+three cards. It is made with Godot 4.8 and runs on Windows and Android, including handhelds with two screens like the AYN Thor.
+Current version: 1.0.6. The game is in English and German.
 
-**English** · [Deutsch](README.de.md)
+**The graphics, music and data of the Pokémon games are not in this repository, and the game does not start without them.** A script
+takes them from the public decompilation, see [Setup](#setup).
 
-[Features](#-features) · [Quick start](#-quick-start) · [Asset guide](docs/assets.md) · [Controls](#-controls) · [Building](#-building) · [Credits](CREDITS.md)
+## What is in the game
 
-</div>
+- 1025 Pokémon and 57 regional forms with their types, values, attacks and evolutions, some also with a Mega Evolution
+- 54 arenas, three for each type, with night, rain, sun, sandstorm and hail
+- bosses at the end of each stage: gym leaders, legendary Pokémon, and the Elite Four for each generation
+- eggs in the nest, paid for by defeating Pokémon and gaining levels
+- six modes (journey, endless, daily round, boss rush, safari, Elite Four) and four grades of difficulty
+- a round can be stopped and continued later, and the save can be exported and imported
 
----
+## Setup
 
-A 2D swarm survival fan game for Windows and Android, made with Godot. You steer, the attacks fire on their own. It also runs on
-handhelds with two screens, such as the AYN Thor: the field above, cards and touch stick below.
-
-> [!IMPORTANT]
-> **This repository contains no graphics, no music and no game data from the Pokémon games.** The game does not start without them.
-> One command puts them in place from a copy of the public decompilation: see the **[asset guide](docs/assets.md)**.
-
-## ✨ Features
-
-| | |
-|---|---|
-| 🐾 **1025 Pokémon and 57 regional forms** | with their own types, values, attacks and evolutions. Mega Evolution with the matching stone |
-| 🗺️ **54 arenas** | three for each type. The ground decides who lives there. With night, rain, sun, sandstorm and hail |
-| ⚔️ **Attacks from the games** | a Pokémon learns only what it can learn there. Two attacks can merge into one |
-| 👑 **Bosses** | four attacks each, all announced on the ground. Gym leaders, legendaries, the Elite Four and a hall of fame |
-| 🥚 **Nest** | defeated Pokémon pay for eggs. All levels of all rounds count |
-| 🎲 **Six modes** | journey, endless, daily round, boss rush, safari, Elite Four. Four grades of difficulty |
-| 🚀 **Visitors** | Team Rocket steals experience, a rival comes back stronger |
-| 💾 **Saves** | stop in the middle of a round, take the save to another device |
-
-<div align="center"><img src="docs/eggs.png" alt="One egg for each of the 18 types" width="828"></div>
-
-## 🚀 Quick start
-
-You need [Godot 4.8](https://godotengine.org) as `godot`, [Python](https://www.python.org) 3.10 or newer, [ffmpeg](https://ffmpeg.org)
-and git, all of them in your `PATH`. Put both folders next to each other:
+You need [Godot 4.8](https://godotengine.org) as `godot`, [Python](https://www.python.org) 3.10 or newer,
+[ffmpeg](https://ffmpeg.org) and git in your `PATH`.
 
 ```bash
-# 1. this repository and the sources of the graphics and sounds, next to each other
 git clone https://github.com/lokianer/pokemon-swarm-source.git
 git clone https://github.com/cawtds/pokefirered-expansion.git
 git -C pokefirered-expansion checkout 79c098752b1aad84936f4a3dd00d6f97da46ed5f
 
-# 2. everything into place, a few minutes
 cd pokemon-swarm-source
 python -m pip install Pillow
 python tools/setup_assets.py ../pokefirered-expansion
-
-# 3. play
 godot --path .
 ```
 
-Something missing, or do you want to use the files of your own ROM hack? → **[Asset guide](docs/assets.md)**
+The setup script takes a few minutes. If something is missing, or if you want to use the files of your own ROM hack, read
+[docs/assets.md](docs/assets.md).
 
-## 🎮 Controls
+## Controls
 
 | | Keyboard | Gamepad | Touch |
 |---|---|---|---|
@@ -73,40 +50,34 @@ Something missing, or do you want to use the files of your own ROM hack? → **[
 
 `godot --path . -- --view=two` opens two windows, as on a handheld with two screens.
 
-## 📦 Building
+## Building
 
 ```bash
 python tools/build_windows.py      # one EXE
-python tools/build_android.py      # one APK for all devices
+python tools/build_android.py      # one APK
 ```
 
-Godot needs its export templates. Android also needs a JDK 17 and the Android SDK, both entered in the editor settings of Godot, and the
-debug key that Godot creates. The files go to `../pokemon-swarm-builds`. Other places can be named in `tools/places.json`, see
-`tools/places.py`.
+Godot needs its export templates. For Android you also need JDK 17 and the Android SDK, both entered in the editor settings of Godot, and
+the debug key that Godot creates. The files go to `../pokemon-swarm-builds`. To change that, see `tools/places.py`.
 
-## 🧪 Tests
+## Tests
 
-`python tools/test.py` runs all 479 tests, `python tools/test.py rules swarm` only two parts. They need the imported files.
+`python tools/test.py` runs all tests, `python tools/test.py rules swarm` only those two parts. Run the setup first.
 
-## 📁 What is where
+## Folders
 
 ```
-src/      the game: battlefield, menus, panel, world, sound, rules, saves
-data/     all numbers: arenas, items, attacks, bosses, rounds
-assets/   own drawings and texts, and after the setup the files from the games
-tools/    setup, drawing scripts, builds, tests
-tests/    tests, a bot that plays, scripts that take pictures
-docs/     asset guide, rules of the game, map of the code
+src/      code of the game
+data/     arenas, items, attacks, bosses, rounds
+assets/   own drawings and texts, after the setup also the files from the games
+tools/    setup, drawing scripts, builds
+tests/    tests
+docs/     asset guide, rules and map of the code (the last two in German)
 ```
 
-| File | |
-|---|---|
-| [docs/assets.md](docs/assets.md) | where every file has to go |
-| [docs/design.md](docs/design.md) | all rules of the game (German) |
-| [docs/architektur.md](docs/architektur.md) | map of the code, commands, pitfalls (German) |
-| [CREDITS.md](CREDITS.md) | where everything comes from |
+## Credits and legal
 
-## ⚖️ Legal
+Where everything comes from is listed in [CREDITS.md](CREDITS.md).
 
-An unofficial fan project, not affiliated with Nintendo, Creatures, Game Freak or The Pokémon Company. Pokémon and all names belong to
-them. Do not sell the game or files from the games, and do not upload them to a store.
+This is an unofficial fan project. It is not affiliated with Nintendo, Creatures, Game Freak or The Pokémon Company, who own Pokémon and
+all names. Do not sell the game or files from the games, and do not upload them to a store.
