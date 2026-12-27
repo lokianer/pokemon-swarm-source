@@ -1,7 +1,7 @@
 extends SceneTree
 ## Walks through the menus and saves pictures of what is on the screens:
 ##   godot --path . --fixed-fps 60 --disable-vsync --script res://tests/menu_pictures.gd -- --view=two|tall|short|wide|handheld|narrow --to=FOLDER
-##       [--scale=2] [--only=title,main_go] [--save=evenings|with_a_mark|everything|newcomer|fresh] [--play=150] [--frames=2,8,40] [--language=en]
+##       [--scale=2] [--only=title,main_go] [--save=evenings|with_a_mark|everything|newcomer|fresh] [--play=150] [--frames=2,8,40] [--language=en] [--update=1.0.9]
 ## Needs real rendering, so not with --headless. With --frames there is a picture so many frames after each step instead of one
 ## when everything stands in its place.
 
@@ -27,6 +27,7 @@ func _run() -> void:
 	var errors: ErrorLog = ErrorLog.new()
 	OS.add_logger(errors)
 	Say.is_english = _option("--language") == "en"
+	UpdateCheck.newer = _option("--update")
 	_folder = _option("--to")
 	DirAccess.make_dir_recursive_absolute(_folder)
 	_view = _option("--view")
@@ -60,6 +61,8 @@ func _walk() -> void:
 		return
 	for entry: StringName in [&"go", &"arenas", &"daily", &"pokemon", &"dex", &"nest", &"statistics", &"settings", &"leave"]:
 		await _menu("main_" + entry, [], entry)
+	if UpdateCheck.newer:
+		await _menu("main_update", [], &"update")
 	for entry: StringName in [&"0", &"1", &"2", &"all"]:
 		await _menu("arenas_" + entry, [&"arenas"], entry)
 	await _menu("all_arenas", [&"arenas", &"all"])
@@ -84,7 +87,7 @@ func _walk() -> void:
 	await _menu("nest", [&"nest"])
 	for entry: StringName in [&"foes", &"rounds", &"finds", &"badges", &"runs"]:
 		await _menu("statistics_" + entry, [&"statistics"], entry)
-	for entry: StringName in [&"music", &"light", &"stick_size", &"vibration"]:
+	for entry: StringName in [&"music", &"light", &"stick_size", &"vibration", &"updates"]:
 		await _menu("settings_" + entry, [&"settings"], entry)
 	for entry: StringName in [&"resume", &"values", &"attacks", &"dex", &"settings", &"put_aside", &"give_up"]:
 		await _in_round("start_" + entry, [], entry)

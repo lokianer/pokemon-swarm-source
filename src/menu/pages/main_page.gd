@@ -24,14 +24,23 @@ func title() -> String:
 
 
 func rows() -> Array[Array]:
-	return [[&"go"], [&"arenas", &"daily"], [&"pokemon", &"dex"], [&"nest", &"statistics"], [&"settings", &"leave"]]
+	var all: Array[Array] = [[&"go"], [&"arenas", &"daily"], [&"pokemon", &"dex"], [&"nest", &"statistics"], [&"settings", &"leave"]]
+	if UpdateCheck.newer:
+		all.append([&"update"])
+	return all
 
 
 func heights() -> Array[float]:
+	if UpdateCheck.newer:
+		if room.lower.y < 250.0: # all of them have to be high enough for a finger
+			return [56.0, 45.0, 45.0, 45.0, 45.0, 42.0]
+		return [63.0, 43.5, 43.5, 43.5, 43.5, 41.0]
 	return [80.0, 48.0, 48.0, 48.0, 54.0]
 
 
 func splits() -> Array[float]:
+	if UpdateCheck.newer:
+		return [1.0, 0.56, 0.48, 0.48, 0.58, 1.0]
 	return [1.0, 0.56, 0.48, 0.48, 0.58]
 
 
@@ -67,6 +76,7 @@ func kind(entry: StringName) -> PokeType.Kind:
 		&"nest": return GoalPosters.light_of_nest(profile)
 		&"statistics": return PokeType.Kind.PSYCHIC
 		&"settings": return PokeType.Kind.STEEL
+		&"update": return PokeType.Kind.ELECTRIC
 	return PokeType.Kind.NORMAL
 
 
@@ -98,6 +108,10 @@ func look(entry: StringName) -> EntryLook:
 			return EntryLook.make(Say.text("EINSTELLUNGEN"), Lettering.SMALL, [Say.text("Musik %s") % LocalText.percent(profile.settings.music)], light)
 		&"leave":
 			return EntryLook.make(Say.text("BEENDEN"), Lettering.SMALL, [Say.text("Spiel schließen") if profile.save_error == OK else Say.text("Speichern fehlgeschlagen")], light)
+		&"update":
+			var new_version: EntryLook = EntryLook.make(Say.text("VERSION %s IST DA") % UpdateCheck.newer, Lettering.SMALL, [], light)
+			new_version.glows = true
+			return new_version
 	return super(entry)
 
 
@@ -126,6 +140,12 @@ func poster(entry: StringName) -> Poster:
 			show.kicker = Say.text("EINSTELLUNGEN")
 			show.headline = Say.text("MUSIK %s") % LocalText.percent(profile.settings.music)
 			show.lines = [Say.text("Geräusche %s") % LocalText.percent(profile.settings.effects), Say.text("Vibration %s") % (Say.text("an") if profile.settings.vibration else Say.text("aus"))]
+			show.formation = Herd.Formation.GRID
+		&"update":
+			show.hero = HeroBook.picture(137)
+			show.kicker = Say.text("NEUE VERSION")
+			show.headline = UpdateCheck.newer
+			show.lines = [Say.text("Installiert ist %s") % SettingsPage.version(), Say.text("Öffnet die Download-Seite")]
 			show.formation = Herd.Formation.GRID
 		&"leave":
 			show.hero = HeroBook.picture(143)
@@ -228,4 +248,5 @@ func choose(entry: StringName) -> void:
 		&"nest": flow.open(NestPage.new())
 		&"statistics": flow.open(StatisticsPage.new())
 		&"settings": flow.open(SettingsPage.new())
+		&"update": OS.shell_open(UpdateCheck.PAGE)
 		&"leave": flow.leave()

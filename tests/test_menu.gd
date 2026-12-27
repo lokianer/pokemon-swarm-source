@@ -149,6 +149,7 @@ func test_there_is_no_dead_end() -> void:
 		check(flow.page() is MainPage or flow.page() is RoundPage or flow.page() is TitlePage, "the way back from %s ends on %s" % [name, _name(flow.page())])
 	for name: String in ["ArenasPage", "AllArenasPage", "DeparturePage", "PokemonPage", "SpeciesPage", "DexPage", "NestPage", "StatisticsPage", "SettingsPage", "StartPage in a round", "ValuesPage in a round", "AttacksPage in a round", "GiveUpPage in a round", "DexPage in a round", "SettingsPage in a round"]:
 		check(seen.has(name), "%s can be reached, only %s" % [name, seen.keys()])
+	Say.is_english = false # it has pressed the language as well
 
 
 func _walk(way: Array) -> MenuFlow:
@@ -318,6 +319,20 @@ func test_every_page_fits_on_every_screen() -> void:
 					view = page.lower(page.marked) as EntriesLower
 					_check_words(view, where)
 					_check_surfaces(view, where)
+
+
+func test_the_main_menu_has_room_for_a_new_version() -> void:
+	UpdateCheck.newer = "10.10.10"
+	for is_english: bool in [false, true]:
+		Say.is_english = is_english
+		for profile: Profile in [Profiles.with_a_mark(), Profiles.everything(), Profiles.newcomer()]:
+			for room: MenuRoom in _rooms():
+				var page: MenuPage = _opened(MainPage, profile, room).page()
+				var view: EntriesLower = page.lower(&"update") as EntriesLower
+				_check_words(view, "main menu at %s" % room.lower)
+				_check_surfaces(view, "main menu at %s" % room.lower)
+	Say.is_english = false
+	UpdateCheck.newer = ""
 
 
 func _check_words(view: EntriesLower, where: String) -> void:

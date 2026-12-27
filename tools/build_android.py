@@ -2,7 +2,7 @@
 
 Without an argument: a fast build for a real device, pokemon-swarm-VERSION.apk.
 With "emulator": a build with error messages for the virtual device, emulator.apk. Where they go: places.py.
-The version stands in export_presets.cfg. Always the same key signs, so a new version installs over the old one."""
+The version stands in export_presets.cfg. Always the same key signs, so a new version installs over the old one: the own key if there is one, see sign_android.py."""
 import os
 import re
 import shutil
@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 import places
+import sign_android
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = places.BUILDS
@@ -37,6 +38,9 @@ def main() -> int:
     if not os.path.exists(target):
         print((result.stdout + result.stderr)[-3000:])
         return 1
+    if not emulator and sign_android.is_ready():
+        sign_android.sign(target)
+        print("signed with the own key")
     print(f"{target}: {os.path.getsize(target) / 1e6:.0f} MB")
     return 0
 

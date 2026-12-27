@@ -1,7 +1,7 @@
 # Architektur
 
 Die Spielregeln stehen in `design.md`, das Einrichten in [assets.de.md](assets.de.md).
-Stand: 2026-12-27, Version 1.0.7.
+Stand: 2026-12-27, Version 1.0.8.
 
 ## Überblick
 
@@ -183,6 +183,7 @@ godot --headless --path . --fixed-fps 60 --script res://tests/run_tests.gd      
 godot --headless --path . --fixed-fps 60 --script res://tests/bot_round.gd -- 101    # Bot spielt Welt 101; schlechter: -- clumsy 201
 godot --headless --path . --script res://tests/crowd_speed.gd -- 140 250               # wie lange dauert ein Takt mit so vielen Gegnern
 python tools/build_android.py                                                        # APK für das Gerät; mit "emulator" für das virtuelle
+python tools/sign_android.py DATEI.apk   # eigener Schlüssel ab 1.0.8, läuft beim Bauen von selbst mit; der Schlüssel liegt außerhalb des Projekts, siehe tools/places.py
 python tools/arena_tiles.py scrapyard    # Tiles einer Arena neu zeichnen, die dritten Arenen je Typ stehen in arena_third.py
 python tools/hidden.py 100 godot --path . --fixed-fps 60 --disable-vsync --script res://tests/pictures.gd -- --view=two --world=101 --scale=2 --to=ORDNER
 python tools/measure_rounds.py --seconds 50 --processes 4                            # wie oft ein Bot welche Etappe schafft

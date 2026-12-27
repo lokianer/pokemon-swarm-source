@@ -28,6 +28,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | Titelbild, Hauptmenü, Startmenü, Statistik, besonders statt Standard | eigene Seiten und Schriften |
 | schlichte Texte | sagen, was etwas tut oder ist: „Runde beenden“, nicht „Genug für heute?“. Keine Anrede, keine Sprüche |
 | Deutsch und Englisch | umschaltbar in den Einstellungen, auch Namen und Attacken. Am Anfang gilt die Sprache des Geräts |
+| Hinweis auf neue Versionen | Das Spiel fragt beim Start einmal bei GitHub nach dem neuesten Release. Ist er neuer, steht das im Hauptmenü und öffnet die Download-Seite. Ohne Antwort passiert nichts, abschaltbar in den Einstellungen |
 | Runde unterbrechen | Startmenü oder Rast → „Ins Hauptmenü“ speichert. Es gibt einen Platz: Eine neue Runde löscht die alte, nach Rückfrage |
 | Geräte abgleichen | der ganze Spielstand in einer Datei. Einstellungen bleiben beim Gerät |
 | Karten zeigen, was sie ändern | „Neu“, „Verbessert“ mit alter und neuer Stufe, „Ersetzt“ mit Name und durchgestrichenem Bild, „Sofort“ |

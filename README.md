@@ -6,7 +6,8 @@
 
 A fan game in the style of Vampire Survivors, with Pokémon. You walk, your Pokémon attacks on its own, and after each level you pick one of
 three cards. It is made with Godot 4.8 and runs on Windows and Android, including handhelds with two screens like the AYN Thor.
-Current version: 1.0.7. The game is in English and German.
+Current version: 1.0.8. The game is in English and German. At the start it asks GitHub for a newer version, which can be turned off
+in the settings.
 
 **The graphics, music and data of the Pokémon games are not in this repository, and the game does not start without them.** A script
 takes them from the public decompilation, see [Setup](#setup).
@@ -60,7 +61,7 @@ python tools/build_android.py      # one APK
 ```
 
 Godot needs its export templates. For Android you also need JDK 17 and the Android SDK, both entered in the editor settings of Godot, and
-the debug key that Godot creates. The files go to `../pokemon-swarm-builds`. To change that, see `tools/places.py`.
+the debug key that Godot creates. To sign with your own key, see `tools/sign_android.py`. The files go to `../pokemon-swarm-builds`. To change that, see `tools/places.py`.
 
 ## Tests
 

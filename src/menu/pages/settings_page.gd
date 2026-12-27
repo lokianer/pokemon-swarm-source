@@ -4,7 +4,7 @@ extends MenuPage
 ## marked value, a finger pulls it to where it wants it.
 
 const _STEP: float = 0.1 # of a slider
-const _ORDER: Array[StringName] = [&"music", &"effects", &"cries", &"light", &"stick_size", &"vibration", &"damage_numbers", &"frame_rate", &"language"]
+const _ORDER: Array[StringName] = [&"music", &"effects", &"cries", &"light", &"stick_size", &"vibration", &"damage_numbers", &"frame_rate", &"language", &"updates"]
 ## Least and most of those with a slider. The others only have two sides.
 const _SLIDERS: Dictionary[StringName, Vector2] = {
 	&"music": Vector2(0.0, 1.0),
@@ -23,6 +23,7 @@ const _TITLES: Dictionary[StringName, String] = {
 	&"damage_numbers": "SCHADENSZAHLEN",
 	&"frame_rate": "BILDRATE",
 	&"language": "SPRACHE",
+	&"updates": "ONLINE-CHECK",
 	&"upright": "AUSRICHTUNG",
 }
 const _TEXTS: Dictionary[StringName, String] = {
@@ -35,9 +36,10 @@ const _TEXTS: Dictionary[StringName, String] = {
 	&"damage_numbers": "Zeigt den Schaden über Gegnern.",
 	&"frame_rate": "120 braucht mehr Akku.",
 	&"language": "Auch für Namen und Attacken.",
+	&"updates": "Fragt beim Start auf GitHub nach einer neuen Version.",
 	&"upright": "Gilt bei einem Bildschirm.",
 }
-## Somebody who can do that: sings, booms, calls, glows, grabs, shakes the ground, hits, runs, talks, turns.
+## Somebody who can do that: sings, booms, calls, glows, grabs, shakes the ground, hits, runs, talks, lives in the net, turns.
 const _FACES: Dictionary[StringName, int] = {
 	&"music": 39,
 	&"effects": 101,
@@ -48,6 +50,7 @@ const _FACES: Dictionary[StringName, int] = {
 	&"damage_numbers": 57,
 	&"frame_rate": 135,
 	&"language": 441,
+	&"updates": 137,
 	&"upright": 327,
 }
 

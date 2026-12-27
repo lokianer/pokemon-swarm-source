@@ -70,6 +70,15 @@ func _ready() -> void:
 	soundtrack.begin(menus, profile.settings)
 	if _option("--leader") or _option("--arena") or _option("--world"):
 		new_round(_wanted_setup())
+	if profile.settings.updates and get_tree().current_scene == self: # tests and tools stay offline
+		_look_for_updates()
+
+
+func _look_for_updates() -> void:
+	var check: UpdateCheck = UpdateCheck.new()
+	check.found.connect(profile.renew)
+	add_child(check)
+	check.ask()
 
 
 ## A round at once, without a choice in the menus.

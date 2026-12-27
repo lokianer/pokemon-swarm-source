@@ -58,6 +58,12 @@ var language: String = "":
 		language = value if value in ["de", "en"] else ""
 		changed.emit()
 
+## Whether the game may ask online for a newer version when it starts.
+var updates: bool = true:
+	set(value):
+		updates = value
+		changed.emit()
+
 var _rest: Dictionary = {}
 
 
@@ -65,7 +71,7 @@ func to_table() -> Dictionary:
 	var data: Dictionary = _rest.duplicate()
 	data.merge({
 		"music": music, "effects": effects, "cries": cries, "light": light, "vibration": vibration, "damage_numbers": damage_numbers,
-		"stick_size": stick_size, "frame_rate": frame_rate, "language": language, "upright": upright,
+		"stick_size": stick_size, "frame_rate": frame_rate, "language": language, "upright": upright, "updates": updates,
 	}, true)
 	return data
 
@@ -81,4 +87,5 @@ func restore(data: Dictionary) -> void:
 	frame_rate = SaveFile.take_int(data, "frame_rate", frame_rate)
 	language = SaveFile.take_text(data, "language")
 	upright = SaveFile.take_bool(data, "upright", upright)
+	updates = SaveFile.take_bool(data, "updates", updates)
 	_rest = data
