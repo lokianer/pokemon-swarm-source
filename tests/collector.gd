@@ -56,6 +56,8 @@ func play_round() -> RoundReward:
 	result.won = result.stages > 0
 	var reward: RoundReward = profile.finish_round(result)
 	_open_marks()
+	if not profile.starters().is_empty():
+		profile.choose_starter(profile.starters()[rng.randi_range(0, 2)])
 	return reward
 
 

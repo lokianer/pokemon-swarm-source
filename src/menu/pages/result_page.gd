@@ -268,7 +268,7 @@ func rows() -> Array[Array]:
 		return all
 	if profile.nest.open_marks > 0 and not profile.nest.choices().is_empty():
 		all.append([&"nest"])
-	if goal != null:
+	if goal != null and profile.starters().is_empty(): # else the main menu asks for one first
 		all.append([&"go"])
 	all.append([&"history", &"menu"] if HistoryUpper.has_enough(result) else [&"menu"])
 	return all

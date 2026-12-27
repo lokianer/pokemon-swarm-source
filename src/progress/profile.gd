@@ -121,6 +121,24 @@ func choose_first(number: int) -> void:
 		_tell()
 
 
+## The three of an open generation of which nobody has joined yet: ask for one and give it to choose_starter(). Empty if there is
+## nothing to choose. The first generation has first_choices().
+func starters() -> Array[int]:
+	for generation: int in range(2, open_generation() + 1):
+		var three: Array[int] = RivalBook.starters(generation)
+		if not three.any(is_owned):
+			return three
+	return []
+
+
+## Does nothing if the number is none of the three.
+func choose_starter(number: int) -> void:
+	if number in starters():
+		_collection.add(number, false, DexEntry.Origin.STARTER)
+		nest.refresh()
+		_tell()
+
+
 ## Highest open generation, 1 to 9. The next one opens when every species up to here is owned.
 func open_generation() -> int:
 	return _collection.generation

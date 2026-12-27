@@ -56,6 +56,29 @@ func test_the_title_leads_on() -> void:
 	equal(_name(_at([&"start"], Profiles.fresh()).page()), "FirstPage", "who has nobody yet chooses first")
 
 
+func test_a_new_generation_asks_for_a_starter() -> void:
+	var data: Dictionary = Profiles.evenings().to_table()
+	(data["collection"] as Dictionary)["pokemon"] = range(1, 152).map(func(number: int) -> Dictionary: return { "number": number, "origin": "egg" })
+	var profile: Profile = Profile.new(data)
+	var flow: MenuFlow = _at([&"start"], profile)
+	equal([_name(flow.page()), flow.marked()], ["StarterPage", &"152"], "before the main menu")
+	for room: MenuRoom in _rooms():
+		flow.room = room
+		flow.refresh()
+		var view: EntriesLower = flow.page().lower(flow.marked()) as EntriesLower
+		_check_words(view, "StarterPage at %s" % room.lower)
+		_check_surfaces(view, "StarterPage at %s" % room.lower)
+	flow.back()
+	equal(_name(flow.page()), "TitlePage", "back goes to the title")
+	flow.choose()
+	equal(_name(flow.page()), "StarterPage", "and it asks again")
+	flow.choose_entry(&"158")
+	equal([_name(flow.page()), profile.is_owned(158)], ["MainPage", true], "then the main menu")
+	flow.open(DexPage.new())
+	flow.back()
+	equal(_name(flow.page()), "MainPage", "only once")
+
+
 func test_a_round_that_was_interrupted_is_shown_once() -> void:
 	var profile: Profile = Profiles.evenings()
 	profile.recovered = RoundReward.new()
@@ -93,7 +116,7 @@ func _pages() -> Array[Script]:
 		for inner: String in DirAccess.get_directories_at(folder):
 			folders.append(folder + "/" + inner)
 		for file: String in DirAccess.get_files_at(folder):
-			if file.ends_with("_page.gd") and file != "menu_page.gd":
+			if file.ends_with("_page.gd") and not file in ["menu_page.gd", "starter_page.gd"]: # that one needs a new generation and has its own test
 				found.append(load(folder + "/" + file) as Script)
 	return found
 

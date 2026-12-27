@@ -251,6 +251,24 @@ func test_a_generation_opens() -> void:
 	equal(profile.finish_round(_result(40, { 10: 1 }, [5, 6])).opened_generation, 0, "only once")
 
 
+func test_every_new_generation_brings_a_starter() -> void:
+	for generation: int in range(1, SpeciesBook.generation_of(SpeciesBook.last_of(9)) + 1):
+		equal(RivalBook.starters(generation).size(), 3, "three in generation %d" % generation)
+	equal(_profile([4]).starters(), [] as Array[int], "the first one was chosen already")
+	var profile: Profile = _profile(_everybody(1))
+	equal([profile.open_generation(), profile.starters()], [2, [152, 155, 158] as Array[int]], "Endivie, Feurigel, Karnimani")
+	profile.choose_starter(153)
+	equal(profile.owned_in(2), 0, "Lorblatt is not one of them")
+	profile.choose_starter(155)
+	equal([profile.is_owned(155), profile.is_owned(152), profile.starters()], [true, false, [] as Array[int]], "only one of them")
+	equal(profile.entry(155).origin, DexEntry.Origin.STARTER, "and it knows where it is from")
+	equal(Profile.new(profile.to_table()).entry(155).origin, DexEntry.Origin.STARTER, "also after the next start")
+	profile.choose_starter(152)
+	check(not profile.is_owned(152), "not a second one")
+	equal(_profile(_everybody(1) + ([158] as Array[int])).starters(), [] as Array[int], "whoever has hatched one has one")
+	equal(_profile(_everybody(3)).starters(), [387, 390, 393] as Array[int], "in every generation")
+
+
 func test_goals_at_the_beginning() -> void:
 	var profile: Profile = Profile.new({ "luck": 7 })
 	equal(profile.goals().size(), 0, "nobody is there yet")

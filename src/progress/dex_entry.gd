@@ -16,6 +16,7 @@ enum Origin {
 	EVOLUTION, ## In a round, as the leader.
 	BOSS, ## A legend, beaten in a round.
 	TRAIL, ## A legend that lost its last health to a mark of the nest.
+	STARTER, ## Chosen when its generation opened.
 }
 
 const NAME_LENGTH: int = 10
@@ -27,12 +28,14 @@ const _ORIGINS: Dictionary[Origin, String] = {
 	Origin.EVOLUTION: "evolution",
 	Origin.BOSS: "boss",
 	Origin.TRAIL: "trail",
+	Origin.STARTER: "starter",
 }
 const _ORIGIN_TEXTS: Dictionary[Origin, String] = {
 	Origin.EGG: "Geschlüpft nach Runde %s",
 	Origin.EVOLUTION: "Entwickelt in Runde %s",
 	Origin.BOSS: "Besiegt in Runde %s",
 	Origin.TRAIL: "Erhalten nach Runde %s",
+	Origin.STARTER: "Gewählt nach Runde %s",
 }
 
 ## National number.

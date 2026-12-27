@@ -259,6 +259,8 @@ func _mark(entry: StringName) -> void:
 
 ## Another page is there. It is entered on the side of its marked entry.
 func _arrive() -> void:
+	if page() is MainPage and not profile.starters().is_empty():
+		_put(StarterPage.new())
 	page().room = room
 	page().field = field
 	page().read()
