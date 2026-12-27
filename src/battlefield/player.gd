@@ -34,7 +34,6 @@ func start(starter: SpeciesData, health: int) -> void:
 	show_species(starter)
 	hp = health
 	max_hp = health
-	queue_redraw()
 
 
 func step(delta: float, speed: float, world: World) -> void:
@@ -66,7 +65,6 @@ func hurt(amount: int) -> void:
 ## Comes back with the health it had.
 func hurt_to(left: int) -> void:
 	hp = clampi(left, 1, max_hp)
-	queue_redraw()
 
 
 func heal(amount: int) -> void:
@@ -138,16 +136,7 @@ func _process(delta: float) -> void:
 
 
 func _tell() -> void:
-	queue_redraw()
 	health_changed.emit(hp, max_hp)
-
-
-func _draw() -> void:
-	if hp >= max_hp:
-		return
-	var share: float = float(hp) / max_hp
-	draw_rect(Rect2(-11, 4, 22, 4), Color("141a28"))
-	draw_rect(Rect2(-10, 5, ceilf(20.0 * share), 2), Palette.health(share))
 
 
 func _is_wild() -> bool:

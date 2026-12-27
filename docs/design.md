@@ -97,7 +97,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
   wird ein eigener schillernd. Team Rocket kommt in diesen Etappen nicht.
 - **Zweites Ei:** Wer eine Familie schon hat, aber nicht schillernd, bezahlt mit weiteren Besiegten noch ein Ei zum selben Preis. Es liegt als eine der
   Karten im Nest und schillert mit 2 %, nach jedem Fehlschlag 5 Punkte mehr. Unten im Lauf glitzern diese Familien.
-- **Schillernde im Lauf:** Wilde haben einen goldenen Rand, Strahlen, einen Ring am Boden und Sterne, eigene nur einen Schein und Sterne.
+- **Schillernde im Lauf:** Wilde haben einen ruhigen goldenen Rand, alle 3 s funkeln kurz ein paar Sterne, bei eigenen nur die Sterne.
 - **Seltene Gegner:** In 20 % der Etappen kommt einmal ein schillerndes Pokémon mit 14-fachen KP. Es lässt immer eine Kiste fallen und zählt als
   schillernder Fund.
 - **Arenaleiter:** acht je Generation (`GymBook`). In einer Arena ihres Typs warten sie als Boss, sobald vier Arten gefangen sind, die früheste Generation

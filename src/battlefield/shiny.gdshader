@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// A golden edge around a shiny Pokémon, inside of its own frame of the strip.
+// A still golden edge around a shiny Pokémon, inside of its own frame of the strip.
 
 uniform vec4 gold : source_color = vec4(1.0, 0.86, 0.3, 1.0);
 uniform float frames = 6.0;
@@ -17,7 +17,7 @@ void fragment() {
 			}
 		}
 		if (beside > 0.5) {
-			COLOR = vec4(mix(gold.rgb, vec3(1.0), 0.35 + 0.35 * sin(TIME * 5.0)), 1.0);
+			COLOR = vec4(gold.rgb, 1.0);
 		}
 	}
 }
