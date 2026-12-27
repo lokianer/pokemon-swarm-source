@@ -27,6 +27,10 @@ func read() -> void:
 	_seed = setup.world_seed
 
 
+func title() -> String:
+	return ArenaTable.find(arena).title.to_upper()
+
+
 func rows() -> Array[Array]:
 	return [[&"go"], [&"leader"], [&"mode", &"grade"], [BACK]]
 

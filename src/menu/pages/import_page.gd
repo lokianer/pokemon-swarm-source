@@ -15,6 +15,10 @@ func read() -> void:
 		transfer = SaveTransfer.unpack(profile.to_transfer())
 
 
+func title() -> String:
+	return Say.text("IMPORTIEREN")
+
+
 func rows() -> Array[Array]:
 	return [[NOTE], [&"take"], [BACK]]
 

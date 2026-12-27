@@ -62,7 +62,7 @@ func splits() -> Array[float]:
 	return []
 
 
-## In capitals, for example POKÉDEX.
+## In capitals, for example POKÉDEX. Stands at the head of the lower screen and says where the player is.
 func title() -> String:
 	return (get_script() as Script).get_global_name().trim_suffix("Page").to_upper()
 

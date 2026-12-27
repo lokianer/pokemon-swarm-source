@@ -29,6 +29,10 @@ func arena_of(entry: StringName) -> StringName:
 	return entry if list.has(entry) else &""
 
 
+func title() -> String:
+	return Say.text("ALLE ARENEN")
+
+
 func rows() -> Array[Array]:
 	return [[LIST], [BACK]]
 

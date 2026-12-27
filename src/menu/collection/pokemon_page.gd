@@ -126,6 +126,10 @@ func make_face(entry: StringName) -> Face:
 	return made
 
 
+func title() -> String:
+	return Say.text("POKÉMON") if arena == &"" else Say.text("DEIN POKÉMON")
+
+
 func kind(entry: StringName) -> PokeType.Kind:
 	return super(_to_show(entry)) if entry in tabs() else super(entry)
 

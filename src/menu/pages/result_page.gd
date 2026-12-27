@@ -255,6 +255,10 @@ func _names(before: String, numbers: Array[int]) -> String:
 
 # --- The page
 
+func title() -> String:
+	return Say.text("ERGEBNIS")
+
+
 func rows() -> Array[Array]:
 	var all: Array[Array] = []
 	if not is_done():

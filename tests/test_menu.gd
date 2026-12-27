@@ -180,6 +180,29 @@ func test_back_closes_one_page_and_keeps_the_mark() -> void:
 	equal(_name(title.page()), "TitlePage", "nothing lies below the title")
 
 
+func test_the_head_says_where_the_player_is() -> void:
+	equal(_at([&"start"]).trail(), PackedStringArray(["HAUPTMENÜ"]), "the main menu")
+	equal(_at([&"start", &"dex"]).trail(), PackedStringArray(["POKÉDEX"]), "a page on it")
+	equal(_at([&"start", &"dex", &"25"]).trail(), PackedStringArray(["POKÉDEX", "PIKACHU"]), "a page on that one")
+	var flow: MenuFlow = _at([])
+	flow.show_round()
+	flow.start()
+	flow.choose_entry(&"values")
+	equal(flow.trail(), PackedStringArray(["PAUSE", "WERTE"]), "in a round")
+	for script: Script in _pages():
+		if not script.get_global_name() in [&"TitlePage", &"RoundPage"]:
+			for room: MenuRoom in _rooms():
+				var page: MenuPage = _opened(script, Profiles.evenings(), room).page()
+				check(not page.title().ends_with("PAGE") and page.title() != "", "%s has a title" % script.get_global_name())
+				check(_head_width(page.title(), room.lower.x) <= EntriesLower.room_for_head(room.lower.x), "%s fits at %s" % [page.title(), room.lower])
+	for arena: ArenaData in ArenaBook.all():
+		check(_head_width(arena.title.to_upper(), 230.0) <= EntriesLower.room_for_head(230.0), "%s fits" % arena.title)
+
+
+func _head_width(text: String, wide: float) -> float:
+	return Lettering.width(EntriesLower.head_font(text, wide), text)
+
+
 func test_the_start_menu_opens_and_closes() -> void:
 	var flow: MenuFlow = _at([&"start", &"go"])
 	flow.field = _field()

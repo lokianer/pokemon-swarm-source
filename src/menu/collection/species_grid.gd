@@ -110,7 +110,7 @@ func rows() -> Array[Array]:
 
 
 func heights() -> Array[float]:
-	var top: float = 31.0 if room.is_joined else 40.0 # on one display the first row leans at both edges
+	var top: float = 34.0 if room.is_joined else 40.0
 	if tabs().size() > 4: # a narrow one has to be higher for the thumb
 		top += 12.0
 	return [top, room.lower.y - top - 50.0, 50.0]

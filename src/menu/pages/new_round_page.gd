@@ -14,6 +14,10 @@ func read() -> void:
 		setup = profile.setup_for(GoalPosters.partner(profile), profile.offers()[0].arena)
 
 
+func title() -> String:
+	return Say.text("NEUE RUNDE")
+
+
 func rows() -> Array[Array]:
 	return [[NOTE], [&"continue"], [&"new"], [BACK]]
 

@@ -19,6 +19,10 @@ func read() -> void:
 	daily = profile.daily_setup()
 
 
+func title() -> String:
+	return Say.text("HAUPTMENÜ")
+
+
 func rows() -> Array[Array]:
 	return [[&"go"], [&"arenas", &"daily"], [&"pokemon", &"dex"], [&"nest", &"statistics"], [&"settings", &"leave"]]
 

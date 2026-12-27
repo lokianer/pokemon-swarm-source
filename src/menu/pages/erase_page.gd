@@ -3,6 +3,10 @@ extends MenuPage
 ## Asks before everything is deleted. The mark stands on the way back.
 
 
+func title() -> String:
+	return Say.text("LÖSCHEN")
+
+
 func rows() -> Array[Array]:
 	return [[NOTE], [&"keep"], [&"erase_now"]]
 

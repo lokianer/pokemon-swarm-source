@@ -17,6 +17,10 @@ func read() -> void:
 	_seed = setup.world_seed
 
 
+func title() -> String:
+	return Say.text("TOP VIER")
+
+
 func rows() -> Array[Array]:
 	return [[&"go" if _is_free else NOTE], [&"leader"], [&"league", &"grade"], [BACK]]
 

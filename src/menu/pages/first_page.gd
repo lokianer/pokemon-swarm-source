@@ -3,6 +3,10 @@ extends MenuPage
 ## The very first choice: one of three Pokémon, each in its own light. From here it goes straight into the first round.
 
 
+func title() -> String:
+	return Say.text("DEIN POKÉMON")
+
+
 func rows() -> Array[Array]:
 	var all: Array[Array] = []
 	for number: int in profile.first_choices():
@@ -12,7 +16,7 @@ func rows() -> Array[Array]:
 
 
 func heights() -> Array[float]:
-	return [70.0, 70.0, 70.0, 60.0]
+	return [66.0, 66.0, 66.0, 70.0]
 
 
 func kind(entry: StringName) -> PokeType.Kind:

@@ -11,6 +11,10 @@ func read() -> void:
 	_seed = setup.world_seed
 
 
+func title() -> String:
+	return Say.text("TAGESRUNDE")
+
+
 func rows() -> Array[Array]:
 	return [[&"go"], [&"leader"], [BACK]]
 

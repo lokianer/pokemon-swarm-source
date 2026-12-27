@@ -3,6 +3,10 @@ extends MenuPage
 ## Asks once. Everything but the extra levels of this stage is kept, so it is a way home like any other.
 
 
+func title() -> String:
+	return Say.text("RUNDE BEENDEN")
+
+
 func rows() -> Array[Array]:
 	return [[NOTE], [&"keep_on"], [&"give_up_now"]]
 

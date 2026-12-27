@@ -3,12 +3,16 @@ extends MenuPage
 ## The start menu: the round stands still in the light of the own Pokémon.
 
 
+func title() -> String:
+	return Say.text("PAUSE")
+
+
 func rows() -> Array[Array]:
 	return [[&"resume"], [&"values", &"attacks"], [&"dex", &"settings"], [&"put_aside"], [&"give_up"]]
 
 
 func heights() -> Array[float]:
-	return [54.0, 48.0, 46.0, 50.0, 72.0]
+	return [54.0, 52.0, 46.0, 50.0, 71.0]
 
 
 func splits() -> Array[float]:

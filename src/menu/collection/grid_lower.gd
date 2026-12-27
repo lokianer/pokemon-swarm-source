@@ -73,8 +73,9 @@ func _add_cell(entry: StringName, area: Rect2) -> void:
 	var seen: Rect2 = Rect2(Vector2.INF, Vector2.ZERO)
 	for corner: Vector2 in Geometry2D.intersect_polygons(one.outline, [Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)] as PackedVector2Array)[0]:
 		seen = seen.expand(corner) if seen.position.is_finite() else Rect2(corner, Vector2.ZERO)
-	var wide: float = Lettering.width(one.font, one.look.title)
-	one.title_at = (seen.get_center() + Vector2(-wide, Lettering.CAPITAL[one.font]) * 0.5).round()
+	var middle: float = seen.get_center().y # and between both edges at this height, because they lean
+	var across: float = (maxf(0.0, area.position.x - middle * Slant.LEAN) + minf(size.x, area.end.x - middle * Slant.LEAN)) * 0.5
+	one.title_at = Vector2(across - Lettering.width(one.font, one.look.title) * 0.5, middle + Lettering.CAPITAL[one.font] * 0.5).round()
 
 
 func draw_surfaces(on: CanvasItem) -> void:
@@ -211,7 +212,7 @@ func _draw_marked(on: CanvasItem, i: int, area: Rect2, is_roomy: bool) -> void:
 	var light: PackedColorArray = _own(face)
 	var open: float = roundf(3.0 * _come(0.18))
 	Slant.fill(on, area.grow(open + 2.0), light[Ramp.INK])
-	Slant.fill(on, area.grow(open), light[Ramp.LIGHT])
+	Slant.fill(on, area.grow(open), light[Ramp.GLOW])
 	Slant.fill(on, area.grow_individual(open - 1.0, open - 1.0, open - 1.0, open - 3.0), light[Ramp.MID])
 	Slant.fill(on, Rect2(area.position.x + area.size.x * 0.62, area.position.y - open + 1.0, 4.0, area.size.y + open * 2.0 - 4.0), light[Ramp.DEEP])
 	_draw_walker(on, i, area, is_roomy, light)

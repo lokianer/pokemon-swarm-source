@@ -24,6 +24,10 @@ func read() -> void:
 		text = profile.entry(number).nickname
 
 
+func title() -> String:
+	return Say.text("SPITZNAME")
+
+
 func rows() -> Array[Array]:
 	var keys: Array[StringName] = []
 	for sign_: String in DexEntry.NAME_SIGNS:

@@ -3,6 +3,10 @@ extends PlacesPage
 ## In the start menu: the attacks of the leader and those of its helpers. What the marked one does and has done is told above.
 
 
+func title() -> String:
+	return Say.text("ATTACKEN")
+
+
 func rows() -> Array[Array]:
 	var own: int = field.attacks.slots.size()
 	var helping: int = field.helpers.present.size()

@@ -101,6 +101,10 @@ func make_face(entry: StringName) -> Face:
 	return made
 
 
+func title() -> String:
+	return Say.text("POKÉDEX")
+
+
 func kind(entry: StringName) -> PokeType.Kind:
 	if entry in tabs():
 		return SpeciesBook.record(_hero_of(generation_of(entry))).types[0]

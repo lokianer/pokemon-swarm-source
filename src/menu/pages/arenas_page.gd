@@ -20,6 +20,10 @@ func read() -> void:
 	offers = profile.offers(so_far)
 
 
+func title() -> String:
+	return Say.text("ARENEN")
+
+
 func rows() -> Array[Array]:
 	var all: Array[Array] = [[&"0"], [&"1"], [&"2"]]
 	if so_far == null:
@@ -29,9 +33,9 @@ func rows() -> Array[Array]:
 
 
 func heights() -> Array[float]:
-	var all: Array[float] = [72.0, 72.0, 72.0, 54.0]
+	var all: Array[float] = [70.0, 70.0, 70.0, 54.0]
 	if so_far == null:
-		all.append(46.0)
+		all.append(60.0)
 	return all
 
 

@@ -47,6 +47,18 @@ func marked() -> StringName:
 	return page().marked
 
 
+## The titles of the open pages up to this one, for example POKÉDEX and PIKACHU. The main menu and a round only count while
+## they are on top, because every page lies on one of them.
+func trail() -> PackedStringArray:
+	var titles: PackedStringArray = []
+	for which: MenuPage in _open:
+		if which is TitlePage or which is RoundPage or which is MainPage and which != page():
+			titles.clear()
+		else:
+			titles.append(which.title())
+	return titles
+
+
 func is_in_round() -> bool:
 	return _open.any(func(which: MenuPage) -> bool: return which is RoundPage)
 

@@ -28,12 +28,16 @@ func step(delta: float) -> void:
 	_age += delta
 
 
+func title() -> String:
+	return Say.text("RAST")
+
+
 func rows() -> Array[Array]:
 	return [[NOTE], [&"home", &"on"], [&"put_aside"]]
 
 
 func heights() -> Array[float]:
-	return [104.0, 116.0, 50.0]
+	return [96.0, 108.0, 66.0]
 
 
 func splits() -> Array[float]:

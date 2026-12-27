@@ -3,6 +3,10 @@ extends PlacesPage
 ## In the start menu: the values of the own Pokémon and the items it carries.
 
 
+func title() -> String:
+	return Say.text("WERTE")
+
+
 func rows() -> Array[Array]:
 	var taken: int = field.carried().size()
 	var second: Array[StringName] = [place("item", 2, taken), place("item", 3, taken)]

@@ -26,6 +26,10 @@ func step(delta: float) -> void:
 	visit.step(delta)
 
 
+func title() -> String:
+	return Say.text("NEST")
+
+
 func rows() -> Array[Array]:
 	if visit.is_running():
 		return []

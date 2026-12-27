@@ -45,6 +45,10 @@ func voice() -> int:
 	return number if profile.entry(number).state != DexEntry.State.UNKNOWN else 0
 
 
+func title() -> String:
+	return SpeciesUpper.capitals(_known.title()) if _is_met() else "???"
+
+
 func rows() -> Array[Array]:
 	var all: Array[Array] = []
 	if not _is_owned():

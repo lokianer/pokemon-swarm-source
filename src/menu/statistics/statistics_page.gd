@@ -18,12 +18,16 @@ func read() -> void:
 		_generation = profile.open_generation()
 
 
+func title() -> String:
+	return Say.text("STATISTIK")
+
+
 func rows() -> Array[Array]:
 	return [[&"sums", &"hall"], [&"foes", &"rounds"], [&"records", &"moves"], [&"types", &"own"], [&"finds", &"badges"], [&"runs", BACK]]
 
 
 func heights() -> Array[float]:
-	return [42.0, 40.0, 40.0, 40.0, 40.0, 68.0]
+	return [42.0, 42.0, 42.0, 42.0, 42.0, 54.0]
 
 
 func splits() -> Array[float]:

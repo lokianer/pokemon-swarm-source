@@ -65,7 +65,11 @@ func read() -> void:
 	var all: Array[StringName] = _ORDER.duplicate()
 	if can_turn:
 		all.append(&"upright")
-	list.fill(all, 1, 38.0)
+	list.fill(all, 1, 44.0)
+
+
+func title() -> String:
+	return Say.text("EINSTELLUNGEN")
 
 
 func rows() -> Array[Array]:
@@ -187,14 +191,16 @@ func slide(entry: StringName, place: Vector2, is_tap: bool) -> bool:
 # --- Looks
 
 func _bar(area: Rect2) -> Rect2:
-	return Rect2(area.position.x + 14.0, area.end.y - 15.0, area.size.x - 34.0, 7.0)
+	return Rect2(area.position.x + 14.0, area.end.y - 17.0, area.size.x - 34.0, 7.0)
 
 
 func draw_cell(on: CanvasItem, entry: StringName, area: Rect2, view: EntriesLower) -> void:
 	var here: bool = entry == marked
 	var light: PackedColorArray = Ramp.of(kind(entry)) if here else view.ramp
-	Slant.fill(on, area.grow_individual(0, 0, 0, -2), light[Ramp.SHADE] if here else light[Ramp.INK])
-	var line: float = area.position.y + 14.0
+	Slant.fill(on, area.grow_individual(0, 0, 0, -2), light[Ramp.DEEP] if here else light[Ramp.INK])
+	if here:
+		view.draw_frame(on, area.grow_individual(0, 0, 0, -2), light[Ramp.LIGHT])
+	var line: float = area.position.y + 17.0
 	var word: Color = light[Ramp.GLOW] if here else Ramp.pale(view.ramp)
 	Lettering.write(on, Lettering.SMALL, Slant.to_screen(area.position.x + 14.0, line).floor(), Say.text(_TITLES[entry]), word, light[Ramp.MID] if here else Color(0, 0, 0, 0))
 	Lettering.write_right(on, Lettering.SMALL, Slant.to_screen(area.end.x - 20.0, line).floor(), value_text(entry), light[Ramp.LIGHT] if here else word)

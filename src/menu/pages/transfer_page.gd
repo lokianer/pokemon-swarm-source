@@ -10,6 +10,10 @@ static var _waiting: TransferPage
 var _note: String = ""
 
 
+func title() -> String:
+	return Say.text("SPIELSTAND")
+
+
 func rows() -> Array[Array]:
 	if profile.needs_first_choice():
 		return [[&"import"], [BACK]]
