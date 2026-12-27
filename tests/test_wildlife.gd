@@ -71,15 +71,26 @@ func test_an_empty_stage_still_has_somebody() -> void:
 	check(SpeciesBook.record(boss).total() >= 470 and SpeciesBook.since(boss) == 1, "a strong boss: %s" % SpeciesBook.record(boss).title)
 
 
+func test_a_shiny_one_can_take_more() -> void:
+	var wildlife: Wildlife = _wildlife(Setups.stage_of(7))
+	var order: WaveDirector.Order = WaveDirector.Order.new()
+	order.level = 12
+	order.strength = 3.0
+	order.touch = 0.07
+	equal(wildlife.order_for(SpeciesData.of(16), order), order, "nothing changes for the others")
+	var tough: WaveDirector.Order = wildlife.order_for(SpeciesData.of(16, true), order)
+	equal([tough.level, tough.strength, tough.touch, order.strength], [12, 30.0, 0.07, 3.0], "ten times the health, and only for this one")
+
+
 func test_a_hunt_makes_them_shine() -> void:
 	var wildlife: Wildlife = _wildlife(Setups.stage_of(7))
 	var family: int = wildlife.somebody({BUG: 1.0}, 3).number
 	family = SpeciesBook.record(family).first_stage(9).number
 	var before: int = wildlife.shiny_every(family)
-	wildlife.note_beaten(family, 100)
-	equal(wildlife.shiny_every(family), roundi(before / 2.0), "twice as likely after a hundred")
+	wildlife.note_beaten(family, 400)
+	equal(wildlife.shiny_every(family), roundi(before / 2.0), "twice as likely after four hundred")
 	for number: int in SpeciesBook.numbers_up_to(9):
-		wildlife.note_beaten(number, 2300)
+		wildlife.note_beaten(number, 9200)
 	var shiny: int = 0
 	for i: int in 20000:
 		shiny += 1 if wildlife.somebody({BUG: 1.0}, 3).shiny else 0

@@ -30,7 +30,7 @@ var _bag: Array[EvolutionThing] = []
 var _rounds: Dictionary[int, int] = {} # that somebody has led
 var _by_type: Dictionary[int, int] = {} # defeated ones
 var _fossils: Dictionary[int, bool] = {} # families whose egg is paid with one or a present of the rival
-var _bright: Dictionary[int, bool] = {} # families whose egg will be shiny
+var _bright: Dictionary[int, bool] = {} # families whose next egg has the highest chance to be shiny
 var _spent: Dictionary[int, int] = {} # defeated ones that have paid for eggs, by first stage
 var _misses: Dictionary[int, int] = {} # second eggs in a row that were not shiny
 var _is_copy: bool = false
@@ -109,8 +109,7 @@ func add(number: int, shiny: bool, origin: DexEntry.Origin) -> bool:
 	new.came_at = roundi(clock.call() as float)
 	_note_spent(number)
 	_order.append(number)
-	_owned[number] = shiny or _bright.has(first_stage(number))
-	_bright.erase(first_stage(number))
+	_owned[number] = shiny
 	_fossils.erase(number)
 	_missing.erase(number)
 	_health.erase(number)
@@ -142,9 +141,9 @@ func pay_egg(first: int) -> void:
 	_fossils[first] = true
 
 
-## Who hatches from it will be shiny. Says whether that is new.
+## The next egg of the family has the highest chance to be shiny. Says whether that is new.
 func brighten_egg(first: int) -> bool:
-	if _bright.has(first):
+	if _bright.has(first) or is_shiny(first) or way_to(first) != FamilyBook.Way.EGG:
 		return false
 	_bright[first] = true
 	return true
@@ -293,8 +292,16 @@ func second_eggs() -> Array[int]:
 	return found
 
 
-func second_chance(first: int) -> float:
-	return minf(1.0, _rules.second_chance + _rules.second_step * (_misses.get(first, 0) as int))
+## Of the next egg of a family to be shiny, without what a golden mark adds. The first one has a chance only after a shiny one was beaten.
+func egg_chance(first: int) -> float:
+	if _bright.has(first):
+		return _rules.highest_shiny_chance
+	return minf(_rules.highest_shiny_chance, _rules.second_chance + _rules.second_step * (_misses.get(first, 0) as int)) if owns(first) else 0.0
+
+
+## An egg was opened, so a beaten shiny one has done its work.
+func dim_egg(first: int) -> void:
+	_bright.erase(first)
 
 
 ## A second egg was opened.
@@ -330,7 +337,7 @@ func entry(number: int) -> DexEntry:
 	found.wants_second = wants_second(number)
 	if found.wants_second:
 		found.second_left = maxi(0, found.price - paid_for_second(number))
-		found.second_chance = second_chance(number)
+		found.second_chance = egg_chance(number)
 	found.how = hints().how_to_get(found, way)
 	return found
 

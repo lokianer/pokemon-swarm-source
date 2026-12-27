@@ -73,8 +73,8 @@ func _count_rivals(result: RoundResult) -> Array[int]:
 	return partners
 
 
-## The egg of the partner, or of another one if this one is there already. If nobody of them is missing, an owned one turns
-## shiny. Gives back whose egg it is, 0 for none.
+## The egg of the partner, or of another one if this one is there already. If nobody of them is missing, the next
+## egg of one of them has a better chance to be shiny. Gives back whose egg it is, 0 for none.
 func _present(partner: int, reward: RoundReward) -> int:
 	var others: Array[int] = [partner]
 	others.append_array(RivalBook.partners(_collection.generation))
@@ -82,8 +82,8 @@ func _present(partner: int, reward: RoundReward) -> int:
 		if number in _collection.missing() and _collection.way_to(number) == FamilyBook.Way.EGG and not _collection.is_ready(number):
 			return number
 	for number: int in others:
-		if _collection.make_shiny(number):
-			reward.new_shinies.append(number)
+		if _collection.brighten_egg(number):
+			reward.bright_eggs.append(number)
 			break
 	return 0
 
@@ -96,23 +96,14 @@ func _pay(first: int, before: Dictionary[int, int]) -> void:
 		_collection.pay_egg(first)
 
 
-## A beaten shiny one colours the same kind, else somebody of its family. If nobody of them is owned, its egg.
+## A beaten shiny one gives the next egg of its family a better chance.
 func _book_shinies(result: RoundResult, reward: RoundReward) -> void:
 	for number: int in result.shinies:
 		if _collection.way_to(number) == FamilyBook.Way.LATER:
 			continue
 		var first: int = _collection.first_stage(number)
-		var family: Array[int] = [number]
-		family.append_array(Array(FamilyBook.of(_collection.generation).members(first)))
-		family = family.filter(_collection.owns)
-		if family.is_empty():
-			if _collection.way_to(first) == FamilyBook.Way.EGG and _collection.brighten_egg(first):
-				reward.bright_eggs.append(first)
-			continue
-		for member: int in family:
-			if _collection.make_shiny(member):
-				reward.new_shinies.append(member)
-				break
+		if _collection.brighten_egg(first):
+			reward.bright_eggs.append(first)
 
 
 func _book_evolutions(result: RoundResult, reward: RoundReward) -> void:

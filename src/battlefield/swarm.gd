@@ -141,7 +141,7 @@ func spawn(order: WaveDirector.Order, player: Player, view: Rect2) -> SpeciesDat
 			kind = wildlife.one_of(family, order.level)
 		if _world.is_blocked(at, kind.blocked_by):
 			at = _edge_point(view, player.move, kind.blocked_by)
-		var enemy: Enemy = _let_in(kind, at, order)
+		var enemy: Enemy = _let_in(kind, at, wildlife.order_for(kind, order))
 		if kind.shiny:
 			shiny_came.emit(enemy)
 	return kind
@@ -261,11 +261,11 @@ func clear() -> void:
 
 
 ## Everybody but the boss, for going on later: kind, level, factor for the health, share of a touch, health and place. A rare one
-## has a 1 behind it.
+## has a 1 behind it, another shiny one a 2.
 func to_list() -> Array:
 	return enemies.filter(func(enemy: Enemy) -> bool: return not enemy is Boss and not enemy is Thief and not enemy.is_rival).map(func(enemy: Enemy) -> Array:
 		var values: Array = [enemy.species.number, enemy.level, enemy.strength, enemy.touch, enemy.hp, enemy.position.x, enemy.position.y]
-		return values + [1] if enemy.is_rare else values)
+		return values + [1] if enemy.is_rare else values + [2] if enemy.species.shiny else values)
 
 
 func restore(list: Array) -> void:
@@ -277,10 +277,10 @@ func restore(list: Array) -> void:
 		order.level = int(values[1] as float)
 		order.strength = values[2]
 		order.touch = values[3]
-		var is_rare: bool = values.size() == 8
-		var enemy: Enemy = _let_in(SpeciesData.of(int(values[0] as float), is_rare), RoundMemory.place(values.slice(5, 7)), order)
+		var is_shiny: bool = values.size() == 8
+		var enemy: Enemy = _let_in(SpeciesData.of(int(values[0] as float), is_shiny), RoundMemory.place(values.slice(5, 7)), order)
 		enemy.wound(int(values[4] as float))
-		enemy.is_rare = is_rare
+		enemy.is_rare = is_shiny and int(values[7] as float) == 1
 
 
 func _let_in(kind: SpeciesData, at: Vector2, order: WaveDirector.Order) -> Enemy:
@@ -403,17 +403,17 @@ func nearest(point: Vector2, within: float, count: int = 1) -> Array[Enemy]:
 	return found
 
 
-## Somebody from the ground where the player is now takes the place of one who was left behind.
+## Somebody from the ground where the player is now takes the place of one who was left behind. A shiny one comes after the player.
 func _replace(enemy: Enemy, player: Player, view: Rect2) -> void:
 	var kind: SpeciesData = enemy.species
 	var at: Vector2 = _edge_point(view, player.move, WorldGenerator.SOLID)
-	if not enemy is Boss and not enemy.is_rare and not enemy.is_rival:
+	if not enemy is Boss and not enemy.is_rare and not enemy.is_rival and not enemy.species.shiny:
 		var order: WaveDirector.Order = WaveDirector.Order.new()
 		order.level = enemy.level
 		order.strength = enemy.strength
 		order.touch = enemy.touch
 		kind = wildlife.one_of(horde, enemy.level) if horde else wildlife.somebody(_world.spawn_types(at), enemy.level)
-		enemy.appear(kind, at, order)
+		enemy.appear(kind, at, wildlife.order_for(kind, order))
 		if kind.shiny:
 			shiny_came.emit(enemy)
 	enemy.position = at if not _world.is_blocked(at, kind.blocked_by) else _edge_point(view, player.move, kind.blocked_by)

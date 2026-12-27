@@ -62,6 +62,11 @@ func choices() -> Array[NestCard]:
 	return _hand
 
 
+## Chance that a shiny hatches if this card is taken now.
+func chance_of(card: NestCard) -> float:
+	return 1.0 if card.is_shiny else maxf(shiny_chance if is_golden_next else 0.0, card.chance)
+
+
 ## Opens the next mark with one of its choices. Null if there is no such choice.
 func take(index: int) -> NestResult:
 	if index < 0 or index >= _hand.size():
@@ -71,10 +76,15 @@ func take(index: int) -> NestResult:
 	var result: NestResult = NestResult.new()
 	result.card = card
 	result.golden = is_golden_next
-	result.shiny = card.is_shiny or result.golden and _is_lucky()
+	if result.golden:
+		result.shiny = _is_lucky(card.chance)
+	elif card.chance > 0.0:
+		result.shiny = Luck.of(_luck, "second", _opened).randf() < card.chance
+	result.shiny = result.shiny or card.is_shiny
 	if card.is_second:
-		result.shiny = result.shiny or Luck.of(_luck, "second", _opened).randf() < _collection.second_chance(card.number)
 		_collection.use_second(card.number, result.shiny)
+	if card.kind == NestCard.Kind.EGG:
+		_collection.dim_egg(card.number)
 	_opened += 1
 	open_marks -= 1
 	match card.kind:
@@ -108,7 +118,7 @@ func refresh() -> void:
 		_hand = _draw()
 	for card: NestCard in _hand:
 		card.is_last_fight = card.kind == NestCard.Kind.LEGEND and _collection.fights_left(card.number) <= 1
-		card.chance = _collection.second_chance(card.number) if card.is_second else 0.0
+		card.chance = _collection.egg_chance(card.number) if card.kind == NestCard.Kind.EGG and not card.is_shiny else 0.0
 
 
 func to_table() -> Dictionary:
@@ -131,7 +141,9 @@ func restore(data: Dictionary) -> void:
 	_opened = maxi(0, SaveFile.take_int(data, "opened"))
 	shiny_chance = clampf(SaveFile.take_float(data, "shiny_chance", _rules.shiny_chance), 0.0, 1.0)
 	if not data.has("shiny_from") and shiny_chance > 0.0 and shiny_chance < 1.0: # up to 1.0.8 it began at 10 % and grew by 5: the misses stay
-		shiny_chance = _rules.shiny_chance + _rules.shiny_step * maxf(0.0, roundf((shiny_chance - _OLD_CHANCE) / _OLD_STEP))
+		shiny_chance = minf(_rules.highest_shiny_chance, _rules.shiny_chance + _rules.shiny_step * maxf(0.0, roundf((shiny_chance - _OLD_CHANCE) / _OLD_STEP)))
+	if data.has("shiny_from"):
+		shiny_chance = minf(shiny_chance, _rules.highest_shiny_chance)
 	data.erase("shiny_from")
 	_hand.clear()
 	for saved: Variant in SaveFile.take_list(data, "cards"):
@@ -142,11 +154,12 @@ func restore(data: Dictionary) -> void:
 	refresh()
 
 
-func _is_lucky() -> bool:
-	if Luck.of(_luck, "shiny", _opened).randf() < shiny_chance:
+## The egg can have a better chance of its own. Both together are not more than the better one.
+func _is_lucky(own: float) -> bool:
+	if Luck.of(_luck, "shiny", _opened).randf() < maxf(shiny_chance, own):
 		shiny_chance = _rules.shiny_chance
 		return true
-	shiny_chance = roundf(minf(1.0, shiny_chance + _rules.shiny_step) * 1000.0) / 1000.0 # a file keeps no more places
+	shiny_chance = roundf(minf(_rules.highest_shiny_chance, shiny_chance + _rules.shiny_step) * 1000.0) / 1000.0 # a file keeps no more places
 	return false
 
 

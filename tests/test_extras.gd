@@ -113,11 +113,32 @@ func test_a_beaten_shiny_one() -> void:
 	var result: RoundResult = RoundResult.new()
 	result.shinies = [17, 19]
 	var reward: RoundReward = collection.book(result)
-	equal([reward.new_shinies, reward.bright_eggs], [[16] as Array[int], [19] as Array[int]], "one of the family shines, the other family has an egg")
+	equal([reward.new_shinies, reward.bright_eggs], [[] as Array[int], [16, 19] as Array[int]], "nobody turns shiny at once, but the next eggs are better")
 	collection = _copy_of(collection)
-	check(collection.is_shiny(16), "saved")
-	collection.add(19, false, DexEntry.Origin.EGG)
-	check(collection.is_shiny(19), "the egg was shiny")
+	near(collection.egg_chance(16), 0.1, "saved, for somebody who is there")
+	near(collection.egg_chance(19), 0.1, "and for somebody who is missing")
+	equal(collection.egg_chance(21), 0.0, "nobody else")
+	equal(collection.book(result).bright_eggs, [] as Array[int], "a second one does not add to it")
+
+
+## The highest chance is really that: also in a golden mark, and only for one egg.
+func test_the_egg_after_a_beaten_shiny_one() -> void:
+	for opened: int in [0, 1]:
+		var shinies: int = 0
+		for luck: int in 600:
+			var collection: Collection = Collection.new()
+			collection.add(4, false, DexEntry.Origin.EGG)
+			collection.count(19, 9999)
+			collection.brighten_egg(19)
+			var nest: Nest = Nest.new(collection, luck)
+			nest.restore({ "open_marks": 1, "opened": opened })
+			var at: int = nest.choices().find_custom(func(card: NestCard) -> bool: return card.number == 19)
+			near(nest.chance_of(nest.choices()[at]), 0.1, "what the page says")
+			var result: NestResult = nest.take(at)
+			equal([result.number, result.shiny, result.is_exciting()], [19, collection.is_shiny(19), true], "what is said is true")
+			shinies += 1 if result.shiny else 0
+			near(collection.egg_chance(19), 0.02, "used up")
+		check(shinies > 35 and shinies < 90, "one in ten: %d of 600" % shinies)
 
 
 func test_nicknames() -> void:

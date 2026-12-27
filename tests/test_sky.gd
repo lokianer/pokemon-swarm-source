@@ -158,7 +158,7 @@ func test_five_wins_bring_an_egg() -> void:
 	var reward: RoundReward
 	for i: int in 5:
 		reward = again.finish_round(_win_over(4))
-	equal(reward.new_shinies, [4] as Array[int], "nobody is left to come, so one of the own turns shiny")
+	equal([reward.new_shinies, reward.bright_eggs], [[] as Array[int], [4] as Array[int]], "nobody is left to come, so the next egg of one is better")
 
 
 func _win_over(partner: int) -> RoundResult:

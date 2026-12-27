@@ -17,7 +17,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | alle 100 Level ein Ei oder die Chance auf Entwicklung | Die Level aller Runden zählen zusammen, auch nach Niederlagen. Alle 100 eine **Marke**: bis zu drei Karten, Eier und Entwicklungshilfen (Stein, Tausch), immer etwas, das noch fehlt |
 | Eier durch besiegte Gegner, je seltener, desto mehr | Preis = Preisfaktor* / Fangrate (mindestens 25), jede Stufe der Familie zählt |
 | nur Stufe 1, die anderen durch Entwicklung in einer Runde | Stufe 1 = niedrigste Form der offenen Generationen. Entwickelt wird beim echten Level in der Runde; ohne Level mit der Entwicklungshilfe, wenn das Pokémon anführt, oder durch Freundschaft nach drei Runden als Anführer. Vorher wird gefragt: Wer ablehnt, bleibt so und wird fünf Level später wieder gefragt |
-| nach 200 Leveln die Chance auf ein Shiny-Ei | Jede zweite Marke: 2 %, nach jedem Fehlschlag 1 Punkt mehr. Nur Aussehen, keine Stärke |
+| nach 200 Leveln die Chance auf ein Shiny-Ei | Jede zweite Marke: 2 %, nach jedem Fehlschlag 1 Punkt mehr. Kein Ei hat mehr als 10 %, außer wenn der ganze Pokédex voll ist. Nur Aussehen, keine Stärke |
 | immer mehr und immer stärkere Gegner, die sich entwickeln | Menge, KP und Level steigen mit der Rundenuhr, über die Etappen hinweg. Gegner kommen entwickelt, sobald ihr Level reicht |
 | erst 151, dann Generation 2 und so weiter | Eine Generation öffnet, wenn jede Art der vorigen im Besitz ist, auch Legendäre. Regionalformen zählen dafür nicht. Danach wählt man einen ihrer drei Starter, die anderen beiden kommen aus Eiern. Wer schon einen der drei hat, wählt nicht |
 | Regionalformen als eigene Pokémon | 57 aus Alola, Galar, Hisui und Paldea (Nr. 1026 bis 1082), zu treffen mit der Generation der Normalform. Wo eine lebt, lebt auch die normale Form, höchstens eine Regionalform je Hauptboden, und nur jeder vierte Boss ist eine. Wird ein normales Pokémon dazu (Pikachu → Alola-Raichu), braucht es ein Andenken aus der Region |
@@ -83,8 +83,8 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
   aus, wogegen der erste schwach ist. Legendäre und Arenaleiter kommen allein.
 - **Fossilien:** In Arenen mit Gestein als erstem oder zweitem Boden lässt 0,07 % der Besiegten eines fallen, höchstens eines je Etappe. Es bezahlt
   das Ei seiner Familie.
-- **Schillernde Jagd:** 1 von 12000 Gegnern schillert. Je 100 Besiegte derselben Familie in der Runde kommt die Grundchance noch einmal dazu, nach
-  2300 ist es etwa 1 von 500. Ein besiegter färbt das eigene Pokémon der Familie um, sonst wird das nächste Ei schillernd.
+- **Schillernde Jagd:** 1 von 12000 Gegnern schillert. Je 400 Besiegte derselben Familie in der Runde kommt die Grundchance noch einmal dazu. Er hat
+  10-fache KP und lässt sich nicht abhängen. Ein besiegter hebt die Shiny-Chance des nächsten Eis dieser Familie auf 10 %.
 - **Pokébälle und Kisten:** liegen verstreut in der Welt, höchstens drei je Etappe. Ein Ball bringt ein Item, eine Kiste (jede vierte) dazu EP für
   ein Level. Sie fliegen nie von selbst her. Welt und Etappe legen die Plätze fest (`Treasures`).
 - **Nacht:** Unter freiem Himmel sind 30 % der Etappen Nacht, sieben Arenen sind immer dunkel. Jeder vierte Gegner ist dann ein Geist.
@@ -94,11 +94,11 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Rivale:** In jeder dritten Etappe von Reise, Endlos und Tagesrunde kommt er für 50 s. Sein Team ist so groß wie das eigene, dazu ein Pokémon mehr für jeden
   Sieg über ihn, höchstens sechs. Es ist auf dem Level des Anführers, jedes hat 10-fache KP. Sein erstes Pokémon ist ein Starter, der gegen den Anführer stark
   ist. Wer alle besiegt, bekommt eine Kiste. Jeder fünfte Sieg bezahlt das Ei dieses Starters. Ist er schon da, dann das eines anderen, und fehlt keiner mehr,
-  wird ein eigener schillernd. Team Rocket kommt in diesen Etappen nicht.
+  hat das nächste Ei von einem 10 % Shiny-Chance. Team Rocket kommt in diesen Etappen nicht.
 - **Zweites Ei:** Wer eine Familie schon hat, aber nicht schillernd, bezahlt mit weiteren Besiegten noch ein Ei zum selben Preis. Es liegt als eine der
-  Karten im Nest und schillert mit 2 %, nach jedem Fehlschlag 5 Punkte mehr. Unten im Lauf glitzern diese Familien.
+  Karten im Nest und schillert mit 2 %, nach jedem Fehlschlag 2 Punkte mehr. Unten im Lauf glitzern diese Familien.
 - **Schillernde im Lauf:** Wilde haben einen ruhigen goldenen Rand, alle 3 s funkeln kurz ein paar Sterne, bei eigenen nur die Sterne.
-- **Seltene Gegner:** In 20 % der Etappen kommt einmal ein schillerndes Pokémon mit 14-fachen KP. Es lässt immer eine Kiste fallen und zählt als
+- **Seltene Gegner:** In 5 % der Etappen kommt einmal ein schillerndes Pokémon mit 25-fachen KP. Es lässt immer eine Kiste fallen und zählt als
   schillernder Fund.
 - **Arenaleiter:** acht je Generation (`GymBook`). In einer Arena ihres Typs warten sie als Boss, sobald vier Arten gefangen sind, die früheste Generation
   zuerst, Legendäre gehen vor. Sie haben 40 % mehr KP. Jeder Orden bringt 1 % Schaden.

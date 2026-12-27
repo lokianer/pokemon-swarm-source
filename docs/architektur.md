@@ -1,7 +1,7 @@
 # Architektur
 
 Die Spielregeln stehen in `design.md`, das Einrichten in [assets.de.md](assets.de.md).
-Stand: 2026-12-27, Version 1.0.10.
+Stand: 2026-12-27, Version 1.0.11.
 
 ## Überblick
 

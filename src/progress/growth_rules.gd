@@ -26,9 +26,11 @@ const _FILE: String = "res://data/growth.tres"
 ## Rarer ones cost as much as this one.
 @export var rarest_catch_rate: int = 25
 @export var lowest_price: int = 10
+## No egg of a mark is likelier to be shiny than this. The next egg of a family has it at once after a shiny one of it was beaten.
+@export_range(0.0, 1.0) var highest_shiny_chance: float = 0.1
 ## A second egg of a family that is there costs the same again. Chance that a shiny hatches, and how much it grows with every miss.
 @export_range(0.0, 1.0) var second_chance: float = 0.02
-@export_range(0.0, 1.0) var second_step: float = 0.05
+@export_range(0.0, 1.0) var second_step: float = 0.02
 
 @export_group("Legends")
 ## How many ordinary bosses the health of a legend is worth.

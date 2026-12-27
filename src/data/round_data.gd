@@ -90,7 +90,9 @@ extends Resource
 ## One of so many looks different.
 @export var shiny_every: int = 12000
 ## So many beaten ones of a family in a round make a shiny one of it as likely again as at the beginning.
-@export var shiny_hunt: int = 100
+@export var shiny_hunt: int = 400
+## So many times the health of an ordinary one.
+@export var shiny_health: float = 10.0
 
 ## So long everybody stands still when a legend comes into sight.
 @export var legend_pause: float = 2.2
@@ -210,11 +212,11 @@ extends Resource
 
 @export_group("Rare enemy")
 ## Somebody shiny and strong comes in this share of the stages and always leaves a chest.
-@export var rare_chance: float = 0.2
+@export var rare_chance: float = 0.05
 @export var rare_from: float = 40.0
 @export var rare_until: float = 180.0
 @export var rare_levels: int = 5
-@export var rare_health: float = 14.0
+@export var rare_health: float = 25.0
 @export var rare_touch: float = 1.4
 
 @export_group("Sky")

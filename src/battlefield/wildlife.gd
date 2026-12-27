@@ -60,6 +60,17 @@ func note_beaten(number: int, amount: int = 1) -> void:
 	_beaten[family] = _beaten.get(family, 0) + amount
 
 
+## A shiny one can take more: the same order for somebody like that, or as it is for all others.
+func order_for(kind: SpeciesData, order: WaveDirector.Order) -> WaveDirector.Order:
+	if not kind.shiny:
+		return order
+	var tough: WaveDirector.Order = WaveDirector.Order.new()
+	tough.level = order.level
+	tough.touch = order.touch
+	tough.strength = order.strength * _data.shiny_health
+	return tough
+
+
 ## One of so many is shiny.
 func shiny_every(family: int) -> int:
 	return maxi(1, roundi(_data.shiny_every / (1.0 + float(_beaten.get(family, 0)) / _data.shiny_hunt)))

@@ -16,6 +16,6 @@ var legend: LegendStep
 var opened_generation: int = 0
 
 
-## Whether it is shiny shows only at the very end: after a golden mark, and with a second egg.
+## Whether it is shiny shows only at the very end: after a golden mark, and with an egg that has a chance of its own.
 func is_exciting() -> bool:
-	return golden or card != null and card.is_second
+	return golden or card != null and card.chance > 0.0

@@ -19,8 +19,9 @@ var into: int = 0
 var is_gift: bool = false
 ## Hatches shiny for sure. Only when all species are there.
 var is_shiny: bool = false
-## Another egg of somebody who is there already. It can hatch shiny with `chance`.
+## Another egg of somebody who is there already.
 var is_second: bool = false
+## That it hatches shiny, without what a golden mark adds. A first egg has one only after a shiny one of the family was beaten.
 var chance: float = 0.0
 ## One fight is all this legend has left, so it joins.
 var is_last_fight: bool = false

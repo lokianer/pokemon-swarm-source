@@ -373,15 +373,15 @@ func test_every_second_mark_can_bring_a_shiny() -> void:
 			if result.golden:
 				golden += 1
 				shinies += 1 if result.shiny else 0
-				chance = 0.02 if result.shiny else chance + 0.01
+				chance = 0.02 if result.shiny else minf(0.1, chance + 0.01)
 			else:
 				check(not result.shiny, "only at golden marks")
-	near(float(shinies) / golden, 0.09, "one in eleven, because the chance grows", 0.04)
+	near(float(shinies) / golden, 0.09, "it grows up to one in ten", 0.05)
 
 
 ## Up to 1.0.8 the chance began at 10 % and grew by 5 points. Whoever has waited keeps the misses.
 func test_an_old_chance_is_put_right() -> void:
-	for pair: Array in [[0.1, 0.02], [0.15, 0.03], [0.3, 0.06]]:
+	for pair: Array in [[0.1, 0.02], [0.15, 0.03], [0.3, 0.06], [0.9, 0.1]]:
 		var nest: Nest = Nest.new(_team(), 1)
 		nest.restore({ "shiny_chance": pair[0] })
 		near(nest.shiny_chance, pair[1] as float, "%s before" % pair[0])
@@ -428,7 +428,7 @@ func test_a_second_egg() -> void:
 	check(not collection.wants_second(50) and collection.second_eggs().is_empty(), "a shiny one needs none")
 
 
-## 2 %, 5 points more after every miss.
+## 2 %, 2 points more after every miss, but never more than 10 %.
 func test_a_second_egg_can_be_shiny() -> void:
 	var needed: Array[int] = []
 	needed.resize(12)
@@ -439,7 +439,7 @@ func test_a_second_egg_can_be_shiny() -> void:
 		var nest: Nest = Nest.new(collection, seed_number, _never_golden())
 		nest.add_levels(100 * needed.size())
 		for i: int in needed.size():
-			near(collection.second_chance(50), 0.02 + 0.05 * i, "chance of egg %d" % i)
+			near(collection.egg_chance(50), minf(0.1, 0.02 + 0.02 * i), "chance of egg %d" % i)
 			var at: int = nest.choices().find_custom(func(card: NestCard) -> bool: return card.is_second)
 			check(at >= 0 and nest.choices()[at].title() != "" and nest.choices().size() > 1, "beside those that are missing")
 			var paid: int = collection.paid_for_second(50)
@@ -452,7 +452,7 @@ func test_a_second_egg_can_be_shiny() -> void:
 			equal(collection.paid_for_second(50), paid - collection.price(50), "it is used up")
 	check(needed[0] < 12, "hardly ever at once: %d of 200" % needed[0])
 	var half: int = needed[0] + needed[1] + needed[2] + needed[3] + needed[4]
-	check(half > 70 and half < 130, "every second one after five eggs: %d of 200" % half)
+	check(half > 32 and half < 76, "every fourth one after five eggs: %d of 200" % half)
 
 
 ## Everything that is missing lies in the bag. The mark offers second eggs, and something new as soon as that is possible again.

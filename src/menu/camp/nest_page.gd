@@ -62,7 +62,7 @@ func heights() -> Array[float]:
 func kind(entry: StringName) -> PokeType.Kind:
 	if visit.result != null:
 		return Hatching.kind(visit) if visit.result.number > 0 else EggPicture.kind(visit.result.card.number)
-	if _number_of(entry) > 0 and not (visit.part == NestVisit.Part.CARDS and (visit.is_golden() or visit.cards()[_place(entry)].is_second) and visit.cards()[_place(entry)].kind == NestCard.Kind.EGG):
+	if _number_of(entry) > 0 and not (visit.part == NestVisit.Part.CARDS and (visit.is_golden() or visit.cards()[_place(entry)].chance > 0.0) and visit.cards()[_place(entry)].kind == NestCard.Kind.EGG):
 		return EggPicture.kind(_number_of(entry))
 	return PokeType.Kind.ELECTRIC if visit.is_golden() or _number_of(entry) > 0 else PokeType.Kind.ICE
 
@@ -127,7 +127,7 @@ func upper(entry: StringName) -> PageView:
 		var share: float = 1.0 if _is_ready(entry) else visit.eggs[_place(entry)].share if number > 0 else 0.0
 		return NestUpper.new(_next_mark(), _the_camp(), _friends(), profile, number, share, _is_ready(entry))
 	if visit.part == NestVisit.Part.CARDS and visit.cards()[_place(entry)].kind == NestCard.Kind.EGG:
-		return NestUpper.new(_waiting(visit.cards()[_place(entry)]), _the_camp(), _friends(), profile, number, 1.0, true, visit.is_golden() or visit.cards()[_place(entry)].is_second)
+		return NestUpper.new(_waiting(visit.cards()[_place(entry)]), _the_camp(), _friends(), profile, number, 1.0, true, visit.is_golden() or visit.cards()[_place(entry)].chance > 0.0)
 	return PosterUpper.new(poster(entry))
 
 
@@ -270,8 +270,9 @@ func _next_mark() -> Poster:
 ## A mark waits for a choice.
 func _waiting(card: NestCard) -> Poster:
 	var show: Poster = Poster.make(kind(marked), _calling(), SpeciesBook.record(card.number).title.to_upper(), _lines(card.text()))
-	if visit.is_golden() and not card.is_shiny:
-		show.values.append(Poster.Value.new(Say.text("Shiny-Chance"), LocalText.percent(profile.nest.shiny_chance), profile.nest.shiny_chance))
+	var chance: float = profile.nest.chance_of(card)
+	if chance > 0.0 and not card.is_shiny and (visit.is_golden() or not card.is_second): # the words of a second one say it already
+		show.values.append(Poster.Value.new(Say.text("Shiny-Chance"), LocalText.percent(chance), chance))
 	return show
 
 
@@ -308,7 +309,7 @@ func _who() -> Poster:
 	var words: Array[String] = [LocalText.types(record.types, Say.text("und")), Say.text("Pokémon Nr. %d in der Sammlung") % profile.owned().size()]
 	if visit.result.shiny:
 		words.append(Say.text("Schillernd"))
-	elif visit.result.card.is_second:
+	elif visit.result.card.chance > 0.0:
 		words.append(Say.text("Nicht schillernd."))
 		words.append(Say.text("Nächstes Ei: %s") % LocalText.percent(profile.entry(record.number).second_chance))
 	elif visit.result.golden:
@@ -325,7 +326,7 @@ func _who() -> Poster:
 
 ## Somebody made of light: nobody knows yet whether it is shiny.
 func _secret() -> Poster:
-	var show: Poster = Poster.make(PokeType.Kind.ELECTRIC, Say.text("GOLDENE MARKE") if visit.result.golden else Say.text("ZWEITES EI"), Say.text("SCHILLERND?"), [], HeroBook.picture(visit.result.number))
+	var show: Poster = Poster.make(PokeType.Kind.ELECTRIC, Say.text("GOLDENE MARKE") if visit.result.golden else Say.text("ZWEITES EI") if visit.result.card.is_second else Say.text("EI"), Say.text("SCHILLERND?"), [], HeroBook.picture(visit.result.number))
 	show.is_secret = true
 	return show
 

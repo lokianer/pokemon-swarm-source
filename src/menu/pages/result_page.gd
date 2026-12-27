@@ -90,7 +90,7 @@ func _write() -> void:
 		if not number in reward.new_species:
 			_acts.append(Act.new(1.7, _note(_title(number), Say.text("Jetzt schillernd"), number), _new.bind(number)))
 	for number: int in reward.bright_eggs.slice(0, 2):
-		_acts.append(Act.new(1.7, _note(_title(number), Say.text("Ei wird schillernd"), number), _bright_egg.bind(number)))
+		_acts.append(Act.new(1.7, _note(_title(number), Say.text("Shiny-Chance %s") % _best_chance(), number), _bright_egg.bind(number)))
 	for id: int in reward.badges.slice(0, 2):
 		var gym: GymBook.Gym = GymBook.find(id)
 		_acts.append(Act.new(1.9, _note(Say.text("ORDEN"), Say.text("Von %s") % gym.title, gym.species), _badge.bind(gym)))
@@ -164,9 +164,13 @@ func _new(number: int) -> PageView:
 
 
 func _bright_egg(number: int) -> PageView:
-	var show: Poster = _start(number, Say.text("SCHILLERND"))
-	show.lines = [Say.text("Das nächste Ei dieser Familie wird schillernd.")]
+	var show: Poster = _start(number, Say.text("NÄCHSTES EI"))
+	show.lines = [Say.text("Shiny-Chance %s.") % _best_chance()]
 	return PosterUpper.new(show)
+
+
+func _best_chance() -> String:
+	return LocalText.percent(GrowthRules.values().highest_shiny_chance)
 
 
 func _badge(gym: GymBook.Gym) -> PageView:
