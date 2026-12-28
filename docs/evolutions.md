@@ -1,11 +1,13 @@
-# Evolving Pokémon
+# Pokémon Swarm: Guide
 
 [Deutsch](evolutions.de.md)
 
-This lists what every Pokémon needs to evolve. Use the search of your browser (Ctrl+F) to find yours. A Pokémon that is not in the list
+## Evolving Pokémon
+
+This lists what every Pokémon needs to evolve. Use the search to find yours. A Pokémon that is not in the list
 does not evolve.
 
-## How it works
+How it works:
 
 1. You have to own the Pokémon, and it has to **lead** the run. Helpers do not evolve.
 2. Once the condition is met, the game asks. If you say no, it asks again 5 levels later.
@@ -36,7 +38,70 @@ latest, even if the list says a higher level.
 **Later generations:** Where it says "from gen. 2", that generation has to be open. For that you need all Pokémon of the generations before
 it. Regional forms do not count.
 
-## Generation 1
+## Unlocking the next generation
+
+At first only generation 1 is open. The next one opens as soon as you own **every Pokémon of the open generations**, including the
+legendary ones. For generation 2 that means all 151 of generation 1. You do not need regional forms or shiny Pokémon. The main menu shows
+at the Pokédex how many you have.
+
+How to get them:
+
+- **From eggs:** Defeat enough Pokémon of a family and its egg is ready. It hatches when you use a mark in the nest for it.
+- **By evolving:** All further stages evolve during a run, see above.
+- **Legendary Pokémon** have no egg. They appear as bosses in arenas of their type. It takes 2 or 3 wins until one is yours. The damage you
+  have done stays between the fights.
+
+To make a legendary Pokémon appear, defeat 800 enemies of its first type. For those in the table, what it says there counts instead. The last
+legendary Pokémon of a generation only comes when no other one is missing, in generation 1 that is Mew. The Pokédex page of a Pokémon tells
+you what is still missing for it. With "Set as goal" the game suggests runs that fit.
+
+When the new generation is open, you choose one of its three starters. If you already have one of them, there is no choice.
+
+| Legendary Pokémon | appears when |
+|---|---|
+| Mewtwo | you own Articuno, Zapdos and Moltres |
+| Lugia | Articuno, Zapdos and Moltres have each led a run |
+| Ho-Oh | you own Raikou, Entei and Suicune |
+| Rayquaza | you own Kyogre and Groudon |
+| Regigigas | Regirock, Regice and Registeel have each led a run |
+| Giratina | you own Dialga and Palkia |
+| Darkrai | you own Cresselia |
+| Landorus | you own Tornadus and Thundurus |
+| Kyurem | you own Reshiram and Zekrom |
+| Keldeo | you own Cobalion, Terrakion and Virizion |
+| Zygarde | you own Xerneas and Yveltal |
+| Necrozma | you own Solgaleo and Lunala |
+| Eternatus | you own Zacian and Zamazenta |
+| Calyrex | you own Glastrier and Spectrier |
+| Koraidon | you own Wo-Chien, Chien-Pao, Ting-Lu and Chi-Yu |
+| Miraidon | you own Wo-Chien, Chien-Pao, Ting-Lu and Chi-Yu |
+| Ogerpon | you own Okidogi, Munkidori and Fezandipiti |
+| Terapagos | you own Koraidon and Miraidon |
+
+## Pokémon that attack from afar
+
+Most wild Pokémon walk up to you and only hurt when they touch you. Those in the table can do more, and so can their evolutions:
+
+- **Shooters** keep their distance and shoot straight ahead. Step aside, the shot does not follow you. If you defeat them first, they do not shoot.
+- **Throwers** throw at the place where you are standing. A circle on the ground shows it.
+- **Clouds** stay for about 2 seconds where one of these Pokémon was defeated. They only hurt while you stand in them.
+
+This starts at minute 2, but not in your very first run and not while a boss is there. At most 5 of these attacks happen at the same time,
+and each one is announced. A hit costs about half as much as a touch.
+
+| Generation | Shooters | Throwers | Clouds |
+|---|---|---|---|
+| 1 | Vulpix, Poliwag, Magnemite, Horsea, Staryu | Geodude, Exeggcute, Cubone | Oddish, Grimer, Koffing |
+| 2 | Spinarak, Chinchou, Natu, Mareep, Remoraid, Houndour | Sunkern, Shuckle, Delibird, Larvitar | Hoppip, Slugma |
+| 3 | Wingull, Ralts, Surskit, Electrike, Numel, Cacnea | Nosepass, Aron, Snorunt | Shroomish, Gulpin, Torkoal |
+| 4 | Pachirisu, Buizel, Cherubi, Shellos, Bronzor, Finneon | Bonsly, Hippopotas, Snover | Drifloon, Stunky, Croagunk |
+| 5 | Tympole, Solosis, Emolga, Frillish, Klink, Litwick | Pansage, Roggenrola, Timburr, Vanillite | Venipede, Trubbish, Foongus |
+| 6 | Flabébé, Inkay, Skrelp, Clauncher, Helioptile, Goomy | Carbink, Pumpkaboo, Bergmite | Spritzee |
+| 7 | Oricorio, Mareanie, Dewpider, Fomantis, Togedemaru, Bruxish | Rockruff, Passimian, Minior | Morelull, Salandit, Comfey |
+| 8 | Chewtle, Sizzlipede, Hatenna, Pincurchin, Snom, Morpeko | Rolycoly, Stonjourner, Eiscue | Toxel, Sinistea |
+| 9 | Tarountula, Pawmi, Tadbulb, Wattrel, Capsakid, Flittle | Smoliv, Nacli, Klawf, Bombirdier | Varoom, Glimmet |
+
+## Evolutions: generation 1
 
 | Pokémon | becomes | needs |
 |---|---|---|
@@ -139,7 +204,7 @@ it. Regional forms do not count.
 | Dratini | Dragonair | from level 30 |
 | Dragonair | Dragonite | from level 55 |
 
-## Generation 2
+## Evolutions: generation 2
 
 | Pokémon | becomes | needs |
 |---|---|---|
@@ -197,7 +262,7 @@ it. Regional forms do not count.
 | Larvitar | Pupitar | from level 30 |
 | Pupitar | Tyranitar | from level 55 |
 
-## Generation 3
+## Evolutions: generation 3
 
 | Pokémon | becomes | needs |
 |---|---|---|
@@ -269,7 +334,7 @@ it. Regional forms do not count.
 | Beldum | Metang | from level 20 |
 | Metang | Metagross | from level 45 |
 
-## Generation 4
+## Evolutions: generation 4
 
 | Pokémon | becomes | needs |
 |---|---|---|
@@ -315,7 +380,7 @@ it. Regional forms do not count.
 | Mantyke | Mantine | Old Rod |
 | Snover | Abomasnow | from level 40 |
 
-## Generation 5
+## Evolutions: generation 5
 
 | Pokémon | becomes | needs |
 |---|---|---|
@@ -399,7 +464,7 @@ it. Regional forms do not count.
 | Zweilous | Hydreigon | from level 64 |
 | Larvesta | Volcarona | from level 59 |
 
-## Generation 6
+## Evolutions: generation 6
 
 | Pokémon | becomes | needs |
 |---|---|---|
@@ -440,7 +505,7 @@ it. Regional forms do not count.
 | Bergmite | Hisuian Avalugg | Hisui Souvenir |
 | Noibat | Noivern | from level 48 |
 
-## Generation 7
+## Evolutions: generation 7
 
 | Pokémon | becomes | needs |
 |---|---|---|
@@ -479,7 +544,7 @@ it. Regional forms do not count.
 | Poipole | Naganadel | Heart Scale |
 | Meltan | Melmetal | Meltan Candy |
 
-## Generation 8
+## Evolutions: generation 8
 
 | Pokémon | becomes | needs |
 |---|---|---|
@@ -522,7 +587,7 @@ it. Regional forms do not count.
 | Drakloak | Dragapult | from level 60 |
 | Kubfu | Urshifu | Muscle Band |
 
-## Generation 9
+## Evolutions: generation 9
 
 | Pokémon | becomes | needs |
 |---|---|---|
@@ -568,7 +633,7 @@ it. Regional forms do not count.
 | Dipplin | Hydrapple | Heart Scale |
 | Poltchageist | Sinistcha | Unremarkable Teacup |
 
-## Regional forms
+## Evolutions: regional forms
 
 | Pokémon | becomes | needs |
 |---|---|---|

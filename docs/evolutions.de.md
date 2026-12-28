@@ -1,11 +1,13 @@
-# Pokémon entwickeln
+# Pokémon Swarm: Anleitung
 
 [English](evolutions.md)
 
-Hier steht für jedes Pokémon, was es für die Entwicklung braucht. Mit der Suche (Strg+F) findest du deins am schnellsten. Wer nicht in
+## Pokémon entwickeln
+
+Hier steht für jedes Pokémon, was es für die Entwicklung braucht. Mit der Suche findest du deins am schnellsten. Wer nicht in
 der Liste steht, entwickelt sich nicht.
 
-## So geht es
+So geht es:
 
 1. Das Pokémon muss dir gehören und die Runde **anführen**. Helfer entwickeln sich nicht.
 2. Sobald die Bedingung erfüllt ist, fragt das Spiel nach. Wer ablehnt, wird 5 Level später wieder gefragt.
@@ -37,7 +39,71 @@ noch fehlt.
 **Spätere Generationen:** Steht „ab Gen. 2“ dabei, muss diese Generation offen sein. Dafür brauchst du alle Pokémon der Generationen davor,
 Regionalformen zählen nicht mit.
 
-## Generation 1
+## Die nächste Generation freischalten
+
+Am Anfang ist nur Generation 1 offen. Die nächste öffnet sich, sobald dir **alle Pokémon der offenen Generationen** gehören, auch die
+Legendären. Für Generation 2 sind das alle 151 aus Generation 1. Regionalformen und Shinys brauchst du dafür nicht. Wie viele du
+schon hast, steht im Hauptmenü beim Pokédex.
+
+So bekommst du sie:
+
+- **Aus Eiern:** Besiege genug Gegner einer Familie, dann ist ihr Ei bereit. Es schlüpft, wenn du im Nest eine Marke dafür einlöst.
+- **Durch Entwicklung:** Alle weiteren Stufen entwickelst du in der Runde, siehe oben.
+- **Legendäre** haben kein Ei. Sie erscheinen als Boss in Arenen ihres Typs. Einer braucht 2 oder 3 Siege, bis er dir gehört. Sein Schaden
+  bleibt zwischen den Kämpfen erhalten.
+
+Damit ein Legendäres erscheint, musst du 800 Gegner seines ersten Typs besiegen. Für die in der Tabelle gilt stattdessen, was dort steht.
+Das letzte Legendäre einer Generation kommt erst, wenn dir sonst keins mehr fehlt, in Generation 1 ist das Mew. Was dir für ein Pokémon
+noch fehlt, steht auf seiner Seite im Pokédex. Mit „Als Ziel“ schlägt dir das Spiel passende Runden vor.
+
+Ist die neue Generation offen, wählst du einen ihrer drei Starter. Hast du schon einen davon, entfällt die Wahl.
+
+| Legendäres | erscheint, wenn |
+|---|---|
+| Mewtu | du Arktos, Zapdos und Lavados hast |
+| Lugia | du je eine Runde mit Arktos, Zapdos und Lavados geführt hast |
+| Ho-Oh | du Raikou, Entei und Suicune hast |
+| Rayquaza | du Kyogre und Groudon hast |
+| Regigigas | du je eine Runde mit Regirock, Regice und Registeel geführt hast |
+| Giratina | du Dialga und Palkia hast |
+| Darkrai | du Cresselia hast |
+| Demeteros | du Boreos und Voltolos hast |
+| Kyurem | du Reshiram und Zekrom hast |
+| Keldeo | du Kobalium, Terrakium und Viridium hast |
+| Zygarde | du Xerneas und Yveltal hast |
+| Necrozma | du Solgaleo und Lunala hast |
+| Endynalos | du Zacian und Zamazenta hast |
+| Coronospa | du Polaross und Phantoross hast |
+| Koraidon | du Chongjian, Baojian, Dinglu und Yuyu hast |
+| Miraidon | du Chongjian, Baojian, Dinglu und Yuyu hast |
+| Ogerpon | du Boninu, Benesaru und Beatori hast |
+| Terapagos | du Koraidon und Miraidon hast |
+
+## Pokémon, die aus der Ferne angreifen
+
+Die meisten wilden Pokémon laufen auf dich zu und schaden dir nur bei Berührung. Die in der Tabelle können mehr, und ihre Entwicklungen
+können es auch:
+
+- **Schützen** bleiben auf Abstand und schießen geradeaus. Geh zur Seite, der Schuss lenkt nicht nach. Wer vorher besiegt wird, schießt nicht.
+- **Werfer** werfen dorthin, wo du gerade stehst. Ein Kreis am Boden zeigt die Stelle.
+- **Wolken** bleiben etwa 2 Sekunden liegen, wo eines dieser Pokémon besiegt wurde. Sie schaden nur, wenn du darin stehst.
+
+Das gibt es ab Minute 2, aber nicht in deiner allerersten Runde und nicht, solange ein Boss da ist. Höchstens 5 solche Angriffe laufen
+gleichzeitig, und jeder kündigt sich an. Ein Treffer kostet etwa halb so viel wie eine Berührung.
+
+| Generation | Schützen | Werfer | Wolken |
+|---|---|---|---|
+| 1 | Vulpix, Quapsel, Magnetilo, Seeper, Sterndu | Kleinstein, Owei, Tragosso | Myrapla, Sleima, Smogon |
+| 2 | Webarak, Lampi, Natu, Voltilamm, Remoraid, Hunduster | Sonnkern, Pottrott, Botogel, Larvitar | Hoppspross, Schneckmag |
+| 3 | Wingull, Trasla, Gehweiher, Frizelbliz, Camaub, Tuska | Nasgnet, Stollunior, Schneppke | Knilz, Schluppuck, Qurtel |
+| 4 | Pachirisu, Bamelin, Kikugi, Schalellos, Bronzel, Finneon | Mobai, Hippopotas, Shnebedeck | Driftlon, Skunkapuh, Glibunkel |
+| 5 | Schallquap, Monozyto, Emolga, Quabbel, Klikk, Lichtel | Vegimak, Kiesling, Praktibalk, Gelatini | Toxiped, Unratütox, Tarnpignon |
+| 6 | Flabébé, Iscalar, Algitt, Scampisto, Eguana, Viscora | Rocara, Irrbis, Arktip | Parfi |
+| 7 | Choreogel, Garstella, Araqua, Imantis, Togedemaru, Knirfish | Wuffels, Quartermak, Meteno | Bubungus, Molunk, Curelei |
+| 8 | Kamehaps, Thermopod, Brimova, Britzigel, Snomnom, Morpeko | Klonkett, Humanolith, Kubuin | Toxel, Fatalitee |
+| 9 | Tarundel, Pamo, Blipp, Voltrel, Chilingel, Flattutu | Olini, Geosali, Klibbe, Adebom | Knattox, Lumispross |
+
+## Entwicklungen: Generation 1
 
 | Pokémon | wird zu | braucht |
 |---|---|---|
@@ -140,7 +206,7 @@ Regionalformen zählen nicht mit.
 | Dratini | Dragonir | ab Level 30 |
 | Dragonir | Dragoran | ab Level 55 |
 
-## Generation 2
+## Entwicklungen: Generation 2
 
 | Pokémon | wird zu | braucht |
 |---|---|---|
@@ -198,7 +264,7 @@ Regionalformen zählen nicht mit.
 | Larvitar | Pupitar | ab Level 30 |
 | Pupitar | Despotar | ab Level 55 |
 
-## Generation 3
+## Entwicklungen: Generation 3
 
 | Pokémon | wird zu | braucht |
 |---|---|---|
@@ -270,7 +336,7 @@ Regionalformen zählen nicht mit.
 | Tanhel | Metang | ab Level 20 |
 | Metang | Metagross | ab Level 45 |
 
-## Generation 4
+## Entwicklungen: Generation 4
 
 | Pokémon | wird zu | braucht |
 |---|---|---|
@@ -316,7 +382,7 @@ Regionalformen zählen nicht mit.
 | Mantirps | Mantax | Angel |
 | Shnebedeck | Rexblisar | ab Level 40 |
 
-## Generation 5
+## Entwicklungen: Generation 5
 
 | Pokémon | wird zu | braucht |
 |---|---|---|
@@ -400,7 +466,7 @@ Regionalformen zählen nicht mit.
 | Duodino | Trikephalo | ab Level 64 |
 | Ignivor | Ramoth | ab Level 59 |
 
-## Generation 6
+## Entwicklungen: Generation 6
 
 | Pokémon | wird zu | braucht |
 |---|---|---|
@@ -441,7 +507,7 @@ Regionalformen zählen nicht mit.
 | Arktip | Hisui-Arktilas | Hisui-Andenken |
 | eF-eM | UHaFnir | ab Level 48 |
 
-## Generation 7
+## Entwicklungen: Generation 7
 
 | Pokémon | wird zu | braucht |
 |---|---|---|
@@ -480,7 +546,7 @@ Regionalformen zählen nicht mit.
 | Venicro | Agoyon | Herzschuppe |
 | Meltan | Melmetal | Meltan-Bonbon |
 
-## Generation 8
+## Entwicklungen: Generation 8
 
 | Pokémon | wird zu | braucht |
 |---|---|---|
@@ -523,7 +589,7 @@ Regionalformen zählen nicht mit.
 | Phandra | Katapuldra | ab Level 60 |
 | Dakuma | Wulaosu | Muskelband |
 
-## Generation 9
+## Entwicklungen: Generation 9
 
 | Pokémon | wird zu | braucht |
 |---|---|---|
@@ -569,7 +635,7 @@ Regionalformen zählen nicht mit.
 | Sirapfel | Hydrapfel | Herzschuppe |
 | Mortcha | Fatalitcha | Simple Teeschale |
 
-## Regionalformen
+## Entwicklungen: Regionalformen
 
 | Pokémon | wird zu | braucht |
 |---|---|---|
