@@ -26,3 +26,18 @@ for (const tab of tabs) tab.addEventListener('click', event => {
   show();
 });
 show();
+
+// A picture opens over the page. Without this script its link leads to the file.
+const large = document.querySelector('dialog.large'), picture = large.querySelector('img');
+for (const link of document.querySelectorAll('a.zoom')) link.addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  const small = link.querySelector('img');
+  picture.src = link.href;
+  picture.alt = small.alt;
+  picture.style.setProperty('--shape', small.width / small.height);
+  picture.width = small.getAttribute('width'); picture.height = small.getAttribute('height');
+  large.querySelector('p').textContent = small.alt;
+  large.showModal();
+});
+large.addEventListener('click', () => large.close()); // anywhere, the button too

@@ -12,7 +12,7 @@ DOCS = os.environ.get("GUIDE_DOCS", HERE + "/docs")
 REPOSITORY = "https://github.com/lokianer/pokemon-swarm-source"
 PAGES = [("controls", "electric"), ("run", "fire"), ("fusions", "fairy"), ("menus", "dragon"), ("evolving", "grass"), ("generations", "psychic"), ("ranged", "poison"), ("forms", "water")]
 WORDS = {
-    "en": dict(other="de", other_name="Deutsch", guide="Guide", back="Back", home="Home", download="Download", find=dict(evolving="Search for a Pokémon or item", fusions="Search for a type or name"), none="Nothing found.", menu="Pages",
+    "en": dict(other="de", other_name="Deutsch", guide="Guide", larger="Show larger", close="Close", back="Back", home="Home", download="Download", find=dict(evolving="Search for a Pokémon or item", fusions="Search for a type or name"), none="Nothing found.", menu="Pages",
         lead="How to play, what the menus do, and how to get every Pokémon.",
         steps="<h2>First steps</h2><ol><li>Choose your <strong>starter</strong>.</li><li>Press the <strong>large entry</strong> at the top of the main menu to start a run.</li><li>Walk around, avoid enemies and pick up experience. Your Pokémon attacks by itself.</li><li>After the run, open the <strong>nest</strong> as soon as you have a mark, and choose a card.</li></ol>",
         note="Pokémon Swarm is a fan game. Pokémon and all names belong to Nintendo, Game Freak and The Pokémon Company.",
@@ -21,7 +21,7 @@ WORDS = {
         heads=dict(controls=["Controls"], run=["Stages", "Cards", "Events"], fusions=["Fusing", "All fusions"], menus=["Main menu", "Arenas", "Pokédex", "Nest", "Settings", "Pause"], evolving=["Evolving Pokémon", "Getting items", "Evolutions: "], generations=["Unlocking", "Getting legendary"], ranged=["Pokémon that attack"], forms=["Mega", "Other forms"]),
         first="How it works", pictures=dict(evolving=[("evolution", "The question during a run: evolve or stay")], generations=[("legend", "Zapdos shows where it is going to strike"), ("dex", "The main menu shows how many you have")],
             ranged=[("shooter", "Shooters keep their distance"), ("thrower", "The circle shows where the throw lands"), ("cloud", "Clouds stay for a moment")], forms=[("mega", "Mega Charizard X")])),
-    "de": dict(other="en", other_name="English", guide="Guide", back="Zurück", home="Start", download="Herunterladen", find=dict(evolving="Pokémon oder Gegenstand suchen", fusions="Typ oder Namen suchen"), none="Nichts gefunden.", menu="Seiten",
+    "de": dict(other="en", other_name="English", guide="Guide", larger="Größer anzeigen", close="Schließen", back="Zurück", home="Start", download="Herunterladen", find=dict(evolving="Pokémon oder Gegenstand suchen", fusions="Typ oder Namen suchen"), none="Nichts gefunden.", menu="Seiten",
         lead="Wie du spielst, was die Menüs machen und wie du jedes Pokémon bekommst.",
         steps="<h2>Erste Schritte</h2><ol><li>Wähle deinen <strong>Starter</strong>.</li><li>Drücke im Hauptmenü den <strong>großen Eintrag</strong> oben, um eine Runde zu starten.</li><li>Lauf herum, weiche Gegnern aus und sammle EP ein. Dein Pokémon greift von selbst an.</li><li>Öffne nach der Runde das <strong>Nest</strong>, sobald du eine Marke hast, und nimm eine Karte.</li></ol>",
         note="Pokémon Swarm ist ein Fanspiel. Pokémon und alle Namen gehören Nintendo, Game Freak und The Pokémon Company.",
@@ -49,7 +49,7 @@ def figure(name, text, folder):
     path = f"{DOCS}/guide/{folder}/{name}.png"
     if not os.path.exists(path): raise SystemExit(f"picture is missing: {path}")
     wide, high = Image.open(path).size
-    return f'<figure><img src="{{root}}guide/{folder}/{name}.png" alt="{html.escape(text)}" width="{wide}" height="{high}" loading="lazy"><figcaption>{html.escape(text)}</figcaption></figure>'
+    return f'<figure><a class="zoom" href="{{root}}guide/{folder}/{name}.png" title="{WORDS[folder]["larger"]}"><img src="{{root}}guide/{folder}/{name}.png" alt="{html.escape(text)}" width="{wide}" height="{high}" loading="lazy"></a><figcaption>{html.escape(text)}</figcaption></figure>'
 
 
 def table(lines, as_cards):
@@ -107,6 +107,7 @@ def page(language, key, light, title, content, is_home=False):
 {content.replace('{root}', root)}
 {menu(language, key)}
 </div>
+<dialog class="large" aria-label="{words['larger']}"><button type="button">{words['close']}</button><div><img alt=""></div><p></p></dialog>
 <script src="{root}guide/script.js"></script>
 </body>
 </html>

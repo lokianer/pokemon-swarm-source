@@ -57,6 +57,14 @@ figcaption{margin-top:1rem;font-size:.95rem;color:color-mix(in srgb,var(--glow) 
 .find{display:flex;margin:0 0 1.25rem}.find input{width:min(100%,30rem);padding:.8rem 1rem;font:inherit;color:var(--glow);background:var(--shade);border:0;border-bottom:3px solid var(--light)}
 .find input::placeholder{color:color-mix(in srgb,var(--glow) 65%,var(--shade));opacity:1}
 
+.zoom{display:block;cursor:zoom-in}.zoom:hover img{border-color:var(--glow)}
+.large{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--ink);color:var(--glow);cursor:zoom-out}
+.large[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.large button{justify-self:end;padding:.9rem 1.4rem;border:0;background:var(--mid);color:var(--glow);font:1.05rem/1 var(--head);text-transform:uppercase;cursor:pointer}
+.large div{display:grid;place-items:safe center;overflow:auto}
+.large img{display:block;height:auto;image-rendering:pixelated;width:min(100vw - 2rem,(100dvh - 7.5rem)*var(--shape))}
+.large p{margin:0;padding:.8rem 1rem;text-align:center;max-width:none}
+
 table{border-collapse:separate;border-spacing:0 4px;width:100%;margin:1rem 0 1.5rem}
 th{padding:.75rem 1rem;text-align:left;font-size:.95rem;color:var(--glow);background:var(--deep)}
 td{padding:.65rem 1rem;vertical-align:top;background:var(--shade)}td:first-child{color:var(--glow);font-weight:600;border-left:4px solid var(--mid)}
@@ -82,6 +90,7 @@ td{padding:.65rem 1rem;vertical-align:top;background:var(--shade)}td:first-child
  .tabs{margin-left:.35rem}.tabs a{padding:.8rem .85rem;font-size:.92rem}
 }
 @media(max-width:44rem){
+ .large img{width:max(100vw,min(42rem,(100dvh - 8rem)*var(--shape)))}
  thead{display:none}tr{display:block;margin-bottom:.75rem;border-left:4px solid var(--mid);background:var(--shade)}td{display:block;padding:.35rem 1rem}
  td:first-child{border:0;padding-top:.75rem;font-size:1.08rem}td:last-child{padding-bottom:.75rem}td:empty{display:none}
  td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;font-size:.85rem;color:var(--light)}tbody,table{display:block}
