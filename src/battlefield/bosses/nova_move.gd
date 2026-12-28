@@ -44,7 +44,7 @@ func paint_ground(canvas: CanvasItem) -> void:
 		if _since(i) >= 0.0:
 			continue
 		var near: float = clampf(1.0 + _since(i) / (_rules.nova_warning + _rules.nova_gap * i), 0.0, 1.0)
-		var color: Color = _WARN.lerp(_NOW, near)
+		var color: Color = WARN.lerp(NOW, near)
 		var inner: float = _rules.nova_radii[i - 1] if i > 0 else 0.0
 		var outer: float = _rules.nova_radii[i]
 		canvas.draw_arc(_middle, (inner + outer) * 0.5, 0.0, TAU, 64, Color(color, 0.08 + 0.26 * near * near), outer - inner)

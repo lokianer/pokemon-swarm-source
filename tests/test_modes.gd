@@ -194,6 +194,7 @@ func test_team_rocket_steals_and_pays_back() -> void:
 	var thieves: Array[Thief] = _field.visits.raid.thieves.duplicate()
 	equal(thieves.size(), 3, "three of them")
 	check("Team Rocket klaut EP!" in _news, "everybody hears it")
+	equal(_field.hud._letters._count, "TEAM ROCKET 3/3", "all of them are there")
 	equal(_field.swarm.to_list().size(), 0, "they are not kept for later")
 	var richest: Thief = thieves[0]
 	for i: int in 60 * 12:
@@ -204,15 +205,22 @@ func test_team_rocket_steals_and_pays_back() -> void:
 		for thief: Thief in thieves:
 			richest = thief if thief.loot > richest.loot else richest
 	check(richest.loot >= 5, "they take what lies there: %d" % richest.loot)
+	var arrows: WayArrows = _field.hud._arrows
+	equal(arrows.thieves.size(), 3, "an arrow for each")
+	equal(arrows.place_for(_field.player.position), Vector2.INF, "not for who can be seen")
+	check(Rect2(Vector2.ZERO, arrows.size).has_point(arrows.place_for(_field.player.position + Vector2(900, 300))), "it stands on the screen")
 	var before: int = _field.so_far().defeated
 	_field.pickups.clear()
 	_field.swarm.hurt(richest, 9999999, Vector2.ZERO)
 	equal(_field.pickups.drops[0].value, richest.loot * 2 + 15, "twice of it comes back")
 	equal(_field.so_far().defeated, before, "they are no Pokémon")
+	_field.visits.step_raid(_TICK, _field.view())
+	equal(_field.hud._letters._count, "TEAM ROCKET 2/3", "one less")
 	for i: int in 60 * 12:
 		_field.swarm.step(_TICK, _field.player, _field.view())
 		_field.visits.step_raid(_TICK, _field.view())
 	check(_field.visits.raid.thieves.is_empty(), "the others get away")
+	equal(_field.hud._letters._count, "", "nobody is counted any more")
 	_end()
 
 

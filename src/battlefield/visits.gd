@@ -14,6 +14,7 @@ var _field: Battlefield
 func _init(field: Battlefield) -> void:
 	_field = field
 	raid.told.connect(field.say)
+	raid.counted.connect(func(left: int, all: int) -> void: field.hud.show_count(Say.text("Team Rocket %d/%d") % [left, all] if left > 0 else ""))
 	rival.told.connect(field.say)
 	rival.beaten.connect(_on_rival_beaten)
 
@@ -103,6 +104,7 @@ func step_raid(delta: float, seen: Rect2) -> void:
 	var order: WaveDirector.Order = WaveDirector.Order.new()
 	_field.measure_out(order)
 	raid.step(delta, _field.waves.time if not _field.waves.is_boss_time() else -1.0, order, _field.swarm, _field.pickups, _field.player, seen)
+	_field.hud.point_to(raid.thieves, seen)
 
 
 ## The team is as large as the own one: the leader and its helpers. After each win one more comes.

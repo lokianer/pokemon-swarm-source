@@ -64,17 +64,30 @@ func test_only_a_real_checksum_counts() -> void:
 		equal(UpdateLoader.checksum_in(text), "", "not %s" % text)
 
 
+func test_the_name_tells_the_version() -> void:
+	for pair: Array in [["C:/a/pokemon-swarm-1.0.9.exe", "C:/a/pokemon-swarm-1.0.12.exe"], ["C:/v 2.5/swarm 1.0.10 (1).exe", "C:/v 2.5/swarm 1.0.12 (1).exe"], ["C:/1.0.9/swarm.exe", "C:/1.0.9/swarm.exe"], ["C:/a/swarm2.exe", "C:/a/swarm2.exe"], ["C:/a/pokemon-swarm-1.0.12.exe", "C:/a/pokemon-swarm-1.0.12.exe"]]:
+		equal(UpdateLoader.named_for(pair[0] as String, "1.0.12"), pair[1], "only the version in the name of the file")
+	equal(UpdateLoader.named_for("C:/a/swarm-1.0.9.exe", ""), "C:/a/swarm-1.0.9.exe", "nothing without a version")
+
+
 func test_the_new_file_takes_the_place() -> void:
 	var folder: String = OS.get_user_data_dir().path_join("update_test_%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(folder)
 	var program: String = folder.path_join("game.exe")
 	_write(program, "old")
-	check(not UpdateLoader.swap(program, program + ".new"), "nothing was loaded")
+	check(not UpdateLoader.swap(program, program + ".new", program), "nothing was loaded")
 	equal(FileAccess.get_file_as_string(program), "old", "so the old one stays")
 	for text: String in ["new", "newer"]: # the second time the one before still lies there
 		_write(program + ".new", text)
-		check(UpdateLoader.swap(program, program + ".new"), "replaced")
+		check(UpdateLoader.swap(program, program + ".new", program), "replaced")
 		equal(FileAccess.get_file_as_string(program), text, "by the new one")
+	var next: String = folder.path_join("next.exe")
+	_write(next, "loaded by hand")
+	_write(program + ".new", "newest")
+	check(UpdateLoader.swap(program, program + ".new", next), "with another name")
+	equal(FileAccess.get_file_as_string(next), "newest", "the checked one")
+	equal(FileAccess.get_file_as_string(next + ".old"), "newer", "the one before lies where the new one looks for it")
+	check(not FileAccess.file_exists(program) and not FileAccess.file_exists(program + ".new"), "nothing is left under the old name")
 	for file: String in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(file))
 	DirAccess.remove_absolute(folder)

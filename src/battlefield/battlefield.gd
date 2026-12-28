@@ -99,6 +99,7 @@ var _until_boss: float = 0.0 # seconds in which the next boss is waited for, in 
 @onready var swarm: Swarm = $Actors/Swarm
 @onready var helpers: Helpers = $Actors/Helpers
 @onready var attacks: Attacks = $Attacks
+@onready var fire: EnemyFire = $Fire
 @onready var effects: Effects = $Effects
 @onready var numbers: DamageNumbers = $Numbers
 @onready var spotlight: Spotlight = $Spotlight
@@ -293,6 +294,7 @@ func _prepare(new_setup: RoundSetup) -> void:
 	swarm.most = round_data.most_enemies
 	swarm.most_on_top = round_data.most_on_top
 	attacks.setup(player, swarm, effects, numbers, dice)
+	fire.setup(self)
 	helpers.setup(attacks, setup.helpers, round_data.helper_share, setup.shiny_helpers)
 
 
@@ -383,6 +385,7 @@ func _physics_process(delta: float) -> void:
 			player.step_evolution(delta)
 		State.ENDING:
 			attacks.clear() # not at the last blow itself, that one comes out of the attacks
+			fire.clear()
 			marks.step(delta)
 			_wait -= delta
 			pickups.leaves_berries = player.hp >= player.max_hp
@@ -414,6 +417,7 @@ func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = _START)
 	_families.counted.connect(family_counted.emit)
 	_lost = 0.0
 	attacks.clear()
+	fire.clear()
 	marks.clear()
 	pickups.clear()
 	swarm.clear()
@@ -477,6 +481,7 @@ func _step(delta: float) -> void:
 	swarm.step(delta, player, seen)
 	if state != State.RUNNING:
 		return
+	fire.step(delta, seen)
 	helpers.step(delta, player, progress.level)
 	shape.step(delta)
 	player.mend(sheet.bonus(StatUpgrade.Stat.REGENERATION) * player.max_hp * delta)
@@ -647,13 +652,18 @@ func _back(enemy: Enemy, strength: float) -> int:
 ## What a hit costs: a share of the health that is usual at this level, more or less by attack, defense and types.
 ## So a high health value of the leader pays off, and so does every level of an item.
 func hit_by(enemy: Enemy, share: float) -> DamageRules.Hit:
+	return hit_with(enemy, share, enemy.species.touch_type)
+
+
+## The same with an attack of another type.
+func hit_with(enemy: Enemy, share: float, type: PokeType.Kind) -> DamageRules.Hit:
 	var strength: float = enemy.species.attack / _usual.species.defense * _usual.defense()
 	if RoundMode.is_rush(setup.mode):
 		share *= round_data.league_harm if setup.mode == RoundMode.Kind.LEAGUE else round_data.rush_harm
-	share *= sheet.weather(enemy.species.touch_type) * sheet.harm_from(enemy.species.touch_type)
+	share *= sheet.weather(type) * sheet.harm_from(type)
 	var values: SpeciesRecord = enemy.species.record()
 	var category: MoveRecord.Category = StatSheet.SPECIAL if values.special_attack > values.attack else StatSheet.PHYSICAL
-	return DamageRules.hit(share * _usual.max_hp(), enemy.species.touch_type, strength, enemy.species.types, sheet.defense(category), sheet.species.types)
+	return DamageRules.hit(share * _usual.max_hp(), type, strength, enemy.species.types, sheet.defense(category), sheet.species.types)
 
 
 func hurt_player(hit: DamageRules.Hit) -> void:
@@ -698,10 +708,12 @@ func _on_enemy_defeated(enemy: Enemy) -> void:
 	if enemy is Thief:
 		effects.play(_PUFF, 5, enemy.middle(), 22.0)
 		pickups.leave(enemy.position, Pickups.Kind.EXPERIENCE, visits.raid.ransom(enemy as Thief))
-		say(Say.text("Team Rocket besiegt!"))
+		if visits.raid.left() == 0:
+			say(Say.text("Team Rocket besiegt!"))
 		return
 	log_book.defeated(enemy.species.number)
 	_families.add(enemy.species.number)
+	fire.leave_cloud(enemy, view())
 	swarm.wildlife.note_beaten(enemy.species.number)
 	if enemy.species.shiny:
 		log_book.beat_shiny(enemy.species.number)
@@ -741,6 +753,7 @@ func finish_stage(was_beaten: bool) -> void:
 	_is_stage_done = true
 	_wait = round_data.ending_time
 	visits.rival.stop()
+	visits.raid.stop()
 	for enemy: Enemy in swarm.enemies.duplicate():
 		effects.play(_PUFF, 5, enemy.middle(), 14.0)
 		swarm.remove(enemy)

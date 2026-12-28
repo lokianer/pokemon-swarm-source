@@ -13,6 +13,7 @@ var _curtain_goal: float = 0.0
 @onready var _white: ColorRect = $Root/White
 @onready var _curtain: ColorRect = $Root/Curtain
 @onready var _letters: FieldLetters = $Root/Letters
+@onready var _arrows: WayArrows = $Root/Arrows
 
 
 func show_leader(species: SpeciesData) -> void:
@@ -42,6 +43,17 @@ func show_banner(text: String) -> void:
 
 func show_boss(record: SpeciesRecord, is_legend: bool, share: float, partner: SpeciesRecord = null) -> void:
 	_letters.show_boss(record, is_legend, share, partner)
+
+
+## Arrows to those of them who are out of sight.
+func point_to(thieves: Array[Thief], view: Rect2) -> void:
+	_arrows.thieves = thieves
+	_arrows.view = view
+
+
+## Stays at the upper edge until it is empty.
+func show_count(text: String) -> void:
+	_letters.show_count(text)
 
 
 ## So many pixels in the upper left corner are taken, the boss comes beside them.

@@ -160,6 +160,8 @@ func _decide() -> Vector2:
 				var gap: float = at.distance_to(enemy.position)
 				if gap < room:
 					score -= (1.0 - gap / room) * (2.0 + hurry * 2.0)
+			if field.fire.threatens(at):
+				score -= 3.0
 			for boss: Boss in field.swarm.bosses():
 				if boss.threatens(at):
 					score -= 6.0

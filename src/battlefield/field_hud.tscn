@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/battlefield/field_hud.gd" id="1"]
 [ext_resource type="Script" path="res://src/battlefield/field_letters.gd" id="2"]
+[ext_resource type="Script" path="res://src/battlefield/way_arrows.gd" id="3"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 2
@@ -37,6 +38,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.02, 0.025, 0.045, 0)
+
+[node name="Arrows" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3")
 
 [node name="Letters" type="Control" parent="Root"]
 layout_mode = 1

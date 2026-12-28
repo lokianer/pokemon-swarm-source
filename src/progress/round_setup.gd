@@ -8,6 +8,8 @@ var shiny: bool = false
 ## Highest open generation. Nobody from a later one appears.
 var generation: int = 1
 var world_seed: int = 0
+## The very first round of all. It leaves out what would be too much at once.
+var is_first: bool = false
 ## How hard the enemies are at the beginning. Comes from RoundResult.director of the round before, 0.8 for the very first one.
 var director: float = 0.8
 ## Owned species that can appear as a helper card, freshly hatched ones first, at most 12. Never the leader.

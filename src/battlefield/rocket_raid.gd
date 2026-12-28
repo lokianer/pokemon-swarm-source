@@ -4,21 +4,25 @@ extends RefCounted
 ## leaves twice of what it has taken.
 
 signal told(text: String)
+## So many of them are still there. 0 when it is over.
+signal counted(left: int, all: int)
 
 const _REACH: float = 9.0 # pixels
-const _AWAY: float = 420.0
+const _AWAY: float = 900.0
+const _GONE: float = 180.0 # pixels out of sight at which one has got away
 
 var thieves: Array[Thief] = []
 
 var _begins: float = INF # seconds of the waves of this stage
 var _time: float = 0.0 # that they have been there
 var _data: RoundData
+var _known: int = 0 # that everybody knows of
 
 
 ## World and stage alone decide whether they come and when.
 func plan(data: RoundData, world_seed: int, stage: int, is_allowed: bool) -> void:
 	_data = data
-	thieves.clear()
+	stop()
 	var luck: RandomNumberGenerator = Luck.in_stage(world_seed, stage, "rocket")
 	_begins = luck.randf_range(data.raid_from, data.raid_until) if is_allowed and luck.randf() < data.raid_chance else INF
 
@@ -29,6 +33,7 @@ func step(delta: float, clock: float, order: WaveDirector.Order, swarm: Swarm, p
 		if clock < _begins + 1.0: # else the round goes on from later
 			_come(order, swarm, player, view)
 		_begins = INF
+	_count()
 	if thieves.is_empty():
 		return
 	_time += delta
@@ -37,7 +42,7 @@ func step(delta: float, clock: float, order: WaveDirector.Order, swarm: Swarm, p
 			thieves.erase(thief)
 			continue
 		if thief.is_fleeing:
-			if not view.grow(24.0).has_point(thief.position):
+			if not view.grow(_GONE).has_point(thief.position):
 				thieves.erase(thief)
 				swarm.remove(thief)
 				told.emit(Say.text("Team Rocket entkommt mit %d EP!") % thief.loot)
@@ -50,6 +55,23 @@ func step(delta: float, clock: float, order: WaveDirector.Order, swarm: Swarm, p
 			thief.goal = drop.at
 			if drop.at.distance_to(thief.position) < _REACH:
 				thief.loot += pickups.take(drop)
+
+
+## Those that are neither beaten nor away.
+func left() -> int:
+	return thieves.reduce(func(sum: int, thief: Thief) -> int: return sum + int(thief.alive), 0)
+
+
+## The stage is over.
+func stop() -> void:
+	thieves.clear()
+	_count()
+
+
+func _count() -> void:
+	if left() != _known:
+		_known = left()
+		counted.emit(_known, _data.raid_size)
 
 
 ## What a beaten one leaves behind.

@@ -14,6 +14,7 @@ static func of_setup(setup: RoundSetup) -> Dictionary:
 		"shiny": setup.shiny,
 		"generation": setup.generation,
 		"world_seed": setup.world_seed,
+		"is_first": setup.is_first,
 		"director": setup.director,
 		"mode": setup.mode,
 		"day": setup.day,
@@ -43,6 +44,7 @@ static func setup_from(data: Dictionary, stage: StageSetup) -> RoundSetup:
 	setup.shiny = data.get("shiny") == true
 	setup.generation = clampi(int(_number(data, "generation", 1.0)), 1, SpeciesBook.GENERATIONS)
 	setup.world_seed = int(_number(data, "world_seed"))
+	setup.is_first = data.get("is_first") == true
 	setup.director = _number(data, "director", setup.director)
 	setup.mode = _mode(data)
 	setup.day = maxi(0, int(_number(data, "day")))

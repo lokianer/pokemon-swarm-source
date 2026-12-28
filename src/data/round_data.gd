@@ -242,6 +242,26 @@ extends Resource
 ## Per beaten enemy where rock is one of the two main grounds, one in a stage.
 @export var fossil_chance: float = 0.0007
 
+@export_group("Ranged attacks")
+## From this minute on, at most so many at the same time. See RangedBook and EnemyFire.
+@export var ranged_from: float = 2.0
+@export var ranged_most: int = 5
+## Seconds everything is shown before it hurts, and until the same one attacks again.
+@export var ranged_warning: float = 0.7
+@export var ranged_pause: float = 2.6
+## Share of what a touch costs.
+@export var ranged_share: float = 0.5
+## They attack from so many pixels away at most, and shooters stay that far away.
+@export var ranged_reach: float = 170.0
+@export var ranged_distance: float = 95.0
+## Pixels per second, and pixels until it is gone.
+@export var shot_speed: float = 105.0
+@export var shot_range: float = 230.0
+@export var throw_time: float = 0.9
+@export var throw_radius: float = 17.0
+@export var cloud_time: float = 2.0
+@export var cloud_radius: float = 20.0
+
 @export_group("Two bosses")
 ## From this stage on, in this share of the stages, each with this share of the health.
 @export var pair_from: int = 3

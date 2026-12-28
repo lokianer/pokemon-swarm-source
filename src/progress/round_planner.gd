@@ -49,6 +49,7 @@ func setup_for(leader: int, arena: StringName, director: float, target: int = 0,
 	setup.generation = _collection.generation
 	setup.world_seed = Luck.of(_luck, "world", _round).randi_range(1, _WORLDS)
 	setup.director = director
+	setup.is_first = _round == 0
 	setup.helpers = _helpers(setup.leader)
 	setup.shiny_helpers = setup.helpers.filter(func(number: int) -> bool: return _collection.is_shiny(number))
 	setup.rival_wins = _collection.rival_wins

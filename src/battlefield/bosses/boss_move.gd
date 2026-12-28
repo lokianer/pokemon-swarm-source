@@ -7,8 +7,8 @@ extends RefCounted
 enum Kind { STOMP, RAM, THROW, LEAP, FAN, NOVA, QUAKE }
 
 const _QUICK: int = 80 # base speed
-const _WARN: Color = Color("ffd23c")
-const _NOW: Color = Color("ff5a3c")
+const WARN: Color = Color("ffd23c")
+const NOW: Color = Color("ff5a3c")
 const _EDGE: Color = Color(0.1, 0.06, 0.12, 0.4)
 const _BREATH: float = 0.8 # seconds from one puff to the next
 
@@ -166,7 +166,7 @@ func _hurts(since: float) -> bool:
 
 ## A place where something is going to land. `near` goes from 0 to 1 until then: the inner ring closes and all becomes red.
 func _paint_place(canvas: CanvasItem, at: Vector2, radius: float, near: float) -> void:
-	var color: Color = _WARN.lerp(_NOW, near)
+	var color: Color = WARN.lerp(NOW, near)
 	var middle: Vector2 = at.round()
 	canvas.draw_circle(middle, radius - 1.0, Color(color, 0.12 + 0.2 * near)) # its smooth edge lies under the ring
 	AttackPaint.ring(canvas, middle, radius + 1.0, _EDGE)

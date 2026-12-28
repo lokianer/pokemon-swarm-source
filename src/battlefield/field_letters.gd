@@ -29,6 +29,7 @@ var _title_ramp: PackedColorArray = ramp
 var _title_age: float = 0.0
 var _news: Array[String] = []
 var _news_age: float = 0.0
+var _count: String = ""
 var _boss: String = ""
 var _is_legend: bool = false
 var _boss_ramp: PackedColorArray = ramp
@@ -88,6 +89,12 @@ func show_news(text: String) -> void:
 	_news_age = 0.0
 
 
+## Stands at the upper edge until it is empty.
+func show_count(text: String) -> void:
+	_count = capitals(text)
+	queue_redraw()
+
+
 ## `partner` is there only as long as two of them fight. Whoever is left stands there alone.
 func show_boss(record: SpeciesRecord, is_legend: bool, share: float, partner: SpeciesRecord = null) -> void:
 	_boss = boss_title(record, partner)
@@ -123,6 +130,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _boss_in > 0.0:
 		_draw_boss()
+	if _count:
+		_draw_count()
 	if not _news.is_empty():
 		var leaving: float = clampf((_STAY - _news_age) / _LEAVE, 0.0, 1.0)
 		_draw_strip(size.y * 0.2, _news.size() * _LINE + 9.0, _news_age, leaving, ramp)
@@ -149,6 +158,14 @@ func _draw_strip(y: float, high: float, age: float, open: float, light: PackedCo
 	Slant.fill(self, Rect2(-_BEYOND, middle - half, wide, 2.0 * half), Color(light[Ramp.INK], 0.8))
 	for edge: float in [middle - half - 2.0, middle + half]:
 		Slant.fill(self, Rect2(-_BEYOND, edge, wide, 2.0), light[Ramp.MID])
+
+
+## In the middle, between the leader's corner and the buttons.
+func _draw_count() -> void:
+	var half: float = Lettering.width(NEWS, _count) * 0.5 + 10.0
+	var middle: Vector2 = Slant.to_plane(Vector2(size.x * 0.5, 13.0))
+	Slant.fill(self, Rect2(middle.x - half, middle.y - 9.0, 2.0 * half, 18.0), Color(ramp[Ramp.INK], 0.8))
+	Lettering.write_centered(self, NEWS, Vector2(size.x * 0.5, 18.0), _count, ramp[Ramp.GLOW], ramp[Ramp.INK])
 
 
 func _draw_boss() -> void:

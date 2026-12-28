@@ -45,7 +45,7 @@ func paint_ground(canvas: CanvasItem) -> void:
 	if _struck >= 0.0:
 		return
 	var near: float = clampf(_shown / _rules.fan_warning, 0.0, 1.0)
-	var color: Color = _WARN.lerp(_NOW, near)
+	var color: Color = WARN.lerp(NOW, near)
 	for way: Vector2 in _ways:
 		var side: Vector2 = way.orthogonal() * _rules.fan_half_width
 		var last: Vector2 = _from + way * _rules.fan_length

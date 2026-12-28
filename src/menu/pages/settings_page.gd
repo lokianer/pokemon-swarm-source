@@ -3,6 +3,8 @@ extends MenuPage
 ## Sound, light, stick and whatever else can be set. Everything works at once and is saved when the page is left. Left and right change the
 ## marked value, a finger pulls it to where it wants it.
 
+## The same text as docs/evolutions.md, for the browser.
+const _GUIDE: String = "https://lokianer.github.io/pokemon-swarm-source/"
 const _STEP: float = 0.1 # of a slider
 const _ORDER: Array[StringName] = [&"music", &"effects", &"cries", &"light", &"stick_size", &"vibration", &"damage_numbers", &"frame_rate", &"language", &"updates"]
 ## Least and most of those with a slider. The others only have two sides.
@@ -77,8 +79,8 @@ func title() -> String:
 
 func rows() -> Array[Array]:
 	if field: # nothing is replaced under a running round
-		return [[LIST], [BACK, NOTE]]
-	return [[LIST], [&"transfer", &"erase"], [BACK, NOTE]]
+		return [[LIST], [BACK, &"guide", NOTE]]
+	return [[LIST], [&"transfer", &"erase"], [BACK, &"guide", NOTE]]
 
 
 func heights() -> Array[float]:
@@ -94,6 +96,8 @@ func kind(entry: StringName) -> PokeType.Kind:
 func look(entry: StringName) -> EntryLook:
 	if entry == NOTE:
 		return EntryLook.make(Say.text("VERSION"), Lettering.SMALL, [version()], kind(entry))
+	if entry == &"guide":
+		return EntryLook.make(Say.text("GUIDE"), Lettering.SMALL, [], PokeType.Kind.GRASS)
 	if entry == &"erase":
 		return EntryLook.make(Say.text("LÖSCHEN"), Lettering.MEDIUM, [Say.text("Alle Daten")], kind(entry))
 	return EntryLook.make(Say.text("SPIELSTAND"), Lettering.MEDIUM, [Say.text("Export und Import")], kind(entry)) if entry == &"transfer" else super(entry)
@@ -101,6 +105,11 @@ func look(entry: StringName) -> EntryLook:
 
 static func version() -> String:
 	return ProjectSettings.get_setting("application/config/version", "")
+
+
+## In the language of the game.
+static func guide_page() -> String:
+	return _GUIDE if Say.is_english else _GUIDE + "de/"
 
 
 func closed() -> void:
@@ -170,6 +179,9 @@ func turn(entry: StringName, direction: int) -> bool:
 
 ## The button for choosing goes round: after the loudest comes silence.
 func choose(entry: StringName) -> void:
+	if entry == &"guide":
+		OS.shell_open(guide_page())
+		return
 	if entry == &"erase":
 		flow.open(ErasePage.new())
 		return
@@ -221,6 +233,8 @@ func draw_cell(on: CanvasItem, entry: StringName, area: Rect2, view: EntriesLowe
 
 
 func poster(entry: StringName) -> Poster:
+	if entry == &"guide":
+		return Poster.make(PokeType.Kind.GRASS, Say.text("GUIDE"), Say.text("NACHSCHLAGEN"), Lettering.wrap(Lettering.TEXT, Say.text("Entwicklungen, nächste Generation und Fernkampf. Öffnet sich im Browser."), 190.0), HeroBook.picture(137))
 	if entry == &"transfer" or entry == &"erase":
 		return TransferPage.summary(profile, profile.has_run(), Say.text("SPIELSTAND"))
 	if not _FACES.has(entry):

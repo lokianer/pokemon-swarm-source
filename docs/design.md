@@ -76,8 +76,11 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Bosse:** eine starke Endform aus den Typen der Arena oder ein Legendäres. Was er am besten kann, folgt aus den Werten:
   Stampfer (zäh), Rammer (schnell), Werfer (Spezial-Angriff), Springer (Psycho, Geist, Flug). Dazu kommen je nach Pokémon zwei
   weitere Angriffe und unter halben KP ein vierter: drei Strahlen, Wellen nach außen, Risse im Boden, Ramme, Wurf oder Stampfer. Jeder Angriff kündigt sich am Boden an.
-- **Team Rocket:** In 35 % der Etappen kommen einmal drei Rüpel, sammeln EP vom Boden ein und fliehen nach 14 s. Sie tun nicht weh und
+- **Team Rocket:** In 35 % der Etappen kommen einmal drei Rüpel, sammeln EP vom Boden ein und fliehen nach 14 s. Oben steht, wie viele noch da sind, Pfeile am Rand zeigen auf die außer Sicht. Entkommen ist, wer 180 Pixel hinter dem Rand ist. Sie tun nicht weh und
   zählen nicht als Besiegte. Wer sie besiegt, bekommt doppelt so viel zurück, und 15 EP dazu.
+- **Fernkampf:** Ab Minute 2 greifen 88 Familien aus der Ferne an (`RangedBook`): Schützen halten Abstand und schießen geradeaus, Werfer werfen auf
+  den Platz des Anführers, Wolken bleiben 2 s, wo einer besiegt wurde. Höchstens fünf Angriffe zugleich, jeder kündigt sich 0,7 s an und
+  kostet die Hälfte einer Berührung. Nicht in der allerersten Runde, nicht beim Boss und nicht in Kämpfen nur gegen Bosse.
 - **Zwei Bosse:** ab der dritten Etappe einer Reise in 60 % der Etappen, jeder mit 60 % der KP und einer gemeinsamen Leiste, auf der
   beide Namen stehen, bis einer fällt. Der zweite hält
   aus, wogegen der erste schwach ist. Legendäre und Arenaleiter kommen allein.

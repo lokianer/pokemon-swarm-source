@@ -70,7 +70,7 @@ func paint_ground(canvas: CanvasItem) -> void:
 	if _struck >= 0.0:
 		return
 	var near: float = clampf(_shown / _rules.ram_warning, 0.0, 1.0)
-	var color: Color = _WARN.lerp(_NOW, near)
+	var color: Color = WARN.lerp(NOW, near)
 	var side: Vector2 = _way.orthogonal() * _rules.ram_half_width
 	var last: Vector2 = _from + _way * (_length + _rules.ram_half_width)
 	canvas.draw_colored_polygon([_from + side, last + side, last - side, _from - side], Color(color, 0.12 + 0.2 * near)) # its smooth edge lies under the lines
