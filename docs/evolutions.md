@@ -99,6 +99,202 @@ These families attack from afar, with all their evolutions:
 | 8 | Chewtle, Sizzlipede, Hatenna, Pincurchin, Snom, Morpeko | Rolycoly, Stonjourner, Eiscue | Toxel, Sinistea |
 | 9 | Tarountula, Pawmi, Tadbulb, Wattrel, Capsakid, Flittle | Smoliv, Nacli, Klawf, Bombirdier | Varoom, Glimmet |
 
+## Fusing attacks
+
+1. Bring two of your attacks to level 5 by taking the cards that improve them.
+2. From now on "Fuse" can be among your cards. If it is not, draw again or wait for the next cards.
+3. Take the card. The two attacks become one.
+
+| What | Rule |
+|---|---|
+| Power | 2.3 times as strong as the stronger of the two. |
+| Way of attacking | Comes from the stronger one, such as a beam or a wave. |
+| Types | It has both. Against each enemy the better one counts. |
+| Status effects | It keeps those of both, such as burn and paralysis. |
+| Places | One place becomes free. You can learn a new attack there. |
+| Fusing again | Not possible. You can still fuse two other attacks. |
+| Duration | Only lasts for the current run. |
+
+**Example:** A Fire and an Electric attack become "Plasma Storm". The name only depends on the two types, not on the attacks.
+
+![Cards for fusing](guide/en/fusion.png)
+
+## All fusions
+
+| Attack | Types |
+|---|---|
+| Raw Power | Normal + Normal |
+| Firestorm | Normal + Fire |
+| Breakers | Normal + Water |
+| Overvoltage | Normal + Electric |
+| Overgrown | Normal + Grass |
+| Cold Snap | Normal + Ice |
+| Knockout | Normal + Fighting |
+| Snakebite | Normal + Poison |
+| Landslide | Normal + Ground |
+| Hawkeye | Normal + Flying |
+| Trance | Normal + Psychic |
+| Stinger Hail | Normal + Bug |
+| Wrecking Ball | Normal + Rock |
+| Haunting | Normal + Ghost |
+| Dragon Wrath | Normal + Dragon |
+| Ambush | Normal + Dark |
+| Sledgehammer | Normal + Steel |
+| Lucky Star | Normal + Fairy |
+| Supernova | Fire + Fire |
+| Steam Burst | Fire + Water |
+| Plasma Storm | Fire + Electric |
+| Wildfire | Fire + Grass |
+| Frostburn | Fire + Ice |
+| Flame Fist | Fire + Fighting |
+| Toxic Fire | Fire + Poison |
+| Magma Quake | Fire + Ground |
+| Phoenix | Fire + Flying |
+| Eye of the Sun | Fire + Psychic |
+| Ember Swarm | Fire + Bug |
+| Volcano | Fire + Rock |
+| Soulfire | Fire + Ghost |
+| Dragonfire | Fire + Dragon |
+| Hellfire | Fire + Dark |
+| Blast Furnace | Fire + Steel |
+| Starfire | Fire + Fairy |
+| Tsunami | Water + Water |
+| Storm Tide | Water + Electric |
+| Mangrove | Water + Grass |
+| Iceberg | Water + Ice |
+| Tidal Fist | Water + Fighting |
+| Toxic Tide | Water + Poison |
+| Mudslide | Water + Ground |
+| Typhoon | Water + Flying |
+| Hypno Tide | Water + Psychic |
+| Swamp Plague | Water + Bug |
+| Cliffbreaker | Water + Rock |
+| Ghost Ship | Water + Ghost |
+| Sea Serpent | Water + Dragon |
+| Deep Sea | Water + Dark |
+| Harpoon | Water + Steel |
+| Moon Tide | Water + Fairy |
+| Thousand Volts | Electric + Electric |
+| Shock Vine | Electric + Grass |
+| Northern Lights | Electric + Ice |
+| Lightning Fist | Electric + Fighting |
+| Acid Bolt | Electric + Poison |
+| Thunderquake | Electric + Ground |
+| Tempest | Electric + Flying |
+| Synapse Storm | Electric + Psychic |
+| Bolt Beetle | Electric + Bug |
+| Thunderstone | Electric + Rock |
+| Phantom Bolt | Electric + Ghost |
+| Thunder Dragon | Electric + Dragon |
+| Black Lightning | Electric + Dark |
+| Railgun | Electric + Steel |
+| Star Sparks | Electric + Fairy |
+| Jungle Rage | Grass + Grass |
+| Winter Rose | Grass + Ice |
+| Thorn Fist | Grass + Fighting |
+| Nightshade | Grass + Poison |
+| World Tree | Grass + Ground |
+| Petal Storm | Grass + Flying |
+| Dream Bloom | Grass + Psychic |
+| Thorn Brood | Grass + Bug |
+| Stone Garden | Grass + Rock |
+| Haunted Forest | Grass + Ghost |
+| Forest Dragon | Grass + Dragon |
+| Shadow Thorn | Grass + Dark |
+| Bladeleaf | Grass + Steel |
+| Fairy Thorn | Grass + Fairy |
+| Eternal Winter | Ice + Ice |
+| Glacier Fist | Ice + Fighting |
+| Frostbite | Ice + Poison |
+| Permafrost | Ice + Ground |
+| Whiteout | Ice + Flying |
+| Cold Stare | Ice + Psychic |
+| Frost Moth | Ice + Bug |
+| Glacier Fall | Ice + Rock |
+| Deathly Cold | Ice + Ghost |
+| Ice Dragon | Ice + Dragon |
+| Black Ice | Ice + Dark |
+| Ice Blade | Ice + Steel |
+| Crystal Star | Ice + Fairy |
+| Thousand Fists | Fighting + Fighting |
+| Scorpion Fist | Fighting + Poison |
+| Titan Fist | Fighting + Ground |
+| Falcon Fist | Fighting + Flying |
+| Third Eye | Fighting + Psychic |
+| Mantis Fist | Fighting + Bug |
+| Rockbreaker | Fighting + Rock |
+| Spirit Fist | Fighting + Ghost |
+| Dragon Fist | Fighting + Dragon |
+| Shadow Fist | Fighting + Dark |
+| Iron Fist | Fighting + Steel |
+| Glitter Fist | Fighting + Fairy |
+| Deadly Venom | Poison + Poison |
+| Toxic Swamp | Poison + Ground |
+| Toxic Cloud | Poison + Flying |
+| Fever Dream | Poison + Psychic |
+| Venom Brood | Poison + Bug |
+| Venom Crystal | Poison + Rock |
+| Plague Breath | Poison + Ghost |
+| Venom Dragon | Poison + Dragon |
+| Black Plague | Poison + Dark |
+| Venom Blade | Poison + Steel |
+| Witch's Brew | Poison + Fairy |
+| Worldquake | Ground + Ground |
+| Dust Devil | Ground + Flying |
+| Zero Gravity | Ground + Psychic |
+| Desert Plague | Ground + Bug |
+| Sea of Stone | Ground + Rock |
+| Grave Call | Ground + Ghost |
+| Earth Dragon | Ground + Dragon |
+| The Abyss | Ground + Dark |
+| Drillhead | Ground + Steel |
+| Stardust | Ground + Fairy |
+| Cyclone | Flying + Flying |
+| Astral Flight | Flying + Psychic |
+| Storm Moth | Flying + Bug |
+| Meteorite | Flying + Rock |
+| Ghost Wing | Flying + Ghost |
+| Sky Dragon | Flying + Dragon |
+| Raven Storm | Flying + Dark |
+| Blade Dive | Flying + Steel |
+| Angel Flight | Flying + Fairy |
+| All-Seeing | Psychic + Psychic |
+| Hive Mind | Psychic + Bug |
+| Monolith | Psychic + Rock |
+| Soul Gaze | Psychic + Ghost |
+| Dragon Eye | Psychic + Dragon |
+| Night Terror | Psychic + Dark |
+| Mindblade | Psychic + Steel |
+| Dreamworld | Psychic + Fairy |
+| Hive Fury | Bug + Bug |
+| Amber Curse | Bug + Rock |
+| Death Moth | Bug + Ghost |
+| Wyrmfly | Bug + Dragon |
+| Night Swarm | Bug + Dark |
+| Blade Beetle | Bug + Steel |
+| Moth Glimmer | Bug + Fairy |
+| Mountainfall | Rock + Rock |
+| Tombstone | Rock + Ghost |
+| Dragon Rock | Rock + Dragon |
+| Obsidian | Rock + Dark |
+| Anvil | Rock + Steel |
+| Diamond Rain | Rock + Fairy |
+| Danse Macabre | Ghost + Ghost |
+| Ghost Dragon | Ghost + Dragon |
+| Soul Eater | Ghost + Dark |
+| Ghost Blade | Ghost + Steel |
+| Witching Hour | Ghost + Fairy |
+| Dragon Emperor | Dragon + Dragon |
+| Shadow Dragon | Dragon + Dark |
+| Dragonslayer | Dragon + Steel |
+| Star Dragon | Dragon + Fairy |
+| Pitch Black | Dark + Dark |
+| Headsman's Axe | Dark + Steel |
+| Lunar Eclipse | Dark + Fairy |
+| Thousand Blades | Steel + Steel |
+| Moonblade | Steel + Fairy |
+| Star Shower | Fairy + Fairy |
+
 ## Evolutions: generation 1
 
 | Pokémon | becomes | needs |

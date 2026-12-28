@@ -43,7 +43,7 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 | Aufwertung | Erhöht die Stufe einer Attacke. Höchstens Stufe 5. |
 | Item | Bis zu 4 verschiedene. Verfluchte Items haben auch einen Nachteil. |
 | Helfer | Ein Pokémon aus deiner Sammlung kämpft mit halber Kraft mit. Höchstens 3. |
-| Verschmelzung | Macht aus zwei Attacken auf Stufe 5 eine stärkere. Ein Platz wird frei. |
+| Verschmelzen | Macht aus zwei Attacken auf Stufe 5 eine stärkere. Siehe [Verschmelzen](fusions.html). |
 | Beere | Heilt 15 % der KP. Kommt nur unter 40 % KP. |
 
 - **Neu ziehen:** 2-mal pro Runde. Du bekommst drei andere Karten.

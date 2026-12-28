@@ -99,6 +99,202 @@ Diese Familien greifen aus der Ferne an, mit allen Entwicklungen:
 | 8 | Kamehaps, Thermopod, Brimova, Britzigel, Snomnom, Morpeko | Klonkett, Humanolith, Kubuin | Toxel, Fatalitee |
 | 9 | Tarundel, Pamo, Blipp, Voltrel, Chilingel, Flattutu | Olini, Geosali, Klibbe, Adebom | Knattox, Lumispross |
 
+## Attacken verschmelzen
+
+1. Bring zwei deiner Attacken auf Stufe 5. Nimm dafür die Karten, die sie verbessern.
+2. Bei den nächsten Karten kann jetzt „Verschmelzen“ dabei sein. Kommt es nicht, zieh neu oder warte auf das nächste Mal.
+3. Nimm die Karte. Aus den beiden Attacken wird eine.
+
+| Was | Regel |
+|---|---|
+| Kraft | 2,3-mal so stark wie die stärkere der beiden. |
+| Angriffsweise | Kommt von der stärkeren, zum Beispiel Strahl oder Welle. |
+| Typen | Sie hat beide. Bei jedem Gegner zählt der bessere. |
+| Zustände | Sie behält die von beiden, zum Beispiel Brand und Paralyse. |
+| Plätze | Ein Platz wird frei. Dort kannst du eine neue Attacke lernen. |
+| Noch einmal verschmelzen | Geht nicht. Du kannst aber zwei andere Attacken verschmelzen. |
+| Dauer | Gilt nur für die laufende Runde. |
+
+**Beispiel:** Eine Feuer- und eine Elektro-Attacke werden zu „Plasmasturm“. Der Name hängt nur von den beiden Typen ab, nicht von den Attacken.
+
+![Karten zum Verschmelzen](guide/de/fusion.png)
+
+## Alle Verschmelzungen
+
+| Attacke | Typen |
+|---|---|
+| Urgewalt | Normal + Normal |
+| Feuerwalze | Normal + Feuer |
+| Brandung | Normal + Wasser |
+| Überspannung | Normal + Elektro |
+| Wildwuchs | Normal + Pflanze |
+| Kälteschock | Normal + Eis |
+| Knockout | Normal + Kampf |
+| Schlangenbiss | Normal + Gift |
+| Erdrutsch | Normal + Boden |
+| Falkenauge | Normal + Flug |
+| Trance | Normal + Psycho |
+| Stachelhagel | Normal + Käfer |
+| Abrissbirne | Normal + Gestein |
+| Spuk | Normal + Geist |
+| Drachenzorn | Normal + Drache |
+| Hinterhalt | Normal + Unlicht |
+| Vorschlaghammer | Normal + Stahl |
+| Glücksstern | Normal + Fee |
+| Supernova | Feuer + Feuer |
+| Dampfkessel | Feuer + Wasser |
+| Plasmasturm | Feuer + Elektro |
+| Waldbrand | Feuer + Pflanze |
+| Frostbrand | Feuer + Eis |
+| Flammenfaust | Feuer + Kampf |
+| Giftfeuer | Feuer + Gift |
+| Magmabeben | Feuer + Boden |
+| Phönix | Feuer + Flug |
+| Sonnenauge | Feuer + Psycho |
+| Glutschwarm | Feuer + Käfer |
+| Vulkanausbruch | Feuer + Gestein |
+| Seelenbrand | Feuer + Geist |
+| Drachenfeuer | Feuer + Drache |
+| Höllenfeuer | Feuer + Unlicht |
+| Schmelzofen | Feuer + Stahl |
+| Sternenfeuer | Feuer + Fee |
+| Tsunami | Wasser + Wasser |
+| Sturmflut | Wasser + Elektro |
+| Mangrove | Wasser + Pflanze |
+| Eisberg | Wasser + Eis |
+| Flutfaust | Wasser + Kampf |
+| Giftflut | Wasser + Gift |
+| Schlammlawine | Wasser + Boden |
+| Taifun | Wasser + Flug |
+| Hypnoflut | Wasser + Psycho |
+| Sumpfplage | Wasser + Käfer |
+| Klippenbrecher | Wasser + Gestein |
+| Geisterschiff | Wasser + Geist |
+| Seeschlange | Wasser + Drache |
+| Tiefsee | Wasser + Unlicht |
+| Harpune | Wasser + Stahl |
+| Mondflut | Wasser + Fee |
+| Tausend Volt | Elektro + Elektro |
+| Blitzranke | Elektro + Pflanze |
+| Polarlicht | Elektro + Eis |
+| Blitzfaust | Elektro + Kampf |
+| Säureblitz | Elektro + Gift |
+| Donnerbeben | Elektro + Boden |
+| Gewittersturm | Elektro + Flug |
+| Synapsensturm | Elektro + Psycho |
+| Blitzkäfer | Elektro + Käfer |
+| Donnerkeil | Elektro + Gestein |
+| Irrlichtblitz | Elektro + Geist |
+| Donnerdrache | Elektro + Drache |
+| Schwarzer Blitz | Elektro + Unlicht |
+| Railgun | Elektro + Stahl |
+| Sternenfunken | Elektro + Fee |
+| Urwald | Pflanze + Pflanze |
+| Winterrose | Pflanze + Eis |
+| Dornenfaust | Pflanze + Kampf |
+| Tollkirsche | Pflanze + Gift |
+| Weltenbaum | Pflanze + Boden |
+| Blütensturm | Pflanze + Flug |
+| Traumblüte | Pflanze + Psycho |
+| Dornenbrut | Pflanze + Käfer |
+| Steingarten | Pflanze + Gestein |
+| Geisterwald | Pflanze + Geist |
+| Walddrache | Pflanze + Drache |
+| Schattendorn | Pflanze + Unlicht |
+| Klingenblatt | Pflanze + Stahl |
+| Feendorn | Pflanze + Fee |
+| Ewiger Winter | Eis + Eis |
+| Gletscherfaust | Eis + Kampf |
+| Frostgift | Eis + Gift |
+| Permafrost | Eis + Boden |
+| Schneesturm | Eis + Flug |
+| Kalter Blick | Eis + Psycho |
+| Frostfalter | Eis + Käfer |
+| Gletschersturz | Eis + Gestein |
+| Totenkälte | Eis + Geist |
+| Eisdrache | Eis + Drache |
+| Schwarzeis | Eis + Unlicht |
+| Eisklinge | Eis + Stahl |
+| Kristallstern | Eis + Fee |
+| Tausend Fäuste | Kampf + Kampf |
+| Skorpionfaust | Kampf + Gift |
+| Titanenfaust | Kampf + Boden |
+| Falkenfaust | Kampf + Flug |
+| Drittes Auge | Kampf + Psycho |
+| Mantisfaust | Kampf + Käfer |
+| Felsbrecher | Kampf + Gestein |
+| Geisterfaust | Kampf + Geist |
+| Drachenfaust | Kampf + Drache |
+| Schattenfaust | Kampf + Unlicht |
+| Eisenfaust | Kampf + Stahl |
+| Glitzerfaust | Kampf + Fee |
+| Todesgift | Gift + Gift |
+| Giftsumpf | Gift + Boden |
+| Giftwolke | Gift + Flug |
+| Fieberwahn | Gift + Psycho |
+| Giftbrut | Gift + Käfer |
+| Giftkristall | Gift + Gestein |
+| Pesthauch | Gift + Geist |
+| Giftdrache | Gift + Drache |
+| Schwarze Pest | Gift + Unlicht |
+| Giftklinge | Gift + Stahl |
+| Hexentrank | Gift + Fee |
+| Weltenbeben | Boden + Boden |
+| Staubteufel | Boden + Flug |
+| Schwerkraft | Boden + Psycho |
+| Wüstenplage | Boden + Käfer |
+| Felsenmeer | Boden + Gestein |
+| Grabesruf | Boden + Geist |
+| Erddrache | Boden + Drache |
+| Abgrund | Boden + Unlicht |
+| Bohrkopf | Boden + Stahl |
+| Sternenstaub | Boden + Fee |
+| Wirbelsturm | Flug + Flug |
+| Astralflug | Flug + Psycho |
+| Sturmfalter | Flug + Käfer |
+| Meteorit | Flug + Gestein |
+| Geisterschwinge | Flug + Geist |
+| Himmelsdrache | Flug + Drache |
+| Rabensturm | Flug + Unlicht |
+| Klingensturz | Flug + Stahl |
+| Engelsflug | Flug + Fee |
+| Allsehend | Psycho + Psycho |
+| Schwarmgeist | Psycho + Käfer |
+| Monolith | Psycho + Gestein |
+| Seelenblick | Psycho + Geist |
+| Drachenauge | Psycho + Drache |
+| Albtraum | Psycho + Unlicht |
+| Gedankenklinge | Psycho + Stahl |
+| Traumwelt | Psycho + Fee |
+| Schwarmwut | Käfer + Käfer |
+| Bernsteinfluch | Käfer + Gestein |
+| Totenfalter | Käfer + Geist |
+| Drachenfliege | Käfer + Drache |
+| Nachtschwarm | Käfer + Unlicht |
+| Klingenkäfer | Käfer + Stahl |
+| Falterglanz | Käfer + Fee |
+| Bergsturz | Gestein + Gestein |
+| Grabstein | Gestein + Geist |
+| Drachenfels | Gestein + Drache |
+| Obsidian | Gestein + Unlicht |
+| Amboss | Gestein + Stahl |
+| Diamantregen | Gestein + Fee |
+| Totentanz | Geist + Geist |
+| Geisterdrache | Geist + Drache |
+| Seelenfresser | Geist + Unlicht |
+| Geisterklinge | Geist + Stahl |
+| Geisterstunde | Geist + Fee |
+| Drachenkaiser | Drache + Drache |
+| Schattendrache | Drache + Unlicht |
+| Drachentöter | Drache + Stahl |
+| Sternendrache | Drache + Fee |
+| Finsternis | Unlicht + Unlicht |
+| Henkersbeil | Unlicht + Stahl |
+| Mondfinsternis | Unlicht + Fee |
+| Tausend Klingen | Stahl + Stahl |
+| Mondklinge | Stahl + Fee |
+| Sternenregen | Fee + Fee |
+
 ## Entwicklungen: Generation 1
 
 | Pokémon | wird zu | braucht |

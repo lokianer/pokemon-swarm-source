@@ -9,6 +9,7 @@
 .electric{--ink:#17060e;--shade:#310f13;--deep:#662702;--mid:#b1750e;--light:#f2ce55;--glow:#f5f2cf}
 .psychic{--ink:#140615;--shade:#2c0f27;--deep:#681946;--mid:#b0275b;--light:#fe949d;--glow:#ffece2}
 .poison{--ink:#0f0819;--shade:#221431;--deep:#4f2967;--mid:#913ea9;--light:#db89d8;--glow:#ffe9f6}
+.fairy{--ink:#120813;--shade:#271425;--deep:#592a4b;--mid:#b25d8a;--light:#fda7c6;--glow:#ffebe7}
 .dragon{--ink:#0b091b;--shade:#181637;--deep:#32317a;--mid:#3b44b2;--light:#7caaff;--glow:#dff4ff}
 *{box-sizing:border-box}
 html{scrollbar-color:var(--mid) var(--ink)}

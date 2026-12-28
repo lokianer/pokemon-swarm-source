@@ -43,7 +43,7 @@ Up to level 20 you get three cards at every second level, after that at every fo
 | Upgrade | Raises the level of an attack, up to level 5. |
 | Item | Up to 4 different ones. Cursed items also have a drawback. |
 | Helper | A Pokémon from your collection fights along with half its power. Up to 3. |
-| Fusion | Turns two attacks at level 5 into a stronger one and frees a place. |
+| Fuse | Turns two attacks at level 5 into a stronger one. See [Fusions](fusions.html). |
 | Berry | Heals 15 % of your HP. Only appears below 40 % HP. |
 
 - **Draw again:** 2 times per run. You get three other cards.

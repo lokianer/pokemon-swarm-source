@@ -157,6 +157,59 @@ These families attack from afar, with all their evolutions:
 |---|---|---|---|
 """
 
+const _FUSION_DE: String = """
+## Attacken verschmelzen
+
+1. Bring zwei deiner Attacken auf Stufe %d. Nimm dafür die Karten, die sie verbessern.
+2. Bei den nächsten Karten kann jetzt „Verschmelzen“ dabei sein. Kommt es nicht, zieh neu oder warte auf das nächste Mal.
+3. Nimm die Karte. Aus den beiden Attacken wird eine.
+
+| Was | Regel |
+|---|---|
+| Kraft | %s-mal so stark wie die stärkere der beiden. |
+| Angriffsweise | Kommt von der stärkeren, zum Beispiel Strahl oder Welle. |
+| Typen | Sie hat beide. Bei jedem Gegner zählt der bessere. |
+| Zustände | Sie behält die von beiden, zum Beispiel Brand und Paralyse. |
+| Plätze | Ein Platz wird frei. Dort kannst du eine neue Attacke lernen. |
+| Noch einmal verschmelzen | Geht nicht. Du kannst aber zwei andere Attacken verschmelzen. |
+| Dauer | Gilt nur für die laufende Runde. |
+
+**Beispiel:** Eine Feuer- und eine Elektro-Attacke werden zu „%s“. Der Name hängt nur von den beiden Typen ab, nicht von den Attacken.
+
+![Karten zum Verschmelzen](guide/de/fusion.png)
+
+## Alle Verschmelzungen
+
+| Attacke | Typen |
+|---|---|
+"""
+const _FUSION_EN: String = """
+## Fusing attacks
+
+1. Bring two of your attacks to level %d by taking the cards that improve them.
+2. From now on "Fuse" can be among your cards. If it is not, draw again or wait for the next cards.
+3. Take the card. The two attacks become one.
+
+| What | Rule |
+|---|---|
+| Power | %s times as strong as the stronger of the two. |
+| Way of attacking | Comes from the stronger one, such as a beam or a wave. |
+| Types | It has both. Against each enemy the better one counts. |
+| Status effects | It keeps those of both, such as burn and paralysis. |
+| Places | One place becomes free. You can learn a new attack there. |
+| Fusing again | Not possible. You can still fuse two other attacks. |
+| Duration | Only lasts for the current run. |
+
+**Example:** A Fire and an Electric attack become "%s". The name only depends on the two types, not on the attacks.
+
+![Cards for fusing](guide/en/fusion.png)
+
+## All fusions
+
+| Attack | Types |
+|---|---|
+"""
+
 
 func _initialize() -> void:
 	for english: bool in [false, true]:
@@ -169,7 +222,7 @@ func _initialize() -> void:
 func _guide(english: bool) -> String:
 	var rules: GrowthRules = GrowthRules.values()
 	var data: RoundData = load("res://data/round.tres")
-	var lines: PackedStringArray = [(_INTRO_EN if english else _INTRO_DE) % [data.ask_again, rules.heart_rounds[rules.hearts_to_evolve - 1], rules.thing_level, rules.thing_level, rules.mark_levels], _next_generation(rules, english) + _ranged(data, english)]
+	var lines: PackedStringArray = [(_INTRO_EN if english else _INTRO_DE) % [data.ask_again, rules.heart_rounds[rules.hearts_to_evolve - 1], rules.thing_level, rules.thing_level, rules.mark_levels], _next_generation(rules, english) + _ranged(data, english) + _fusions(english)]
 	for generation: int in range(1, SpeciesBook.REGIONAL + 1):
 		var title: String = ("Evolutions: generation %d" if english else "Entwicklungen: Generation %d") % generation
 		if generation == SpeciesBook.REGIONAL:
@@ -183,6 +236,18 @@ func _guide(english: bool) -> String:
 		lines.append("")
 	lines.append(_other_forms(data, english))
 	return "\n".join(lines)
+
+
+## Every pair of types and what its attack is called.
+func _fusions(english: bool) -> String:
+	var rules: AttackRules = AttackBook.rules()
+	var factor: String = str(rules.fused) if english else str(rules.fused).replace(".", ",")
+	var text: String = (_FUSION_EN if english else _FUSION_DE) % [AttackBook.for_move(SpeciesBook.move("ember")).levels.size(), factor, FusionBook.title(PokeType.Kind.FIRE, PokeType.Kind.ELECTRIC)]
+	for first: PokeType.Kind in PokeType.Kind.values() as Array[PokeType.Kind]:
+		for second: PokeType.Kind in PokeType.Kind.values() as Array[PokeType.Kind]:
+			if second >= first:
+				text += "| %s | %s + %s |\n" % [FusionBook.title(first, second), PokeType.title(first), PokeType.title(second)]
+	return text
 
 
 func _ranged(data: RoundData, english: bool) -> String:
