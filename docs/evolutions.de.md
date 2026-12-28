@@ -4,59 +4,53 @@
 
 ## Pokémon entwickeln
 
-Hier steht für jedes Pokémon, was es für die Entwicklung braucht. Mit der Suche findest du deins am schnellsten. Wer nicht in
-der Liste steht, entwickelt sich nicht.
+1. Such dein Pokémon in der Liste und sieh nach, was es braucht. Steht es nicht darin, entwickelt es sich nicht.
+2. Starte eine Runde mit ihm als **Anführer**. Helfer entwickeln sich nicht.
+3. Erfülle die Bedingung. Das Spiel fragt dann, ob es sich entwickeln soll. Lehnst du ab, fragt es 5 Level später wieder.
 
-So geht es:
+Du behältst beide Formen. Es zählt das Level in der laufenden Runde.
 
-1. Das Pokémon muss dir gehören und die Runde **anführen**. Helfer entwickeln sich nicht.
-2. Sobald die Bedingung erfüllt ist, fragt das Spiel nach. Wer ablehnt, wird 5 Level später wieder gefragt.
-3. Die neue Form gehört dir danach dauerhaft, die alte behältst du.
-
-Das Level zählt immer in der laufenden Runde.
-
-| In der Liste steht | Das heißt |
+| In der Liste steht | Was du tun musst |
 |---|---|
 | ab Level 16 | In der Runde Level 16 erreichen. |
-| Freundschaft | Das Pokémon muss vorher 3 Runden angeführt haben. In der nächsten Runde entwickelt es sich ab Level 16. |
-| ein Gegenstand, zum Beispiel Donnerstein | Der Gegenstand kommt als Karte aus dem Nest und gilt nur für dieses eine Pokémon. Damit entwickelt es sich ab Level 16. |
-| ein Andenken | Wie ein Gegenstand, führt aber zur Regionalform. Ohne Andenken entsteht immer die normale Form. |
+| Freundschaft | 3 Runden mit ihm als Anführer spielen. In der nächsten Runde entwickelt es sich ab Level 16. |
+| ein Gegenstand, z. B. Donnerstein | Den Gegenstand für dieses Pokémon aus dem Nest holen. Dann entwickelt es sich ab Level 16. |
+| ein Andenken | Wie ein Gegenstand. Führt zur Regionalform, ohne Andenken entsteht die normale. |
+| ab Gen. 2 | Diese Generation muss offen sein. |
 
-**Gegenstände bekommen:** Alle 100 Level, die du in Runden sammelst, gibt es im Nest eine Marke mit bis zu drei Karten. Öffne im Pokédex das
-Pokémon, das du haben willst, und wähle „Als Ziel“. Ist der Gegenstand dafür schon möglich, liegt er sicher unter den Karten. Dafür
-muss dir die Vorstufe gehören. Verbraucht wird er erst bei der Entwicklung.
+## Gegenstände bekommen
 
-**Tausch** gibt es nicht. Pokémon, die in den Spielen getauscht werden, brauchen die Verbindungsschnur oder den Gegenstand, den sie dort tragen.
+1. Sorge dafür, dass dir die Vorstufe gehört.
+2. Öffne im Pokédex das Pokémon, das du haben willst, und wähle „Als Ziel“.
+3. Sammle 100 Level in Runden. Dafür gibt es im Nest eine Marke.
+4. Löse die Marke ein und nimm den Gegenstand.
 
-**Sonderbonbon:** Fehlen dir keine Eier und keine Gegenstände mehr, gibt es im Nest auch Sonderbonbons. Damit entwickelt sich ein Pokémon
-spätestens ab Level 16, auch wenn in der Liste ein höheres Level steht.
-
-**King-Stein und Metallmantel** gibt es auch als Karte in der Runde. Die machen nur stärker. Für die Entwicklung zählen die aus dem Nest.
-
-**Mehrere Möglichkeiten**, wie bei Evoli: Ein Gegenstand aus dem Nest entscheidet. Ohne Gegenstand nimmt das Spiel zuerst eine Form, die dir
-noch fehlt.
-
-**Spätere Generationen:** Steht „ab Gen. 2“ dabei, muss diese Generation offen sein. Dafür brauchst du alle Pokémon der Generationen davor,
-Regionalformen zählen nicht mit.
+| Sonderfall | Regel |
+|---|---|
+| Tausch | Gibt es nicht. Du brauchst die Verbindungsschnur oder den Gegenstand, den das Pokémon beim Tausch trägt. |
+| Mehrere Entwicklungen, z. B. Evoli | Der Gegenstand entscheidet. Ohne Gegenstand kommt zuerst eine Form, die dir fehlt. |
+| King-Stein, Metallmantel | Nur die aus dem Nest zählen. Die Karten in der Runde machen nur stärker. |
+| Sonderbonbon | Kommt im Nest, wenn keine Eier und Gegenstände mehr fehlen. Damit reicht Level 16. |
 
 ## Die nächste Generation freischalten
 
-Am Anfang ist nur Generation 1 offen. Die nächste öffnet sich, sobald dir **alle Pokémon der offenen Generationen** gehören, auch die
-Legendären. Für Generation 2 sind das alle 151 aus Generation 1. Regionalformen und Shinys brauchst du dafür nicht. Wie viele du
-schon hast, steht im Hauptmenü beim Pokédex.
+Du brauchst **alle Pokémon der offenen Generationen**, auch die Legendären. Für Generation 2 sind das alle 151 aus Generation 1.
+Regionalformen und Shinys zählen nicht dazu. Wie viele du hast, steht im Hauptmenü beim Pokédex.
 
-So bekommst du sie:
+1. **Eier ausbrüten:** Besiege genug Gegner einer Familie und löse dann im Nest eine Marke für ihr Ei ein.
+2. **Entwickeln:** Die weiteren Stufen bekommst du durch Entwicklung in einer Runde.
+3. **Legendäre besiegen:** Sie haben kein Ei. Wie du sie bekommst, steht unter „Legendäre bekommen“.
+4. **Starter wählen:** Ist die neue Generation offen, nimmst du einen ihrer drei Starter. Hast du schon einen, entfällt das.
 
-- **Aus Eiern:** Besiege genug Gegner einer Familie, dann ist ihr Ei bereit. Es schlüpft, wenn du im Nest eine Marke dafür einlöst.
-- **Durch Entwicklung:** Alle weiteren Stufen entwickelst du in der Runde, siehe oben.
-- **Legendäre** haben kein Ei. Sie erscheinen als Boss in Arenen ihres Typs. Einer braucht 2 oder 3 Siege, bis er dir gehört. Sein Schaden
-  bleibt zwischen den Kämpfen erhalten.
+**Tipp:** Öffne ein fehlendes Pokémon im Pokédex. Dort steht, was noch fehlt. „Als Ziel“ schlägt dir passende Runden vor.
 
-Damit ein Legendäres erscheint, musst du 800 Gegner seines ersten Typs besiegen. Für die in der Tabelle gilt stattdessen, was dort steht.
-Das letzte Legendäre einer Generation kommt erst, wenn dir sonst keins mehr fehlt, in Generation 1 ist das Mew. Was dir für ein Pokémon
-noch fehlt, steht auf seiner Seite im Pokédex. Mit „Als Ziel“ schlägt dir das Spiel passende Runden vor.
+## Legendäre bekommen
 
-Ist die neue Generation offen, wählst du einen ihrer drei Starter. Hast du schon einen davon, entfällt die Wahl.
+1. Spiele die Spielart „Reise“. Nur dort erscheinen sie als Boss, in Arenen ihres Typs.
+2. Gewinne 2 Kämpfe gegen dasselbe Legendäre, bei den stärksten 3. Dein Schaden bleibt zwischen den Kämpfen erhalten.
+
+Normalerweise erscheint ein Legendäres, sobald du 800 Gegner seines ersten Typs besiegt hast. Das letzte einer Generation kommt erst, wenn du alle
+anderen hast. In Generation 1 ist das Mew. Diese hier haben eigene Bedingungen:
 
 | Legendäres | erscheint, wenn |
 |---|---|
@@ -81,15 +75,17 @@ Ist die neue Generation offen, wählst du einen ihrer drei Starter. Hast du scho
 
 ## Pokémon, die aus der Ferne angreifen
 
-Die meisten wilden Pokémon laufen auf dich zu und schaden dir nur bei Berührung. Die in der Tabelle können mehr, und ihre Entwicklungen
-können es auch:
+| Art | Was sie tun | Was hilft |
+|---|---|---|
+| Schützen | Halten Abstand und schießen geradeaus. | Zur Seite gehen. Der Schuss lenkt nicht nach. |
+| Werfer | Werfen auf die Stelle, an der du stehst. | Den Kreis am Boden verlassen. |
+| Wolken | Hinterlassen beim Besiegen eine Wolke, die etwa 2 Sekunden bleibt. | Nicht hineinlaufen. |
 
-- **Schützen** bleiben auf Abstand und schießen geradeaus. Geh zur Seite, der Schuss lenkt nicht nach. Wer vorher besiegt wird, schießt nicht.
-- **Werfer** werfen dorthin, wo du gerade stehst. Ein Kreis am Boden zeigt die Stelle.
-- **Wolken** bleiben etwa 2 Sekunden liegen, wo eines dieser Pokémon besiegt wurde. Sie schaden nur, wenn du darin stehst.
+- Fernkampf gibt es ab Minute 2. In deiner ersten Runde und während eines Bosskampfs kommt er nicht vor.
+- Höchstens 5 Angriffe laufen gleichzeitig. Jeder wird vorher angezeigt.
+- Ein Treffer macht etwa halb so viel Schaden wie eine Berührung.
 
-Das gibt es ab Minute 2, aber nicht in deiner allerersten Runde und nicht, solange ein Boss da ist. Höchstens 5 solche Angriffe laufen
-gleichzeitig, und jeder kündigt sich an. Ein Treffer kostet etwa halb so viel wie eine Berührung.
+Diese Familien greifen aus der Ferne an, mit allen Entwicklungen:
 
 | Generation | Schützen | Werfer | Wolken |
 |---|---|---|---|
@@ -668,9 +664,9 @@ gleichzeitig, und jeder kündigt sich an. Ein Treffer kostet etwa halb so viel w
 
 ## Mega-Entwicklung und Protomorphose
 
-Sie gelten nur für eine Weile und nur in der laufenden Runde. Das Pokémon muss anführen, fertig entwickelt sein und Level 20 erreicht
-haben. Ab dann lässt etwa jeder 1700. besiegte Gegner den passenden Stein fallen. Wenn du ihn aufhebst, verwandelt sich das Pokémon für
-30 Sekunden, dann sind 60 Sekunden Pause, und so weiter bis zum Ende der Runde. Gibt es zwei Steine, entscheidet der Zufall.
+1. Spiele ein fertig entwickeltes Pokémon aus der Tabelle als Anführer und erreiche Level 20.
+2. Besiege Gegner. Etwa jeder 1700. lässt den passenden Stein fallen. Gibt es zwei, entscheidet der Zufall.
+3. Heb den Stein auf. Das Pokémon verwandelt sich für 30 Sekunden, dann sind 60 Sekunden Pause, und so weiter bis zum Ende der Runde.
 
 | Pokémon | wird zu | Stein |
 |---|---|---|

@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""python tools/guide_site.py: makes the web pages of the guide, docs/*.html in English and docs/de/*.html in German.
+
+The words come from tools/guide/start.<language>.md (controls, runs, menus) and from docs/evolutions*.md, which tools/evolution_guide.gd
+writes out of the game. Pictures are docs/guide/<language>/*.png, see tests/guide_pictures.gd. The letters are those of the menus, an own
+typeface (tools/draw_menu_font.py). GitHub Pages of the public repository shows it all at https://lokianer.github.io/pokemon-swarm-source/
+"""
+import html, os, re, shutil
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
+DOCS = os.environ.get("GUIDE_DOCS", HERE + "/docs")
+REPOSITORY = "https://github.com/lokianer/pokemon-swarm-source"
+PAGES = [("controls", "electric"), ("run", "fire"), ("menus", "dragon"), ("evolving", "grass"), ("generations", "psychic"), ("ranged", "poison"), ("forms", "water")]
+WORDS = {
+    "en": dict(other="de", other_name="Deutsch", guide="Guide", back="Back", home="Home", download="Download", search="Search for a Pokémon or item", none="Nothing found.", menu="Pages",
+        lead="How to play, what the menus do, and how to get every Pokémon.",
+        steps="<h2>First steps</h2><ol><li>Choose your <strong>starter</strong>.</li><li>Press the <strong>large entry</strong> at the top of the main menu to start a run.</li><li>Walk around, avoid enemies and pick up experience. Your Pokémon attacks by itself.</li><li>After the run, open the <strong>nest</strong> as soon as you have a mark, and choose a card.</li></ol>",
+        note="Pokémon Swarm is a fan game. Pokémon and all names belong to Nintendo, Game Freak and The Pokémon Company.",
+        pages=dict(controls=("Controls", "Keyboard, controller, touch"), run=("A run", "Waves, cards, boss, rest"), menus=("Menus", "What every entry does"), evolving=("Evolving", "What each Pokémon needs"),
+            generations=("Next generation", "How to unlock it"), ranged=("Ranged attacks", "Who hurts from afar"), forms=("Mega and forms", "Changing during a run")),
+        heads=dict(controls=["Controls"], run=["Stages", "Cards", "Events"], menus=["Main menu", "Arenas", "Pokédex", "Nest", "Settings", "Pause"], evolving=["Evolving Pokémon", "Getting items", "Evolutions: "], generations=["Unlocking", "Getting legendary"], ranged=["Pokémon that attack"], forms=["Mega", "Other forms"]),
+        first="How it works", pictures=dict(evolving=[("evolution", "The question during a run: evolve or stay")], generations=[("legend", "Zapdos shows where it is going to strike"), ("dex", "The main menu shows how many you have")],
+            ranged=[("shooter", "Shooters keep their distance"), ("thrower", "The circle shows where the throw lands"), ("cloud", "Clouds stay for a moment")], forms=[("mega", "Mega Charizard X")])),
+    "de": dict(other="en", other_name="English", guide="Guide", back="Zurück", home="Start", download="Herunterladen", search="Pokémon oder Gegenstand suchen", none="Nichts gefunden.", menu="Seiten",
+        lead="Wie du spielst, was die Menüs machen und wie du jedes Pokémon bekommst.",
+        steps="<h2>Erste Schritte</h2><ol><li>Wähle deinen <strong>Starter</strong>.</li><li>Drücke im Hauptmenü den <strong>großen Eintrag</strong> oben, um eine Runde zu starten.</li><li>Lauf herum, weiche Gegnern aus und sammle EP ein. Dein Pokémon greift von selbst an.</li><li>Öffne nach der Runde das <strong>Nest</strong>, sobald du eine Marke hast, und nimm eine Karte.</li></ol>",
+        note="Pokémon Swarm ist ein Fanspiel. Pokémon und alle Namen gehören Nintendo, Game Freak und The Pokémon Company.",
+        pages=dict(controls=("Steuerung", "Tastatur, Controller, Touch"), run=("Eine Runde", "Wellen, Karten, Boss, Rast"), menus=("Menüs", "Was jeder Eintrag macht"), evolving=("Entwicklung", "Was jedes Pokémon braucht"),
+            generations=("Nächste Generation", "So schaltest du sie frei"), ranged=("Fernkampf", "Wer aus der Ferne angreift"), forms=("Mega und Formen", "Verwandlung in der Runde")),
+        heads=dict(controls=["Steuerung"], run=["Ablauf", "Karten", "Ereignisse"], menus=["Hauptmenü", "Arenen", "Pokédex", "Nest", "Einstellungen", "Pause"], evolving=["Pokémon entwickeln", "Gegenstände", "Entwicklungen: "], generations=["Die nächste Generation", "Legendäre bekommen"], ranged=["Pokémon, die aus der Ferne"], forms=["Mega", "Andere Formen"]),
+        first="So geht es", pictures=dict(evolving=[("evolution", "Die Frage in der Runde: entwickeln oder bleiben")], generations=[("legend", "Zapdos zeigt, wo es gleich zuschlägt"), ("dex", "Im Hauptmenü steht, wie viele du hast")],
+            ranged=[("shooter", "Schützen bleiben auf Abstand"), ("thrower", "Der Kreis zeigt, wo der Wurf landet"), ("cloud", "Wolken bleiben kurz liegen")], forms=[("mega", "Mega-Glurak X")])),
+}
+
+
+def inline(text):
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(text, quote=False))
+    return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', text)
+
+
+def split(line): return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def slug(title): return re.sub(r"[^a-z0-9]+", "-", title.lower().translate(str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", "é": "e"}))).strip("-")
+
+
+def figure(name, text, folder):
+    from PIL import Image
+    path = f"{DOCS}/guide/{folder}/{name}.png"
+    if not os.path.exists(path): raise SystemExit(f"picture is missing: {path}")
+    wide, high = Image.open(path).size
+    return f'<figure><img src="{{root}}guide/{folder}/{name}.png" alt="{html.escape(text)}" width="{wide}" height="{high}" loading="lazy"><figcaption>{html.escape(text)}</figcaption></figure>'
+
+
+def table(lines, as_cards):
+    head, rows = split(lines[0]), [split(line) for line in lines[2:]]
+    if as_cards:                                                            # an evolution is one card instead of a row
+        return '<ul class="evos">' + "".join(f'<li class="evo"><b>{html.escape(r[0])} <i aria-hidden="true">→</i> {html.escape(r[1])}</b><span>{html.escape(r[2])}</span></li>' for r in rows) + "</ul>"
+    body = "".join("<tr>" + "".join(f'<td data-label="{html.escape(head[i])}">{inline(c)}</td>' for i, c in enumerate(row)) + "</tr>" for row in rows)
+    return "<table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + f"</tr></thead><tbody>{body}</tbody></table>"
+
+
+def chapters(text, language):
+    """Only what the guide uses: headings, tables, two sorts of lists, pictures and paragraphs. A list of (level, heading, content)."""
+    found = []
+    for block in re.split(r"\n\s*\n", text.strip()):
+        lines = block.strip("\n").split("\n")
+        if head := re.fullmatch(r"(##+) (.+)", block.strip()): found.append((len(head[1]), head[2], [])); continue
+        if lines[0].startswith("# ") or re.fullmatch(r"\[[^\]]+\]\(evolutions[^)]*\)", block.strip()): continue
+        if lines[0].startswith("#"): raise SystemExit(f"text right below a heading: {lines[0]}")
+        out = found[-1][2]
+        if lines[0].startswith("|"): out.append(table(lines, len(split(lines[0])) == 3 and split(lines[0])[1] in ("becomes", "wird zu")))
+        elif shot := re.fullmatch(r"!\[([^\]]+)\]\((\w+)\.png\)", block.strip()): out.append(figure(shot[2], shot[1], language))
+        elif re.match(r"- |1\. ", lines[0]):
+            kind = "ul" if lines[0].startswith("-") else "ol"
+            out.append(f"<{kind}>" + "".join(f"<li>{inline(' '.join(i.split()))}</li>" for i in re.split(r"\n(?:- |\d+\. )", "\n" + block)[1:]) + f"</{kind}>")
+        else: out.append(f"<p>{inline(' '.join(lines))}</p>")
+    return found
+
+
+def menu(language, here):
+    words = WORDS[language]
+    cells = "".join(f'<a class="cell {light}" href="{key}.html"{" aria-current=page" if key == here else ""}><b>{words["pages"][key][0]}</b><span>{words["pages"][key][1]}</span></a>' for key, light in PAGES)
+    other = ("de/" if words["other"] == "de" else "../") + ("" if here == "index" else here + ".html")
+    first = "" if here == "index" else f'<a class="cell small normal" href="./"><b>{words["home"]}</b></a>'
+    return (f'<div class="menu"><nav aria-label="{words["menu"]}">{first}{cells}<div class="pair normal"><a class="cell small" lang="{words["other"]}" href="{other}"><b>{words["other_name"]}</b></a>'
+        f'<a class="cell small" href="{REPOSITORY}/releases/latest"><b>{words["download"]}</b></a></div></nav></div>')
+
+
+def page(language, key, light, title, content, is_home=False):
+    root = "" if language == "en" else "../"; words = WORDS[language]
+    name = "" if key == "index" else key + ".html"
+    return f"""<!DOCTYPE html>
+<html lang="{language}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)} · Pokémon Swarm</title>
+<meta name="description" content="{html.escape(words['lead'])}">
+<link rel="alternate" hreflang="{words['other']}" href="{('de/' if language == 'en' else '../') + name}">
+<link rel="preload" href="{root}guide/menu.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{root}guide/style.css">
+</head>
+<body class="{light}{' home' if is_home else ''}">
+<div class="frame">
+{content.replace('{root}', root)}
+{menu(language, key)}
+</div>
+<script src="{root}guide/script.js"></script>
+</body>
+</html>
+"""
+
+
+def build(language):
+    words, folder = WORDS[language], DOCS + ("" if language == "en" else "/de")
+    os.makedirs(folder, exist_ok=True)
+    source = "evolutions.md" if language == "en" else "evolutions.de.md"
+    all_of_it = chapters(open(f"{HERE}/tools/guide/start.{language}.md", encoding="utf-8").read() + "\n\n" + open(f"{DOCS}/{source}", encoding="utf-8").read(), language)
+    used = 0
+
+    def write(name, text):
+        with open(f"{folder}/{name}.html", "w", encoding="utf-8", newline="\n") as out: out.write(text)
+
+    for key, light in PAGES:
+        parts, taking = [], False
+        for level, head, content in all_of_it:
+            if level == 2: taking = any(head.startswith(h) for h in words["heads"][key])
+            if taking: parts.append((head, content)); used += 1
+        title, text = words["pages"][key]; sections, tabs = [], []
+        shots = "".join(figure(name, caption, language) for name, caption in words["pictures"].get(key, []))
+        for i, (head, content) in enumerate(parts):
+            short = words["first"] if key == "evolving" and i == 0 else re.sub(r"^Generation (\d)$", r"Gen \1", re.sub(r"^\w+: (g)?", lambda m: "G" if m[1] else "", head)) if key == "evolving" else head
+            short = short[0].upper() + short[1:]
+            short = re.sub(r"^Generation (\d)$", r"Gen \1", short)
+            tabs.append(f'<li><a href="#{slug(head)}"><span>{html.escape(short)}</span></a></li>')
+            sections.append(f'<section id="{slug(head)}">' + (f"<h2>{inline(head)}</h2>" if len(parts) > 1 else "") + "\n".join(content) + (f'<div class="shots">{shots}</div>' if i == 0 and shots else "") + "</section>")
+        find = f'<div class="find"><input type="search" aria-label="{words["search"]}" placeholder="{words["search"]}"></div><p id="none" role="status" hidden>{words["none"]}</p>' if key == "evolving" else ""
+        write(key, page(language, key, light, title, f'<main><header class="poster"><a class="back" href="./">{words["back"]}</a><p class="kicker">{words["guide"]}</p><h1>{title}</h1></header><div class="text">{find}'
+            + (f'<ul class="tabs">{"".join(tabs)}</ul>' if len(parts) > 1 else "") + "\n".join(sections) + "</div></main>"))
+    if used != len(all_of_it): raise SystemExit(f"{len(all_of_it) - used} chapters are on no page: {[h for _, h, _ in all_of_it]}")
+    write("index", page(language, "index", "fire", words["guide"], f'<main><div class="poster"><img src="{{root}}banner.png" alt="Pokémon Swarm" width="960" height="400"><h1>{words["guide"]}</h1><p class="lead">{words["lead"]}</p>{words["steps"]}<p class="note">{words["note"]} <a href="{REPOSITORY}">GitHub</a></p></div></main>', True))
+
+
+def draw_font():
+    """The largest letters of the menus as a web font: every row of pixels becomes flat boxes."""
+    from fontTools.fontBuilder import FontBuilder
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    from PIL import Image
+    source = HERE + "/assets/menu/font_huge"; unit = 20
+    lines = open(source + ".fnt", encoding="utf-8").read().split("\n"); sheet = Image.open(source + ".png").getchannel("A")
+    base = int(re.search(r"base=(\d+)", "\n".join(lines))[1]); glyphs, widths, names = {}, {}, {}
+    empty = TTGlyphPen(None).glyph(); order = [".notdef"]; glyphs[".notdef"] = empty; widths[".notdef"] = (20 * unit, 0)
+    for line in lines:
+        if not line.startswith("char id"): continue
+        v = {k: int(n) for k, n in re.findall(r"(\w+)=(-?\d+)", line)}; name = f"uni{v['id']:04X}"; pen = TTGlyphPen(None); left = []
+        for y in range(v["height"]):
+            x = 0
+            while x < v["width"]:
+                start = x
+                while x < v["width"] and sheet.getpixel((v["x"] + x, v["y"] + y)): x += 1
+                if x > start:
+                    a, b, top = (start + v["xoffset"]) * unit, (x + v["xoffset"]) * unit, (base - y - v["yoffset"]) * unit
+                    pen.moveTo((a, top)); pen.lineTo((b, top)); pen.lineTo((b, top - unit)); pen.lineTo((a, top - unit)); pen.closePath(); left.append(a)
+                else: x += 1
+        order.append(name); names[v["id"]] = name; glyphs[name] = pen.glyph(); widths[name] = (v["xadvance"] * unit, min(left, default=0))
+    font = FontBuilder(56 * unit, isTTF=True); font.setupGlyphOrder(order); font.setupCharacterMap(names); font.setupGlyf(glyphs); font.setupHorizontalMetrics(widths)
+    font.setupHorizontalHeader(ascent=48 * unit, descent=-8 * unit); font.setupNameTable(dict(familyName="Schwarm", styleName="Regular")); font.setupOS2(sTypoAscender=48 * unit, sTypoDescender=-8 * unit, usWinAscent=56 * unit, usWinDescent=10 * unit); font.setupPost()
+    font.font.flavor = "woff2"; font.save(DOCS + "/guide/menu.woff2")
+
+
+def main():
+    os.makedirs(DOCS + "/guide", exist_ok=True)
+    for name in ("style.css", "script.js"): shutil.copyfile(f"{HERE}/tools/guide/{name}", f"{DOCS}/guide/{name}")
+    if not os.path.exists(DOCS + "/guide/menu.woff2"): draw_font()
+    for language in WORDS: build(language)
+    open(DOCS + "/.nojekyll", "w").close()                                 # the pages are ready, nothing has to be built
+
+
+if __name__ == "__main__":
+    main()

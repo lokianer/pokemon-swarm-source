@@ -4,58 +4,53 @@
 
 ## Evolving Pokémon
 
-This lists what every Pokémon needs to evolve. Use the search to find yours. A Pokémon that is not in the list
-does not evolve.
+1. Find your Pokémon in the list and see what it needs. If it is not there, it does not evolve.
+2. Start a run with it as the **leader**. Helpers do not evolve.
+3. Meet the condition. The game then asks whether it should evolve. If you say no, it asks again 5 levels later.
 
-How it works:
+You keep both forms. The level that counts is the one in the current run.
 
-1. You have to own the Pokémon, and it has to **lead** the run. Helpers do not evolve.
-2. Once the condition is met, the game asks. If you say no, it asks again 5 levels later.
-3. You keep the new form for good, and the old one as well.
-
-The level is always the one in the current run.
-
-| The list says | This means |
+| The list says | What you have to do |
 |---|---|
-| from level 16 | Reach level 16 in the run. |
-| friendship | The Pokémon must have led 3 runs before. In the next run it evolves from level 16. |
-| an item, for example Thunder Stone | The item comes as a card from the nest and works only for this one Pokémon. With it, the Pokémon evolves from level 16. |
-| a souvenir | Works like an item, but leads to the regional form. Without the souvenir you always get the usual form. |
+| from level 16 | Reach level 16 during a run. |
+| friendship | Play 3 runs with it as the leader. In the next run it evolves from level 16. |
+| an item, such as Thunder Stone | Get the item for this Pokémon from the nest. It then evolves from level 16. |
+| a souvenir | Like an item. It leads to the regional form, without it you get the usual one. |
+| from gen. 2 | That generation has to be open. |
 
-**Getting items:** For every 100 levels you gain in runs, the nest gives you a mark with up to three cards. Open the Pokémon you want in the
-Pokédex and choose "Set as goal". If its item is available, it is sure to be among the cards. You have to own the stage before it.
-The item is only used up when the Pokémon evolves.
+## Getting items
 
-**Trading** does not exist. Pokémon that are traded in the games need the Linking Cord, or the item they hold there.
+1. Make sure you own the stage before it.
+2. Open the Pokémon you want in the Pokédex and choose "Set as goal".
+3. Gain 100 levels in runs. That gives you a mark in the nest.
+4. Use the mark and take the item.
 
-**Rare Candy:** Once no eggs and items are missing any more, the nest also offers Rare Candies. With one, a Pokémon evolves at level 16 at the
-latest, even if the list says a higher level.
-
-**King's Rock and Metal Coat** also exist as cards in a run. Those only make you stronger. For evolving, only the ones from the nest count.
-
-**More than one way**, as with Eevee: an item from the nest decides. Without an item, the game first picks a form that you do not have yet.
-
-**Later generations:** Where it says "from gen. 2", that generation has to be open. For that you need all Pokémon of the generations before
-it. Regional forms do not count.
+| Special case | Rule |
+|---|---|
+| Trading | Does not exist. You need the Linking Cord, or the item the Pokémon holds when it is traded. |
+| Several evolutions, such as Eevee | The item decides. Without one, a form you are missing comes first. |
+| King's Rock, Metal Coat | Only those from the nest count. The cards in a run just make you stronger. |
+| Rare Candy | Appears in the nest when no eggs and items are missing. With it, level 16 is enough. |
 
 ## Unlocking the next generation
 
-At first only generation 1 is open. The next one opens as soon as you own **every Pokémon of the open generations**, including the
-legendary ones. For generation 2 that means all 151 of generation 1. You do not need regional forms or shiny Pokémon. The main menu shows
-at the Pokédex how many you have.
+You need **every Pokémon of the open generations**, including the legendary ones. For generation 2 that means all 151 of generation 1.
+Regional forms and shiny Pokémon do not count. The main menu shows at the Pokédex how many you have.
 
-How to get them:
+1. **Hatch eggs:** Defeat enough enemies of a family, then use a mark in the nest for its egg.
+2. **Evolve:** You get the later stages by evolving during a run.
+3. **Defeat legendary Pokémon:** They have no egg. See "Getting legendary Pokémon".
+4. **Choose a starter:** When the new generation is open, you take one of its three starters. If you already have one, this is skipped.
 
-- **From eggs:** Defeat enough Pokémon of a family and its egg is ready. It hatches when you use a mark in the nest for it.
-- **By evolving:** All further stages evolve during a run, see above.
-- **Legendary Pokémon** have no egg. They appear as bosses in arenas of their type. It takes 2 or 3 wins until one is yours. The damage you
-  have done stays between the fights.
+**Tip:** Open a missing Pokémon in the Pokédex. Its page says what is still needed. "Set as goal" suggests runs that fit.
 
-To make a legendary Pokémon appear, defeat 800 enemies of its first type. For those in the table, what it says there counts instead. The last
-legendary Pokémon of a generation only comes when no other one is missing, in generation 1 that is Mew. The Pokédex page of a Pokémon tells
-you what is still missing for it. With "Set as goal" the game suggests runs that fit.
+## Getting legendary Pokémon
 
-When the new generation is open, you choose one of its three starters. If you already have one of them, there is no choice.
+1. Play the mode "Journey". Only there they appear as bosses, in arenas of their type.
+2. Win 2 fights against the same one, or 3 for the strongest. The damage you have done stays between the fights.
+
+Usually a legendary Pokémon appears once you have defeated 800 enemies of its first type. The last one of a generation only comes when you have
+all others. In generation 1 that is Mew. These have their own conditions:
 
 | Legendary Pokémon | appears when |
 |---|---|
@@ -80,14 +75,17 @@ When the new generation is open, you choose one of its three starters. If you al
 
 ## Pokémon that attack from afar
 
-Most wild Pokémon walk up to you and only hurt when they touch you. Those in the table can do more, and so can their evolutions:
+| Kind | What they do | What helps |
+|---|---|---|
+| Shooters | Keep their distance and shoot straight ahead. | Step aside. The shot does not follow you. |
+| Throwers | Throw at the spot where you are standing. | Leave the circle on the ground. |
+| Clouds | Leave a cloud when defeated. It stays for about 2 seconds. | Do not walk into it. |
 
-- **Shooters** keep their distance and shoot straight ahead. Step aside, the shot does not follow you. If you defeat them first, they do not shoot.
-- **Throwers** throw at the place where you are standing. A circle on the ground shows it.
-- **Clouds** stay for about 2 seconds where one of these Pokémon was defeated. They only hurt while you stand in them.
+- Ranged attacks start at minute 2. They do not happen in your first run or during a boss fight.
+- At most 5 attacks happen at the same time. Each one is shown beforehand.
+- A hit does about half as much damage as a touch.
 
-This starts at minute 2, but not in your very first run and not while a boss is there. At most 5 of these attacks happen at the same time,
-and each one is announced. A hit costs about half as much as a touch.
+These families attack from afar, with all their evolutions:
 
 | Generation | Shooters | Throwers | Clouds |
 |---|---|---|---|
@@ -666,9 +664,9 @@ and each one is announced. A hit costs about half as much as a touch.
 
 ## Mega Evolution and Primal Reversion
 
-These only last for a while and only within a run. The Pokémon has to lead, be fully evolved and have reached level 20. From then on
-about one in 1700 defeated enemies drops the right stone. Once you have picked it up, the Pokémon changes for 30 seconds, then there is
-a break of 60 seconds, and so on until the run ends. If there are two stones, chance decides which one drops.
+1. Lead with a fully evolved Pokémon from the table and reach level 20.
+2. Defeat enemies. About one in 1700 drops the right stone. If there are two, chance decides which one.
+3. Pick up the stone. The Pokémon changes for 30 seconds, then there is a break of 60 seconds, and so on until the run ends.
 
 | Pokémon | becomes | stone |
 |---|---|---|

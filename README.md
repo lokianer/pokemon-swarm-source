@@ -2,14 +2,14 @@
 
 [Deutsch](README.de.md)
 
-![A camp at night with a nest full of eggs](docs/banner.png)
+![Pokémon Swarm, with the eggs of all 18 types](docs/banner.png)
 
 A fan game in the style of Vampire Survivors, with Pokémon. You walk, your Pokémon attacks on its own, and after each level you pick one of
 three cards. It is made with Godot 4.8 and runs on Windows and Android, including handhelds with two screens like the AYN Thor.
 Current version: 1.0.11. The game is in English and German. At the start it asks GitHub for a newer version, which can be turned off
 in the settings.
 
-**The graphics, music and data of the Pokémon games are not in this repository, and the game does not start without them.** A script
+**The graphics, music and data of the Pokémon games are not in this repository, apart from the screenshots in the guide, and the game does not start without them.** A script
 takes them from the public decompilation, see [Setup](#setup).
 
 ## What is in the game
@@ -21,7 +21,7 @@ takes them from the public decompilation, see [Setup](#setup).
 - six modes (journey, endless, daily round, boss rush, safari, Elite Four) and four grades of difficulty
 - a round can be stopped and continued later, and the save can be exported and imported
 
-[Evolution guide](docs/evolutions.md): what every Pokémon needs to evolve.
+[Guide](https://lokianer.github.io/pokemon-swarm-source/): controls, menus, what every Pokémon needs to evolve, and how to unlock the next generation.
 
 ## Setup
 

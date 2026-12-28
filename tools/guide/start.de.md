@@ -1,0 +1,163 @@
+## Steuerung
+
+In der Runde läufst du nur. Angriffe passieren von selbst.
+
+| Aktion | Tastatur | Controller | Touch |
+|---|---|---|---|
+| Laufen | WASD, Pfeiltasten | linker Stick, Steuerkreuz | Finger aufsetzen und ziehen |
+| Auswählen | Enter, Leertaste | A (PlayStation: Kreuz) | antippen |
+| Zurück | Esc, Rücktaste | B (Kreis) | „Zurück“ antippen |
+| Pause | Esc, P | Start | Pause-Knopf |
+| Karte nehmen | 1, 2, 3 | mit Stick markieren, dann A | antippen |
+| Karten neu ziehen | R | X (Quadrat) | Knopf über den Karten |
+| Karte sperren | Q, dann die Karte | Y (Dreieck), dann die Karte | Knopf über den Karten, dann die Karte |
+| Pokédex: Generation wechseln | Bild auf, Bild ab | L1, R1 | Reiter antippen |
+| Ein oder zwei Bildschirme | Tab, F1 | Select | |
+
+- Die Knöpfe sind wie beim Xbox-Controller benannt. Bei Nintendo sind A und B sowie X und Y vertauscht.
+- In Menüs und bei den Karten geht auch die Maus.
+- Nach 20 Sekunden ohne Eingabe pausiert die Runde.
+
+## Ablauf
+
+1. **Wellen:** Eine Etappe hat 6 Wellen zu je 40 Sekunden. Weiche Gegnern aus und sammle die EP ein, die sie fallen lassen.
+2. **Boss:** Er kommt nach der sechsten Welle. Seine Angriffe werden am Boden angezeigt. Geh aus der markierten Fläche.
+3. **Rast:** Nach dem Boss heilst du 50 % der KP. Wähle „Weiter“ für die nächste Etappe oder „Fertig“ zum Aufhören.
+
+**Wenn deine KP auf 0 fallen:** Beim ersten Mal stehst du mit 40 % der KP wieder auf. Beim zweiten Mal endet die Runde. Level, besiegte Gegner
+und gefangene Pokémon bleiben, nur der Bonus der laufenden Etappe fehlt.
+
+| Besiegter Boss | Bonus für das Nest |
+|---|---|
+| erster | 10 Level |
+| zweiter | 15 Level |
+| ab dem dritten | je 25 Level |
+
+## Karten
+
+Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem vierten. Nimm eine davon:
+
+| Karte | Wirkung |
+|---|---|
+| Neue Attacke | Kommt auf einen der 4 Plätze. Sind alle belegt, ersetzt sie die schwächste. |
+| Aufwertung | Erhöht die Stufe einer Attacke. Höchstens Stufe 5. |
+| Item | Bis zu 4 verschiedene. Verfluchte Items haben auch einen Nachteil. |
+| Helfer | Ein Pokémon aus deiner Sammlung kämpft mit halber Kraft mit. Höchstens 3. |
+| Verschmelzung | Macht aus zwei Attacken auf Stufe 5 eine stärkere. Ein Platz wird frei. |
+| Beere | Heilt 15 % der KP. Kommt nur unter 40 % KP. |
+
+- **Neu ziehen:** 2-mal pro Runde. Du bekommst drei andere Karten.
+- **Sperren:** 2-mal pro Runde. Die Karte kommt in dieser Runde nicht mehr.
+
+![Drei Karten zur Wahl](cards.png)
+
+## Ereignisse
+
+| Was kommt | Was du tun solltest |
+|---|---|
+| Team Rocket | Drei Rüpel sammeln deine EP ein und fliehen nach 14 Sekunden. Folge den roten Pfeilen. Für jeden besiegten bekommst du doppelt so viele EP zurück. |
+| Rivale | Bleibt 50 Sekunden. Besiege sein ganzes Team für eine Kiste. |
+| Shiny | Goldener Rand, 25-mal so viele KP. Lässt immer eine Kiste fallen. |
+| Schwarm | Eine Minute lang kommt nur eine Familie. Gut, um ihr Ei zu bekommen. |
+| Pokéball am Boden | Enthält ein Item. |
+| Kiste | Enthält ein Item und EP für ein Level. |
+
+![Team Rocket: oben der Zähler, am Rand die Pfeile](rocket.png)
+
+## Hauptmenü
+
+![Hauptmenü](main.png)
+
+| Eintrag | Funktion |
+|---|---|
+| Großer Eintrag oben | Startet die Runde für dein nächstes Ziel, setzt eine gespeicherte Runde fort oder führt zum Nest, wenn eine Marke bereit ist. |
+| Arenen | Runde selbst einstellen. |
+| Tagesrunde | Jeden Tag eine neue Welt, für alle gleich. Die längste Zeit zählt. |
+| Pokémon | Deine gefangenen Pokémon. |
+| Pokédex | Alle Pokémon, auch fehlende. |
+| Nest | Marken einlösen: Eier und Gegenstände. |
+| Statistik | Rekorde, Orden, Ruhmeshalle. |
+| Einstellungen | Ton, Bild, Sprache, Spielstand, Guide. |
+| Beenden | Schließt das Spiel. Gespeichert wird automatisch. |
+| Update | Erscheint nur, wenn es eine neue Version gibt. |
+
+## Arenen
+
+Wähle einen der drei Vorschläge oder „Alle Arenen“. „Top Vier“ öffnet sich mit allen 8 Orden einer Generation. Danach stellst du die Runde ein:
+
+| Eintrag | Funktion |
+|---|---|
+| Start | Beginnt die Runde. Hier steht auch der Boss. |
+| Pokémon wählen | Legt fest, wer anführt. |
+| Spielart | Schaltet zur nächsten um. |
+| Schwierigkeit | Normal, Schwer, Experte, Meister. Ein Sieg öffnet die nächste. Höhere geben 25, 50 oder 100 % mehr Level für das Nest. |
+
+![Vor dem Start](departure.png)
+
+| Spielart | Regeln |
+|---|---|
+| Reise | Etappen mit Rast. Nur hier kommen Legendäre und Arenaleiter. |
+| Endlos | Eine Arena ohne Rast. Jeder Boss heilt 25 % der KP. |
+| Boss-Rausch | 5 Bosse auf Zeit. Start auf Level 30. |
+| Safari | Du nimmst keinen Schaden. Kein Boss, nur halbe Level für das Nest. |
+
+**Achtung:** Es gibt nur einen Platz für eine gespeicherte Runde. Eine neue Runde löscht sie. Das Spiel fragt vorher nach.
+
+## Pokédex
+
+„Pokémon“ zeigt nur deine, sortiert nach neuesten, Level oder Typ. „Pokédex“ zeigt alle, nach Generation. Wähle eins aus, um seine Seite zu öffnen:
+
+| Eintrag | Funktion |
+|---|---|
+| Spielen | Startet eine Runde mit ihm. Fehlt es dir, startet eine Runde, die dafür hilft. |
+| Als Ziel | Hauptmenü, Arenen und Nest richten sich nach diesem Pokémon. |
+| Werte | KP, Angriff und so weiter. |
+| Attacken | Was es lernt. Sichtbar, sobald es die Attacke eingesetzt hat. |
+| Fähigkeit | Wirkt nur, wenn es anführt. |
+| Wesen | 10 % mehr auf einen Wert, 10 % weniger auf einen anderen. Neue gibt es nach 1, 3, 6, 10 und 15 Runden als Anführer. |
+| Familie | Alle Entwicklungsstufen. |
+| Bilanz | Was es bei dir geschafft hat. |
+| Spitzname | Name ändern. |
+| Farben | Shiny-Farben an oder aus. |
+
+![Seite eines Pokémon, das noch fehlt](species.png)
+
+## Nest
+
+1. Sammle Level in Runden. Alle 100 Level gibt es eine Marke.
+2. Öffne das Nest und wähle eine von bis zu drei Karten.
+3. Je nach Karte schlüpft ein Ei, du bekommst einen Gegenstand oder die Spur eines Legendären.
+
+- **Ei fehlt?** Besiege mehr Gegner dieser Familie. Die nötige Zahl steht auf ihrer Seite im Pokédex.
+- **Goldene Marke:** Jede zweite. Nur aus ihr kann ein neues Pokémon als Shiny schlüpfen.
+- **Zweites Ei:** Besiege noch einmal genug Gegner einer Familie, die du schon hast. Dann gibt es ein weiteres Ei mit eigener Shiny-Chance.
+
+![Marke im Nest](nest.png)
+
+## Einstellungen
+
+| Eintrag | Funktion |
+|---|---|
+| Musik, Geräusche, Rufe | Lautstärke. Links und rechts ändern den Wert. |
+| Helligkeit | Bildhelligkeit. |
+| Stick | Größe des Touch-Sticks. |
+| Vibration, Schadenszahlen | An oder aus. |
+| Bildrate, Sprache | Schaltet um. |
+| Online-Check | Sucht beim Start nach einer neuen Version. |
+| Ausrichtung | Hoch- oder Querformat, nur mit einem Bildschirm. |
+| Spielstand | Als Datei exportieren oder importieren, zum Beispiel für ein anderes Gerät. |
+| Löschen | Löscht alle Daten. Das Spiel fragt vorher nach. |
+| Guide | Öffnet diese Seite. |
+
+## Pause
+
+| Eintrag | Funktion |
+|---|---|
+| Weiter | Zurück in die Runde. |
+| Werte | Deine Werte und Items. |
+| Attacken | Deine Attacken und Helfer mit ihrem Schaden. |
+| Pokédex, Einstellungen | Wie im Hauptmenü. |
+| Ins Hauptmenü | Speichert die Runde. Du kannst sie später fortsetzen. |
+| Runde beenden | Hört sofort auf, ohne Bonus für diese Etappe. |
+
+![Pause](pause.png)

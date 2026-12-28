@@ -17,9 +17,13 @@ These are part of the repository.
 | Rain, snow, mist, clouds, leaves, fireflies | `tools/arena_tiles.py` |
 | Experience crystals and the berry on the ground | `tools/draw_ground_items.py` |
 | Houses, glasshouses, boat, bench, well, plants of the arenas | `tools/own_tilesets/`, `tools/arena_art.py` |
-| Picture in the README | `tools/draw_banner.py` |
+| Banner of the README and the guide | `tools/draw_banner.py` |
+| Letters of the web guide, `docs/guide/menu.woff2` | `tools/guide_site.py`, from the letters of the menus |
 
 Code, rules and texts of the game are from this project as well.
+
+The pictures in `docs/guide/en` and `docs/guide/de` are screenshots of this game. They show Pokémon, people, tiles and letters from the sources
+listed below, which belong to their owners.
 
 ## Software
 

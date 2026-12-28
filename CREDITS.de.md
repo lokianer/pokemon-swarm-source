@@ -17,9 +17,13 @@ Das liegt in diesem Repository.
 | Regen, Schnee, Nebel, Wolken, Blätter, Glühwürmchen | `tools/arena_tiles.py` |
 | EP-Kristalle und Beere am Boden | `tools/draw_ground_items.py` |
 | Häuser, Gewächshäuser, Boot, Bank, Brunnen, Pflanzen der Arenen | `tools/own_tilesets/`, `tools/arena_art.py` |
-| Bild in der README | `tools/draw_banner.py` |
+| Banner der README und der Anleitung | `tools/draw_banner.py` |
+| Schrift der Webseite, `docs/guide/menu.woff2` | `tools/guide_site.py`, aus der Schrift der Menüs |
 
 Code, Regeln und Texte des Spiels sind ebenfalls aus diesem Projekt.
+
+Die Bilder in `docs/guide/en` und `docs/guide/de` sind Bildschirmfotos dieses Spiels. Sie zeigen Pokémon, Menschen, Kacheln und Schriften aus den
+unten genannten Quellen, die ihren Besitzern gehören.
 
 ## Software
 

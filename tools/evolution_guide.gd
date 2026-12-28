@@ -1,83 +1,160 @@
 extends SceneTree
-## Writes docs/evolutions.md and docs/evolutions.de.md: what every Pokémon needs to evolve, with the names and rules of the game.
+## Writes the guide, docs/evolutions.md and docs/evolutions.de.md: what every Pokémon needs to evolve, how the next generation opens and
+## who attacks from afar, with the names and rules of the game.
 ##   godot --headless --path . --script res://tools/evolution_guide.gd
 
-const _INTRO_DE: String = """# Pokémon entwickeln
+const _INTRO_DE: String = """# Pokémon Swarm: Anleitung
 
 [English](evolutions.md)
 
-Hier steht für jedes Pokémon, was es für die Entwicklung braucht. Mit der Suche (Strg+F) findest du deins am schnellsten. Wer nicht in
-der Liste steht, entwickelt sich nicht.
+## Pokémon entwickeln
 
-## So geht es
+1. Such dein Pokémon in der Liste und sieh nach, was es braucht. Steht es nicht darin, entwickelt es sich nicht.
+2. Starte eine Runde mit ihm als **Anführer**. Helfer entwickeln sich nicht.
+3. Erfülle die Bedingung. Das Spiel fragt dann, ob es sich entwickeln soll. Lehnst du ab, fragt es %d Level später wieder.
 
-1. Das Pokémon muss dir gehören und die Runde **anführen**. Helfer entwickeln sich nicht.
-2. Sobald die Bedingung erfüllt ist, fragt das Spiel nach. Wer ablehnt, wird %d Level später wieder gefragt.
-3. Die neue Form gehört dir danach dauerhaft, die alte behältst du.
+Du behältst beide Formen. Es zählt das Level in der laufenden Runde.
 
-Das Level zählt immer in der laufenden Runde.
-
-| In der Liste steht | Das heißt |
+| In der Liste steht | Was du tun musst |
 |---|---|
 | ab Level 16 | In der Runde Level 16 erreichen. |
-| Freundschaft | Das Pokémon muss vorher %d Runden angeführt haben. In der nächsten Runde entwickelt es sich ab Level %d. |
-| ein Gegenstand, zum Beispiel Donnerstein | Der Gegenstand kommt als Karte aus dem Nest und gilt nur für dieses eine Pokémon. Damit entwickelt es sich ab Level %d. |
-| ein Andenken | Wie ein Gegenstand, führt aber zur Regionalform. Ohne Andenken entsteht immer die normale Form. |
+| Freundschaft | %d Runden mit ihm als Anführer spielen. In der nächsten Runde entwickelt es sich ab Level %d. |
+| ein Gegenstand, z. B. Donnerstein | Den Gegenstand für dieses Pokémon aus dem Nest holen. Dann entwickelt es sich ab Level %d. |
+| ein Andenken | Wie ein Gegenstand. Führt zur Regionalform, ohne Andenken entsteht die normale. |
+| ab Gen. 2 | Diese Generation muss offen sein. |
 
-**Gegenstände bekommen:** Alle %d Level, die du in Runden sammelst, gibt es im Nest eine Marke mit bis zu drei Karten. Öffne im Pokédex das
-Pokémon, das du haben willst, und wähle „Als Ziel“. Ist der Gegenstand dafür schon möglich, liegt er sicher unter den Karten. Dafür
-muss dir die Vorstufe gehören. Verbraucht wird er erst bei der Entwicklung.
+## Gegenstände bekommen
 
-**Tausch** gibt es nicht. Pokémon, die in den Spielen getauscht werden, brauchen die Verbindungsschnur oder den Gegenstand, den sie dort tragen.
+1. Sorge dafür, dass dir die Vorstufe gehört.
+2. Öffne im Pokédex das Pokémon, das du haben willst, und wähle „Als Ziel“.
+3. Sammle %d Level in Runden. Dafür gibt es im Nest eine Marke.
+4. Löse die Marke ein und nimm den Gegenstand.
 
-**Sonderbonbon:** Fehlen dir keine Eier und keine Gegenstände mehr, gibt es im Nest auch Sonderbonbons. Damit entwickelt sich ein Pokémon
-spätestens ab Level 16, auch wenn in der Liste ein höheres Level steht.
-
-**King-Stein und Metallmantel** gibt es auch als Karte in der Runde. Die machen nur stärker. Für die Entwicklung zählen die aus dem Nest.
-
-**Mehrere Möglichkeiten**, wie bei Evoli: Ein Gegenstand aus dem Nest entscheidet. Ohne Gegenstand nimmt das Spiel zuerst eine Form, die dir
-noch fehlt.
-
-**Spätere Generationen:** Steht „ab Gen. 2“ dabei, muss diese Generation offen sein. Dafür brauchst du alle Pokémon der Generationen davor,
-Regionalformen zählen nicht mit.
+| Sonderfall | Regel |
+|---|---|
+| Tausch | Gibt es nicht. Du brauchst die Verbindungsschnur oder den Gegenstand, den das Pokémon beim Tausch trägt. |
+| Mehrere Entwicklungen, z. B. Evoli | Der Gegenstand entscheidet. Ohne Gegenstand kommt zuerst eine Form, die dir fehlt. |
+| King-Stein, Metallmantel | Nur die aus dem Nest zählen. Die Karten in der Runde machen nur stärker. |
+| Sonderbonbon | Kommt im Nest, wenn keine Eier und Gegenstände mehr fehlen. Damit reicht Level 16. |
 """
-const _INTRO_EN: String = """# Evolving Pokémon
+const _INTRO_EN: String = """# Pokémon Swarm: Guide
 
 [Deutsch](evolutions.de.md)
 
-This lists what every Pokémon needs to evolve. Use the search of your browser (Ctrl+F) to find yours. A Pokémon that is not in the list
-does not evolve.
+## Evolving Pokémon
 
-## How it works
+1. Find your Pokémon in the list and see what it needs. If it is not there, it does not evolve.
+2. Start a run with it as the **leader**. Helpers do not evolve.
+3. Meet the condition. The game then asks whether it should evolve. If you say no, it asks again %d levels later.
 
-1. You have to own the Pokémon, and it has to **lead** the run. Helpers do not evolve.
-2. Once the condition is met, the game asks. If you say no, it asks again %d levels later.
-3. You keep the new form for good, and the old one as well.
+You keep both forms. The level that counts is the one in the current run.
 
-The level is always the one in the current run.
-
-| The list says | This means |
+| The list says | What you have to do |
 |---|---|
-| from level 16 | Reach level 16 in the run. |
-| friendship | The Pokémon must have led %d runs before. In the next run it evolves from level %d. |
-| an item, for example Thunder Stone | The item comes as a card from the nest and works only for this one Pokémon. With it, the Pokémon evolves from level %d. |
-| a souvenir | Works like an item, but leads to the regional form. Without the souvenir you always get the usual form. |
+| from level 16 | Reach level 16 during a run. |
+| friendship | Play %d runs with it as the leader. In the next run it evolves from level %d. |
+| an item, such as Thunder Stone | Get the item for this Pokémon from the nest. It then evolves from level %d. |
+| a souvenir | Like an item. It leads to the regional form, without it you get the usual one. |
+| from gen. 2 | That generation has to be open. |
 
-**Getting items:** For every %d levels you gain in runs, the nest gives you a mark with up to three cards. Open the Pokémon you want in the
-Pokédex and choose "Set as goal". If its item is available, it is sure to be among the cards. You have to own the stage before it.
-The item is only used up when the Pokémon evolves.
+## Getting items
 
-**Trading** does not exist. Pokémon that are traded in the games need the Linking Cord, or the item they hold there.
+1. Make sure you own the stage before it.
+2. Open the Pokémon you want in the Pokédex and choose "Set as goal".
+3. Gain %d levels in runs. That gives you a mark in the nest.
+4. Use the mark and take the item.
 
-**Rare Candy:** Once no eggs and items are missing any more, the nest also offers Rare Candies. With one, a Pokémon evolves at level 16 at the
-latest, even if the list says a higher level.
+| Special case | Rule |
+|---|---|
+| Trading | Does not exist. You need the Linking Cord, or the item the Pokémon holds when it is traded. |
+| Several evolutions, such as Eevee | The item decides. Without one, a form you are missing comes first. |
+| King's Rock, Metal Coat | Only those from the nest count. The cards in a run just make you stronger. |
+| Rare Candy | Appears in the nest when no eggs and items are missing. With it, level 16 is enough. |
+"""
 
-**King's Rock and Metal Coat** also exist as cards in a run. Those only make you stronger. For evolving, only the ones from the nest count.
 
-**More than one way**, as with Eevee: an item from the nest decides. Without an item, the game first picks a form that you do not have yet.
+const _NEXT_DE: String = """## Die nächste Generation freischalten
 
-**Later generations:** Where it says "from gen. 2", that generation has to be open. For that you need all Pokémon of the generations before
-it. Regional forms do not count.
+Du brauchst **alle Pokémon der offenen Generationen**, auch die Legendären. Für Generation 2 sind das alle 151 aus Generation 1.
+Regionalformen und Shinys zählen nicht dazu. Wie viele du hast, steht im Hauptmenü beim Pokédex.
+
+1. **Eier ausbrüten:** Besiege genug Gegner einer Familie und löse dann im Nest eine Marke für ihr Ei ein.
+2. **Entwickeln:** Die weiteren Stufen bekommst du durch Entwicklung in einer Runde.
+3. **Legendäre besiegen:** Sie haben kein Ei. Wie du sie bekommst, steht unter „Legendäre bekommen“.
+4. **Starter wählen:** Ist die neue Generation offen, nimmst du einen ihrer drei Starter. Hast du schon einen, entfällt das.
+
+**Tipp:** Öffne ein fehlendes Pokémon im Pokédex. Dort steht, was noch fehlt. „Als Ziel“ schlägt dir passende Runden vor.
+
+## Legendäre bekommen
+
+1. Spiele die Spielart „Reise“. Nur dort erscheinen sie als Boss, in Arenen ihres Typs.
+2. Gewinne %d Kämpfe gegen dasselbe Legendäre, bei den stärksten %d. Dein Schaden bleibt zwischen den Kämpfen erhalten.
+
+Normalerweise erscheint ein Legendäres, sobald du %d Gegner seines ersten Typs besiegt hast. Das letzte einer Generation kommt erst, wenn du alle
+anderen hast. In Generation 1 ist das Mew. Diese hier haben eigene Bedingungen:
+
+| Legendäres | erscheint, wenn |
+|---|---|
+"""
+const _NEXT_EN: String = """## Unlocking the next generation
+
+You need **every Pokémon of the open generations**, including the legendary ones. For generation 2 that means all 151 of generation 1.
+Regional forms and shiny Pokémon do not count. The main menu shows at the Pokédex how many you have.
+
+1. **Hatch eggs:** Defeat enough enemies of a family, then use a mark in the nest for its egg.
+2. **Evolve:** You get the later stages by evolving during a run.
+3. **Defeat legendary Pokémon:** They have no egg. See "Getting legendary Pokémon".
+4. **Choose a starter:** When the new generation is open, you take one of its three starters. If you already have one, this is skipped.
+
+**Tip:** Open a missing Pokémon in the Pokédex. Its page says what is still needed. "Set as goal" suggests runs that fit.
+
+## Getting legendary Pokémon
+
+1. Play the mode "Journey". Only there they appear as bosses, in arenas of their type.
+2. Win %d fights against the same one, or %d for the strongest. The damage you have done stays between the fights.
+
+Usually a legendary Pokémon appears once you have defeated %d enemies of its first type. The last one of a generation only comes when you have
+all others. In generation 1 that is Mew. These have their own conditions:
+
+| Legendary Pokémon | appears when |
+|---|---|
+"""
+
+const _RANGED_DE: String = """
+## Pokémon, die aus der Ferne angreifen
+
+| Art | Was sie tun | Was hilft |
+|---|---|---|
+| Schützen | Halten Abstand und schießen geradeaus. | Zur Seite gehen. Der Schuss lenkt nicht nach. |
+| Werfer | Werfen auf die Stelle, an der du stehst. | Den Kreis am Boden verlassen. |
+| Wolken | Hinterlassen beim Besiegen eine Wolke, die etwa %d Sekunden bleibt. | Nicht hineinlaufen. |
+
+- Fernkampf gibt es ab Minute %d. In deiner ersten Runde und während eines Bosskampfs kommt er nicht vor.
+- Höchstens %d Angriffe laufen gleichzeitig. Jeder wird vorher angezeigt.
+- Ein Treffer macht etwa halb so viel Schaden wie eine Berührung.
+
+Diese Familien greifen aus der Ferne an, mit allen Entwicklungen:
+
+| Generation | Schützen | Werfer | Wolken |
+|---|---|---|---|
+"""
+const _RANGED_EN: String = """
+## Pokémon that attack from afar
+
+| Kind | What they do | What helps |
+|---|---|---|
+| Shooters | Keep their distance and shoot straight ahead. | Step aside. The shot does not follow you. |
+| Throwers | Throw at the spot where you are standing. | Leave the circle on the ground. |
+| Clouds | Leave a cloud when defeated. It stays for about %d seconds. | Do not walk into it. |
+
+- Ranged attacks start at minute %d. They do not happen in your first run or during a boss fight.
+- At most %d attacks happen at the same time. Each one is shown beforehand.
+- A hit does about half as much damage as a touch.
+
+These families attack from afar, with all their evolutions:
+
+| Generation | Shooters | Throwers | Clouds |
+|---|---|---|---|
 """
 
 
@@ -92,11 +169,11 @@ func _initialize() -> void:
 func _guide(english: bool) -> String:
 	var rules: GrowthRules = GrowthRules.values()
 	var data: RoundData = load("res://data/round.tres")
-	var lines: PackedStringArray = [(_INTRO_EN if english else _INTRO_DE) % [data.ask_again, rules.heart_rounds[rules.hearts_to_evolve - 1], rules.thing_level, rules.thing_level, rules.mark_levels]]
+	var lines: PackedStringArray = [(_INTRO_EN if english else _INTRO_DE) % [data.ask_again, rules.heart_rounds[rules.hearts_to_evolve - 1], rules.thing_level, rules.thing_level, rules.mark_levels], _next_generation(rules, english) + _ranged(data, english)]
 	for generation: int in range(1, SpeciesBook.REGIONAL + 1):
-		var title: String = "Generation %d" % generation
+		var title: String = ("Evolutions: generation %d" if english else "Entwicklungen: Generation %d") % generation
 		if generation == SpeciesBook.REGIONAL:
-			title = "Regional forms" if english else "Regionalformen"
+			title = "Evolutions: regional forms" if english else "Entwicklungen: Regionalformen"
 		lines.append("## %s\n" % title)
 		lines.append("| Pokémon | becomes | needs |" if english else "| Pokémon | wird zu | braucht |")
 		lines.append("|---|---|---|")
@@ -106,6 +183,39 @@ func _guide(english: bool) -> String:
 		lines.append("")
 	lines.append(_other_forms(data, english))
 	return "\n".join(lines)
+
+
+func _ranged(data: RoundData, english: bool) -> String:
+	var text: String = (_RANGED_EN if english else _RANGED_DE) % [roundi(data.cloud_time), roundi(data.ranged_from), data.ranged_most]
+	for generation: int in range(1, SpeciesBook.GENERATIONS + 1):
+		var cells: PackedStringArray = [str(generation)]
+		for kind: RangedBook.Kind in [RangedBook.Kind.SHOOTER, RangedBook.Kind.THROWER, RangedBook.Kind.CLOUD] as Array[RangedBook.Kind]:
+			var names: PackedStringArray = []
+			for number: int in RangedBook.families(kind):
+				if SpeciesBook.generation_of(number) == generation:
+					names.append(SpeciesBook.record(number).title)
+			cells.append(", ".join(names))
+		text += "| %s |\n" % " | ".join(cells)
+	return text
+
+
+## What the table says is what LegendBook asks for: owning those of the same generation, a run led by those of an earlier one.
+func _next_generation(rules: GrowthRules, english: bool) -> String:
+	var text: String = (_NEXT_EN if english else _NEXT_DE) % [rules.legend_fights, rules.strong_legend_fights, rules.legend_call]
+	for number: int in LegendBook.all():
+		if number == FamilyBook.of(SpeciesBook.generation_of(number)).last_legend:
+			continue
+		var names: PackedStringArray = []
+		var is_earlier: bool = false
+		for need: int in LegendBook.needs(number):
+			names.append(SpeciesBook.record(need).title)
+			is_earlier = is_earlier or SpeciesBook.since(need) < SpeciesBook.since(number)
+		var all: String = (" and " if english else " und ").join([", ".join(names.slice(0, -1)), names[-1]]) if names.size() > 1 else names[0]
+		var sentence: String = "you own %s" if english else "du %s hast"
+		if is_earlier:
+			sentence = "%s have each led a run" if english else "du je eine Runde mit %s geführt hast"
+		text += "| %s | %s |\n" % [SpeciesBook.record(number).title, sentence % all]
+	return text
 
 
 func _needs(record: SpeciesRecord, evolution: EvolutionRecord, english: bool) -> String:
@@ -125,9 +235,9 @@ func _other_forms(data: RoundData, english: bool) -> String:
 	var lines: PackedStringArray = ["## Mega Evolution and Primal Reversion\n" if english else "## Mega-Entwicklung und Protomorphose\n"]
 	var words: Array = [data.form_level, roundi(1.0 / data.stone_chance / 100.0) * 100, roundi(data.mega_time), roundi(data.mega_pause)]
 	if english:
-		lines.append("These only last for a while and only within a run. The Pokémon has to lead, be fully evolved and have reached level %d. From then on\nabout one in %d defeated enemies drops the right stone. Once you have picked it up, the Pokémon changes for %d seconds, then there is\na break of %d seconds, and so on until the run ends. If there are two stones, chance decides which one drops.\n" % words)
+		lines.append("1. Lead with a fully evolved Pokémon from the table and reach level %d.\n2. Defeat enemies. About one in %d drops the right stone. If there are two, chance decides which one.\n3. Pick up the stone. The Pokémon changes for %d seconds, then there is a break of %d seconds, and so on until the run ends.\n" % words)
 	else:
-		lines.append("Sie gelten nur für eine Weile und nur in der laufenden Runde. Das Pokémon muss anführen, fertig entwickelt sein und Level %d erreicht\nhaben. Ab dann lässt etwa jeder %d. besiegte Gegner den passenden Stein fallen. Wenn du ihn aufhebst, verwandelt sich das Pokémon für\n%d Sekunden, dann sind %d Sekunden Pause, und so weiter bis zum Ende der Runde. Gibt es zwei Steine, entscheidet der Zufall.\n" % words)
+		lines.append("1. Spiele ein fertig entwickeltes Pokémon aus der Tabelle als Anführer und erreiche Level %d.\n2. Besiege Gegner. Etwa jeder %d. lässt den passenden Stein fallen. Gibt es zwei, entscheidet der Zufall.\n3. Heb den Stein auf. Das Pokémon verwandelt sich für %d Sekunden, dann sind %d Sekunden Pause, und so weiter bis zum Ende der Runde.\n" % words)
 	lines.append("| Pokémon | becomes | stone |" if english else "| Pokémon | wird zu | Stein |")
 	lines.append("|---|---|---|")
 	for form: SpeciesForm in SpeciesForm.all():
