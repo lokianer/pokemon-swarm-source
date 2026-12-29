@@ -35,6 +35,10 @@ func hits(point: Vector2) -> bool:
 	return _hurts(_struck) and threatens(point)
 
 
+func places() -> PackedVector2Array:
+	return _around(_boss.position, _rules.stomp_radius * 0.6)
+
+
 func tired_text() -> String:
 	return Say.text("%s schläft!")
 

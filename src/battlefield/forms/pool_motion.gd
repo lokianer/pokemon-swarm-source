@@ -6,6 +6,9 @@ const _GROW: float = 0.18
 const _FADE: float = 0.4
 const _DOWN: Vector2 = Vector2(0, 5) # the ground is a little lower than the middle of the Pokémon
 const _FLAT: Vector2 = Vector2(1.0, 0.84)
+const _MOST_BOUND: int = 14
+const _TINY: float = 20.0 # pixels
+const _AROUND: int = 3
 const _RISING: int = 5 # small things that come out of it
 const _WHIRL: float = 0.9 # times per second a piece rises to the top of a whirl
 const _TALL: float = 26.0 # pixels
@@ -29,6 +32,8 @@ func paint_ground(canvas: CanvasItem) -> void:
 	for body: Body in bodies:
 		var alpha: float = _strength(body)
 		AttackPaint.puddle(canvas, body.at, _grown(body), Color(body.look.main.lerp(body.look.dark, 0.35), alpha))
+		if _binds(body):
+			continue
 		if _whirls(body):
 			_whirl(canvas, body, false)
 		else:
@@ -38,6 +43,9 @@ func paint_ground(canvas: CanvasItem) -> void:
 ## What lies in front covers the feet of the Pokémon that stand in it, small things rise in between.
 func paint_air(canvas: CanvasItem) -> void:
 	for body: Body in bodies:
+		if _binds(body):
+			_bind(canvas, body)
+			continue
 		if _whirls(body):
 			_whirl(canvas, body, true)
 			continue
@@ -69,6 +77,27 @@ func _lying(canvas: CanvasItem, body: Body, front: bool) -> void:
 func _whirls(body: Body) -> bool:
 	var move: MoveRecord = body.slot.attack.move
 	return move != null and move.has_extra(MoveExtra.Kind.HOLD) and not move.contact
+
+
+## With pictures of its own it winds around everybody who stands there.
+func _binds(body: Body) -> bool:
+	var move: MoveRecord = body.slot.attack.move
+	return move != null and move.has_extra(MoveExtra.Kind.HOLD) and move.contact and body.look.own.has(EffectBook.Part.LIE)
+
+
+func _bind(canvas: CanvasItem, body: Body) -> void:
+	var picture: EffectPicture = body.look.lie
+	var tint: Color = Color(1.0, 1.0, 1.0, _strength(body))
+	var held: Array[Enemy] = _field.swarm.near(body.at - _DOWN, _grown(body))
+	for enemy: Enemy in held.slice(0, _MOST_BOUND):
+		if picture.size.x > _TINY:
+			picture.paint(canvas, enemy.middle() + Vector2(0, 2), picture.frame_at(body.time + 0.2 * (enemy.number % 5)), tint)
+			continue
+		for i: int in _AROUND: # small animals buzz around him
+			var way: Vector2 = Vector2.from_angle(body.time * 6.0 + TAU * i / _AROUND + enemy.number)
+			picture.paint(canvas, enemy.middle() + way * Vector2(12.0, 7.0), picture.frame_at(body.time + 0.1 * i), tint, way.y > 0.0)
+	if held.is_empty():
+		picture.paint(canvas, body.at, picture.frame_at(body.time), tint)
 
 
 func _whirl(canvas: CanvasItem, body: Body, front: bool) -> void:

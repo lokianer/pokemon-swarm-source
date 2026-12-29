@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/layer_data.gd" id="layer_data"]
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="light_data"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="arena_data"]
+[ext_resource type="Resource" path="res://data/chunks/moonless_cave.tres" id="chunk"]
 
 [sub_resource type="Resource" id="ground_stone"]
 script = ExtResource("ground_data")
@@ -258,6 +259,7 @@ tiles = "res://assets/arenas/moonless_cave.tres"
 light = SubResource("light")
 climate = 3
 grounds = Array[ExtResource("ground_data")]([SubResource("ground_stone"), SubResource("ground_gravel"), SubResource("ground_gloom"), SubResource("ground_glow"), SubResource("ground_pool"), SubResource("ground_abyss")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("layer_data")]([SubResource("layer_0"), SubResource("layer_1"), SubResource("layer_2"), SubResource("layer_3"), SubResource("layer_4"), SubResource("layer_5")])
 growth_share = 0.48
 growths = Array[ExtResource("growth_data")]([SubResource("growth_0"), SubResource("growth_1"), SubResource("growth_2"), SubResource("growth_3"), SubResource("growth_4"), SubResource("growth_5"), SubResource("growth_6"), SubResource("growth_7")])

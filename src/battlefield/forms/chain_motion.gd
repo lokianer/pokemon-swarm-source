@@ -3,6 +3,7 @@ extends AttackMotion
 ## Jumps from one enemy to the next closest: lightning for electric attacks, something that leaps on for the others.
 
 const _SHOWN: float = 0.2 # seconds after the last jump
+const _STABS: int = 2 # with a horn, for everybody on the way
 const _CHOICE: int = 10 # enemies to choose from for each chain
 
 
@@ -38,9 +39,13 @@ func paint_air(canvas: CanvasItem) -> void:
 				break
 			var a: Vector2 = body.points[i]
 			var b: Vector2 = body.points[i + 1]
-			if body.look.kind == PokeType.Kind.ELECTRIC:
+			if body.look.kind == PokeType.Kind.ELECTRIC and not body.look.own.has(EffectBook.Part.JUMP):
 				if age < _SHOWN:
 					AttackPaint.lightning(canvas, a, b, floori(age / _SHOWN * 3.0), roundi(a.x + b.y) + floori(age / 0.07))
+			elif body.look.own.has(EffectBook.Part.JUMP) and body.look.jump.directions > 1:
+				_stab(canvas, body, b, i, age / _SHOWN)
+			elif body.look.count > 0:
+				_scurry(canvas, body, a, b, age / _SHOWN)
 			else:
 				_leap(canvas, body, a, b, age / _shared.again)
 
@@ -88,6 +93,25 @@ func _leap(canvas: CanvasItem, body: Body, from: Vector2, to: Vector2, progress:
 	if progress < 1.0:
 		var picture: EffectPicture = body.look.jump
 		picture.paint(canvas, _bow(from, to, progress), picture.frame_at(body.time, to - from), Color.WHITE, to.x < from.x and picture.directions == 1)
+
+
+## Small animals that run from one to the next in a file, each with little hops.
+func _scurry(canvas: CanvasItem, body: Body, from: Vector2, to: Vector2, progress: float) -> void:
+	var picture: EffectPicture = body.look.jump
+	for i: int in body.look.count:
+		var share: float = progress * 1.6 - i * 0.3
+		if share >= 0.0 and share <= 1.0:
+			picture.paint(canvas, from.lerp(to, share) - Vector2(0, absf(sin(share * TAU)) * 4.0), picture.frame_at(body.time + i * 0.1), Color.WHITE, to.x < from.x)
+
+
+## Horns that thrust from the lower right and the upper left by turns, as in the games.
+func _stab(canvas: CanvasItem, body: Body, at: Vector2, number: int, progress: float) -> void:
+	if progress >= 1.0:
+		return
+	var stab: int = floori(progress * _STABS)
+	var way: Vector2 = Vector2(-1, -1) if (number + stab) % 2 == 0 else Vector2(1, 1)
+	var picture: EffectPicture = body.look.jump
+	picture.paint(canvas, at - way * lerpf(16.0, 4.0, minf(1.0, fposmod(progress * _STABS, 1.0) * 1.6)), picture.frame_at(0.0, way))
 
 
 func _bow(from: Vector2, to: Vector2, share: float) -> Vector2:

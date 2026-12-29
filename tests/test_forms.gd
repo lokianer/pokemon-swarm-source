@@ -2,8 +2,8 @@ extends TestCase
 ## Every form hits a crowd, can be taken away at once and does the same in every run.
 
 const _MOVES: Dictionary[AttackData.Form, String] = {
-	AttackData.Form.QUAKE: "earthquake", AttackData.Form.CHAIN: "thunder_shock", AttackData.Form.POOL: "sludge_bomb", AttackData.Form.ORBIT: "rollout", AttackData.Form.RUSH: "take_down",
-	AttackData.Form.SLASH: "slash", AttackData.Form.FAN: "razor_leaf", AttackData.Form.IMPACT: "stone_edge", AttackData.Form.BEAM: "ice_beam", AttackData.Form.SHOT: "ember",
+	AttackData.Form.QUAKE: "earthquake", AttackData.Form.CHAIN: "thunder_shock", AttackData.Form.POOL: "smog", AttackData.Form.ORBIT: "rollout", AttackData.Form.RUSH: "take_down",
+	AttackData.Form.SLASH: "slash", AttackData.Form.FAN: "razor_leaf", AttackData.Form.IMPACT: "rock_slide", AttackData.Form.BEAM: "ice_beam", AttackData.Form.SHOT: "ember",
 }
 
 var _field: AttackField

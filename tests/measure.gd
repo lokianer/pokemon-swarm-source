@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/measure.gd -- skilled stages=3 first=1 step=1 seconds=20
 ## It plays the worlds 1, 2, 3 and so on until the time is up, and finishes the last one.
 ## data.health_doubles=3.5 tries another value of data/round.tres, data.boss_health=1000/2000/3000 a list.
+## arena=village_green stays in one arena, pieces=0 makes it without its ChunkBook, as before 1.1.
 ## It takes 30 steps a second instead of 60. That is twice as fast and hardly changes the outcome, hz=60 is the real thing.
 
 const _LONGEST: int = 60 * 60 * 15 # ticks per stage
@@ -32,7 +33,7 @@ func _play(number: int, clumsy: bool) -> void:
 	screen.add_child(field)
 	field.set_physics_process(false)
 	var leader: int = _option("leader", _LEADERS[number % _LEADERS.size()])
-	var setup: RoundSetup = Setups.round_of(number, leader, ArenaBook.pick(number * 7).id, _option("generation", 1))
+	var setup: RoundSetup = Setups.round_of(number, leader, _arena(ArenaBook.pick(number * 7).id), _option("generation", 1))
 	setup.director = _option("director", 100) / 100.0
 	field.round_data = _changed(field.round_data)
 	field.begin(setup)
@@ -51,6 +52,15 @@ func _play(number: int, clumsy: bool) -> void:
 	bot.free()
 	root.remove_child(screen)
 	screen.free()
+
+
+func _arena(otherwise: StringName) -> StringName:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("arena="):
+			otherwise = StringName(argument.get_slice("=", 1))
+	if _option("pieces", 1) == 0:
+		ArenaBook.find(otherwise).chunks = null
+	return otherwise
 
 
 ## The values of the round with those from the command line.

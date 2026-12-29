@@ -103,7 +103,7 @@ func to_table(boss: Boss) -> Dictionary:
 		return {}
 	return {
 		"level": boss.level, "strength": boss.strength, "touch": boss.touch, "hp": boss.hp, "at": [boss.position.x, boss.position.y],
-		"is_met": boss.is_met, "clock": clock,
+		"is_met": boss.is_met, "is_angry": boss.is_angry, "clock": clock,
 	}
 
 
@@ -120,12 +120,27 @@ func restore(data: Dictionary, number: int) -> void:
 	boss.reset_physics_interpolation()
 	_listen_to(boss)
 	boss.is_met = SaveFile.take_bool(data, "is_met", true)
+	boss.is_angry = SaveFile.take_bool(data, "is_angry")
 	clock = SaveFile.take_float(data, "clock")
 
 
 func _listen_to(boss: Boss) -> void:
 	boss.got_tired.connect(_field.say)
 	boss.shook.connect(_field.player.shake)
+	boss.told.connect(_field.say)
+	boss.roared.connect(_on_roared.bind(boss))
+	boss.struck.connect(_field.traces.leave.bind(boss))
+	boss.is_gentle = _field.setup.is_first
+
+
+func _on_roared(boss: Boss) -> void:
+	var rules: BossRules = BossRules.values()
+	var away: Vector2 = _field.player.position - boss.position
+	if away.length() < rules.roar_reach:
+		_field.player.throw_back(away.normalized() * rules.roar_push)
+	_field.player.shake(6.0)
+	for i: int in 3:
+		_field.marks.spread(boss.position, 70.0 + 35.0 * i, PokeType.COLORS[boss.species.types[0]], 0.45 + 0.15 * i, 7.0)
 
 
 func step(delta: float) -> void:
@@ -143,7 +158,7 @@ func step(delta: float) -> void:
 	for one: Boss in _field.swarm.bosses():
 		if one.hits(_field.player.position) and not _field.player.is_safe():
 			_field.player.shake(5.0)
-			_field.hurt_player(_field.hit_by(one, one.touch * _field.boss_power))
+			_field.hurt_player(_field.hit_by(one, one.touch * _field.boss_power * one.move.power))
 	if boss.has_enough():
 		_field.say(Say.text("%s flieht!") % boss.species.title)
 		_field.finish_stage(false)

@@ -26,7 +26,7 @@ func begin() -> float:
 
 func strike() -> float:
 	super()
-	return _rules.leap_time + _rules.leap_rest
+	return _flight() + _rules.leap_rest
 
 
 func step(delta: float) -> void:
@@ -39,7 +39,7 @@ func step(delta: float) -> void:
 
 
 func speed(delta: float) -> Vector2:
-	var left: float = _rules.leap_time - _struck
+	var left: float = _flight() - _struck
 	return (_place - _boss.position) / maxf(left, delta) if left > 0.0 else Vector2.ZERO
 
 
@@ -60,25 +60,29 @@ func alpha() -> float:
 
 
 func is_away() -> bool:
-	return _struck >= 0.0 and _struck < _rules.leap_time
+	return _struck >= 0.0 and _struck < _flight()
 
 
 func threatens(point: Vector2) -> bool:
-	return _struck < _rules.leap_time + _rules.hurts_for and point.distance_to(_place) <= _rules.leap_radius
+	return _struck < _flight() + _rules.hurts_for and point.distance_to(_place) <= _rules.leap_radius
 
 
 func hits(point: Vector2) -> bool:
-	return _hurts(_struck - _rules.leap_time) and threatens(point)
+	return _hurts(_struck - _flight()) and threatens(point)
+
+
+func places() -> PackedVector2Array:
+	return _around(_place, _rules.leap_radius * 0.7)
 
 
 func paint_ground(canvas: CanvasItem) -> void:
-	if _struck < _rules.leap_time:
-		_paint_place(canvas, _place, _rules.leap_radius, clampf((_shown - _rules.leap_warning) / _rules.leap_time, 0.0, 1.0))
+	if _struck < _flight():
+		_paint_place(canvas, _place, _rules.leap_radius, clampf((_shown - _rules.leap_warning) / _flight(), 0.0, 1.0))
 
 
 func paint_air(canvas: CanvasItem) -> void:
-	if _struck >= _rules.leap_time:
-		_paint_burst(canvas, _place, _rules.leap_radius, clampf((_struck - _rules.leap_time) / _rules.leap_rest, 0.0, 1.0))
+	if _struck >= _flight():
+		_paint_burst(canvas, _place, _rules.leap_radius, clampf((_struck - _flight()) / _rules.leap_rest, 0.0, 1.0))
 	elif _fades and is_away():
 		for i: int in 10:
 			var way: Vector2 = Vector2.from_angle(TAU * i / 10.0 + _struck * 5.0)
@@ -88,4 +92,9 @@ func paint_air(canvas: CanvasItem) -> void:
 
 ## 0 where it leaps, 1 where it lands.
 func _way() -> float:
-	return clampf(_struck / _rules.leap_time, 0.0, 1.0)
+	return clampf(_struck / _flight(), 0.0, 1.0)
+
+
+## The place is fixed when it leaps, so this is the real warning.
+func _flight() -> float:
+	return _rules.leap_time * haste

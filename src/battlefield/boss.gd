@@ -1,14 +1,21 @@
 class_name Boss
 extends Enemy
 ## Walks up, shows where it is going to strike and strikes. After every third time it is tired and easy to hurt.
-## It knows several attacks, each of them is a BossMove. Below half of its health it has one more.
+## It knows several attacks, each of them is a BossMove. Below half of its health it gets angry: it has one more, warns shorter and sometimes
+## attacks twice. Once in each half it gathers strength for a blast that enough damage breaks off.
 
 ## The text says what has happened to it.
 signal got_tired(text: String)
 ## Something heavy has landed.
 signal shook(pixels: float)
+## It gathers strength, or something else that everybody should read.
+signal told(text: String)
+## Half of its health is gone, and it lets everybody hear that.
+signal roared
+## An attack is over and has struck at these places.
+signal struck(places: PackedVector2Array)
 
-enum Mood { WALK, WARN, ACT, TIRED }
+enum Mood { WALK, WARN, ACT, TIRED, ROAR }
 
 const _LOOK_AHEAD: float = 6.0 # pixels between two places where something could be in the way
 
@@ -24,11 +31,20 @@ var is_met: bool = true
 var rng: RandomNumberGenerator
 var world: World
 
+var is_angry: bool = false
+## In the very first round it warns as long as it can, leaves nothing behind and never gets angry.
+var is_gentle: bool = false
+var blast: BlastMove
+
 var _rules: BossRules = BossRules.values()
 var _time: float = 0.0
 var _attacks: int = 0
 var _enough: int = 0 # health at which it flees
 var _serious: int = 0 # health from which on it uses everything
+var _whole: int = 1 # health of this fight
+var _blasts: int = 0 # that are still to come in this half
+var _hp_before: int = 0 # when it began to gather strength
+var _is_second: bool = false # of two attacks without a break
 var _ground: Node2D
 var _air: Node2D
 
@@ -46,17 +62,29 @@ func _ready() -> void:
 func appear(kind: SpeciesData, at: Vector2, order: WaveDirector.Order) -> void:
 	super(kind, at, order)
 	learn(BossMove.kinds_for(species.record()))
+	blast = BlastMove.new(self)
+	is_angry = false
+	is_gentle = false
+	_attacks = 0
+	_blasts = 1
+	_whole = max_hp
 	_serious = roundi(max_hp * 0.5)
 	_time = _rules.walk_time
 
 
+## From now on it knows only these, without the blast.
 func learn(kinds: Array[BossMove.Kind]) -> void:
+	_blasts = 0
 	moves.assign(kinds.map(func(kind: BossMove.Kind) -> BossMove: return BossMove.make(kind, self)))
 	move = moves[0]
 
 
-## Never the same twice in a row.
+## Never the same twice in a row. The blast is the last one before it has to rest.
 func _choose_move() -> void:
+	if _blasts > 0 and not is_gentle and _attacks % _rules.tired_after == _rules.tired_after - 1:
+		_blasts -= 1
+		move = blast
+		return
 	var count: int = moves.size() if hp <= _serious else maxi(1, moves.size() - 1)
 	var others: Array[BossMove] = moves.slice(0, count).filter(func(one: BossMove) -> bool: return one != move)
 	if not others.is_empty():
@@ -68,13 +96,17 @@ func steer(way: Vector2, distance: float, delta: float) -> Vector2:
 	_time -= delta
 	match mood:
 		Mood.WALK:
-			if is_met and _time <= 0.0 and distance < move.reach() and (_time < -_rules.patience or move.is_open()):
-				_change(Mood.WARN, move.begin())
+			if hp <= _serious and is_met and not is_angry and not is_gentle:
+				_roar()
+			elif is_met and _time <= 0.0 and distance < move.reach() and (_time < -_rules.patience or move.is_open()):
+				_warn()
 			else:
 				speed = way * species.speed * (_rules.hurry if distance > _rules.far else 1.0)
 		Mood.WARN:
-			move.step(delta)
-			if _time <= 0.0:
+			move.step(delta / move.haste)
+			if move == blast and broken() >= 1.0:
+				_break_off()
+			elif _time <= 0.0:
 				_attacks += 1
 				_change(Mood.ACT, move.strike())
 				_shake()
@@ -82,20 +114,71 @@ func steer(way: Vector2, distance: float, delta: float) -> Vector2:
 			move.step(delta)
 			_shake()
 			speed = move.speed(delta)
+			if _time <= 0.0 and not is_gentle:
+				struck.emit(move.places())
 			if _time <= 0.0 and _attacks % _rules.tired_after == 0:
+				_is_second = false
 				_change(Mood.TIRED, _rules.tired_time)
 				got_tired.emit(moves[0].tired_text() % species.title)
 				_choose_move()
 			elif _time <= 0.0:
 				_choose_move()
-				_change(Mood.WALK, _rules.walk_time)
+				_is_second = is_angry and not _is_second and move != blast and distance < move.reach() and move.is_open() and rng.randf() < _rules.twice_chance
+				if _is_second:
+					_warn()
+				else:
+					_change(Mood.WALK, _rules.walk_time)
 		Mood.TIRED:
 			if _time <= 0.0:
 				_change(Mood.WALK, _rules.walk_time * 0.6)
+		Mood.ROAR:
+			if _time <= 0.0:
+				_change(Mood.WALK, _rules.walk_time * 0.4)
 	_raise()
 	_ground.queue_redraw()
 	_air.queue_redraw()
 	return speed
+
+
+func _warn() -> void:
+	move.haste = 1.0 if is_gentle else _rules.angry_share if is_angry else _rules.warning_share
+	_change(Mood.WARN, move.begin() * move.haste)
+	if move == blast:
+		_hp_before = hp
+		told.emit(Say.text("%s lädt auf!") % species.title)
+
+
+func _roar() -> void:
+	is_angry = true
+	_attacks = 0
+	_blasts = 1 if moves.size() > 1 else 0
+	if move == blast:
+		_choose_move()
+	_change(Mood.ROAR, _rules.roar_time)
+	told.emit(Say.text("%s wird wütend!") % species.title)
+	roared.emit()
+
+
+## The leader was strong enough.
+func _break_off() -> void:
+	_attacks = 0
+	_change(Mood.TIRED, _rules.broken_time)
+	got_tired.emit(Say.text("Unterbrochen! %s ist erschöpft.") % species.title)
+	_choose_move()
+
+
+## Share of the damage that is needed to break off the blast, 0 to 1.
+func broken() -> float:
+	return clampf(float(_hp_before - hp) / maxf(1.0, _whole * _rules.blast_need), 0.0, 1.0)
+
+
+func is_charging() -> bool:
+	return mood == Mood.WARN and move == blast
+
+
+## Seconds until it strikes, or until it does what comes next.
+func time_left() -> float:
+	return _time
 
 
 ## Looks where it attacks, not where the leader is.
@@ -128,6 +211,7 @@ func free_way(way: Vector2, most: float) -> float:
 ## Comes with a share of its full health. A legend is worth several fights: after one of them it flees.
 func arrive_hurt(share: float, fights: int) -> void:
 	hp = maxi(1, roundi(max_hp * share))
+	_whole = roundi(float(max_hp) / fights)
 	_enough = hp - roundi(float(max_hp) / fights)
 	_serious = hp - roundi(float(max_hp) / fights * 0.5)
 

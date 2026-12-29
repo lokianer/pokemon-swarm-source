@@ -1,8 +1,10 @@
 class_name TypeLook
 extends RefCounted
 ## How the attacks of a type look: three shades of its colour and the pictures they are put together from.
+## Most moves have some pictures of their own, see EffectBook.own_parts().
 
 static var _all: Dictionary[PokeType.Kind, TypeLook] = {}
+static var _moves: Dictionary[String, TypeLook] = {}
 
 var kind: PokeType.Kind
 var main: Color
@@ -22,6 +24,12 @@ var lie: EffectPicture
 var wave: EffectPicture
 var mark: EffectPicture
 var jump: EffectPicture
+## Parts that belong to the move and not to its type.
+var own: Dictionary = {}
+## How many of them run along with a ring, 0: as many as fit.
+var count: int = 0
+## The user falls down himself.
+var himself: bool = false
 
 
 static func of(type: PokeType.Kind) -> TypeLook:
@@ -30,24 +38,42 @@ static func of(type: PokeType.Kind) -> TypeLook:
 	return _all[type]
 
 
-func _init(type: PokeType.Kind) -> void:
+## The look of an attack: the one of its type, unless its move has pictures of its own.
+static func of_attack(attack: AttackData) -> TypeLook:
+	var key: String = attack.move.key if attack.move else ""
+	if EffectBook.own_parts(key).is_empty() and not EffectBook.falls_himself(key):
+		return of(attack.type)
+	if not _moves.has(key):
+		_moves[key] = TypeLook.new(attack.type, key)
+	return _moves[key]
+
+
+func _init(type: PokeType.Kind, move_key: String = "") -> void:
 	kind = type
-	main = _vivid(PokeType.COLORS[type])
-	light = PokeType.COLORS[type].lightened(0.78)
-	dark = PokeType.COLORS[type].darkened(0.62)
-	fly = EffectBook.part(type, EffectBook.Part.FLY)
-	hit = EffectBook.part(type, EffectBook.Part.HIT)
-	area = EffectBook.part(type, EffectBook.Part.AREA)
-	trail = EffectBook.part(type, EffectBook.Part.TRAIL)
-	fan = EffectBook.part(type, EffectBook.Part.FAN)
-	orbit = EffectBook.part(type, EffectBook.Part.ORBIT)
-	fall = EffectBook.part(type, EffectBook.Part.FALL)
-	burst = EffectBook.part(type, EffectBook.Part.BURST)
-	stream = EffectBook.part(type, EffectBook.Part.STREAM)
-	lie = EffectBook.part(type, EffectBook.Part.LIE)
-	wave = EffectBook.part(type, EffectBook.Part.WAVE)
-	mark = EffectBook.part(type, EffectBook.Part.MARK)
-	jump = EffectBook.part(type, EffectBook.Part.JUMP)
+	own = EffectBook.own_parts(move_key)
+	count = EffectBook.own_count(move_key)
+	himself = EffectBook.falls_himself(move_key)
+	var colour: Color = EffectBook.own_colour(move_key, PokeType.COLORS[type])
+	main = _vivid(colour)
+	light = colour.lightened(0.78)
+	dark = colour.darkened(0.62)
+	fly = _part(EffectBook.Part.FLY)
+	hit = _part(EffectBook.Part.HIT)
+	area = _part(EffectBook.Part.AREA)
+	trail = _part(EffectBook.Part.TRAIL)
+	fan = _part(EffectBook.Part.FAN)
+	orbit = _part(EffectBook.Part.ORBIT)
+	fall = _part(EffectBook.Part.FALL)
+	burst = _part(EffectBook.Part.BURST)
+	stream = _part(EffectBook.Part.STREAM)
+	lie = _part(EffectBook.Part.LIE)
+	wave = _part(EffectBook.Part.WAVE)
+	mark = _part(EffectBook.Part.MARK)
+	jump = _part(EffectBook.Part.JUMP)
+
+
+func _part(which: EffectBook.Part) -> EffectPicture:
+	return own[which] if own.has(which) else EffectBook.part(kind, which)
 
 
 ## A little stronger than on the cards: it has to stand out from grass, sand and snow. Pale colours become bright instead.

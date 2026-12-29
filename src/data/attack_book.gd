@@ -25,7 +25,13 @@ static func rules() -> AttackRules:
 	return _loaded
 
 
+## Chosen by hand in tools/move_looks.py for nearly every move, the others follow the rules.
 static func form_of(move: MoveRecord) -> AttackData.Form:
+	var chosen: int = EffectBook.own_form(move.key)
+	return chosen as AttackData.Form if chosen >= 0 else form_by_rules(move)
+
+
+static func form_by_rules(move: MoveRecord) -> AttackData.Form:
 	var limits: AttackRules = rules()
 	if move.target == MoveRecord.Target.ALL or move.sound or move.explosion:
 		return AttackData.Form.QUAKE
@@ -232,7 +238,7 @@ static func _make(move: MoveRecord) -> AttackData:
 	attack.reach = form.reach
 	attack.shot_speed = form.speed
 	attack.text = form.text
-	attack.icon = EffectBook.icon(move.type, attack.form)
+	attack.icon = EffectBook.icon_of(move, attack.form)
 	if move.drain > 0.0:
 		attack.extra = "Heilt dich."
 	elif not move.extras.is_empty():

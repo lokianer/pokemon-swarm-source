@@ -5,6 +5,7 @@ extends RefCounted
 ##
 ## Grounds and walls fill whole plots of 2 x 2 cells. That way there is a tile for every edge and corner. What stands
 ## around stays inside its square of 8 x 8 or 16 x 16 cells, so no chunk has to know the things of its neighbours.
+## An arena with a ChunkBook is put together from drawn pieces instead, see ChunkLayout.
 
 enum Season { SPRING, SUMMER, AUTUMN, WINTER }
 
@@ -74,6 +75,7 @@ var world_seed: int
 var _book: TileBook
 var _painters: Array[LayerPainter] = []
 var _has_barriers: bool = false # some ground is water or a hole
+var _layout: ChunkLayout # null if the arena has no pieces
 var _plan: GroundPlan = GroundPlan.new(_WIDTH)
 var _stamps: Dictionary[Vector2i, Stamp] = {}
 var _mirrored: Dictionary[LandmarkData, LandmarkData] = {}
@@ -112,6 +114,9 @@ func _init(new_seed: int, new_arena: ArenaData, book: TileBook) -> void:
 	_read_grounds()
 	_read_growths()
 	_read_decorations()
+	if arena.chunks:
+		_layout = ChunkLayout.new(new_seed, arena, book)
+		return
 	var walls: Array[LayerPainter] = []
 	for i: int in arena.layers.size():
 		var layer: LayerData = arena.layers[i]
@@ -129,6 +134,11 @@ static func season_of(new_seed: int) -> Season:
 	return absi(hash(Vector2i(new_seed, 77))) % 4 as Season
 
 
+## The piece the player starts on, empty without a ChunkBook.
+func first_piece() -> String:
+	return _layout.spot_at(Vector2i.ZERO).title if _layout else ""
+
+
 ## The landmark at the start of this world, null if it begins in the open.
 func first_landmark() -> Stamp:
 	return _stamp(Vector2i.ZERO)
@@ -140,12 +150,19 @@ static func chunk_of(cell: Vector2i) -> Vector2i:
 
 func build(chunk: Vector2i) -> Chunk:
 	_plan.begin(chunk * _PLOTS - Vector2i(_MARGIN, _MARGIN))
-	var near: Array[Stamp] = _stamps_in(Rect2i(_plan.corner * 2, Vector2i(_WIDTH, _WIDTH) * 2).grow_individual(0, 0, 0, _TALLEST))
+	var near: Array[Stamp] = []
+	var spots: Array[ChunkLayout.Spot] = []
+	if _layout:
+		spots = _layout.spots_in(Rect2i(_plan.corner * 2, Vector2i(_WIDTH, _WIDTH) * 2))
+		for spot: ChunkLayout.Spot in spots:
+			_lay_spot(spot)
+	else:
+		near = _stamps_in(Rect2i(_plan.corner * 2, Vector2i(_WIDTH, _WIDTH) * 2).grow_individual(0, 0, 0, _TALLEST))
 	for stamp: Stamp in near:
 		_keep(stamp)
 	for painter: LayerPainter in _painters:
 		painter.paint(_plan)
-	if _has_barriers:
+	if _has_barriers and not _layout:
 		_plan.widen(_ground_flags)
 	for stamp: Stamp in near:
 		_lay_floor(stamp)
@@ -166,10 +183,14 @@ func build(chunk: Vector2i) -> Chunk:
 		for x: int in _PLOTS:
 			result.plots[y * _PLOTS + x] = _plan.ground[(y + _MARGIN) * _WIDTH + x + _MARGIN]
 			_fill_plot(chunk, x, y)
-	_grow(chunk)
+	if not _layout:
+		_grow(chunk)
 	_decorate_walls(chunk)
 	for stamp: Stamp in near:
 		_set_things(stamp, chunk)
+	for spot: ChunkLayout.Spot in spots:
+		for i: int in spot.things.size():
+			_set_thing(spot.things[i], spot.feet[i] - chunk * CHUNK)
 	return result
 
 
@@ -356,6 +377,19 @@ func _lay_floor(stamp: Stamp) -> void:
 				_plan.wall[y * _WIDTH + x] = _wall_number(landmark.wall_signs[letter])
 			if landmark.floor_signs.has(letter):
 				_plan.ground[y * _WIDTH + x] = arena.grounds.find(landmark.floor_signs[letter])
+
+
+func _lay_spot(spot: ChunkLayout.Spot) -> void:
+	var first: Vector2i = Vector2i(spot.cells.position.x >> 1, spot.cells.position.y >> 1)
+	var side: int = spot.cells.size.x >> 1
+	var area: Rect2i = _plan.inside(Rect2i(first, Vector2i(side, side)))
+	first -= _plan.corner
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			var plot: int = (y - first.y) * side + x - first.x
+			_plan.ground[y * _WIDTH + x] = spot.floors[plot]
+			if spot.walls.has(plot):
+				_plan.wall[y * _WIDTH + x] = _wall_number(spot.walls[plot])
 
 
 func _set_things(stamp: Stamp, chunk: Vector2i) -> void:

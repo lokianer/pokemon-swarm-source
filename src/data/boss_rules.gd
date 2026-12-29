@@ -18,6 +18,45 @@ const _FILE: String = "res://data/bosses.tres"
 ## So long the ground hurts where something has landed.
 @export var hurts_for: float = 0.1
 
+## So much of its usual time a warning takes, and once the boss is angry. Never so short that nobody can walk away.
+@export var warning_share: float = 0.9
+@export var angry_share: float = 0.8
+
+## Below half of its health it roars, throws the leader back and sometimes attacks twice without a break.
+@export_group("Rage")
+@export var roar_time: float = 0.9
+@export var roar_push: float = 270.0
+## Whoever is farther away is not thrown back.
+@export var roar_reach: float = 200.0
+@export var twice_chance: float = 0.7
+
+## Once in each half of the fight it gathers strength for a very heavy attack. Enough damage meanwhile breaks it off.
+@export_group("Blast")
+@export var blast_warning: float = 3.6
+@export var blast_time: float = 0.6
+@export var blast_radius: float = 130.0
+@export var blast_tremor: float = 7.0
+## So many times the damage of its other attacks.
+@export var blast_power: float = 1.8
+## Share of the health of this fight that breaks it off, and how long it rests then.
+@export var blast_need: float = 0.04
+@export var broken_time: float = 5.0
+
+## What the attacks of some types leave on the ground.
+@export_group("Traces")
+@export var trace_time: float = 5.0
+@export var trace_warning: float = 0.7
+@export var trace_radius: float = 21.0
+@export var trace_most: int = 12
+## Parts of the damage of an attack, and seconds between two hits.
+@export var trace_share: float = 0.35
+@export var trace_pause: float = 0.8
+## A spark jumps so often, is announced so long before, and hurts so far beside its line.
+@export var spark_every: float = 1.6
+@export var spark_width: float = 9.0
+## Pixels per second by which the leader can change its speed on ice.
+@export var ice_grip: float = 130.0
+
 @export_group("Stomp")
 @export var stomp_warning: float = 1.15
 @export var stomp_time: float = 0.5

@@ -42,6 +42,10 @@ func hits(point: Vector2) -> bool:
 	return false
 
 
+func places() -> PackedVector2Array:
+	return _places.slice(0, 4)
+
+
 func tired_text() -> String:
 	return Say.text("%s ist erschöpft!")
 

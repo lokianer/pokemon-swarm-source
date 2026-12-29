@@ -23,7 +23,7 @@ KNOWN = {"TRUE": "1", "FALSE": "0", "P_GBA_STYLE_SPECIES_GFX": "0", "GEN_LATEST"
 NOT_IN_THE_SOURCES = ((808, 809, "candy", None), (156, 157, "level", 36))  # Meltan becomes Melmetal with candy from another game. Quilava has only its regional form there
 # What a move does to its target besides the damage, in words a game can use. Everything else is left out.
 EXTRAS = {"BURN": "burn", "POISON": "poison", "TOXIC": "poison", "DIRE_CLAW": "poison", "FREEZE_OR_FROSTBITE": "freeze", "PARALYSIS": "paralysis", "FLINCH": "flinch", "CONFUSION": "confusion", "SLEEP": "sleep", "WRAP": "hold",
-    "SPD_MINUS_1": "slow", "SPD_MINUS_2": "slow", "SYRUP_BOMB": "slow", "DEF_MINUS_1": "soft", "DEF_MINUS_2": "soft", "SP_DEF_MINUS_1": "soft", "SP_DEF_MINUS_2": "soft"}
+    "SPD_MINUS_1": "slow", "SPD_MINUS_2": "slow", "SYRUP_BOMB": "slow", "DEF_MINUS_1": "soft", "DEF_MINUS_2": "soft", "SP_DEF_MINUS_1": "soft", "SP_DEF_MINUS_2": "soft", "TRI_ATTACK": "any"}
 MOVE_TARGETS = {"BOTH": "foes", "FOES_AND_ALLY": "all", "RANDOM": "random"}  # everything else: one
 MOVE_FLAGS = ("sound", "pulse", "wind", "slicing", "biting", "punching", "ballistic")
 source = places.SOURCE

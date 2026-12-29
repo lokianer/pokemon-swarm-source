@@ -3,6 +3,7 @@ extends Node2D
 ## The endless world of an arena: makes the chunks around the camera, forgets the far ones and knows what lies where.
 
 const CELL: int = 16
+const _RINGS: int = 16 # cells around a point that are looked through for a free place
 ## Pixels loaded beyond the visible part.
 const _AHEAD: float = 128.0
 const _SIDE: int = WorldGenerator.CHUNK * CELL # pixels of a chunk
@@ -104,6 +105,18 @@ func chunk_flags(coords: Vector2i) -> PackedByteArray:
 
 func is_blocked(point: Vector2, blocked_by: int) -> bool:
 	return flags_at(Vector2i(floori(point.x * 0.0625), floori(point.y * 0.0625))) & blocked_by != 0
+
+
+## The closest place around a point where nothing blocks a body and that suits, the point itself if there is none far and wide.
+func free_near(at: Vector2, blocked_by: int, suits: Callable = Callable()) -> Vector2:
+	if not is_blocked(at, blocked_by):
+		return at
+	for ring: int in range(1, _RINGS):
+		for i: int in 8 + ring * 2:
+			var place: Vector2 = at + Vector2.from_angle(TAU * i / (8 + ring * 2)) * ring * CELL
+			if not is_blocked(place, blocked_by) and (not suits.is_valid() or suits.call(place)):
+				return place
+	return at
 
 
 ## Moves a body with the given half size and lets it slide along what is in the way.

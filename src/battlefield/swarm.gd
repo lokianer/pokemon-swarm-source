@@ -88,6 +88,8 @@ func step(delta: float, player: Player, view: Rect2) -> void:
 		var distance: float = to_player.length()
 		var way: Vector2 = to_player / maxf(distance, 0.001)
 		var blocked_by: int = kind.blocked_by if not enemy is Boss or not (enemy as Boss).is_away() else 0
+		if blocked_by and _world.is_blocked(at, blocked_by): # it stands in the water or in a tree and has to come out
+			blocked_by = 0
 		if blocked_by & WorldGenerator.WET or (blocked_by and not _flow.is_open(at + way * _LOOK - HALF, at + way * _LOOK + HALF, blocked_by)):
 			var around: Vector2 = _flow.direction(at)
 			if around != Vector2.ZERO:
@@ -109,7 +111,9 @@ func step(delta: float, player: Player, view: Rect2) -> void:
 		speed += enemy.apart + enemy.push
 		enemy.push *= push_left
 		var to: Vector2 = at + speed * delta
-		if blocked_by == 0 or _flow.is_open(to - HALF, to + HALF, blocked_by):
+		if enemy is Thief:
+			enemy.position = (enemy as Thief).detour.step(_world, at, speed * delta, delta)
+		elif blocked_by == 0 or _flow.is_open(to - HALF, to + HALF, blocked_by):
 			enemy.position = to
 		else:
 			enemy.position = _world.slide(at, speed * delta, HALF, blocked_by)
@@ -185,7 +189,7 @@ func spawn_thief(kind: SpeciesData, order: WaveDirector.Order, player: Player, v
 	add_child(thief)
 	_appeared += 1
 	thief.number = _appeared
-	thief.appear(kind, _edge_point(view, player.move, WorldGenerator.SOLID), order)
+	thief.appear(kind, place_outside(player, view), order)
 	thief.goal = player.position
 	enemies.append(thief)
 	return thief
@@ -200,9 +204,14 @@ func spawn_rare(kind: SpeciesData, order: WaveDirector.Order, player: Player, vi
 
 ## One of the team of the rival.
 func spawn_for_rival(kind: SpeciesData, order: WaveDirector.Order, at: Vector2) -> Enemy:
-	var enemy: Enemy = _let_in(kind, at, order)
+	var enemy: Enemy = _let_in(kind, _free_near(at, kind.blocked_by), order)
 	enemy.is_rival = true
 	return enemy
+
+
+## Where the rival may walk.
+func ground() -> World:
+	return _world
 
 
 ## A place just outside of the visible part where anybody can stand.
@@ -485,9 +494,14 @@ func _edge_point(view: Rect2, heading: Vector2, blocked_by: int) -> Vector2:
 		if heading != Vector2.ZERO and _rng.randf() < 0.45:
 			angle = heading.angle() + _rng.randf_range(-0.8, 0.8)
 		at = _border(view.grow(_OUTSIDE), angle)
-		if not _world.is_blocked(at, blocked_by):
+		if not _world.is_blocked(at, blocked_by) and not (blocked_by & WorldGenerator.WET and _flow.is_cut_off(at)):
 			return at
-	return at
+	return _free_near(at, blocked_by)
+
+
+## The closest place around a point where somebody can stand, the point itself if there is none far and wide.
+func _free_near(at: Vector2, blocked_by: int) -> Vector2:
+	return _world.free_near(at, blocked_by, func(place: Vector2) -> bool: return not (blocked_by & WorldGenerator.WET and _flow.is_cut_off(place)))
 
 
 func _ring_point(view: Rect2, share: float) -> Vector2:

@@ -1,7 +1,7 @@
 # Architektur
 
 Die Spielregeln stehen in `design.md`, das Einrichten in [assets.de.md](assets.de.md).
-Stand: 2026-12-27, Version 1.0.12.
+Stand: 2026-12-29, Version 1.1.
 
 ## Überblick
 
@@ -16,6 +16,7 @@ Main ─┬─ Battlefield        Kampffeld, 480 × 270 Spielpixel   ┐ kennen 
 | Wo | Was |
 |---|---|
 | `src/main/main.gd` | setzt alles zusammen, verbindet die Signale, nimmt Tasten und Stick an, hält den Spielstand und wendet die Einstellungen an. `new_round(setup)` startet eine Runde ohne Menü, `steering` ist der Eingang für Bots |
+| `src/main/web_page.gd` | öffnet Seiten im Browser, ohne Fenster (Tests) nie |
 | `src/battlefield/` | die Runde: `battlefield` (Zustände und Takt) mit seinen Teilen `card_hand` (Karten), `boss_fight`, `finds` (Fundsachen), `visits` (Schwarm, Seltene, Team Rocket, Rivale) und `leader_form` (Mega und andere Formen), `walker` → `player` und `enemy` → `boss`, `swarm` (alle Gegner: erscheinen, laufen, Abstand halten, suchen), `attacks` + `forms/` (zehn Formen von Attacken), `bosses/` (sieben Arten anzugreifen), `enemy_fire` (Schüsse, Würfe und Wolken wilder Pokémon; wer es kann, steht in `data/ranged_book`), `helpers`, `effects`, `damage_numbers`, `pickups`, `field_hud` + `field_letters` (Schrift über dem Feld) und `way_arrows` (Pfeile zu Team Rocket), `palette` (Farben), `white.tres` (malt eine Figur weiß) |
 | `src/rules/` | Regeln ohne Szenen, gut testbar: `poke_type`, `damage_rules`, `progress` (EP und Level), `stat_sheet` (Werte aus Art, Level und Items), `attack_slot`, `card`, `card_deck`, `wave_director` |
 | `src/data/`, `data/` | Klassen für Daten und die Werte der heutigen Runde (`round.tres`, `species/`, `attacks/`, `items/`), dazu die beiden Bücher, siehe unten |
@@ -67,10 +68,20 @@ Main ─┬─ Battlefield        Kampffeld, 480 × 270 Spielpixel   ┐ kennen 
 - **Bedienfeld → Kampffeld:** `stick_moved`, `card_chosen` → `hand.choose(i)`, `pause_pressed` → `menus.press_start()`.
   Pause, Rast und Ergebnis sind Seiten der Menüs
 
-**Bosse** (`boss.gd`, `bosses/`): Ein Boss läuft, warnt, handelt und ist nach drei Angriffen müde (`Mood`).
+**Bosse** (`boss.gd`, `bosses/`): Ein Boss läuft, warnt, handelt und ist nach drei Angriffen müde (`Mood`). Unter halben KP brüllt er
+(`ROAR`, `is_angry`) und greift manchmal zweimal direkt nacheinander an. Der letzte Angriff vor der ersten Pause jeder Hälfte ist `BlastMove`, den genug
+Schaden abbricht (`broken()`). Wie viel kürzer eine Ansage ist, steht in `BossMove.haste`. Was am Boden bleibt, macht `BossTraces` aus `places()`.
+In der allerersten Runde gilt nichts davon (`is_gentle`).
 `BossMove.kind_for(record)` sagt nach seinen Werten, was er am besten kann, `kinds_for` nennt alle vier Angriffe. Der vierte kommt
 erst unter halben KP, nie kommt zweimal derselbe. Jede Art ist eine Klasse mit `begin`, `strike`, `step`, `threatens(point)`
 (das wird gleich getroffen, für Bots) und eigenem Malen. Alle Zeiten und Größen stehen in `data/bosses.tres` (`BossRules`). Eine neue Art: Klasse schreiben, Wert an `Kind` anhängen, in `BossMove.make` eintragen.
+
+**Karten aus Chunks:** Hat eine Arena `ArenaData.chunks` (`data/chunks/*.tres`, `ChunkBook`), wird sie aus gezeichneten Stücken von 16 x 16 Feldern
+zusammengesetzt. Das Format steht oben in `chunk_book.gd`. `ChunkLayout` legt je 5 x 5 Stücke einen Ort fest, verbindet die Orte mit Wegen, lässt Bäche
+von Teich zu Teich laufen und füllt den Rest mit ruhigen Stücken, auch großen von 32 x 32. Jedes Stück kommt auch gespiegelt vor, keines neben sich selbst.
+`test_world.gd` prüft Buchstaben, Anschlüsse und dass überall drei Felder Platz sind. Wände sind eigene Buchstaben. Alle 54 Arenen sind so
+gebaut: die Dorfwiese von Hand in ihrer Datei, die anderen in `MAPS` von `tools/draw_chunks.py`, das ihre Dateien schreibt. Die alte Bauweise aus
+Schichten, Bewuchs und Landmarks gibt es noch zum Vergleichen (`--pieces=0` bei `arena_pictures.gd`, `pieces=0` bei `measure.gd`).
 
 **Spielarten:** `RoundMode.prepare(setup, mode, grade)` macht aus einer Reise eine andere Spielart, die Zahlen stehen in `RoundData` und
 `GrowthRules`. **Team Rocket:** `RocketRaid` plant und lenkt, `Thief` ist ein `Enemy`, der nicht gespeichert wird. **Rivale:** `RivalVisit` plant, wann er kommt und mit wem, `Rival` ist nur seine Figur. Sein Team sind
@@ -184,8 +195,10 @@ godot --headless --path . --fixed-fps 60 --script res://tests/bot_round.gd -- 10
 godot --headless --path . --script res://tests/crowd_speed.gd -- 140 250               # wie lange dauert ein Takt mit so vielen Gegnern
 python tools/build_android.py                                                        # APK für das Gerät; mit "emulator" für das virtuelle
 python tools/sign_android.py DATEI.apk   # eigener Schlüssel ab 1.0.8, läuft beim Bauen von selbst mit; der Schlüssel liegt außerhalb des Projekts, siehe tools/places.py
+python tools/draw_chunks.py volcano      # Chunks einer Arena neu schreiben
 python tools/arena_tiles.py scrapyard    # Tiles einer Arena neu zeichnen, die dritten Arenen je Typ stehen in arena_third.py
 python tools/hidden.py 100 godot --path . --fixed-fps 60 --disable-vsync --script res://tests/pictures.gd -- --view=two --world=101 --scale=2 --to=ORDNER
+godot --headless --path . --script res://tests/measure_bosses.gd -- skilled seconds=50  # was der Boss allein kostet, mit gentle wie vor 1.1
 python tools/measure_rounds.py --seconds 50 --processes 4                            # wie oft ein Bot welche Etappe schafft
 godot --path . -- --view=two --world=101                                             # selbst spielen, zwei Fenster, feste Welt
 ```

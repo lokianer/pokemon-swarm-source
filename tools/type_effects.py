@@ -5,6 +5,7 @@ form shows which part is up to src/battlefield/forms. What belongs to no type is
 picture for is drawn at the end of this file. A new picture needs one more line in a table.
 """
 import json, math
+import move_looks
 from PIL import Image
 
 WIDTH = 1024
@@ -33,6 +34,7 @@ NIGHT = ((10, 6, 20), (48, 24, 72), (120, 58, 136), (236, 176, 214)); SOIL = ((4
 #   angle    turned by so many degrees
 #   points   where the picture points to, in degrees (0 right, -90 up). It is stored in 16 directions.
 #   turns    pictures for a spin and its degrees
+#   half     half as large
 #   colours  see above
 LOOP = {"loops": True}
 SPIKES = [[(0, 4, 0), (0, 12, 0)], [(1, 0, 0), (2, 8, 0), (0, 16, 0)], [(2, 0, 0), (3, 8, 0), (1, 16, 0)], [(2, 0, 0), (3, 8, 0), (2, 16, 0)], [(1, 0, 0), (2, 8, 0), (1, 16, 0)]]
@@ -135,6 +137,206 @@ SHARED = {
 }
 
 
+# Moves that look different from the others of their type and form: every part named here replaces the one of the type, "icon"
+# is the picture on cards and in lists. "form" is the one of the attack if it is not to follow from the rules, "himself": the user falls down in place of a picture. "colour" is the one of rings and of the ground, "count" how many run along with a ring. A function makes a picture out of others.
+FLAME = ((112, 24, 0), (232, 72, 8), (255, 176, 40), (255, 248, 200)); AQUA = ((16, 56, 136), (32, 120, 224), (104, 200, 255), (240, 252, 255))
+GREEN = ((16, 88, 32), (56, 176, 64), (152, 240, 112), (248, 255, 224)); GOLD = ((144, 88, 0), (224, 160, 0), (255, 216, 48), (255, 255, 224)); RED = ((104, 16, 24), (184, 24, 32), (240, 72, 64), (255, 220, 210)); SEA = ((16, 40, 112), (24, 72, 200), (72, 144, 248), (224, 240, 255))
+WHITE = ((112, 112, 144), (168, 168, 200), (222, 222, 238), (255, 255, 255)); LILAC = ((58, 14, 84), (112, 32, 152), (168, 72, 208), (222, 142, 240)); CLOVER = ((16, 88, 32), (32, 136, 48), (80, 204, 72), (190, 250, 150))
+STAR = ("gold_stars", 16, 16, 0, 1, 16)
+SMALL_STARS = ("gold_stars", 8, 8, 4, 2, 7)
+DUST = ("speed_dust", 16, 16, 0, 3, 12)
+ORB = ("red_orb", 16, 16, 0, 1, 1)
+MOVES = {
+    "natural_gift": {"fly": ("small_ember", 32, 32, 1, 3, 14, {"loops": True, "colours": GREEN}), "trail": ("red_particles", 8, 8, 0, 5, 14, {"colours": GREEN}), "hit": ("fire_plume", 32, 32, 0, 5, 18, {"palette": "fire", "colours": GREEN}),
+                     "icon": ("graphics/items/icons/cheri_berry.png", 24, 24, 0, 1, 1, {"palette": "graphics/items/icon_palettes/cheri_berry.pal"})},
+    "spit_up": {"fly": ("yellow_star", 32, 32, 0, 1, 14, {"turns": (8, 360), "colours": LILAC}), "trail": (*SMALL_STARS, {"colours": LILAC}), "hit": ("hit", 32, 32, 0, 5, 20, {"colours": VIOLET}), "icon": ("yellow_star", 32, 32, 0, 1, 1, {"colours": LILAC})},
+    "secret_power": {"fly": lambda picture: stars(picture, CLOVER), "trail": (*SMALL_STARS, {"colours": CLOVER}), "hit": ("hit", 32, 32, 0, 5, 20, {"colours": GREEN}), "icon": lambda picture: stars(picture, CLOVER)},
+    "present": {"fly": lambda picture: gift(picture), "trail": (*SMALL_STARS, {"colours": RED}), "icon": lambda picture: gift(picture)},
+    "hidden_power": {"form": "quake", "wave": (*ORB, {"loops": True, "colours": GREEN}), "hit": ("hit", 32, 32, 0, 5, 20, {"colours": GREEN}), "trail": (*BALLS, {"colours": GREEN}), "icon": (*ORB, {"colours": GREEN}), "colour": "58c850"},
+    "weather_ball": {"fly": (*STAR, {"turns": (4, 72), "colours": WHITE}), "trail": (*SMALL_STARS, {"colours": WHITE}), "hit": ("hit", 32, 32, 0, 5, 20, {"colours": WHITE}), "icon": (*STAR, {"colours": WHITE})},
+    "feint": {"form": "slash", "mark": ("red_fist", 32, 32, 0, 1, 1, {"palette": "humanoid_foot", "colours": WHITE}), "icon": ("red_fist", 32, 32, 0, 1, 1, {"palette": "humanoid_foot", "colours": WHITE})},
+    "pay_day": {"form": "fan", "fan": ("coin", 16, 16, 0, 0, 8, {"pick": (3, 2), "loops": True}), "icon": ("coin", 16, 16, 3, 1, 1)},
+    "razor_wind": {"fan": lambda picture: whirls(picture), "trail": ("air_slash", 16, 16, 1, 2, 9), "hit": ("air_slash", 16, 16, 0, 3, 14), "icon": lambda picture: (whirls(picture)[0][:1], 1, 1), "colour": "b0d0f0"},
+    "terrain_pulse": {"form": "shot", "fly": (*ORB, {"colours": GOLD}), "trail": (*BALLS, {"colours": GOLD}), "icon": (*ORB, {"colours": GOLD})},
+    "tri_attack": {"form": "shot", "fly": lambda picture: trio(picture), "trail": ("gray_orb", 8, 8, 1, 1, 9, {"colours": RED, "then": [("gray_orb", 8, 8, 1, 1, 9, {"colours": SEA}), ("gray_orb", 8, 8, 2, 1, 9, {"colours": GOLD})]}), "icon": lambda picture: (trio(picture)[0][:1], 1, 1)},
+    "judgment": {"form": "impact", "fall": lambda _picture: sword(), "icon": lambda _picture: sword()},
+    "revelation_dance": {"form": "quake", "wave": ("music_notes_2", 16, 16, 8, 4, 1, {"varied": True}), "hit": ("hit", 32, 32, 0, 5, 20), "icon": ("music_notes_2", 16, 16, 9, 1, 1), "colour": "f8c830"},
+    "fury_attack": {"jump": ("horn_hit", 32, 32, 0, 1, 1, {"points": -45}), "icon": ("horn_hit", 32, 32, 0, 1, 1)},
+    "tail_slap": {"form": "fan", "fan": lambda _picture: tails(), "icon": lambda _picture: ([tail(-math.pi / 4, .5)], 1, 1)},
+    "population_bomb": {"count": 3, "jump": lambda picture: mice(picture, 14), "icon": lambda picture: (mice(picture, 32)[0][:1], 1, 1)},
+    "egg_bomb": {"fall": ("breaking_egg", 32, 32, 0, 1, 1), "lie": ("breaking_egg", 32, 32, 2, 1, 1), "icon": ("breaking_egg", 32, 32, 0, 1, 1)},
+    "techno_blast": {"fall": (*ORBS, {"varied": True, "colours": LILAC}), "burst": ("explosion_2", 32, 32, 0, 6, 14, {"colours": VIOLET}), "wave": ("explosion_2", 32, 32, 0, 6, 12, {"colours": VIOLET}), "hit": ("hit", 32, 32, 0, 5, 20, {"colours": VIOLET}),
+                     "trail": (*SMALL_STARS, {"colours": LILAC}), "icon": ("explosion_2", 32, 32, 2, 1, 1, {"colours": VIOLET}), "colour": "b050d0"},
+    "tera_starstorm": {"fall": lambda picture: shower(picture), "trail": SMALL_STARS, "icon": lambda picture: (shower(picture)[0][:1], 1, 1), "colour": "f8d048"},
+    "uproar": {"wave": ("jagged_music_note", 32, 32, 0, 2, 1, {"varied": True}), "count": 9, "icon": lambda picture: heap(picture, 40, 34, (("jagged_music_note", 32, 0, -5, 0), ("jagged_music_note", 32, 1, 12, 2)))},
+    "round": {"wave": lambda picture: note(picture), "count": 7, "icon": lambda picture: note(picture)},
+    "hyper_voice": {"wave": ("music_notes_2", 16, 16, 0, 0, 1, {"varied": True, "pick": (2, 9, 3, 8, 0, 10, 1, 11)}), "count": 24,
+                    "icon": lambda picture: heap(picture, 36, 36, (("music_notes_2", 16, 2, 0, 0), ("music_notes_2", 16, 9, 13, 5), ("music_notes_2", 16, 11, 20, -2), ("music_notes_2", 16, 8, 2, 17), ("music_notes_2", 16, 3, 11, 19), ("music_notes_2", 16, 1, 24, 16)))},
+    "snore": {"wave": ("snore_z", 32, 32, 0, 1, 1, {"varied": True, "then": [("z", 16, 16, 1, 1, 1, {"colours": GLOOM}), ("z", 16, 16, 0, 1, 1, {"colours": GLOOM})]}), "count": 15,
+              "icon": lambda picture: heap(picture, 48, 40, (("z", 16, 0, -2, 25, GLOOM), ("z", 16, 1, 6, 17, GLOOM), ("snore_z", 32, 0, 16, 0))), "colour": "9880c0"},
+    "bind": {"lie": lambda _picture: coils(True), "icon": ("purple_chain", 64, 32, 1, 1, 1, {"colours": STEELY})},
+    "wrap": {"lie": lambda _picture: coils(False), "icon": lambda _picture: ([coil(13, False, 3, True)], 1, 1)},
+    "thrash": {"orbit": ("red_fist", 32, 32, 0, 1, 1, {"varied": True, "then": [("humanoid_foot", 32, 32, 0, 1, 1)]}), "trail": DUST, "hit": SLAM, "icon": lambda picture: heap(picture, 44, 36, (("humanoid_foot", 32, 0, 14, 0), ("red_fist", 32, 0, -2, 4)))},
+    "rapid_spin": {"orbit": ("air_slash", 16, 16, 0, 1, 1, {"points": 0}), "area": ("rapid_spin", 32, 16, 0, 2, 14, LOOP), "trail": DUST, "icon": ("rapid_spin", 32, 48, 0, 1, 1)},
+    "body_slam": {"form": "impact", "himself": True, "burst": ("gray_smoke", 32, 32, 0, 5, 11), "wave": ("gray_smoke", 32, 32, 0, 5, 14), "trail": DUST, "icon": ("graphics/pokemon/snorlax/overworld.png", 32, 32, 0, 1, 1, {"palette": "graphics/pokemon/snorlax/overworld_normal.pal"})},
+    "mega_punch": {"form": "shot", "fly": ("red_fist", 32, 32, 0, 1, 1), "trail": DUST, "hit": SLAM, "icon": ("red_fist", 32, 32, 0, 1, 1)},
+    "mega_kick": {"form": "shot", "fly": ("humanoid_foot", 32, 32, 0, 1, 1), "trail": DUST, "hit": SLAM, "icon": ("humanoid_foot", 32, 32, 0, 1, 1)},
+    "double_hit": {"icon": ("tag_hand", 32, 32, 0, 1, 1)},
+}
+
+
+def stars(picture, colours):
+    """A large star with two small ones around it, which twinkle by turns."""
+    im = recoloured(picture(SPRITES + "gold_stars.png", None, "Attacken-Effekte"), colours); across = im.width // 8; cells = []
+    def small(i): return im.crop((i % across * 8, i // across * 8, i % across * 8 + 8, i // across * 8 + 8))
+    for first, second in ((4, 5), (5, 4)): c = Image.new("RGBA", (24, 24)); c.alpha_composite(im.crop((0, 0, 16, 16)), (0, 6)); c.alpha_composite(small(first), (15, 1)); c.alpha_composite(small(second), (15, 16)); cells.append(c)
+    return cells, 1, 6, True
+
+
+def whirls(picture, colours=AIR):
+    """The upper half of the whirlwind at half its size and narrow at its foot, and mirrored, so that it turns."""
+    large = picture(SPRITES + "gust.png", None, "Attacken-Effekte").crop((0, 0, 32, 32)); a = large.load(); c = Image.new("RGBA", (16, 16)); b = c.load()
+    for y in range(16):
+        for x in range(16):
+            across = round(16 + (x - 7.5) * 2 / (1 - .6 * y / 15) - .5)
+            seen = [p for p in (a[across + i, y * 2 + j] for i in (0, 1) for j in (0, 1) if 0 <= across + i < 32) if p[3]]
+            if len(seen) > 1: b[x, y] = tuple(sum(p[i] for p in seen) // len(seen) for i in range(3)) + (255,)
+    c = recoloured(c, (colours[0], *colours)); return [c, c.transpose(Image.FLIP_LEFT_RIGHT)], 1, 10, True
+
+
+# Drawn like the items, with a dark line and the light from the left: W S M D steel, Y G B gold, R P handle.
+SWORD = (".....111.....", "....1YGB1....", "....1GBB1....", ".....111.....", ".....1R1.....", ".....1P1.....", ".....1R1.....", ".....1P1.....", ".11111111111.", "1YYGGYGBGGBB1", "1GBB1GBB1BBB1", ".11111111111.",
+         *["...1WSMDD1..."] * 9, "....1WSD1....", "....1WMD1....", ".....1M1.....", "......1......")
+SWORD_COLOURS = {"1": (49, 49, 49), "W": (255, 255, 255), "S": (222, 228, 240), "M": (178, 188, 212), "D": (132, 142, 168), "Y": (255, 240, 136), "G": (248, 200, 48), "B": (192, 128, 24), "R": (168, 48, 64), "P": (112, 24, 48)}
+
+
+def sword():
+    """A sword that points down, about as tall as a Pokémon."""
+    im = Image.new("RGBA", (13, len(SWORD))); b = im.load()
+    for y, row in enumerate(SWORD):
+        for x, c in enumerate(row):
+            if c != ".": b[x, y] = (*SWORD_COLOURS[c], 255)
+    return [im], 1, 1
+
+
+def tail(angle, bend):
+    """A bushy brown tail with a light tip that points along the angle, drawn like the items: a dark line and light from above."""
+    c, s = math.cos(angle), math.sin(angle); spots = []
+    for i in range(41):
+        t = i / 40; along = -11 + 22 * t; aside = bend * 5 * math.sin(t * math.pi * 1.35 - .5); r = 1.3 + 4.2 * math.sin(math.pi * min(1, t * .98) ** 1.5) ** .8
+        spots.append((along * c - aside * s, along * s + aside * c, r, t))
+    def fur(x, y):
+        inside = [(math.hypot(x - px, y - py) / r, px, py, r, t) for px, py, r, t in spots if math.hypot(x - px, y - py) <= r]
+        if not inside: return None
+        _, px, py, r, t = min(inside); lit = ((px - x) * .5 + (py - y) * .85) / r; tip = t + .05 * math.sin((x * s - y * c) * 2.4) > .66
+        shades = ((214, 190, 160), (244, 228, 200), (255, 252, 240)) if tip else ((122, 78, 46), (176, 122, 72), (222, 172, 112))
+        return (*shades[0 if lit < -.3 else 1 if lit < .32 else 2], 255)
+    def colour(x, y): return fur(x, y) or ((49, 40, 40, 255) if any(fur(x + i, y + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))) else None)
+    return grid(32, colour)
+
+
+def tails():
+    """It swings while it flies, in eight directions."""
+    return [tail(math.tau * i / 8, bend) for i in range(8) for bend in (-1, 0, 1, 0)], 8, 12, True
+
+
+def note(picture):
+    """The pink note with a darker edge, so that a single one can be seen."""
+    im = picture(SPRITES + "music_notes.png", None, "Attacken-Effekte").crop((0, 0, 16, 16)); c = Image.new("RGBA", (18, 18)); shape = Image.new("RGBA", im.size); shape.paste((*PINK[0], 255), (0, 0), im.getchannel("A"))
+    for x, y in ((0, 1), (2, 1), (1, 0), (1, 2)): c.alpha_composite(shape, (x, y))
+    c.alpha_composite(im, (1, 1)); return [c], 1, 1, False, True  # varied: never mirrored
+
+
+def coil(wide, chain, bands=2, closed=False):
+    """What winds around somebody: the body of a snake or a chain. Only the front half, because the other one is behind him, or all of it for the icon."""
+    im = Image.new("RGBA", (30, 26)); b = im.load(); flat = 4.5
+    shades = ((49, 49, 60), (120, 130, 156), (188, 198, 216), (250, 252, 255)) if chain else ((72, 52, 40), (176, 136, 88), (228, 196, 144), (255, 240, 208))
+    def dot(x, y, c):
+        if 0 <= x < 30 and 0 <= y < 26: b[x, y] = (*c, 255)
+    for half in ((-1, 1) if closed else (1,)):
+        for band in range(bands):
+            middle = 13 + (band - (bands - 1) / 2) * 7; points = []
+            for i in range(121):
+                angle = math.pi * i / 120 * half; points.append((15 + wide * math.cos(angle), middle + flat * math.sin(angle) + (wide * math.cos(angle)) * .12, i))
+            for x, y, i in points:
+                for d in range(-2, 4):
+                    link = chain and int(i / 120 * wide * 1.1) % 2
+                    if chain and link and d not in (0, 1): continue
+                    c = shades[0] if d in (-2, 3) or chain and not link and d in (0, 1) and int(i / 120 * wide * 5.5) % 5 == 2 else shades[3] if d == -1 else shades[2] if d < 1 else shades[1]
+                    if b[int(x), int(y + d)][3] == 0 if d in (-2, 3) and 0 <= y + d < 26 and 0 <= x < 30 else True: dot(int(x), int(y + d), c)
+    return im
+
+
+def coils(chain):
+    """It tightens and gives way again."""
+    return [coil(wide, chain) for wide in (13, 12, 11, 12)], 1, 7, True
+
+
+def coins(picture):
+    """Several coins that fall together and turn."""
+    return [heap(picture, 36, 38, [("coin", 16, (i + turn) % 2 + 2, x, y) for i, (x, y) in enumerate(((2, 0), (18, 5), (7, 14), (20, 21), (0, 22)))])[0][0] for turn in (0, 1)], 1, 8, True
+
+
+def blast(picture):
+    """The sign for fire out of flames: one in the middle and five around it."""
+    flame = picture(SPRITES + "small_ember.png", None, "Attacken-Effekte").crop((0, 64, 32, 96)); c = Image.new("RGBA", (46, 48)); box = flame.getbbox(); flame = flame.crop(box); flame = flame.resize((14, 16), Image.BOX).point([*range(256)] * 3 + [255 if a > 127 else 0 for a in range(256)])
+    for x, y in ((16, 0), (1, 11), (31, 11), (16, 15), (6, 30), (26, 30)): c.alpha_composite(flame, (x, y))
+    return [c, c.transpose(Image.FLIP_LEFT_RIGHT)], 1, 8, True
+
+
+def heap(picture, w, h, pieces):
+    """One picture out of several: (file, size, number, x, y) and colours if needed."""
+    c = Image.new("RGBA", (w, h))
+    for file, size, number, x, y, *colours in pieces:
+        im = picture(SPRITES + file + ".png", None, "Attacken-Effekte").crop((0, number * size, size, number * size + size)); im = recoloured(im, colours[0]) if colours else im
+        layer = Image.new("RGBA", (w, h)); layer.paste(im, (x, y)); c.alpha_composite(layer)
+    return [c], 1, 1
+
+
+def shower(picture):
+    """Stars in three colours that fall together and twinkle by turns."""
+    im = picture(SPRITES + "gold_stars.png", None, "Attacken-Effekte"); large = im.crop((0, 0, 16, 16)); across = im.width // 8; cells = []
+    def small(i): return im.crop((i % across * 8, i // across * 8, i % across * 8 + 8, i // across * 8 + 8))
+    for turn in (0, 1):
+        c = Image.new("RGBA", (40, 40))
+        for x, y, colours in ((2, 2, SEA), (22, 6, PINK), (11, 21, None)): c.alpha_composite(recoloured(large, colours) if colours else large, (x, y))
+        for i, (x, y, colours) in enumerate(((18, 0, None), (0, 22, PINK), (31, 24, SEA), (4, 32, None))): c.alpha_composite(recoloured(small(4 + (i + turn) % 2), colours or GOLD), (x, y))
+        cells.append(c)
+    return cells, 1, 8, True
+
+
+def mice(picture, wide):
+    """The first of the two mice that make a Zwieps, or both, in the two steps of their walk."""
+    im = picture("graphics/pokemon/tandemaus/overworld.png", "graphics/pokemon/tandemaus/overworld_normal.pal", "Attacken-Effekte"); left = 1 if wide < 32 else 0
+    return [im.crop((i * 32 + left, 0, i * 32 + left + wide, 32)) for i in (0, 1)], 1, 9, True
+
+
+def trio(picture):
+    """A red, a blue and a yellow ball that circle each other."""
+    ball = picture(SPRITES + "gray_orb.png", None, "Attacken-Effekte").crop((0, 0, 8, 8)); cells = []
+    for turn in range(8):
+        c = Image.new("RGBA", (22, 22))
+        for i, colours in enumerate((RED, SEA, GOLD)): angle = math.tau * (i / 3 + turn / 8) - math.pi / 2; c.alpha_composite(recoloured(ball, colours), (round(7 + 5 * math.cos(angle)), round(7 + 5 * math.sin(angle))))
+        cells.append(c)
+    return cells, 1, 14, True
+
+
+# The parcel of the items in white and red, and a bow for it: 1 dark line, 7 red, 8 dark red.
+PAPER = {(246, 222, 131): (255, 255, 255), (205, 180, 90): (226, 226, 238), (148, 123, 32): (180, 180, 204), (115, 90, 16): (140, 140, 170), (115, 115, 24): (120, 16, 24), (197, 197, 82): (232, 64, 56), (164, 164, 49): (184, 32, 40), (205, 82, 16): (184, 32, 40)}
+BOW = ("..111...111.", ".17771.17771", ".17887178871", ".17771877771", "..111787111.", "...1781871..", "...171.171..", "....1...1...")
+
+
+def gift(picture):
+    """A white parcel with a red bow."""
+    im = picture("graphics/items/icons/parcel.png", "graphics/items/icon_palettes/parcel.pal", "Attacken-Effekte"); b = im.load(); colours = {"1": (49, 49, 49, 255), "7": (232, 64, 56, 255), "8": (184, 32, 40, 255)}
+    for y in range(im.height):
+        for x in range(im.width): b[x, y] = (*PAPER.get(b[x, y][:3], b[x, y][:3]), b[x, y][3])
+    for y, row in enumerate(BOW):
+        for x, c in enumerate(row):
+            if c in colours: b[x + 5, y + 1] = colours[c]
+    return [im], 1, 1
+
+
 def recoloured(im, colours):
     """The same picture in a row of colours, by brightness."""
     def pick(c):
@@ -150,6 +352,10 @@ def doubled(im):
             c = a[x, y]; up, down, left, right = a[x, max(y - 1, 0)], a[x, min(y + 1, h - 1)], a[max(x - 1, 0), y], a[min(x + 1, w - 1), y]; free = up != down and left != right
             b[x * 2, y * 2] = left if free and left == up else c; b[x * 2 + 1, y * 2] = right if free and up == right else c; b[x * 2, y * 2 + 1] = left if free and left == down else c; b[x * 2 + 1, y * 2 + 1] = right if free and down == right else c
     return out
+
+
+def halved(im):
+    return im.resize((im.width // 2, im.height // 2), Image.BOX).point([*range(256)] * 3 + [255 if a > 127 else 0 for a in range(256)])
 
 
 def turned(im, angles):
@@ -181,7 +387,7 @@ def trimmed(cells):
 
 def pictures(picture, spec):
     """The cells of one line of a table: (cells, directions, pictures per second, options)."""
-    file, w, h, first, count, speed, *more = spec; o = more[0] if more else {}; palette = o.get("palette"); im = picture(SPRITES + file + ".png", palette and SPRITES + palette, "Attacken-Effekte"); across = im.width // w
+    file, w, h, first, count, speed, *more = spec; o = more[0] if more else {}; palette = o.get("palette"); im = picture(file if "/" in file else SPRITES + file + ".png", palette if palette and "/" in palette else palette and SPRITES + palette, "Attacken-Effekte"); across = im.width // w
     def cell(i): return im.crop((i % across * w, i // across * h, i % across * w + w, i // across * h + h))
     if "groups" in o:
         cells = []
@@ -190,6 +396,7 @@ def pictures(picture, spec):
             for i, x, y in group: c.alpha_composite(cell(i), (x, y))
             cells.append(c)
     else: cells = [cell(i) for i in o.get("pick", range(first, first + count))]
+    if "half" in o: cells = [halved(c) for c in cells]
     if "colours" in o: cells = [recoloured(c, o["colours"]) for c in cells]
     if "angle" in o: cells = [turned(c, [o["angle"]])[0] for c in cells]
     for other in o.get("then", ()): cells += pictures(picture, other)[0]
@@ -225,13 +432,43 @@ def entry(cells, directions, speed, loops=False, varied=False):
     return strip, {"w": w, "h": h, "frames": len(cells) // directions, "directions": directions, "speed": speed, "loops": loops, "varied": varied, "foot": foot}
 
 
+KEPT = ("form", "himself", "colour", "count")  # what is not a picture
+
+
+def all_moves(picture):
+    """MOVES and the table of move_looks.py, which leaves out what looks like its type."""
+    made = {"whirls": whirls, "sword": sword, "coins": coins, "blast": blast, "heap": heap, "spikes": lambda colours: ("ice_spikes", 8, 16, 0, 0, 14, {"colours": colours, "groups": SPIKES})}
+    found = dict(MOVES)
+    for kind, moves in move_looks.looks(lambda file: picture(SPRITES + file + ".png", None, "Attacken-Effekte").width, {name: value for name, value in globals().items() if name.isupper()}, made).items():
+        for move, uses in moves.items():
+            if move in found: raise SystemExit(f"{move} is there twice")
+            main = uses.get(move_looks.MAIN[uses["form"]])
+            found[move] = {**uses, "icon": lambda picture, shown=uses.get("icon", main): first_of(picture, shown)} if main or "icon" in uses else uses
+    return found
+
+
+def first_of(picture, spec):
+    """The fullest cell of a picture, not turned, for the icon. Three of them if it is tiny, half as large if it does not fit."""
+    if callable(spec): cells = spec(picture)[0]
+    else: cells = pictures(picture, (*spec[:6], {k: v for k, v in (spec[6] if len(spec) > 6 else {}).items() if k not in ("points", "turns", "then")}))[0]
+    best = max(cells, key=lambda c: sum(c.getchannel("A").histogram()[128:])); best = best.crop(best.getbbox()); w, h = best.size
+    if max(w, h) > ICON_MOST: return [halved(best)], 1, 1
+    if max(w, h) >= ICON_LEAST: return [best], 1, 1
+    three = Image.new("RGBA", (round(w * 2.3), round(h * 2.3)))
+    for x, y in ((0, .5), (1.2, 0), (.9, 1.3)): three.alpha_composite(best, (round(x * w), round(y * h)))
+    return [three], 1, 1
+
+
 def build(picture, save, out):
     """picture(file, palette, what) reads one picture of the sources, save(picture, name) writes one into assets."""
     def make(spec): cells, directions, speed, o = pictures(picture, spec); return entry(cells, directions, speed, o.get("loops", False) or "turns" in o, o.get("varied", False))
-    made = {}
+    made, moves = {}, all_moves(picture)
     for kind, uses in TABLE.items():
         for use in PARTS: spec = uses[use]; made[kind, use] = make(uses[spec] if isinstance(spec, str) else spec)
     for name, spec in SHARED.items(): made["shared", name] = make(spec)
+    for move, uses in moves.items():
+        for use, spec in uses.items():
+            if use not in KEPT: made["move " + move, use] = entry(*spec(picture)) if callable(spec) else make(spec)
     for name, drawing in drawings().items(): made["shared", name] = entry(*drawing)
     for name, font, w, h in (("digits", "latin_small", 4, 7), ("digits_large", "latin_normal", 5, 9)): made["shared", name] = entry(digits(picture(f"graphics/fonts/{font}.png", None, None), w, h), 1, 1, False, True)
     strips = {(s.size, s.tobytes()): s for s, _ in made.values()}; places, x, y, high, data = {}, 0, 0, 0, {kind: {} for kind, _ in made}
@@ -241,10 +478,16 @@ def build(picture, save, out):
     sheet = Image.new("RGBA", (WIDTH, y + high))
     for key, strip in strips.items(): sheet.paste(strip, places[key])
     for (kind, use), (strip, values) in made.items(): x, y = places[strip.size, strip.tobytes()]; data[kind][use] = {"x": x, "y": y, **values}
+    own = {move: data.pop("move " + move, {}) for move in moves}
+    for move, uses in own.items():
+        uses.update({use: moves[move][use] for use in KEPT if use in moves[move]})
+        if "icon" not in uses: continue
+        shown = uses["icon"]; box = sheet.crop((shown["x"], shown["y"], shown["x"] + shown["w"], shown["y"] + shown["h"])).getbbox(); uses["icon"] = [shown["x"] + box[0], shown["y"] + box[1], box[2] - box[0], box[3] - box[1]]
+        if not ICON_LEAST <= max(uses["icon"][2:]) <= ICON_MOST: raise SystemExit(f"icon of {move} is too large or too small: {uses['icon'][2:]}")
     icons = {kind: {form: icon(sheet, data[kind], liked) for form, liked in ICONS.items()} for kind in TABLE}
     save(sheet, "effects/types.png")
     with open(out + "effects/types.json", "w", encoding="utf-8", newline="\n") as f:
-        f.write("{\n" + ",\n".join(f'"{kind}":{json.dumps(uses, separators=(",", ":"))}' for kind, uses in {**data, "icons": icons}.items()) + "\n}\n")
+        f.write("{\n" + ",\n".join(f'"{kind}":{json.dumps(uses, separators=(",", ":"))}' for kind, uses in {**data, "icons": icons, "moves": own}.items()) + "\n}\n")
     print(f"{len(made)} attack pictures, {len(strips)} different ones, sheet {sheet.width}x{sheet.height}")
 
 

@@ -3,6 +3,8 @@ extends FlyingMotion
 ## Several slim things in a row side by side, which opens on its way.
 
 const _ROW: float = 7.0 # pixels between two of them at the start
+const _MOST_ROW: float = 14.0
+const _WIDER: float = 0.5 # pixels a thick one hits further for each pixel of a wider row, so that it is as strong as the others
 const _BEHIND: float = 9.0 # pixels between the small things that follow
 
 
@@ -13,9 +15,14 @@ func use(slot: AttackSlot) -> bool:
 	if targets.is_empty():
 		return false
 	var way: Vector2 = (targets[0].middle() - from).normalized()
+	var row: float = _ROW
+	var look: TypeLook = TypeLook.of_attack(slot.attack)
+	if look.own.has(EffectBook.Part.FAN): # coins, whirls and tails are thicker than leaves and needles
+		row = clampf(maxf(look.fan.size.x, look.fan.size.y), _ROW, _MOST_ROW)
 	for i: int in values.count:
 		var place: float = i - (values.count - 1) * 0.5
-		_launch(slot, way.rotated(place * _shared.spread), -place * _ROW)
+		var body: Body = _launch(slot, way.rotated(place * _shared.spread), -place * row)
+		body.size += (row - _ROW) * _WIDER
 	return true
 
 

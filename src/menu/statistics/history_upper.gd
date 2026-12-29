@@ -42,7 +42,7 @@ func draw_section(on: CanvasItem) -> void:
 	on.draw_polyline(line, ramp[Ramp.LIGHT], 2.0)
 	Lettering.write(on, Lettering.FINE, Vector2(left, bottom + 11.0 - left * Slant.RISE).round(), "0:00", ramp[Ramp.LIGHT])
 	Lettering.write_right(on, Lettering.FINE, Vector2(right, bottom + 11.0 - right * Slant.RISE).round(), RoundResult.time_text(count * RoundResult.STEP), ramp[Ramp.LIGHT])
-	if best < 0:
+	if best < 0 or not SpeciesBook.has_move(result.cards[best][1] as String):
 		return
 	var place: int = mini(result.cards[best][0] as int, count - 1)
 	var foot: Vector2 = Vector2(line[place].x, bottom - line[place].x * Slant.RISE)

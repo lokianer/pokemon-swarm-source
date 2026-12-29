@@ -115,7 +115,7 @@ func _nest_goal(others: Array[Goal]) -> Goal:
 	goal.share = float(_nest.levels) / _rules.mark_levels
 	goal.sentence = Say.text("Noch %s Level bis zur nächsten Marke.") % LocalText.count(left)
 	if _nest.is_golden(_nest.open_marks):
-		goal.sentence = Say.text("Noch %s Level bis zur goldenen Marke (Shiny-Chance %s).") % [LocalText.count(left), LocalText.percent(_nest.shiny_chance)]
+		goal.sentence = Say.text("Noch %s Level bis zur goldenen Marke.") % LocalText.count(left)
 	if _next > 0 and _collection.is_ready(_next):
 		goal.sentence = Say.text("Noch %s Level bis zum Ei von %s.") % [LocalText.count(left), SpeciesBook.record(_next).title]
 		goal.number = _next

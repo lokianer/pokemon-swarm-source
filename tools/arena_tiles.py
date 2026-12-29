@@ -263,6 +263,11 @@ def plain_ends(front):
     return [end_of(front, a) for a in ("w", "e", "iw", "ie")]
 
 
+def bridge(o):
+    """Boards over water, for arenas that are put together from pieces."""
+    o.ground("bridge", plank_picture(("94744e", "a07e56", "866846"), "5c4430", "bc9a70")); o.edge("bridge", raised_rim(["3c3026", "4a3a2c", "30261e"], "c4a478", "2c2018", 4, 5, 0, 3))
+
+
 # --- the arenas ------------------------------------------------------------------------------------------------------------------
 
 @arena(seasons=4)
@@ -276,12 +281,13 @@ def village_green(o):
     cold = (lambda im, deep=3: snowed(im, deep)) if o.season == 3 else (lambda im, deep=0: im); f = lambda rows, part="top": recolour(b.grid(rows, part), things)
     summer = Blocks("General", "Hollowbrook"); o.thing("fir", recolour(tree(b, floor, summer if o.season == 3 else None), things), 2)
     o.thing("bush", f([[0x05]])); o.thing("rock", f([[0x9F]])); o.thing("bench", cold(f([[0x37A, 0x381]]), 2)); o.thing("logs", cold(f([[0x37B, 0x382]]))); o.thing("barrel", cold(f([[0x388]]))); o.thing("pumpkin", cold(f([[0x389]]), 2)); o.thing("sign", cold(f([[0x03]]), 2))
-    o.thing("flowers", f([[0x04]]) if o.season < 3 else recolour(masked(b.one(0x04), without(summer.one(0x04), meadow(summer))), ramp("5a7080", "7e98ac", "a8c0d8", "d8e8f4")), solid=False); o.thing("well", cold(f([[0x37E, 0x385], [0x37F, 0x386], [0x380, 0x387]]), 5), 2)
+    o.thing("flowers", recolour(without(b.one(0x04), floor), things) if o.season < 3 else recolour(masked(b.one(0x04), without(summer.one(0x04), meadow(summer))), ramp("5a7080", "7e98ac", "a8c0d8", "d8e8f4")), solid=False); o.thing("well", cold(f([[0x37E, 0x385], [0x37F, 0x386], [0x380, 0x387]]), 5), 2)
     o.thing("lamp", f([[0x370], [0x373]]))
     house = lambda rows: cold(recolour(without(b.grid(rows), floor), things), 9); o.thing("house", house([[0x343, 0x344, 0x345, 0x355, 0x346], [0x347, 0x348, 0x348, 0x356, 0x349], [0x34B, 0x34C, 0x34D, 0x34E, 0x34A], [0x34F, 0x2BF, 0x350, 0x351, 0x352]]), 3)
     o.thing("cottage", house(COTTAGE), 3)
-    o.thing("fence", f([[0xDE]]))
-    for i, m in enumerate((0x38B, 0x38C, 0x38D)): o.thing(f"leaves_{i + 1}", f([[m]]) if o.season == 2 else f([[0x04]]) if o.season < 2 and i == 0 else empty(16, 16), solid=False)
+    o.thing("fence", f([[0xDE]])); bridge(o)
+    leaves = (("3c6430", "548040", "74a050", "a4c870"), ("34582c", "4c7838", "6c9c48", "98bc60"), ("7c4420", "a8602c", "c8883c", "e4b45c"), ("44584c", "5c7464", "7c9484", "a4b8a8"))[o.season]; oak = fruit_tree(leaves, leaves[1:]); o.thing("oak", snowed(oak, 6) if o.season == 3 else oak, 1, flags=".#.")
+    for i, m in enumerate((0x38B, 0x38C, 0x38D)): o.thing(f"leaves_{i + 1}", f([[m]]) if o.season == 2 else empty(16, 16), solid=False)
 
 
 def cracks(size, cells, seed):
@@ -391,6 +397,7 @@ def rock_cave(o):
     o.thing("pebbles", relief(b.one(0x283), b.one(0x281), 0.5), solid=False); o.thing("sign", s([[0x2CD]]))
     moon = ("2a2c4c", "5c68a0", "98a8d8", "e0ecff"); o.thing("crystal", glowing(crystal(moon, [(5, 21, 6, 14, -2), (11, 22, 6, 11, 2), (8, 23, 6, 17, 0)]), 0.5), 1); several(o, "shards", glowing([crystal(moon, s, 16, 16) for s in SHARDS], 0.5))
     fossil = object_picture("graphics/object_events/pics/misc/fossil.png"); o.thing("fossil", fossil.crop((0, 0, 16, 16)) if fossil.width >= 16 else fossil)
+    bridge(o)
 
 
 @arena()
@@ -683,6 +690,7 @@ def night_forest(o):
     glow_ = ("1c6c84", "30a0b0", "68dcd8", "d0fff4"); pink = ("6c2c84", "a04cb8", "dc88e4", "ffe0ff"); stem = ("4c5c7c", "7c94b0", "b4d0dc")
     o.thing("glow_big", glowing(stand(mushroom(glow_, "e8fff8", stem, "101c34", 30, 34), 2, 3, 60, 26), 0.42), 1); several(o, "glow", [glowing(i, 0.42) for i in [stand(mushroom(c, "f0ffff", stem, "101c34", 13, 13), 1, 1, 50, 12) for c in (glow_, pink)] + [over(*[on_canvas(mushroom(c, "f0ffff", stem, "101c34", 8, 8), 1, 1, x, y) for c, x, y in ((glow_, 1, 2), (pink, 8, 6), (glow_, 3, 8))])]])
     several(o, "eyes", [glowing(on_canvas(art(e, {"a": "f0d040", "b": "281c10"}), 1, 1, x, y)) for e, x, y in (("aa..aa\nab..ba", 5, 6), (".a..a.\naba.aba\n.a..a.", 4, 7), ("a...a\naa.aa", 6, 5))])
+    bridge(o)
 
 
 @arena()

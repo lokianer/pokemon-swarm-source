@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/layer_data.gd" id="5_juuut"]
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="6_xm2uc"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="7_o66b3"]
+[ext_resource type="Resource" path="res://data/chunks/night_forest.tres" id="chunk"]
 [ext_resource type="Texture2D" path="res://assets/world/firefly.png" id="8_cjd48"]
 [ext_resource type="Script" path="res://src/world/weather_data.gd" id="9_wqj23"]
 
@@ -37,13 +38,6 @@ types = Dictionary[int, float]({
 4: 2.0,
 15: 5.0
 })
-
-[sub_resource type="Resource" id="Resource_3p3vx"]
-script = ExtResource("1_c2rc8")
-things = Array[StringName]([&"glow_1", &"glow_2", &"glow_3"])
-on = Array[ExtResource("2_3r7ny")]([SubResource("Resource_k5ros"), SubResource("Resource_2xtwy"), SubResource("Resource_wpht8")])
-share = 0.035
-drifts = 0.14
 
 [sub_resource type="Resource" id="Resource_hp6s4"]
 script = ExtResource("1_c2rc8")
@@ -213,6 +207,16 @@ sway = 16.0
 sway_speed = 0.15
 alpha = 1.0
 
+[sub_resource type="Resource" id="Resource_brdge"]
+script = ExtResource("2_3r7ny")
+title = "Brücke"
+tiles = &"bridge"
+types = Dictionary[int, float]({
+2: 1.0,
+15: 3.0
+})
+variety = 0.0
+
 [resource]
 script = ExtResource("7_o66b3")
 id = &"night_forest"
@@ -223,9 +227,10 @@ tiles = "res://assets/arenas/night_forest.tres"
 light = SubResource("Resource_njumk")
 weather = SubResource("Resource_cflqx")
 climate = 2
-grounds = Array[ExtResource("2_3r7ny")]([SubResource("Resource_k5ros"), SubResource("Resource_wpht8"), SubResource("Resource_qvmd6"), SubResource("Resource_e8aqa"), SubResource("Resource_2xtwy")])
+grounds = Array[ExtResource("2_3r7ny")]([SubResource("Resource_k5ros"), SubResource("Resource_wpht8"), SubResource("Resource_qvmd6"), SubResource("Resource_e8aqa"), SubResource("Resource_2xtwy"), SubResource("Resource_brdge")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("5_juuut")]([SubResource("Resource_hfneg"), SubResource("Resource_luodd"), SubResource("Resource_00gw1"), SubResource("Resource_wqq42"), SubResource("Resource_yhg5t")])
 growth_share = 0.55
 growths = Array[ExtResource("3_fnxgu")]([SubResource("Resource_wsl28"), SubResource("Resource_q6u23"), SubResource("Resource_2vaqa"), SubResource("Resource_5ytf6")])
-decorations = Array[ExtResource("1_c2rc8")]([SubResource("Resource_3p3vx"), SubResource("Resource_hp6s4")])
+decorations = Array[ExtResource("1_c2rc8")]([SubResource("Resource_hp6s4")])
 landmarks = Array[ExtResource("4_smjls")]([SubResource("Resource_v1oiq"), SubResource("Resource_3efkk"), SubResource("Resource_h4vb3"), SubResource("Resource_ylig7"), SubResource("Resource_xjhbw")])

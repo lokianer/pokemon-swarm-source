@@ -267,6 +267,7 @@ def country_road(o):
     road = o.ground("road", plain(("8c745c", "947c62", "9a8268"), PEBBLES("b09a7c", "a08a6e", "6c5846"), 24, 3)); o.edge("road", path_rim(road, grass, 2, 0.8)); o.ground("brook", ripples(blots(("487ca0", "4e84a8", "548cb0"), 5, 7), "90c4dc", 22, 3, "406e90")); o.edge("brook", bank_rim(seed=6, shadow=0.8))
     dim = tone(0.9, 0.92); o.thing("fir", recolour(tree(b, floor), dim), 2); o.thing("apple", fruit_tree(("34582c", "4c7838", "6c9c48", "a0c468")), 1, flags=".#."); o.thing("bush", recolour(b.grid([[0x05]], "top"), dim)); o.thing("rock", recolour(b.grid([[0x9F]], "top"), dim)); o.thing("sign", recolour(b.grid([[0x03]], "top"), dim)); o.thing("posts", recolour(b.grid([[0xE6]], "top"), dim)); o.thing("fence", stand(FENCE)); o.thing("bale", hay_bale(), 1)
     o.thing("cart", milk_cart(), 1); o.thing("mill", [windmill(p) for p in range(PHASES)], 2, flags=".####. .####."); o.thing("scarecrow", scarecrow(), 1, flags=".#."); o.thing("cairn", cairn()); o.thing("bench", b.grid([[0x37A, 0x381]], "top")); o.thing("logs", b.grid([[0x37B, 0x382]], "top")); several(o, "tuft", tufts("5c7c40", "90b060")); several(o, "flower", [bloom(b, "7c4c9c", "a880cc", "f0e0fc"), bloom(b, "a8702c", "dca848", "fcf0a8")])
+    bridge(o)
 
 
 @arena

@@ -46,10 +46,18 @@ func paint_air(canvas: CanvasItem) -> void:
 		var after: float = body.time - body.slot.values().time
 		if after >= 0.0:
 			_burst(canvas, body, after)
-		if body.look.kind == PokeType.Kind.ELECTRIC:
+			var fading: Color = Color(1.0, 1.0, 1.0, clampf((_BURST - after) * 6.0, 0.0, 1.0))
+			if body.look.own.has(EffectBook.Part.LIE): # what is left of it
+				body.look.lie.paint(canvas, body.at, 0, fading)
+			elif body.look.own.has(EffectBook.Part.FALL) and body.look.fall.frames == 1: # it stays in the ground for a moment
+				body.look.fall.paint(canvas, body.at - Vector2(0, body.look.fall.foot * 0.6), 0, fading)
+		if body.look.himself:
+			var high: float = _HIGH * (1.0 - pow(minf(1.0, body.time / body.slot.values().time), 2.0))
+			AttackPaint.runner(canvas, _field.user(body.slot), body.at - Vector2(0, high), Vector2.DOWN, 0.0, Color(1.0, 1.0, 1.0, clampf((_BURST - after) * 6.0, 0.0, 1.0)))
+		elif body.look.kind == PokeType.Kind.ELECTRIC and not body.look.own.has(EffectBook.Part.FALL):
 			if after >= -0.03 and after < _POURS:
 				AttackPaint.lightning(canvas, body.at - Vector2(0, 130), body.at, floori((after + 0.03) / (_POURS + 0.03) * 3.0), floori(after / 0.07) + 7)
-		elif body.look.fall.varied or body.look.kind == PokeType.Kind.WATER:
+		elif body.look.fall.varied or (body.look.kind == PokeType.Kind.WATER and not body.look.own.has(EffectBook.Part.FALL)):
 			if after > -_POUR and after < _POURS:
 				_pour(canvas, body, after)
 		elif after < 0.0:

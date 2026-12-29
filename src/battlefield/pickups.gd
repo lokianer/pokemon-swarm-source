@@ -37,20 +37,23 @@ class Drop:
 var drops: Array[Drop] = []
 ## Nobody is hungry: berries stay where they are.
 var leaves_berries: bool = false
+## So that nothing worth a walk lies in the water.
+var world: World
 
 var _view: Rect2
 var _time: float = 0.0
 var _spare: int = 0 # points of drops that were too many, added to the next one
 
 
-func leave(at: Vector2, kind: Kind, value: int) -> void:
-	if kind == Kind.EXPERIENCE:
+## Experience joins what lies close by, but not what comes from a saved round: that lies as it lay.
+func leave(at: Vector2, kind: Kind, value: int, joins: bool = true) -> void:
+	if kind == Kind.EXPERIENCE and joins:
 		var bundle: Drop = _bundle_near(at)
 		if bundle:
 			_fill(bundle, value)
 			return
 	var drop: Drop = Drop.new()
-	drop.at = at.round()
+	drop.at = (at if world == null or kind == Kind.EXPERIENCE else world.free_near(at, WorldGenerator.SOLID | WorldGenerator.WET)).round()
 	drop.kind = kind
 	drop.value = 0
 	drop.picture = _BERRY
@@ -65,7 +68,7 @@ func leave(at: Vector2, kind: Kind, value: int) -> void:
 		drop.picture = FossilBook.picture(value)
 	elif kind == Kind.MACHINE: # the value is the place of its attack in MachineBook.moves()
 		drop.value = value
-		drop.picture = MachineBook.picture(SpeciesBook.move(MachineBook.moves()[value]).type)
+		drop.picture = MachineBook.picture(MachineBook.at(value).type)
 	elif _PICTURES.has(kind):
 		drop.picture = _PICTURES[kind]
 	drops.append(drop)
@@ -143,10 +146,10 @@ func restore(list: Array) -> void:
 		if values.size() == 4 and values.all(RoundMemory.is_number):
 			var kind: Kind = clampi(int(values[0] as float), 0, Kind.size() - 1) as Kind
 			var value: int = maxi(0, int(values[1] as float))
-			if kind == Kind.FOSSIL and not value in FossilBook.all() or kind == Kind.MACHINE and value >= MachineBook.moves().size():
+			if kind == Kind.FOSSIL and not value in FossilBook.all() or kind == Kind.MACHINE and MachineBook.at(value) == null:
 				continue
 			if kind != Kind.STONE or value < SpeciesForm.all().size() and SpeciesForm.all()[value].stone:
-				leave(RoundMemory.place(values.slice(2)), kind, value)
+				leave(RoundMemory.place(values.slice(2)), kind, value, false)
 
 
 func clear() -> void:

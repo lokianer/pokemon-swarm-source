@@ -52,7 +52,7 @@ func step(delta: float, clock: float, order: WaveDirector.Order, count: int, swa
 		_begins = INF
 	if rival == null:
 		return
-	rival.step(delta, player.position)
+	rival.step(delta, player.position, swarm.ground())
 	_time += delta
 	if rival.is_leaving:
 		if not view.grow(24.0).has_point(rival.position):

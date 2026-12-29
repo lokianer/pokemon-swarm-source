@@ -41,6 +41,10 @@ func hits(point: Vector2) -> bool:
 	return _hurts(_struck) and threatens(point)
 
 
+func places() -> PackedVector2Array:
+	return [_from + _ways[0] * 70.0, _from + _ways[0] * 140.0, _from + _ways[1] * 110.0, _from + _ways[2] * 110.0]
+
+
 func paint_ground(canvas: CanvasItem) -> void:
 	if _struck >= 0.0:
 		return

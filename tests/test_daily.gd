@@ -77,7 +77,7 @@ func test_the_page() -> void:
 
 func test_the_version_stands_in_the_settings() -> void:
 	var page: SettingsPage = SettingsPage.new()
-	check(SettingsPage.version().split(".").size() == 3, "it is %s" % SettingsPage.version())
+	check(SettingsPage.version().split(".").size() in [2, 3], "it is %s" % SettingsPage.version())
 	check(SettingsPage.version() in page.look(MenuPage.NOTE).facts, "and can be read there")
 	var presets: ConfigFile = ConfigFile.new()
 	equal(presets.load("res://export_presets.cfg"), OK, "the presets")

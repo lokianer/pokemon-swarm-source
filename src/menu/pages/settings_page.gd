@@ -180,7 +180,7 @@ func turn(entry: StringName, direction: int) -> bool:
 ## The button for choosing goes round: after the loudest comes silence.
 func choose(entry: StringName) -> void:
 	if entry == &"guide":
-		OS.shell_open(guide_page())
+		WebPage.open(guide_page())
 		return
 	if entry == &"erase":
 		flow.open(ErasePage.new())

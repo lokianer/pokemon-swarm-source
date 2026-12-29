@@ -89,7 +89,7 @@ func _way_to_crowd(slot: AttackSlot, from: Vector2) -> Vector2:
 func _add(slot: AttackSlot, at: Vector2, way: Vector2, until: float, wait: float = 0.0) -> Body:
 	var body: Body = _spare.pop_back() if not _spare.is_empty() else Body.new()
 	body.slot = slot
-	body.look = TypeLook.of(slot.attack.type)
+	body.look = TypeLook.of_attack(slot.attack)
 	body.at = at
 	body.way = way
 	body.time = -wait

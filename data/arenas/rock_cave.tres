@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/layer_data.gd" id="5_bt5hx"]
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="6_o2xhn"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="7_5s6tt"]
+[ext_resource type="Resource" path="res://data/chunks/rock_cave.tres" id="chunk"]
 
 [sub_resource type="Resource" id="Resource_cbn1y"]
 script = ExtResource("1_8yia7")
@@ -30,13 +31,6 @@ types = Dictionary[int, float]({
 12: 5.0,
 16: 2.0
 })
-
-[sub_resource type="Resource" id="Resource_dc48l"]
-script = ExtResource("1_8yia7")
-things = Array[StringName]([&"shards_1", &"shards_2", &"shards_3"])
-on = Array[ExtResource("2_krm8t")]([SubResource("Resource_2evak"), SubResource("Resource_8e81g")])
-share = 0.02
-drifts = 0.07
 
 [sub_resource type="Resource" id="Resource_1bpci"]
 script = ExtResource("2_krm8t")
@@ -176,6 +170,16 @@ thing_signs = Dictionary[String, StringName]({
 "s": &"sign"
 })
 
+[sub_resource type="Resource" id="Resource_brdge"]
+script = ExtResource("2_krm8t")
+title = "Brücke"
+tiles = &"bridge"
+types = Dictionary[int, float]({
+2: 1.0,
+12: 3.0
+})
+variety = 0.0
+
 [resource]
 script = ExtResource("7_5s6tt")
 id = &"rock_cave"
@@ -185,10 +189,11 @@ music = &"cave"
 tiles = "res://assets/arenas/rock_cave.tres"
 light = SubResource("Resource_grufx")
 climate = 3
-grounds = Array[ExtResource("2_krm8t")]([SubResource("Resource_2evak"), SubResource("Resource_1bpci"), SubResource("Resource_8e81g"), SubResource("Resource_busa7")])
+grounds = Array[ExtResource("2_krm8t")]([SubResource("Resource_2evak"), SubResource("Resource_1bpci"), SubResource("Resource_8e81g"), SubResource("Resource_busa7"), SubResource("Resource_brdge")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("5_bt5hx")]([SubResource("Resource_qscf5"), SubResource("Resource_x7qjl"), SubResource("Resource_5d5s3"), SubResource("Resource_qql6j")])
 growth_share = 0.5
 growths = Array[ExtResource("3_2hfpw")]([SubResource("Resource_ayk4x"), SubResource("Resource_65fxo"), SubResource("Resource_spsvt")])
-decorations = Array[ExtResource("1_8yia7")]([SubResource("Resource_cbn1y"), SubResource("Resource_dc48l")])
+decorations = Array[ExtResource("1_8yia7")]([SubResource("Resource_cbn1y")])
 start = SubResource("Resource_hswlp")
 landmarks = Array[ExtResource("4_u8dfd")]([SubResource("Resource_rou6x"), SubResource("Resource_kng8i"), SubResource("Resource_6gotq"), SubResource("Resource_b5pxl")])

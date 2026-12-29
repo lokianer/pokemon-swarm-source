@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/layer_data.gd" id="5_lbj1p"]
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="6_kqrxp"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="7_yu5su"]
+[ext_resource type="Resource" path="res://data/chunks/haunted_tower.tres" id="chunk"]
 [ext_resource type="Texture2D" path="res://assets/world/wisp.png" id="8_lico6"]
 [ext_resource type="Script" path="res://src/world/weather_data.gd" id="9_rcw88"]
 
@@ -296,6 +297,7 @@ light = SubResource("Resource_c4s8b")
 weather = SubResource("Resource_awwfd")
 climate = 3
 grounds = Array[ExtResource("2_3cvbf")]([SubResource("Resource_805ic"), SubResource("Resource_d3ymc"), SubResource("Resource_8160f"), SubResource("Resource_5hmpx"), SubResource("Resource_wa3nw"), SubResource("Resource_w1pyc")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("5_lbj1p")]([SubResource("Resource_1srpb"), SubResource("Resource_kkdly"), SubResource("Resource_ftqy0"), SubResource("Resource_ta6hl"), SubResource("Resource_xwdxg"), SubResource("Resource_fj54q")])
 growths = Array[ExtResource("3_s52u0")]([SubResource("Resource_5ehhq"), SubResource("Resource_846mu"), SubResource("Resource_v3e08"), SubResource("Resource_dsvbk"), SubResource("Resource_ux5c1"), SubResource("Resource_q3kqc"), SubResource("Resource_amqac")])
 decorations = Array[ExtResource("1_s3oqm")]([SubResource("Resource_8xejo"), SubResource("Resource_t8a6p"), SubResource("Resource_ieo30")])

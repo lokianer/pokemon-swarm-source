@@ -225,6 +225,13 @@ func _on_boss_appeared(number: int, is_legend: bool) -> void:
 	jukebox.play_cry(number, _GIANT)
 	if _field.swarm.boss:
 		_field.swarm.boss.shook.connect(func(_pixels: float) -> void: jukebox.play_effect(&"stomp"))
+	for boss: Boss in _field.swarm.bosses():
+		if not boss.roared.is_connected(_on_roared):
+			boss.roared.connect(_on_roared.bind(boss))
+
+
+func _on_roared(boss: Boss) -> void:
+	jukebox.play_cry(boss.species.number, _GIANT)
 
 
 func _on_boss_gone(was_beaten: bool) -> void:

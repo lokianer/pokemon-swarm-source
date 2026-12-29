@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/layer_data.gd" id="5_00a2r"]
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="6_5rwyt"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="7_i7bdj"]
+[ext_resource type="Resource" path="res://data/chunks/jungle.tres" id="chunk"]
 
 [sub_resource type="Resource" id="Resource_wgex4"]
 script = ExtResource("2_u2hed")
@@ -214,6 +215,7 @@ music = &"jungle"
 tiles = "res://assets/arenas/jungle.tres"
 light = SubResource("Resource_aitl1")
 grounds = Array[ExtResource("2_u2hed")]([SubResource("Resource_wgex4"), SubResource("Resource_5nhbd"), SubResource("Resource_nl2rv"), SubResource("Resource_lkb1t"), SubResource("Resource_a2uvl")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("5_00a2r")]([SubResource("Resource_gx7up"), SubResource("Resource_da41x"), SubResource("Resource_leg6a")])
 growth_share = 0.9
 large_share = 0.45

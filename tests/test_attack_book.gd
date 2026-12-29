@@ -7,7 +7,7 @@ const _FORMS: Dictionary[AttackData.Form, Array] = {
 	AttackData.Form.CHAIN: ["fury_attack", "double_kick", "thunder_shock", "thunderbolt"],
 	AttackData.Form.POOL: ["fire_spin", "wrap", "sludge_bomb", "poison_sting"],
 	AttackData.Form.ORBIT: ["rollout", "rapid_spin", "outrage", "gyro_ball"],
-	AttackData.Form.RUSH: ["quick_attack", "take_down", "flare_blitz", "mega_kick"],
+	AttackData.Form.RUSH: ["quick_attack", "take_down", "flare_blitz", "extreme_speed"],
 	AttackData.Form.SLASH: ["scratch", "tackle", "vine_whip", "bite"],
 	AttackData.Form.FAN: ["razor_leaf", "gust", "swift", "rock_slide"],
 	AttackData.Form.IMPACT: ["solar_beam", "hydro_pump", "stone_edge", "fire_blast"],
@@ -37,8 +37,33 @@ func test_rules_of_the_forms() -> void:
 	equal(AttackData.Form.size(), 10, "forms")
 	for form: AttackData.Form in _FORMS:
 		for key: String in _FORMS[form]:
-			var found: AttackData.Form = AttackBook.form_of(SpeciesBook.move(key))
+			var found: AttackData.Form = AttackBook.form_by_rules(SpeciesBook.move(key))
 			equal(AttackData.Form.keys()[found], AttackData.Form.keys()[form], SpeciesBook.move(key).title)
+
+
+## Chosen by hand: the form, the pictures and the icon belong to the move and not to its type.
+func test_moves_with_a_look_of_their_own() -> void:
+	var chosen: Dictionary[String, AttackData.Form] = {
+		"natural_gift": AttackData.Form.SHOT, "hidden_power": AttackData.Form.QUAKE, "feint": AttackData.Form.SLASH, "pay_day": AttackData.Form.FAN, "tri_attack": AttackData.Form.SHOT, "judgment": AttackData.Form.IMPACT,
+		"mega_punch": AttackData.Form.SHOT, "mega_kick": AttackData.Form.SHOT, "leaf_blade": AttackData.Form.SLASH, "sludge_bomb": AttackData.Form.IMPACT, "anchor_shot": AttackData.Form.SHOT, "psychic": AttackData.Form.QUAKE,
+		"wood_hammer": AttackData.Form.IMPACT, "gear_grind": AttackData.Form.ORBIT, "aura_sphere": AttackData.Form.SHOT, "bone_rush": AttackData.Form.CHAIN, "solar_beam": AttackData.Form.BEAM, "electroweb": AttackData.Form.POOL,
+	}
+	var parts: Dictionary[AttackData.Form, EffectBook.Part] = {
+		AttackData.Form.SHOT: EffectBook.Part.FLY, AttackData.Form.QUAKE: EffectBook.Part.WAVE, AttackData.Form.SLASH: EffectBook.Part.MARK, AttackData.Form.FAN: EffectBook.Part.FAN, AttackData.Form.IMPACT: EffectBook.Part.FALL,
+	}
+	for key: String in chosen:
+		var attack: AttackData = AttackBook.for_key(key)
+		equal(attack.form, chosen[key], "form of " + attack.title)
+		check(attack.icon != EffectBook.icon(attack.type, attack.form), attack.title + " has its own icon")
+		check(parts.get(attack.form, -1) == -1 or TypeLook.of_attack(attack).own.has(parts[attack.form]), attack.title + " shows its own picture")
+	var ember: AttackData = AttackBook.for_key("ember")
+	check(TypeLook.of_attack(ember) == TypeLook.of(ember.type), "without pictures of its own it looks like its type")
+	for key: String in ["body_slam", "fly", "dive"]:
+		check(TypeLook.of_attack(AttackBook.for_key(key)).himself and AttackBook.for_key(key).form == AttackData.Form.IMPACT, key + ": the user falls down himself")
+	for key: String in ["bide", "double_edge", "giga_impact", "rock_climb", "flail", "guillotine"]:
+		check(AttackBook.for_key(key) == null, key + " is gone")
+	var triple: Array[MoveExtra] = SpeciesBook.move("tri_attack").extras
+	equal([triple.size(), triple[0].kind, triple[0].chance], [1, MoveExtra.Kind.ANY, 0.2], "Triplette does one of three things")
 
 
 func test_every_move_is_an_attack() -> void:
@@ -89,7 +114,7 @@ func test_who_knows_little_inherits() -> void:
 	check(strangers.size() <= 30, "%d kinds use something they never learn in the games: %s" % [strangers.size(), ", ".join(strangers)])
 	check(not "Pikachu" in strangers and not "Machollo" in strangers, "nobody that can be taught enough")
 	var fish: Array[String] = _keys(AttackBook.learnable(SpeciesBook.record(129), 25))
-	check(fish.all(func(key: String) -> bool: return key in ["tackle", "flail"] or SpeciesBook.move(key).type == PokeType.Kind.WATER), "Karpador is only taught water: %s" % ", ".join(fish))
+	check(fish.all(func(key: String) -> bool: return key == "tackle" or SpeciesBook.move(key).type == PokeType.Kind.WATER), "Karpador is only taught water: %s" % ", ".join(fish))
 	check(AttackBook.learnable(SpeciesBook.record(132), 40).size() > 200, "Ditto can use everything")
 	var letter: Array[String] = _keys(AttackBook.learnable(SpeciesBook.record(201), 25))
 	check("hidden_power" in letter and "confusion" in letter, "Icognito has no family, so it gets what is usual for its type: %s" % ", ".join(letter))

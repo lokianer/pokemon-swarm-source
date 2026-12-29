@@ -39,6 +39,13 @@ func hits(point: Vector2) -> bool:
 	return false
 
 
+func places() -> PackedVector2Array:
+	var found: PackedVector2Array = []
+	for i: int in range(1, _places.size(), 2):
+		found.append(_places[i])
+	return found
+
+
 func paint_ground(canvas: CanvasItem) -> void:
 	for i: int in _places.size():
 		if _since(i) < 0.0:

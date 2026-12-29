@@ -9,8 +9,10 @@ const _HURRY: float = 130.0
 
 var is_leaving: bool = false
 
+var _detour: Detour = Detour.new()
 
-func step(delta: float, leader: Vector2) -> void:
+
+func step(delta: float, leader: Vector2, world: World) -> void:
 	var gap: Vector2 = leader - position
 	var way: Vector2 = Vector2.ZERO
 	if is_leaving:
@@ -19,7 +21,8 @@ func step(delta: float, leader: Vector2) -> void:
 		way = gap.normalized() * (_HURRY if gap.length() > _FAR * 1.6 else _PACE)
 	elif gap.length() < _NEAR:
 		way = -gap.normalized() * _PACE
-	position += way * delta
-	walk(way * delta)
+	var before: Vector2 = position
+	position = _detour.step(world, position, way * delta, delta)
+	walk(position - before)
 	if way == Vector2.ZERO:
 		turn(gap)

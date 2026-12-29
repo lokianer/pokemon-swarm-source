@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/layer_data.gd" id="5_y0dpx"]
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="6_kbcqw"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="7_tnult"]
+[ext_resource type="Resource" path="res://data/chunks/dragon_den.tres" id="chunk"]
 
 [sub_resource type="Resource" id="Resource_ett76"]
 script = ExtResource("2_ow0ox")
@@ -186,6 +187,7 @@ tiles = "res://assets/arenas/dragon_den.tres"
 light = SubResource("Resource_1cvlo")
 climate = 3
 grounds = Array[ExtResource("2_ow0ox")]([SubResource("Resource_wy4wl"), SubResource("Resource_ep3vk"), SubResource("Resource_ett76"), SubResource("Resource_jyl76")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("5_y0dpx")]([SubResource("Resource_vppdi"), SubResource("Resource_qxos4"), SubResource("Resource_l3xkg"), SubResource("Resource_fpmnc")])
 growth_share = 0.5
 growths = Array[ExtResource("3_ghc8u")]([SubResource("Resource_ckv1u"), SubResource("Resource_8w37q")])

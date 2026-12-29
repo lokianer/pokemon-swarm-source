@@ -6,6 +6,8 @@ const _AFTER: float = 0.3 # seconds until the last pictures have played
 const _FIRST: float = 25.0 # pixels to the first ring of pictures: the user stays visible
 const _RING: float = 21.0 # pixels from one ring to the next
 const _BESIDE: float = 33.0 # pixels between two pictures of a ring
+const _ONE_ROW: int = 16 # more pictures than this run in two rows
+const _SECOND: float = 17.0 # pixels from the first row to the second one
 const _CRACKS: int = 7
 ## These run along with the edge, the others play where they are.
 const _RUNNING: Array[PokeType.Kind] = [PokeType.Kind.BUG, PokeType.Kind.FLYING]
@@ -58,10 +60,15 @@ func paint_air(canvas: CanvasItem) -> void:
 		if body.time < body.until - _AFTER:
 			AttackPaint.ring(canvas, body.at, maxf(6.0, radius), Color(body.look.light, 0.85))
 		var move: MoveRecord = body.slot.attack.move
+		var is_own: bool = body.look.own.has(EffectBook.Part.WAVE) and (body.look.wave.loops or body.look.wave.varied or body.look.wave.frames == 1) # others play once where they are
 		if move and move.sound:
-			_sound(canvas, body, radius)
-		elif body.look.kind in _RUNNING:
+			_echo(canvas, body, radius)
+			if not body.look.own.has(EffectBook.Part.WAVE):
+				_notes(canvas, body, radius)
+		if is_own or (body.look.kind in _RUNNING and not (move and move.sound)):
 			_run_along(canvas, body, radius)
+		elif move and move.sound and not body.look.own.has(EffectBook.Part.WAVE):
+			continue
 		else:
 			_erupt(canvas, body)
 
@@ -87,18 +94,25 @@ func _erupt(canvas: CanvasItem, body: Body) -> void:
 func _run_along(canvas: CanvasItem, body: Body, radius: float) -> void:
 	var picture: EffectPicture = body.look.wave
 	var alpha: float = clampf((body.until - body.time) / _AFTER, 0.0, 1.0)
-	var count: int = ceili(body.size / 7.0)
+	var count: int = body.look.count if body.look.count > 0 else ceili(body.size / 7.0) # as many on every ring, so that they spread as they run
 	for i: int in count:
 		var way: Vector2 = body.way.rotated(TAU * i / count)
-		picture.paint(canvas, body.at + way * radius, picture.frame_at(body.time + 0.1 * i), Color(1.0, 1.0, 1.0, alpha), way.x < 0.0)
+		var inside: float = _SECOND if count > _ONE_ROW and i % 2 == 1 else 0.0
+		if radius <= inside:
+			continue
+		picture.paint(canvas, body.at + way * (radius - inside), i % picture.frames if picture.varied else picture.frame_at(body.time + 0.1 * i), Color(1.0, 1.0, 1.0, alpha), way.x < 0.0 and not picture.varied)
 
 
-## Two more rings behind the first one, and notes.
-func _sound(canvas: CanvasItem, body: Body, radius: float) -> void:
+## Two more rings behind the first one.
+func _echo(canvas: CanvasItem, body: Body, radius: float) -> void:
 	var fading: float = clampf((body.until - body.time) / _AFTER, 0.0, 1.0)
 	for i: int in range(1, 3):
 		if radius > i * 9.0 + 6.0:
 			AttackPaint.ring(canvas, body.at, radius - i * 9.0, Color(body.look.main, (0.8 - 0.25 * i) * fading))
+
+
+func _notes(canvas: CanvasItem, body: Body, radius: float) -> void:
+	var fading: float = clampf((body.until - body.time) / _AFTER, 0.0, 1.0)
 	var notes: EffectPicture = EffectBook.shared("notes")
 	for i: int in 6:
 		var way: Vector2 = body.way.rotated(TAU * i / 6.0 + 0.3)

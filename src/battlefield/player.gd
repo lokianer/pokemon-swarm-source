@@ -12,6 +12,7 @@ signal mended(points: int)
 const _HALF: Vector2 = Vector2(5, 3) # body that bumps into trees
 const _SAFE_AFTER_HIT: float = 0.7
 const _EVOLUTION: float = 2.2
+const _PUSH_ENDS: float = 540.0 # pixels per second it loses in a second
 
 var hp: int = 1
 var max_hp: int = 1
@@ -19,7 +20,12 @@ var move: Vector2 = Vector2.ZERO
 ## So many pixels beside it the camera looks, for the moments in which somebody else counts.
 var glance: Vector2 = Vector2.ZERO
 
+## Pixels per second by which it can change its speed on slippery ground, 0 on any other.
+var grip: float = 0.0
+
 var _safe: float = 0.0
+var _speed: Vector2 = Vector2.ZERO
+var _push: Vector2 = Vector2.ZERO # somebody has thrown it back
 var _evolving: float = 0.0
 var _next_species: SpeciesData
 var _shake: float = 0.0
@@ -38,7 +44,10 @@ func start(starter: SpeciesData, health: int) -> void:
 
 func step(delta: float, speed: float, world: World) -> void:
 	var before: Vector2 = position
-	position = world.slide(position, move.limit_length() * speed * delta, _HALF, WorldGenerator.SOLID | WorldGenerator.WET)
+	var wanted: Vector2 = move.limit_length() * speed
+	_speed = _speed.move_toward(wanted, grip * delta) if grip > 0.0 else wanted
+	position = world.slide(position, (_speed + _push) * delta, _HALF, WorldGenerator.SOLID | WorldGenerator.WET)
+	_push = _push.move_toward(Vector2.ZERO, _PUSH_ENDS * delta)
 	walk(position - before if move != Vector2.ZERO else Vector2.ZERO)
 	_safe = maxf(0.0, _safe - delta)
 	_picture.visible = _safe <= 0.0 or fmod(_safe, 0.12) < 0.08
@@ -54,10 +63,12 @@ func is_safe() -> bool:
 	return _safe > 0.0
 
 
-func hurt(amount: int) -> void:
+## A small hit gives no time in which nobody can hurt it, else it would be a shield against the large ones.
+func hurt(amount: int, is_small: bool = false) -> void:
 	lost.emit(float(mini(amount, hp)) / max_hp)
 	hp = maxi(0, hp - amount)
-	_safe = _SAFE_AFTER_HIT
+	if not is_small:
+		_safe = _SAFE_AFTER_HIT
 	flash()
 	_tell()
 
@@ -105,6 +116,10 @@ func fall() -> void:
 	var tween: Tween = create_tween().set_parallel()
 	tween.tween_property(_picture, "position:y", 14.0, 0.7).set_ease(Tween.EASE_IN)
 	tween.tween_property(_picture, "modulate:a", 0.0, 0.7).set_ease(Tween.EASE_IN)
+
+
+func throw_back(speed: Vector2) -> void:
+	_push = speed
 
 
 func shake(pixels: float) -> void:

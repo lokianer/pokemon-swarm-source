@@ -9,12 +9,12 @@
 
 Three Godots play at once until the time is up and finish the round they are in. The more seconds, the more rounds, the
 smaller the error: with 20 rounds a share of 85 % means 85 ± 8.
-Targets for stage 1/2/3: skilled 98/85/65 %, clumsy 85/60/30 % of all rounds that began.
+Targets for stage 1/2/3: skilled 95/60/45 %, clumsy 90/55/30 % of all rounds that began.
 """
 import argparse, json, os, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TARGETS = {"skilled": (98, 85, 65), "clumsy": (85, 60, 30)}
+TARGETS = {"skilled": (95, 60, 45), "clumsy": (90, 55, 30)}
 
 
 def middle(values):

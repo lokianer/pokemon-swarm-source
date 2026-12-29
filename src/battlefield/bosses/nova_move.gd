@@ -39,6 +39,10 @@ func hits(point: Vector2) -> bool:
 	return i >= 0 and _hurts(_since(i))
 
 
+func places() -> PackedVector2Array:
+	return _around(_middle, _rules.nova_radii[1])
+
+
 func paint_ground(canvas: CanvasItem) -> void:
 	for i: int in range(_rules.nova_radii.size() - 1, -1, -1):
 		if _since(i) >= 0.0:

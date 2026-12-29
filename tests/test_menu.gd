@@ -344,6 +344,13 @@ func test_every_page_fits_on_every_screen() -> void:
 					_check_surfaces(view, where)
 
 
+func test_the_guide_opens_no_browser_here() -> void:
+	WebPage.last = ""
+	SettingsPage.new().choose(&"guide")
+	equal(WebPage.last, SettingsPage.guide_page(), "the page of the guide")
+	equal(DisplayServer.get_name(), "headless", "no window, so nothing opens")
+
+
 func test_the_main_menu_has_room_for_a_new_version() -> void:
 	UpdateCheck.newer = "10.10.10"
 	for is_english: bool in [false, true]:

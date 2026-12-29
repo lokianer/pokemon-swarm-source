@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/layer_data.gd" id="5_pg6ak"]
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="6_837of"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="7_sjgoe"]
+[ext_resource type="Resource" path="res://data/chunks/dojo_yard.tres" id="chunk"]
 [ext_resource type="Texture2D" path="res://assets/world/petal.png" id="8_i6b5v"]
 [ext_resource type="Script" path="res://src/world/weather_data.gd" id="9_ghsgg"]
 
@@ -277,6 +278,7 @@ tiles = "res://assets/arenas/dojo_yard.tres"
 light = SubResource("Resource_hkoqu")
 weather = SubResource("Resource_g8jef")
 grounds = Array[ExtResource("2_3x2p8")]([SubResource("Resource_1j8fd"), SubResource("Resource_3qmih"), SubResource("Resource_5n8ve"), SubResource("Resource_u07bc"), SubResource("Resource_fae5h"), SubResource("Resource_xp4f4")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("5_pg6ak")]([SubResource("Resource_15yw1"), SubResource("Resource_yeamo"), SubResource("Resource_qbfbq"), SubResource("Resource_g8hio"), SubResource("Resource_nbu53")])
 growths = Array[ExtResource("3_rfyns")]([SubResource("Resource_yg3y8"), SubResource("Resource_2bq6p"), SubResource("Resource_a6k0u"), SubResource("Resource_2qp64"), SubResource("Resource_0ovgo"), SubResource("Resource_0gd66"), SubResource("Resource_dumqs"), SubResource("Resource_v52ah")])
 decorations = Array[ExtResource("1_mvf06")]([SubResource("Resource_uaqs1")])

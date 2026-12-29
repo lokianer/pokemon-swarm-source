@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/layer_data.gd" id="5_wk78k"]
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="6_aodtg"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="7_inkv8"]
+[ext_resource type="Resource" path="res://data/chunks/snow_field.tres" id="chunk"]
 [ext_resource type="Texture2D" path="res://assets/world/snow.png" id="8_pntlf"]
 [ext_resource type="Script" path="res://src/world/weather_data.gd" id="9_onqlf"]
 
@@ -259,6 +260,7 @@ weather = SubResource("Resource_b2175")
 climate = 1
 more_weather = Array[int]([4])
 grounds = Array[ExtResource("2_oaklj")]([SubResource("Resource_xx8vg"), SubResource("Resource_2nwd4"), SubResource("Resource_jvw3j"), SubResource("Resource_i86pr"), SubResource("Resource_kd1b7"), SubResource("Resource_raao5")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("5_wk78k")]([SubResource("Resource_xd1kv"), SubResource("Resource_snfkn"), SubResource("Resource_qn8k0"), SubResource("Resource_lhce1"), SubResource("Resource_xvxfx")])
 growths = Array[ExtResource("3_584dc")]([SubResource("Resource_wte8r"), SubResource("Resource_s5l13"), SubResource("Resource_hgytq"), SubResource("Resource_tjx5g"), SubResource("Resource_4xng6"), SubResource("Resource_lw2es"), SubResource("Resource_1q1jv")])
 decorations = Array[ExtResource("1_crfas")]([SubResource("Resource_jqfpu"), SubResource("Resource_uo88t")])

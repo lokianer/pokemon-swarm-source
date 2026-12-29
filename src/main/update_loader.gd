@@ -72,7 +72,7 @@ func press() -> void:
 		State.READY:
 			_install()
 		State.FAILED:
-			OS.shell_open(UpdateCheck.PAGE)
+			WebPage.open(UpdateCheck.PAGE)
 
 
 func _address() -> String:

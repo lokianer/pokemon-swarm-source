@@ -33,6 +33,25 @@ caught Pokémon. Only the bonus of the current stage is lost.
 | second | 15 levels |
 | third and later | 25 levels each |
 
+## Bosses
+
+Bosses have 3 attacks and a fourth one below half HP. After 3 attacks the boss is exhausted and takes 50 % more damage. Attack then.
+
+| What happens | What to do |
+|---|---|
+| Marked area | The next attack hits there. Leave it. |
+| "is charging up!" | Deal enough damage to empty the bar above the boss. It then stops and is exhausted for 5 seconds. If you can't, leave the large circle. |
+| "gets angry!" | At half HP. It pushes you back, attacks faster and often twice in a row. |
+| Fire, poison | Stays on the ground for 5 seconds and hurts you. Don't walk into it. |
+| Sparks | Jump between the yellow rings. Cross the line right after a spark. |
+| Ice | Does no damage, but is slippery. |
+
+In your first run the boss neither charges up nor gets angry.
+
+![The boss charges up: empty the bar or leave the circle](blast.png)
+
+![Fire on the ground](fire.png)
+
 ## Cards
 
 Up to level 20 you get three cards at every second level, after that at every fourth. Take one of them:

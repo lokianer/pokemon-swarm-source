@@ -162,6 +162,8 @@ func _decide() -> Vector2:
 					score -= (1.0 - gap / room) * (2.0 + hurry * 2.0)
 			if field.fire.threatens(at):
 				score -= 3.0
+			if field.traces.threatens(at):
+				score -= 3.0
 			for boss: Boss in field.swarm.bosses():
 				if boss.threatens(at):
 					score -= 6.0
@@ -176,6 +178,9 @@ func _decide() -> Vector2:
 ## Direction of what is worth going to: candy and berries, the boss when it sleeps.
 func _goal(me: Vector2) -> Vector2:
 	var boss: Boss = field.swarm.boss
+	for one: Boss in field.swarm.bosses():
+		if one.is_charging() and one.threatens(me) and one.time_left() < 1.9 and one.broken() < 0.75: # it cannot be broken off in time
+			return (me - one.position).normalized() * 4.0
 	if boss and (boss.mood == Boss.Mood.TIRED or boss.position.distance_to(me) > 110.0):
 		return (boss.position - me).normalized()
 	var sum: Vector2 = Vector2.ZERO

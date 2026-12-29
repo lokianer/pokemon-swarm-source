@@ -100,6 +100,7 @@ var _until_boss: float = 0.0 # seconds in which the next boss is waited for, in 
 @onready var helpers: Helpers = $Actors/Helpers
 @onready var attacks: Attacks = $Attacks
 @onready var fire: EnemyFire = $Fire
+@onready var traces: BossTraces = $Traces
 @onready var effects: Effects = $Effects
 @onready var numbers: DamageNumbers = $Numbers
 @onready var spotlight: Spotlight = $Spotlight
@@ -291,10 +292,12 @@ func _prepare(new_setup: RoundSetup) -> void:
 	second_winds = round_data.second_winds
 	hand.begin()
 	swarm.setup(world, dice)
+	pickups.world = world
 	swarm.most = round_data.most_enemies
 	swarm.most_on_top = round_data.most_on_top
 	attacks.setup(player, swarm, effects, numbers, dice)
 	fire.setup(self)
+	traces.setup(self)
 	helpers.setup(attacks, setup.helpers, round_data.helper_share, setup.shiny_helpers)
 
 
@@ -386,6 +389,7 @@ func _physics_process(delta: float) -> void:
 		State.ENDING:
 			attacks.clear() # not at the last blow itself, that one comes out of the attacks
 			fire.clear()
+			traces.clear()
 			marks.step(delta)
 			_wait -= delta
 			pickups.leaves_berries = player.hp >= player.max_hp
@@ -418,6 +422,7 @@ func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = _START)
 	_lost = 0.0
 	attacks.clear()
 	fire.clear()
+	traces.clear()
 	marks.clear()
 	pickups.clear()
 	swarm.clear()
@@ -482,6 +487,7 @@ func _step(delta: float) -> void:
 	if state != State.RUNNING:
 		return
 	fire.step(delta, seen)
+	traces.step(delta)
 	helpers.step(delta, player, progress.level)
 	shape.step(delta)
 	player.mend(sheet.bonus(StatUpgrade.Stat.REGENERATION) * player.max_hp * delta)
@@ -666,10 +672,10 @@ func hit_with(enemy: Enemy, share: float, type: PokeType.Kind) -> DamageRules.Hi
 	return DamageRules.hit(share * _usual.max_hp(), type, strength, enemy.species.types, sheet.defense(category), sheet.species.types)
 
 
-func hurt_player(hit: DamageRules.Hit) -> void:
+func hurt_player(hit: DamageRules.Hit, is_small: bool = false) -> void:
 	if setup.mode == RoundMode.Kind.SAFARI:
 		return
-	player.hurt(hit.amount)
+	player.hurt(hit.amount, is_small)
 	numbers.show_text(player.middle() - Vector2(0, 10), str(hit.amount), Color("ff6a58"), hit.effectiveness > 1.0)
 
 

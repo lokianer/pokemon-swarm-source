@@ -14,10 +14,23 @@ const _DATA: String = "res://assets/effects/types.json"
 const _SHEET: String = "res://assets/effects/types.png"
 const _SHARED: String = "shared"
 const _ICONS: String = "icons"
+const _MOVES: String = "moves"
+const _COLOUR: String = "colour"
+const _COUNT: String = "count"
+const _ICON: String = "icon"
+const _FORM: String = "form"
+const _HIMSELF: String = "himself"
 
 static var _parts: Dictionary[Vector2i, EffectPicture] = {}
 static var _shared: Dictionary[String, EffectPicture] = {}
 static var _icons: Dictionary[Vector2i, AtlasTexture] = {}
+## Key of a move: its own pictures, by Part.
+static var _own: Dictionary[String, Dictionary] = {}
+static var _own_icons: Dictionary[String, AtlasTexture] = {}
+static var _own_colours: Dictionary[String, Color] = {}
+static var _own_counts: Dictionary[String, int] = {}
+static var _own_forms: Dictionary[String, AttackData.Form] = {}
+static var _falling: Array[String] = []
 
 
 static func picture(type: PokeType.Kind, use: MoveRecord.Use) -> EffectPicture:
@@ -41,6 +54,42 @@ static func icon(type: PokeType.Kind, form: AttackData.Form) -> Texture2D:
 	return _icons[Vector2i(type, form)]
 
 
+## Pictures only this move has, by Part. Empty for most: they look like their type. See MOVES in tools/type_effects.py and tools/move_looks.py.
+static func own_parts(move_key: String) -> Dictionary:
+	_read()
+	return _own.get(move_key, {})
+
+
+## The colour of its rings, or the other one if it has none of its own.
+static func own_colour(move_key: String, otherwise: Color) -> Color:
+	_read()
+	return _own_colours.get(move_key, otherwise)
+
+
+## How many of its pictures run along with a ring, 0 if that is up to the size of the ring.
+static func own_count(move_key: String) -> int:
+	_read()
+	return _own_counts.get(move_key, 0)
+
+
+## The form that was chosen for a move by hand, -1 if it follows from the rules.
+static func own_form(move_key: String) -> int:
+	_read()
+	return _own_forms.get(move_key, -1)
+
+
+## If the user falls onto the crowd himself, in place of a picture.
+static func falls_himself(move_key: String) -> bool:
+	_read()
+	return move_key in _falling
+
+
+## The icon of a move: its own, or the one of its type and form.
+static func icon_of(move: MoveRecord, form: AttackData.Form) -> Texture2D:
+	_read()
+	return _own_icons[move.key] if _own_icons.has(move.key) else icon(move.type, form)
+
+
 static func _read() -> void:
 	if not _parts.is_empty():
 		return
@@ -50,6 +99,9 @@ static func _read() -> void:
 		var pictures: Dictionary = data[type_key]
 		if type_key == _ICONS:
 			_read_icons(sheet, pictures)
+			continue
+		if type_key == _MOVES:
+			_read_moves(sheet, pictures)
 			continue
 		for key: String in pictures:
 			var made: EffectPicture = EffectPicture.new(sheet, pictures[key] as Dictionary)
@@ -63,8 +115,31 @@ static func _read_icons(sheet: Texture2D, places: Dictionary) -> void:
 	for type_key: String in places:
 		var forms: Dictionary = places[type_key]
 		for key: String in forms:
-			var place: Array = forms[key]
-			var made: AtlasTexture = AtlasTexture.new()
-			made.atlas = sheet
-			made.region = Rect2(place[0] as float, place[1] as float, place[2] as float, place[3] as float)
-			_icons[Vector2i(PokeType.Kind[type_key.to_upper()] as int, AttackData.Form[key.to_upper()] as int)] = made
+			_icons[Vector2i(PokeType.Kind[type_key.to_upper()] as int, AttackData.Form[key.to_upper()] as int)] = _cut(sheet, forms[key] as Array)
+
+
+static func _read_moves(sheet: Texture2D, moves: Dictionary) -> void:
+	for move_key: String in moves:
+		var uses: Dictionary = moves[move_key]
+		var parts: Dictionary[Part, EffectPicture] = {}
+		for use: String in uses:
+			if use == _ICON:
+				_own_icons[move_key] = _cut(sheet, uses[use] as Array)
+			elif use == _COLOUR:
+				_own_colours[move_key] = Color(uses[use] as String)
+			elif use == _COUNT:
+				_own_counts[move_key] = int(uses[use] as float)
+			elif use == _FORM:
+				_own_forms[move_key] = AttackData.Form[(uses[use] as String).to_upper()]
+			elif use == _HIMSELF:
+				_falling.append(move_key)
+			else:
+				parts[Part[use.to_upper()] as Part] = EffectPicture.new(sheet, uses[use] as Dictionary)
+		_own[move_key] = parts
+
+
+static func _cut(sheet: Texture2D, place: Array) -> AtlasTexture:
+	var made: AtlasTexture = AtlasTexture.new()
+	made.atlas = sheet
+	made.region = Rect2(place[0] as float, place[1] as float, place[2] as float, place[3] as float)
+	return made

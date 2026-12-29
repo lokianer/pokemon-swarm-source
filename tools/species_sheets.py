@@ -21,12 +21,16 @@ EASY = {"water_gun", "aqua_jet", "bubble_beam", "whirlpool", "water_pulse", "wat
 LAST_RESORT = "MOVE_STRUGGLE"                                             # what the games use when there is nothing else
 
 
+# Attacks this game does without. Nobody learns them, and there is no TM for them.
+REMOVED = {"bide", "fake_out", "multi_attack", "crush_grip", "raging_bull", "double_edge", "giga_impact", "hyper_drill", "hyper_fang", "rock_climb", "flail", "guillotine"}
+
+
 def real_moves(damaging):
     """Moves in the form of the data file. Power 0: the damage follows a rule of its own, such as "half of what is left"."""
     german = source.names("german_moves.txt")
     _, english = source.english()
     return {m: {"title": german.get(m, m), "english": english.get(m, m), "type": v["type"], "power": POWER.get(m, 0 if v["power"] == 1 else v["power"]), "category": v["category"], "use": v["use"],
-        "pp": v["pp"], "accuracy": v["accuracy"], "target": v["target"], **{k: v[k] for k, usual in USUAL.items() if v[k] != usual}} for m, v in damaging.items()}
+        "pp": v["pp"], "accuracy": v["accuracy"], "target": v["target"], **{k: v[k] for k, usual in USUAL.items() if v[k] != usual}} for m, v in damaging.items() if m[5:].lower() not in REMOVED}
 
 
 def attacks(kinds, moves, n):
@@ -97,7 +101,11 @@ def write(out, generations, moves, lines):
 def refresh_moves(out):
     """Only the values of the moves, the English names and what can be taught anew. Pictures and everything else stay as they are."""
     with open(out + "pokemon/species.json", encoding="utf-8") as f: data = json.load(f)
-    fresh = {m[5:].lower(): v for m, v in real_moves(source.moves()).items()}; data["moves"] = {m: fresh[m] for m in sorted({*data["moves"], *(m for m in from_machines(out) if m in fresh)})}; names_and_lessons(data["moves"], data["species"]); write(out, data["generations"], data["moves"], data["species"]); print(len(data["moves"]), "moves")
+    fresh = {m[5:].lower(): v for m, v in real_moves(source.moves()).items()}; data["moves"] = {m: fresh[m] for m in sorted({*data["moves"], *from_machines(out)}) if m in fresh}
+    for line in data["species"]:
+        line["moves"] = [m for m in line["moves"] if m[1] not in REMOVED]
+        if not line["moves"]: raise SystemExit(f"{line['title']} has no attack left")
+    names_and_lessons(data["moves"], data["species"]); write(out, data["generations"], data["moves"], data["species"]); print(len(data["moves"]), "moves")
 
 
 def place(kinds, sides):

@@ -28,10 +28,14 @@ func use(slot: AttackSlot) -> bool:
 func paint_air(canvas: CanvasItem) -> void:
 	for body: Body in bodies:
 		var move: MoveRecord = body.slot.attack.move
-		if move and move.biting:
+		if body.look.own.has(EffectBook.Part.MARK) and body.look.mark.frames > 1:
+			_marks(canvas, body)
+		elif body.look.own.has(EffectBook.Part.MARK):
+			_fist(canvas, body, body.look.mark, Color.WHITE)
+		elif move and move.biting:
 			_jaws(canvas, body)
 		elif move and move.punching and body.look.kind != PokeType.Kind.FIGHTING:
-			_fist(canvas, body)
+			_fist(canvas, body, EffectBook.shared("fist"), body.look.light.lerp(Color.WHITE, 0.4))
 		else:
 			_marks(canvas, body)
 
@@ -58,9 +62,9 @@ func _jaws(canvas: CanvasItem, body: Body) -> void:
 		hit.paint(canvas, body.at, hit.frame_after((progress - _CLOSE) / (1.0 - _CLOSE)))
 
 
-func _fist(canvas: CanvasItem, body: Body) -> void:
+func _fist(canvas: CanvasItem, body: Body, fist: EffectPicture, tint: Color) -> void:
 	var progress: float = _progress(body)
 	var hit: EffectPicture = body.look.hit
 	hit.paint(canvas, body.at + body.way * 5.0, hit.frame_after(progress))
 	if progress < 0.7:
-		EffectBook.shared("fist").paint(canvas, body.at + body.way * lerpf(-9.0, 3.0, minf(1.0, progress * 3.0)), 0, body.look.light.lerp(Color.WHITE, 0.4), body.way.x < 0.0)
+		fist.paint(canvas, body.at + body.way * lerpf(-9.0, 3.0, minf(1.0, progress * 3.0)), 0, tint, body.way.x < 0.0)

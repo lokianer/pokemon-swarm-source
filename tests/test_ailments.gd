@@ -22,6 +22,22 @@ func test_burning_hurts_for_a_while() -> void:
 	_test.close()
 
 
+## Triplette: one of its three things, and each of them happens.
+func test_one_of_three() -> void:
+	_begin()
+	var slot: AttackSlot = AttackSlot.new(AttackBook.for_move(SpeciesBook.move("tri_attack")))
+	for kind: MoveExtra.Kind in [MoveExtra.Kind.PARALYSIS, MoveExtra.Kind.BURN, MoveExtra.Kind.FREEZE]:
+		check(kind in MoveExtra.ANY_OF, MoveExtra.TEXTS[kind])
+	_test.run(1)
+	_test.add(60)
+	for enemy: Enemy in _test.swarm.enemies.duplicate():
+		enemy.hp = 100000
+		_test.field.attacks.strike(enemy, slot, Vector2.RIGHT)
+	var ailing: int = _test.swarm.enemies.filter(func(enemy: Enemy) -> bool: return enemy.is_ailing).size()
+	check(ailing > 2 and ailing < 30, "about one in five suffers: %d of %d" % [ailing, _test.swarm.enemies.size()])
+	_test.close()
+
+
 func test_somebody_new_is_healthy() -> void:
 	_begin()
 	_test.field.attacks.ailments.afflict(MoveExtra.Kind.POISON, _enemy, 50, AttackSlot.new(AttackBook.for_move(SpeciesBook.move("ember"))))

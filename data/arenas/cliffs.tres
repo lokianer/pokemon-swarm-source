@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/layer_data.gd" id="5_tc5ln"]
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="6_aa4iw"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="7_vadf3"]
+[ext_resource type="Resource" path="res://data/chunks/cliffs.tres" id="chunk"]
 [ext_resource type="Texture2D" path="res://assets/world/wind.png" id="8_alg77"]
 [ext_resource type="Script" path="res://src/world/weather_data.gd" id="9_dajho"]
 
@@ -269,6 +270,7 @@ tiles = "res://assets/arenas/cliffs.tres"
 light = SubResource("Resource_itccd")
 weather = SubResource("Resource_5g8na")
 grounds = Array[ExtResource("2_d1dpf")]([SubResource("Resource_4d607"), SubResource("Resource_tid8y"), SubResource("Resource_2cpar"), SubResource("Resource_lquax"), SubResource("Resource_vravc")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("5_tc5ln")]([SubResource("Resource_8sop3"), SubResource("Resource_sribk"), SubResource("Resource_q0uhk"), SubResource("Resource_jk3lc"), SubResource("Resource_sh1ju")])
 growth_share = 0.52
 growths = Array[ExtResource("3_drtxh")]([SubResource("Resource_2yr2f"), SubResource("Resource_00x4y"), SubResource("Resource_oppjy"), SubResource("Resource_qdhxt"), SubResource("Resource_mb1ig"), SubResource("Resource_g3xeq"), SubResource("Resource_73qmk"), SubResource("Resource_nb6k3")])

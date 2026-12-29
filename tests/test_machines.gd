@@ -5,9 +5,10 @@ var _screen: SubViewport
 
 
 func test_the_lists() -> void:
-	check(MachineBook.moves().all(SpeciesBook.has_move), "every attack has its values")
+	for i: int in MachineBook.moves().size():
+		check((MachineBook.at(i) == null) == (not SpeciesBook.has_move(MachineBook.moves()[i])), "only attacks this game has")
 	check("flamethrower" in MachineBook.of(SpeciesBook.record(4)) and not "surf" in MachineBook.of(SpeciesBook.record(4)), "Glumanda learns fire, not water")
-	equal(MachineBook.of(SpeciesBook.record(132)).size(), MachineBook.moves().size(), "Ditto learns all of them")
+	equal(MachineBook.of(SpeciesBook.record(132)).size(), MachineBook.moves().filter(SpeciesBook.has_move).size(), "Ditto learns all of them")
 	equal(MachineBook.of(SpeciesBook.record(129)), ["hydro_pump"] as Array[String], "Karpador only water")
 	for number: int in range(SpeciesBook.last_of(SpeciesBook.GENERATIONS) + 1, SpeciesBook.count() + 1):
 		check(not MachineBook.of(SpeciesBook.record(number)).is_empty(), "%s has a list of its own" % SpeciesBook.record(number).key)
@@ -102,7 +103,7 @@ func test_the_cards_fit() -> void:
 			plan.divide(4)
 			check(plan.rows.size() == 4 and plan.rows[3].end.y <= size.y, "four rows on %s" % size)
 			var sheet: StatSheet = StatSheet.new(SpeciesData.leader(4), 60)
-			for key: String in MachineBook.moves():
+			for key: String in MachineBook.of(SpeciesBook.record(132)):
 				var offered: AttackData = AttackBook.for_move(SpeciesBook.move(key))
 				var three: PanelPlan = PanelPlan.new(size)
 				var slot: AttackSlot = AttackSlot.new(AttackBook.for_move(SpeciesBook.move("dynamic_punch")))

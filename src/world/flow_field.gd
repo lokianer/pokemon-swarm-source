@@ -44,6 +44,14 @@ func is_open(first: Vector2, last: Vector2, blocked_by: int) -> bool:
 	return not (_blocked[row + left] & blocked_by or (right != left and _blocked[row + right] & blocked_by))
 
 
+## Whether nobody can walk from there to the player: an island or a closed yard. False if this place is not known here.
+func is_cut_off(point: Vector2) -> bool:
+	var at: Vector2i = Vector2i(floori(point.x * 0.0625), floori(point.y * 0.0625)) - _origin
+	if at.x < 0 or at.y < 0 or at.x >= _WIDTH - 2 or at.y >= _WIDTH - 2 or _distance.is_empty():
+		return false
+	return _distance[(at.y + 1) * _WIDTH + at.x + 1] < 0
+
+
 ## Unit vector to walk along from a point. Zero: nothing known or nothing in the way, go straight.
 func direction(point: Vector2) -> Vector2:
 	var cell: Vector2i = Vector2i(floori(point.x * 0.0625), floori(point.y * 0.0625))

@@ -15,6 +15,10 @@ const _BREATH: float = 0.8 # seconds from one puff to the next
 ## Set for the one moment in which something heavy lands: the ground shakes by so many pixels.
 var tremor: float = 0.0
 
+## How many times the usual damage it does, and how much of its usual time the boss takes for the warning.
+var power: float = 1.0
+var haste: float = 1.0
+
 var _boss: Boss
 var _rules: BossRules = BossRules.values()
 var _look: TypeLook
@@ -134,6 +138,19 @@ func threatens(_point: Vector2) -> bool:
 ## Whether it hurts here in this moment.
 func hits(_point: Vector2) -> bool:
 	return false
+
+
+## Where it has struck, at most four places: some types leave something there.
+func places() -> PackedVector2Array:
+	return []
+
+
+## Three places around a middle.
+func _around(middle: Vector2, far: float) -> PackedVector2Array:
+	var found: PackedVector2Array = []
+	for i: int in 3:
+		found.append(middle + Vector2.from_angle(_boss.facing.angle() + TAU * i / 3.0) * far)
+	return found
 
 
 ## What the player reads when it has to rest.

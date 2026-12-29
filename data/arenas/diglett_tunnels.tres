@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/layer_data.gd" id="5_8mcu4"]
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="6_4amhp"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="7_d5fys"]
+[ext_resource type="Resource" path="res://data/chunks/diglett_tunnels.tres" id="chunk"]
 [ext_resource type="Texture2D" path="res://assets/world/ash.png" id="8_p2nmy"]
 [ext_resource type="Script" path="res://src/world/weather_data.gd" id="9_b0u7b"]
 
@@ -283,6 +284,7 @@ light = SubResource("Resource_hllt7")
 weather = SubResource("Resource_npm4m")
 climate = 3
 grounds = Array[ExtResource("2_aft1q")]([SubResource("Resource_0bcnq"), SubResource("Resource_nh00c"), SubResource("Resource_rfvap"), SubResource("Resource_7gks4"), SubResource("Resource_2pr4k"), SubResource("Resource_m6dml")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("5_8mcu4")]([SubResource("Resource_bq26j"), SubResource("Resource_x7cy0"), SubResource("Resource_pebgq"), SubResource("Resource_8c2hk"), SubResource("Resource_gadky"), SubResource("Resource_twixl")])
 growth_share = 0.5
 growths = Array[ExtResource("3_kpyj3")]([SubResource("Resource_kqjfq"), SubResource("Resource_7h28b"), SubResource("Resource_0vecy"), SubResource("Resource_vh0pn"), SubResource("Resource_xlkyw"), SubResource("Resource_7ena3")])

@@ -271,5 +271,5 @@ func choose(entry: StringName) -> void:
 					profile.save()
 				UpdateLoader.current.press()
 			else:
-				OS.shell_open(UpdateCheck.PAGE)
+				WebPage.open(UpdateCheck.PAGE)
 		&"leave": flow.leave()

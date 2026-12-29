@@ -2,7 +2,7 @@ class_name MoveExtra
 extends RefCounted
 ## Something a move does to its target besides the damage.
 
-enum Kind { BURN, POISON, FREEZE, PARALYSIS, FLINCH, CONFUSION, SLEEP, SLOW, SOFT, HOLD }
+enum Kind { BURN, POISON, FREEZE, PARALYSIS, FLINCH, CONFUSION, SLEEP, SLOW, SOFT, HOLD, ANY }
 
 const TEXTS: Dictionary[Kind, String] = {
 	Kind.BURN: "Kann verbrennen.",
@@ -15,7 +15,10 @@ const TEXTS: Dictionary[Kind, String] = {
 	Kind.SLOW: "Macht langsamer.",
 	Kind.SOFT: "Senkt die Abwehr.",
 	Kind.HOLD: "Hält fest.",
+	Kind.ANY: "Kann lähmen, verbrennen oder einfrieren.",
 }
+## What ANY can turn out to be, all equally likely.
+const ANY_OF: Array[Kind] = [Kind.PARALYSIS, Kind.BURN, Kind.FREEZE]
 
 var kind: Kind = Kind.BURN
 ## 0.1 is one in ten.

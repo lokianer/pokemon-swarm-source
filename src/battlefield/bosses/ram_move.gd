@@ -62,6 +62,10 @@ func hits(point: Vector2) -> bool:
 	return _struck >= 0.0 and not _is_over() and point.distance_to(_boss.position) < _rules.ram_half_width
 
 
+func places() -> PackedVector2Array:
+	return [_from + _way * _length * 0.25, _from + _way * _length * 0.5, _from + _way * _length * 0.75, _from + _way * _length]
+
+
 func tired_text() -> String:
 	return Say.text("%s ist benommen!")
 

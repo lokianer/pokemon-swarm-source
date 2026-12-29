@@ -6,6 +6,7 @@ var goal: Vector2 = Vector2.ZERO
 var is_fleeing: bool = false
 ## Points it has taken.
 var loot: int = 0
+var detour: Detour = Detour.new()
 
 var _way: Vector2 = Vector2.ZERO
 

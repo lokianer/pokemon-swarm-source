@@ -21,6 +21,7 @@ const _PATTERNS: Dictionary[PokeType.Kind, Vector4] = {
 }
 ## Colour of the line in the middle, if it is not the light one of the type.
 const _CORES: Dictionary[PokeType.Kind, Color] = {PokeType.Kind.FIGHTING: Color("a8d8ff"), PokeType.Kind.DARK: Color("5c2c8c"), PokeType.Kind.GHOST: Color("6a3aa8")}
+const _SMALL: float = 9.0 # pixels
 const _THICK: float = 10.0 # half the width from which on the line is thicker
 const _CROWDED: float = 0.12 # further apart for each further beam at the same time
 ## These have no bright line in the middle.
@@ -49,7 +50,7 @@ func paint_air(canvas: CanvasItem) -> void:
 		_core(canvas, body, body.at + body.way * tail, body.at + body.way * head)
 		var side: Vector2 = body.way.orthogonal()
 		var picture: EffectPicture = body.look.stream
-		var pattern: Vector4 = _PATTERNS.get(body.look.kind, _USUAL)
+		var pattern: Vector4 = _pattern(body.look)
 		pattern.x *= 1.0 + _CROWDED * (body.slot.values().count - 1)
 		var stays: bool = not picture.loops and not picture.varied and picture.frames > 1 # plays once where it is
 		var gone: float = 0.0 if stays else body.time * _FLOW
@@ -69,12 +70,22 @@ func paint_air(canvas: CanvasItem) -> void:
 		_sparks(canvas, body, head, tail, side)
 
 
+## Pictures of its own lie as it suits their size: rings behind each other, small balls close together.
+func _pattern(look: TypeLook) -> Vector4:
+	if not look.own.has(EffectBook.Part.STREAM):
+		return _PATTERNS.get(look.kind, _USUAL)
+	if look.stream.directions > 1:
+		return Vector4(13.0, 1.0, 0.0, 0.0)
+	var wide: float = look.stream.size.x
+	return _USUAL if wide <= _SMALL else Vector4(wide * 0.6, 2.0, 0.5, 0.3)
+
+
 ## The thin bright line in the middle.
 func _core(canvas: CanvasItem, body: Body, from: Vector2, to: Vector2) -> void:
 	if body.look.kind == PokeType.Kind.ELECTRIC:
 		var beat: int = floori(body.time / 0.05)
 		AttackPaint.lightning(canvas, from, to, 0 if beat % 3 == 0 else 1, beat)
-	elif body.look.kind not in _LOOSE:
+	elif body.look.kind not in _LOOSE or (body.look.own.has(EffectBook.Part.STREAM) and body.look.stream.varied):
 		AttackPaint.ray(canvas, from, to, _CORES.get(body.look.kind, body.look.light), body.size >= _THICK)
 
 

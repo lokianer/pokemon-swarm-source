@@ -63,7 +63,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Regisseur K** passt sich nach jeder Welle an: unter 10 % KP verloren · 1,10, bis 35 % gleich, bis 70 % · 0,90, darüber
   · 0,80. Grenzen 0,5 bis 2, wird über Runden gemerkt, allererste Runde 0,8. Er wirkt auf Zähigkeit und Berührung und
   nicht auf die Menge, denn mehr Gegner machen es wegen der EP leichter.
-- **Ziel der Eichung** (Etappe 1 / 2 / 3 geschafft): geschickter Bot 98 / 85 / 65 %, ungeschickter 85 / 60 / 30 %.
+- **Ziel der Eichung** (Etappe 1 / 2 / 3 geschafft): geschickter Bot 95 / 60 / 45 %, ungeschickter 90 / 55 / 30 % (bis 1.0.12: 98 / 85 / 65 und 85 / 60 / 30). Gemessen mit 1.1 in Generation 3, je 20 Runden: 95 / 60 / 45 und 95 / 60 / 35. Nach dem Umbau der Attacken, Generation 1 und 3 zusammen: 97 / 76 / 55 (29 Runden) und 97 / 56 / 31 (36 Runden).
 - **Gegner aus Daten:** Werte, Tempo und Größe kommen aus der echten Art. Flug schwebt über Bäume und Wasser, Geist geht
   durch alles, Wasser schwimmt. Entwicklung ohne Level: wildes Lv. 28, dritte Form 36.
 - **Schwarm einer Familie:** In 60 % der Etappen kommt ab Welle 2 bis 4 eine Minute lang nur eine Familie, wenn möglich eine, deren Ei noch fehlt. Sie ist 30 % schwächer.
@@ -75,7 +75,16 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
   machen. Ditto lernt alles, Karpador nur Wasser. Im Pokédex stehen gelernte hinter den übrigen Attacken.
 - **Bosse:** eine starke Endform aus den Typen der Arena oder ein Legendäres. Was er am besten kann, folgt aus den Werten:
   Stampfer (zäh), Rammer (schnell), Werfer (Spezial-Angriff), Springer (Psycho, Geist, Flug). Dazu kommen je nach Pokémon zwei
-  weitere Angriffe und unter halben KP ein vierter: drei Strahlen, Wellen nach außen, Risse im Boden, Ramme, Wurf oder Stampfer. Jeder Angriff kündigt sich am Boden an.
+  weitere Angriffe und unter halben KP ein vierter: drei Strahlen, Wellen nach außen, Risse im Boden, Ramme, Wurf oder Stampfer. Jeder Angriff kündigt sich am Boden an,
+  mindestens 0,7 s vorher. Die Ansagen sind 10 % kürzer als bis 1.0.12, unter halben KP 20 %.
+- **Wütender Boss:** Bei halben KP brüllt er, stößt den Anführer zurück und greift danach in 70 % der Fälle zweimal direkt nacheinander an.
+- **Aufladen:** Einmal je Hälfte lädt er 3,2 s lang (wütend 2,9 s) einen Angriff im Umkreis von 130 Pixeln auf, der 1,8-mal so stark ist. 4 % seiner KP als
+  Schaden brechen ihn ab, dann ist er 5 s statt 3,2 s erschöpft. Der Balken über ihm zeigt, wie viel noch fehlt.
+- **Spuren:** Feuer, Gift, Eis und Elektro hinterlassen 5 s lang etwas am Boden, höchstens zwölf Stellen. Feuer und Gift kosten alle 0,8 s 35 % eines
+  Treffers, Funken springen alle 1,6 s zwischen den Stellen, Eis ist nur rutschig.
+- Nichts davon in der allerersten Runde.
+- **Erscheinen:** Niemand erscheint in Wasser, Lava oder Bäumen, auch Bosse, Team Rocket und der Rivale mit seinem Team nicht. Wer doch dort steht, läuft heraus.
+  Kisten, TMs und andere Funde liegen immer an Land.
 - **Team Rocket:** In 35 % der Etappen kommen einmal drei Rüpel, sammeln EP vom Boden ein und fliehen nach 14 s. Oben steht, wie viele noch da sind, Pfeile am Rand zeigen auf die außer Sicht. Entkommen ist, wer 180 Pixel hinter dem Rand ist. Sie tun nicht weh und
   zählen nicht als Besiegte. Wer sie besiegt, bekommt doppelt so viel zurück, und 15 EP dazu.
 - **Fernkampf:** Ab Minute 2 greifen 88 Familien aus der Ferne an (`RangedBook`): Schützen halten Abstand und schießen geradeaus, Werfer werfen auf
@@ -153,6 +162,10 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
 | Einschlag | fällt auf die dichteste Stelle | Ladezeit, ab Stärke 110, physisch ohne Berührung ab 90 |
 | Strahl | durchschlägt eine Linie | speziell ab Stärke 75, Puls |
 | Geschoss | fliegt auf den nächsten Gegner | alles Übrige |
+
+  Diese Regeln gelten nur noch, wo nichts anderes steht: Für fast jede Attacke sind Form, Bilder und Symbol von Hand gewählt, siehe
+  `tools/move_looks.py` und `MOVES` in `tools/type_effects.py`. Bei manchen Einschlägen fällt das Pokémon selbst auf die Gegner (Fliegen, Bodyslam).
+  Nicht im Spiel sind Geduld, Mogelhieb, Multi-Angriff, Quetschgriff, Rasender Stier, Risikotackle, Gigastoß, Hyperbohrer, Hyperzahn, Kraxler, Dreschflegel und Guillotine.
 
   Absorber heilen einen Teil des Schadens, in jeder Form.
 - **Gleiches Maß:** Jede Form macht auf Stufe 1 gegen 40 Gegner gleich viel Schaden je Sekunde. Die Stärke der echten Attacke

@@ -56,7 +56,7 @@ func paint_air(canvas: CanvasItem) -> void:
 			var back: float = gone - i * _BEHIND * over
 			if back > 4.0:
 				AttackPaint.runner(canvas, _field.user(body.slot), body.points[0] + body.way * back, body.way, back, Color(body.look.light.lerp(Color.WHITE, 0.4), _SHADOWS[i] * over))
-		if over >= 1.0 and body.look.kind != PokeType.Kind.NORMAL:
+		if over >= 1.0 and (body.look.kind != PokeType.Kind.NORMAL or body.look.own.has(EffectBook.Part.FAN)):
 			_surround(canvas, body)
 
 

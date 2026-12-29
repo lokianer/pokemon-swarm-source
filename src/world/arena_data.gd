@@ -29,6 +29,8 @@ enum Climate {
 @export var grounds: Array[GroundData] = []
 ## Patches, paths, walls and rooms, painted one after the other.
 @export var layers: Array[LayerData] = []
+## The pieces the arena is put together from. With them it needs no layers, growths and landmarks.
+@export var chunks: ChunkBook
 
 @export_group("Things")
 ## Share of the squares of 8 x 8 cells that hold something.

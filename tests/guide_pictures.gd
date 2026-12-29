@@ -15,7 +15,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Say.is_english = _option("--language") == "en"
-	for title: String in ["shooter", "thrower", "cloud", "rocket", "legend", "mega"]:
+	for title: String in ["shooter", "thrower", "cloud", "rocket", "legend", "mega", "blast", "fire", "poison", "ice", "sparks"]:
 		if _option("--only") in ["", title]:
 			await call("_take_" + title)
 	quit()
@@ -90,6 +90,55 @@ func _take_mega() -> void:
 		_field.swarm.step(_TICK, _field.player, _field.view())
 		_field.attacks.step(_TICK, _field.sheet)
 	await _save("mega")
+
+
+## Relaxo gathers strength.
+func _take_blast() -> void:
+	_begin(25, &"village_green", 239.9, 143)
+	await _fight("blast", func(boss: Boss) -> bool: return boss.is_charging() and boss.time_left() < 1.4)
+
+
+func _take_fire() -> void:
+	_begin(7, &"village_green", 239.9, 6)
+	await _fight("fire", _has_traces)
+
+
+func _take_poison() -> void:
+	_begin(25, &"village_green", 239.9, 89)
+	await _fight("poison", _has_traces)
+
+
+func _take_ice() -> void:
+	_begin(25, &"village_green", 239.9, 144)
+	await _fight("ice", _has_traces)
+
+
+func _take_sparks() -> void:
+	_begin(25, &"village_green", 239.9, 145)
+	await _fight("sparks", func(_boss: Boss) -> bool: return _field.traces.traces.any(func(trace: BossTraces.Trace) -> bool: return trace.time > 1.5 and trace.time < 1.55))
+
+
+func _has_traces(_boss: Boss) -> bool:
+	return _field.traces.traces.size() >= 3 and _field.traces.traces[-1].time > 1.0
+
+
+## Alone with the boss until this moment. It loses health, but too little to break anything off.
+func _fight(title: String, is_there: Callable) -> void:
+	_field.attacks.slots.clear()
+	var since: int = 0
+	for i: int in 60 * 60:
+		_field.player.hp = _field.player.max_hp
+		_field._physics_process(_TICK)
+		var boss: Boss = _field.swarm.boss
+		for enemy: Enemy in _field.swarm.enemies:
+			if enemy != boss:
+				enemy.position = _field.player.position + Vector2(900, 0)
+		if boss and boss.is_charging():
+			boss.hp = mini(boss.hp, boss._hp_before - roundi(boss.max_hp * 0.02))
+		since += 1 if boss else 0
+		if since > 60 * 5 and is_there.call(boss): # its name has been read
+			break
+	await _save(title, 420)
 
 
 func _begin(leader: int, arena: StringName, seconds: float, boss: int = 0) -> void:

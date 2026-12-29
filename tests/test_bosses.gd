@@ -123,7 +123,8 @@ func test_a_boss_knows_several_attacks() -> void:
 				last = boss.move
 				seen[last] = true
 			before = boss.mood
-		equal(seen.size(), 4 if is_serious else 3, "serious: %s" % is_serious)
+		equal(seen.size(), 5 if is_serious else 4, "with the blast, serious: %s" % is_serious)
+		equal(boss.is_angry, is_serious, "angry")
 		_end()
 
 
@@ -253,6 +254,113 @@ func test_a_leap_goes_over_everybody() -> void:
 		_step(Vector2.RIGHT)
 	check(boss.position.distance_to(from) < 12.0, "%.0f pixels beside" % boss.position.distance_to(from))
 	_end()
+
+
+## Half of its health is gone: it roars once, throws the leader back, warns shorter and sometimes attacks twice.
+func test_it_gets_angry() -> void:
+	_begin(143)
+	var boss: Boss = _field.swarm.boss
+	var roars: Array[bool] = []
+	boss.roared.connect(func() -> void: roars.append(true))
+	boss.position = _field.player.position + Vector2(40, 0)
+	boss.hp = roundi(boss.max_hp * 0.45)
+	var from: Vector2 = _field.player.position
+	for i: int in 40:
+		_step(Vector2.ZERO)
+	check(from.x - _field.player.position.x > 40.0, "%.0f pixels back" % (from.x - _field.player.position.x))
+	var twice: int = 0
+	var before: Boss.Mood = boss.mood
+	for i: int in 60 * 90:
+		_step(Vector2.ZERO)
+		if boss.mood == Boss.Mood.WARN and before == Boss.Mood.ACT:
+			twice += 1
+		before = boss.mood
+	equal(roars.size(), 1, "only once")
+	check(twice >= 2, "%d times without a break" % twice)
+	near(boss.moves[0].haste, BossRules.values().angry_share, "it warns shorter")
+	_end()
+
+
+## Enough damage breaks off the blast, too little does not, and then it hurts more than anything else.
+func test_a_blast_can_be_broken_off() -> void:
+	for is_strong: bool in [true, false]:
+		_begin(143)
+		var boss: Boss = _field.swarm.boss
+		var news: Array[String] = []
+		boss.got_tired.connect(news.append)
+		for i: int in 60 * 60:
+			_step(Vector2.ZERO)
+			if boss.is_charging():
+				break
+		check(boss.is_charging() and boss.time_left() > 3.0, "it gathers strength for a long time")
+		check(boss.threatens(boss.position + Vector2(120, 0)) and not boss.threatens(boss.position + Vector2(140, 0)), "far around it")
+		boss.hp -= roundi(boss.max_hp * BossRules.values().blast_need * (1.1 if is_strong else 0.5))
+		_step(Vector2.ZERO)
+		if is_strong:
+			equal(boss.mood, Boss.Mood.TIRED, "broken off")
+			check(boss.time_left() > BossRules.values().tired_time, "it rests longer")
+			equal(news.size(), 1, "everybody reads it")
+		else:
+			near(boss.broken(), 0.5, "half of it", 0.01)
+			_field.player.position = boss.position + Vector2(100, 0)
+			var was_hit: bool = false
+			for i: int in 60 * 5:
+				_step(Vector2.ZERO)
+				was_hit = was_hit or boss.move == boss.blast and boss.hits(_field.player.position)
+			check(was_hit, "it bursts")
+			check(boss.blast.power > 1.5, "and hurts a lot")
+		_end()
+
+
+## The very first round stays as it was.
+func test_the_first_boss_is_gentle() -> void:
+	_begin(6)
+	var boss: Boss = _field.swarm.boss
+	boss.is_gentle = true
+	boss.hp = roundi(boss.max_hp * 0.4)
+	for i: int in 60 * 30:
+		_step(Vector2.ZERO)
+		check(not boss.is_angry and not boss.is_charging() and boss.move.haste == 1.0, "no phase, no blast, no hurry")
+		if boss.is_angry:
+			break
+	equal(_field.traces.traces.size(), 0, "nothing on the ground")
+	_end()
+
+
+## Glurak, Gengar, Arktos and Zapdos leave something, Relaxo does not.
+func test_some_types_leave_traces() -> void:
+	for number: int in [6, 94, 144, 145, 143]:
+		_begin(number)
+		var boss: Boss = _field.swarm.boss
+		var traces: BossTraces = _field.traces
+		traces.leave([_field.player.position, _field.player.position + Vector2(50, 0)], boss)
+		if number == 143:
+			equal(traces.traces.size(), 0, "nothing")
+			_end()
+			continue
+		equal(traces.traces.size(), 2, boss.species.title)
+		boss.position += Vector2(2000, 0)
+		var lost: Array[float] = []
+		_field.player.lost.connect(lost.append)
+		var first: float = -1.0
+		for i: int in 60 * 3:
+			_field.player.hp = _field.player.max_hp
+			_field.player.position = traces.traces[0].at
+			traces.step(_TICK)
+			if first < 0.0 and not lost.is_empty():
+				first = i * _TICK
+		if number == 144:
+			equal(lost.size(), 0, "ice does not hurt")
+			check(_field.player.grip > 0.0, "it is slippery")
+		else:
+			check(first >= 0.65, "%s: %.2f seconds after it was there" % [boss.species.title, first])
+			check(lost.size() >= 1 and lost.size() <= 4, "%d hits" % lost.size())
+			check(traces.threatens(traces.traces[0].at), "bots see it")
+		for i: int in 60 * 3:
+			traces.step(_TICK)
+		equal(traces.traces.size(), 0, "it goes")
+		near(_field.player.grip, 0.0, "firm ground")
+		_end()
 
 
 ## Lets it attack so many times and counts how often the leader is hit by it. Walks out of what is announced, or stands still.

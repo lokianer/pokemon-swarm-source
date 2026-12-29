@@ -50,6 +50,106 @@ func test_descriptions_are_complete() -> void:
 			_check_landmark(arena, book, landmark)
 
 
+## Letters, sizes and masks of all pieces, and one for every ways and waters there can be.
+func test_pieces_are_complete() -> void:
+	for arena: ArenaData in ArenaBook.all():
+		if arena.chunks == null:
+			continue
+		var tiles: TileBook = _book(arena)
+		var book: ChunkBook = arena.chunks
+		book.read()
+		equal(book.mistakes.size(), 0, "%s: %s" % [arena.id, book.mistakes])
+		check(book.pieces.size() >= 30, "%s: %d pieces" % [arena.id, book.pieces.size()])
+		for letter: String in book.grounds:
+			check(arena.grounds.any(func(ground: GroundData) -> bool: return ground.tiles == book.grounds[letter]), "%s: ground %s" % [arena.id, letter])
+		for letter: String in book.walls:
+			check(tiles.walls.has(book.walls[letter]), "%s: wall %s" % [arena.id, letter])
+		for letter: String in book.things:
+			for title: String in book.things[letter]:
+				check(title == "-" or tiles.things.has(StringName(title)), "%s: thing %s" % [arena.id, title])
+				check(title == "-" or tiles.things[StringName(title)].slice(0, 2) == tiles.things[StringName(book.things[letter][0])].slice(0, 2), "%s: %s is as large as the others" % [arena.id, title])
+		var titles: Dictionary[String, bool] = {}
+		for piece: ChunkBook.Piece in book.pieces:
+			var name_of: String = "%s, %s" % [arena.id, piece.title]
+			check(not titles.has(piece.title), name_of + " is there only once")
+			titles[piece.title] = true
+			equal(piece.floors.size(), piece.side, name_of + ": rows of the floor")
+			equal(piece.things.size(), piece.side * 2, name_of + ": rows of things")
+			for row: String in piece.floors:
+				equal(row.length(), piece.side, name_of + ": floor " + row)
+				for letter: String in row:
+					check(book.grounds.has(letter) or book.walls.has(letter) or ChunkBook.side_of(letter) >= 0, name_of + ": letter " + letter)
+			for y: int in piece.things.size():
+				equal(piece.things[y].length(), piece.side * 2, name_of + ": things " + piece.things[y])
+				for x: int in piece.things[y].length():
+					var letter: String = piece.things[y][x]
+					check(letter == "." or book.things.has(letter), name_of + ": thing " + letter)
+					if book.things.has(letter):
+						var thing: PackedInt32Array = tiles.things[StringName(book.things[letter][0])]
+						check(x + thing[0] <= piece.side * 2 and y + thing[1] <= piece.side * 2, "%s: %s stays inside" % [name_of, letter])
+						var floor_letter: String = piece.floors[y >> 1][x >> 1]
+						var side: int = ChunkBook.side_of(floor_letter)
+						var is_taken: bool = side >= 4 or side >= 0 and Array(piece.paths).any(func(mask: int) -> bool: return mask >> side & 1)
+						check(floor_letter != "~" and not book.walls.has(floor_letter) and not is_taken, "%s: %s stands in a way or a brook" % [name_of, letter])
+		for kind: ChunkBook.Kind in [ChunkBook.Kind.WAY, ChunkBook.Kind.PLACE]:
+			for mask: int in range(1, 16):
+				check(_fits(book, kind, mask, 0), "%s: nothing of kind %d for the ways %d" % [arena.id, kind, mask])
+		for mask: int in [1, 2, 4, 3, 5, 6, 10]: # the others are mirrored
+			check(_fits(book, ChunkBook.Kind.WATER, 0, mask), "%s: no brook %d" % [arena.id, mask])
+		check(_fits(book, ChunkBook.Kind.WATER, 5, 10) and _fits(book, ChunkBook.Kind.WATER, 10, 5), "%s: bridges" % arena.id)
+
+
+func _fits(book: ChunkBook, kind: ChunkBook.Kind, way: int, water: int) -> bool:
+	return book.pieces.any(func(piece: ChunkBook.Piece) -> bool: return piece.kind == kind and (way in piece.paths or ChunkBook.Piece._turned(way) in piece.paths) and (water in piece.waters))
+
+
+## Whatever leaves a piece goes on in the next one: ways and brooks have no loose ends, and no piece lies beside itself.
+func test_pieces_fit_together() -> void:
+	for arena: ArenaData in ArenaBook.all():
+		if arena.chunks == null:
+			continue
+		var twins: int = 0
+		var seen: Dictionary[String, int] = {}
+		for world_seed: int in [1, 2, 3, 4]:
+			var layout: ChunkLayout = ChunkLayout.new(world_seed, arena, _book(arena))
+			for i: int in 24 * 24:
+				var at: Vector2i = Vector2i(i % 24 - 12, floori(i / 24.0) - 12)
+				var spot: ChunkLayout.Spot = layout.spot_at(at)
+				seen[spot.title] = seen.get(spot.title, 0) + 1
+				for axis: int in 2:
+					var next: Vector2i = at + [Vector2i.RIGHT, Vector2i.DOWN][axis]
+					var out: int = 1 if axis == 0 else 2
+					var back: int = 3 if axis == 0 else 0
+					equal(layout.way_at(at) >> out & 1, layout.way_at(next) >> back & 1, "way at %s" % at)
+					equal(layout.brook_at(at) >> out & 1, layout.brook_at(next) >> back & 1, "brook at %s" % at)
+					var other: ChunkLayout.Spot = layout.spot_at(next)
+					if other != spot and other.title == spot.title and spot.cells.size.x == 16:
+						twins += 1
+		check(twins <= 4 * 24 * 24 * 0.03, "%s: %d times the same beside itself" % [arena.id, twins])
+		for piece: ChunkBook.Piece in arena.chunks.pieces:
+			check(seen.has(piece.title), "%s: %s never comes" % [arena.id, piece.title])
+
+
+## Three cells are free on every way to every place, so nobody gets stuck in a crowd.
+func test_pieces_leave_wide_ways() -> void:
+	for arena: ArenaData in ArenaBook.all():
+		if arena.chunks == null:
+			continue
+		for world_seed: int in [101, 102, 103]:
+			var free: PackedByteArray = _free_cells(arena, world_seed)
+			var wide: PackedByteArray = []
+			wide.resize(free.size())
+			for y: int in range(1, _CELLS - 1):
+				for i: int in range(y * _CELLS + 1, y * _CELLS + _CELLS - 1):
+					var all: int = free[i]
+					for step: int in [-1, 1, -_CELLS, _CELLS, -_CELLS - 1, 1 - _CELLS, _CELLS - 1, _CELLS + 1]:
+						all &= free[i + step]
+					wide[i] = all
+			var count: int = wide.count(1)
+			var reached: int = _reach(wide, (_SIDE * 8 + 3) * _CELLS + _SIDE * 8)
+			check(reached > count * 0.985, "%s, world %d: %d of %d wide places can be reached" % [arena.id, world_seed, reached, count])
+
+
 func _check_landmark(arena: ArenaData, book: TileBook, landmark: LandmarkData) -> void:
 	var title: String = "%s: landmark %s" % [arena.id, landmark.title]
 	var size: Vector2i = landmark.size()
@@ -98,8 +198,13 @@ func test_starts_differ() -> void:
 			var generator: WorldGenerator = WorldGenerator.new(world_seed, arena, _book(arena))
 			var stamp: WorldGenerator.Stamp = generator.first_landmark()
 			titles[stamp.landmark.title if stamp else ""] = true
-			places["%s %s" % [stamp.landmark.title, stamp.cells.position] if stamp else ""] = true
-			var left: PackedByteArray = generator.build(Vector2i(-1, 0)).flags
+			var beside: WorldGenerator.Chunk = generator.build(Vector2i(-1, 0))
+			if arena.chunks:
+				titles[generator.first_piece()] = true
+				places["%d" % hash(beside.cells)] = true
+			else:
+				places["%s %s" % [stamp.landmark.title, stamp.cells.position] if stamp else ""] = true
+			var left: PackedByteArray = beside.flags
 			var right: PackedByteArray = generator.build(Vector2i.ZERO).flags
 			var blocked: int = 0
 			for y: int in range(1, 6):
@@ -234,10 +339,12 @@ func _reach(free: PackedByteArray, start: int) -> int:
 	return reached
 
 
-## Between walls there are always at least two plots, four cells. Nothing but the walls is looked at here.
+## Between walls there are always at least two plots, four cells. Nothing but the walls is looked at here. This is about the older way to build
+## a map without pieces, which measure.gd and arena_pictures.gd compare with; for the pieces see test_pieces_leave_wide_ways.
 func test_no_narrow_corridors() -> void:
 	for arena: ArenaData in ArenaBook.all():
 		var bare: ArenaData = arena.duplicate()
+		bare.chunks = null
 		bare.growths = []
 		bare.landmarks = []
 		bare.start = null

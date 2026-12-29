@@ -33,6 +33,25 @@ und gefangene Pokémon bleiben, nur der Bonus der laufenden Etappe fehlt.
 | zweiter | 15 Level |
 | ab dem dritten | je 25 Level |
 
+## Bosse
+
+Bosse haben 3 Angriffe und unter halben KP einen vierten. Nach 3 Angriffen ist der Boss erschöpft und nimmt 50 % mehr Schaden. Greif dann an.
+
+| Was passiert | Was du tun solltest |
+|---|---|
+| Fläche am Boden | Dort trifft der nächste Angriff. Geh heraus. |
+| „lädt auf!“ | Mach genug Schaden, bis der Balken über dem Boss leer ist. Dann bricht er ab und ist 5 Sekunden erschöpft. Schaffst du es nicht, geh aus dem großen Kreis. |
+| „wird wütend!“ | Bei halben KP. Er stößt dich zurück, greift schneller an und oft zweimal nacheinander. |
+| Feuer, Gift | Bleibt 5 Sekunden am Boden und schadet dir. Nicht hineinlaufen. |
+| Funken | Springen zwischen den gelben Ringen. Überquere die Linie direkt nach einem Funken. |
+| Eis | Schadet nicht, ist aber rutschig. |
+
+In deiner ersten Runde lädt der Boss nicht auf und wird nicht wütend.
+
+![Der Boss lädt auf: Balken leeren oder Kreis verlassen](blast.png)
+
+![Feuer am Boden](fire.png)
+
 ## Karten
 
 Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem vierten. Nimm eine davon:

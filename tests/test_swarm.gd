@@ -2,6 +2,7 @@ extends TestCase
 ## The crowd: finds its way, keeps apart and stays out of the trees.
 
 const _TICK: float = 1.0 / 60.0
+const _EVERYTHING: int = WorldGenerator.SOLID | WorldGenerator.WET
 
 var _screen: SubViewport
 var _field: Battlefield
@@ -36,6 +37,7 @@ func test_in_line_finds_everybody_a_beam_touches() -> void:
 	_begin(101)
 	_let_come(140)
 	_steps(150)
+	_field.swarm.step(0.0, _field.player, _field.view()) # who fell behind and was put elsewhere in the last step is listed anew
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 11
 	var before: Dictionary[Enemy, Vector2] = {}
@@ -43,7 +45,7 @@ func test_in_line_finds_everybody_a_beam_touches() -> void:
 		before[enemy] = enemy.middle()
 	var wrong: int = 0
 	var found_any: int = 0
-	for i: int in 200:
+	for i: int in 400:
 		var from: Vector2 = _field.player.middle() + Vector2(rng.randf_range(-60, 60), rng.randf_range(-40, 40))
 		var to: Vector2 = from + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 260.0)
 		var half_width: float = rng.randf_range(1.0, 24.0)
@@ -148,6 +150,56 @@ func test_nobody_stands_in_a_tree() -> void:
 		_end()
 
 
+## Enemies, bosses, Team Rocket and the rival with a team appear on free ground, on maps with a lot of water or lava.
+func test_everybody_appears_on_free_ground() -> void:
+	for arena: StringName in [&"volcano", &"coast", &"sea_cave"]:
+		_begin(101, arena)
+		var home: Vector2 = _field.player.position
+		var wet: int = 0
+		for i: int in 40:
+			if i % 5 == 0:
+				_go(home + Vector2.from_angle(i * 0.14) * (250 + 30 * i))
+			var order: WaveDirector.Order = _order(6)
+			_field.swarm.spawn(order, _field.player, _field.view())
+			_field.swarm.spawn_thief(SpeciesData.rocket(false), order, _field.player, _field.view())
+			_field.swarm.spawn_rare(SpeciesData.of(19), order, _field.player, _field.view())
+			for side: float in [-70.0, 0.0, 70.0]:
+				_field.swarm.spawn_for_rival(SpeciesData.of(58), order, _field.swarm.place_outside(_field.player, _field.view()) + Vector2(side, 0))
+			for enemy: Enemy in _field.swarm.enemies:
+				var blocked_by: int = _EVERYTHING if enemy is Thief else enemy.species.blocked_by
+				if _field.world.is_blocked(enemy.position, blocked_by):
+					wet += 1
+			_field.swarm.clear()
+		equal(wet, 0, "%s: in the water or in a tree" % arena)
+		_end()
+
+
+## Whoever stands in the water all the same comes out again, and people walk around it.
+func test_nobody_stays_in_the_water() -> void:
+	_begin(101, &"coast")
+	_go(_field.player.position + Vector2.from_angle(2.8) * 850)
+	var wet: Vector2 = Vector2.INF
+	for i: int in 4000:
+		var at: Vector2 = _field.player.position + Vector2(i % 80 - 40, floori(i / 80.0) - 25) * 5.0
+		if wet == Vector2.INF and _field.world.is_blocked(at, WorldGenerator.WET) and at.distance_to(_field.player.position) > 40.0:
+			wet = at
+	check(wet != Vector2.INF, "there is water")
+	var enemy: Enemy = _field.swarm.spawn_for_rival(SpeciesData.of(58), _order(1), _field.player.position)
+	enemy.position = wet
+	_steps(240)
+	check(not _field.world.is_blocked(enemy.position, _EVERYTHING), "it has come out")
+	var detour: Detour = Detour.new()
+	var goal: Vector2 = _field.player.position
+	var place: Vector2 = _field.swarm.place_outside(_field.player, _field.view())
+	var inside: int = 0
+	for i: int in 900:
+		if place.distance_to(goal) > 4.0:
+			place = detour.step(_field.world, place, (goal - place).normalized() * 1.2, _TICK)
+			inside += int(_field.world.is_blocked(place, _EVERYTHING))
+	check(place.distance_to(goal) <= 4.0 and inside < 120, "the way is found, %d steps in the water" % inside)
+	_end()
+
+
 func test_everybody_arrives() -> void:
 	_begin(101)
 	_let_come(60)
@@ -249,14 +301,29 @@ func test_the_same_seed_gives_the_same_crowd() -> void:
 	check(places[0] == places[1], "two crowds from one seed stand in different places")
 
 
-func _begin(world_seed: int) -> void:
+func _begin(world_seed: int, arena: StringName = &"village_green") -> void:
 	_screen = SubViewport.new() # as large as in the game, whatever the window is
 	_screen.size = ScreenPlan.FIELD
 	tree.root.add_child(_screen)
 	_field = (load("res://src/battlefield/battlefield.tscn") as PackedScene).instantiate()
 	_screen.add_child(_field)
 	_field.set_physics_process(false)
-	_field.begin(Setups.round_of(world_seed))
+	_field.begin(Setups.round_of(world_seed, 4, arena))
+
+
+## To free ground close to a point, and waits until the way around is known.
+func _go(to: Vector2) -> void:
+	_field.player.position = to
+	_steps(40)
+	_field.player.position = _field.world.free_near(to, _EVERYTHING)
+	_steps(20)
+
+
+func _order(level: int) -> WaveDirector.Order:
+	var order: WaveDirector.Order = WaveDirector.Order.new()
+	order.count = level
+	order.level = level
+	return order
 
 
 func _let_come(count: int, who: int = 10) -> void:

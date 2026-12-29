@@ -146,7 +146,7 @@ func strike(enemy: Enemy, slot: AttackSlot, way: Vector2, later: float = 0.0) ->
 	_hit.amount = slot.whole(exact)
 	_hit.effectiveness = effectiveness
 	_numbers.show_hit(enemy.middle() - Vector2(0, 6.0 * enemy.species.picture_scale), _hit)
-	_marks.add(enemy.middle(), TypeLook.of(type), way, later, attack.form == AttackData.Form.POOL)
+	_marks.add(enemy.middle(), TypeLook.of_attack(attack) if type == attack.type else TypeLook.of(type), way, later, attack.form == AttackData.Form.POOL)
 	struck.emit(enemy, slot, _hit.amount)
 	var push: float = _PUSH
 	if _happens(_sheet.bonus(StatUpgrade.Stat.FLINCH) if slot.user == null else 0.0):
@@ -170,7 +170,8 @@ func _add_extras(move: MoveRecord, enemy: Enemy, slot: AttackSlot) -> float:
 	for extra: MoveExtra in move.extras:
 		if _happens(extra.chance * (_sheet.extras() if slot.user == null else 1.0)):
 			push *= AttackBook.rules().flinch_push if extra.kind == MoveExtra.Kind.FLINCH else 1.0
-			ailments.afflict(extra.kind, enemy, _hit.amount, slot)
+			var one: MoveExtra.Kind = MoveExtra.ANY_OF[_rng.randi_range(0, MoveExtra.ANY_OF.size() - 1)] if extra.kind == MoveExtra.Kind.ANY else extra.kind
+			ailments.afflict(one, enemy, _hit.amount, slot)
 	return push
 
 

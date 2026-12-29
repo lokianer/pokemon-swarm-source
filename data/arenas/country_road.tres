@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="light_data"]
 [ext_resource type="Script" path="res://src/world/weather_data.gd" id="weather_data"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="arena_data"]
+[ext_resource type="Resource" path="res://data/chunks/country_road.tres" id="chunk"]
 [ext_resource type="Texture2D" path="res://assets/world/leaf.png" id="air"]
 
 [sub_resource type="Resource" id="ground_grass"]
@@ -180,13 +181,6 @@ things = Array[StringName]([&"tuft_1", &"tuft_2", &"tuft_3"])
 on = Array[ExtResource("ground_data")]([SubResource("ground_grass")])
 share = 0.03
 
-[sub_resource type="Resource" id="decoration_1"]
-script = ExtResource("decoration_data")
-things = Array[StringName]([&"flower_1", &"flower_2"])
-on = Array[ExtResource("ground_data")]([SubResource("ground_bloom"), SubResource("ground_grass")])
-share = 0.05
-drifts = 0.16
-
 [sub_resource type="Resource" id="start"]
 script = ExtResource("landmark_data")
 title = "Wegweiser"
@@ -266,6 +260,16 @@ sway = 9.0
 sway_speed = 0.25
 alpha = 0.85
 
+[sub_resource type="Resource" id="Resource_brdge"]
+script = ExtResource("ground_data")
+title = "Brücke"
+tiles = &"bridge"
+types = Dictionary[int, float]({
+0: 3.0,
+2: 1.0
+})
+variety = 0.0
+
 [resource]
 script = ExtResource("arena_data")
 id = &"country_road"
@@ -274,11 +278,12 @@ music = &"meadow_2"
 tiles = "res://assets/arenas/country_road.tres"
 light = SubResource("light")
 weather = SubResource("weather")
-grounds = Array[ExtResource("ground_data")]([SubResource("ground_grass"), SubResource("ground_bloom"), SubResource("ground_grain"), SubResource("ground_road"), SubResource("ground_brook")])
+grounds = Array[ExtResource("ground_data")]([SubResource("ground_grass"), SubResource("ground_bloom"), SubResource("ground_grain"), SubResource("ground_road"), SubResource("ground_brook"), SubResource("Resource_brdge")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("layer_data")]([SubResource("layer_0"), SubResource("layer_1"), SubResource("layer_2"), SubResource("layer_3")])
 growth_share = 0.5
 large_share = 0.18
 growths = Array[ExtResource("growth_data")]([SubResource("growth_0"), SubResource("growth_1"), SubResource("growth_2"), SubResource("growth_3"), SubResource("growth_4"), SubResource("growth_5"), SubResource("growth_6"), SubResource("growth_7"), SubResource("growth_8"), SubResource("growth_9"), SubResource("growth_10"), SubResource("growth_11")])
-decorations = Array[ExtResource("decoration_data")]([SubResource("decoration_0"), SubResource("decoration_1")])
+decorations = Array[ExtResource("decoration_data")]([SubResource("decoration_0")])
 start = SubResource("start")
 landmarks = Array[ExtResource("landmark_data")]([SubResource("landmark_0"), SubResource("landmark_1"), SubResource("landmark_2"), SubResource("landmark_3")])

@@ -20,14 +20,21 @@ static func moves() -> Array[String]:
 	return _moves
 
 
+## The TM with this place in the list, null if the game does without its attack. The places stay as they are for saved rounds.
+static func at(place: int) -> MoveRecord:
+	return SpeciesBook.move(moves()[place]) if place < moves().size() and SpeciesBook.has_move(moves()[place]) else null
+
+
 ## Keys of those that this kind can learn, empty for the few that cannot learn any.
 static func of(record: SpeciesRecord) -> Array[String]:
 	_open()
 	if record.number == _DITTO:
-		return _moves
+		return _moves.filter(SpeciesBook.has_move)
 	var found: Array[String] = []
 	for place: float in _kinds.get(str(record.number) if record.region == "" else record.key, []) as Array:
 		var key: String = _moves[int(place)]
+		if not SpeciesBook.has_move(key):
+			continue
 		if record.number != _MAGIKARP or SpeciesBook.move(key).type == PokeType.Kind.WATER:
 			found.append(key)
 	return found

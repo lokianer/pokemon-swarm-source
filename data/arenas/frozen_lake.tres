@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="light_data"]
 [ext_resource type="Script" path="res://src/world/weather_data.gd" id="weather_data"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="arena_data"]
+[ext_resource type="Resource" path="res://data/chunks/frozen_lake.tres" id="chunk"]
 [ext_resource type="Texture2D" path="res://assets/world/snow.png" id="air"]
 
 [sub_resource type="Resource" id="ground_ice"]
@@ -286,6 +287,7 @@ weather = SubResource("weather")
 climate = 1
 more_weather = Array[int]([4])
 grounds = Array[ExtResource("ground_data")]([SubResource("ground_ice"), SubResource("ground_black"), SubResource("ground_thin"), SubResource("ground_snow"), SubResource("ground_track"), SubResource("ground_water")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("layer_data")]([SubResource("layer_0"), SubResource("layer_1"), SubResource("layer_2"), SubResource("layer_3"), SubResource("layer_4")])
 growth_share = 0.46
 growths = Array[ExtResource("growth_data")]([SubResource("growth_0"), SubResource("growth_1"), SubResource("growth_2"), SubResource("growth_3"), SubResource("growth_4"), SubResource("growth_5"), SubResource("growth_6"), SubResource("growth_7"), SubResource("growth_8"), SubResource("growth_9")])

@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/layer_data.gd" id="5_bfydo"]
 [ext_resource type="Script" path="res://src/world/light_data.gd" id="6_evwpw"]
 [ext_resource type="Script" path="res://src/world/arena_data.gd" id="7_aahtm"]
+[ext_resource type="Resource" path="res://data/chunks/ice_cave.tres" id="chunk"]
 
 [sub_resource type="Resource" id="Resource_nyg1a"]
 script = ExtResource("2_hkuy6")
@@ -189,6 +190,7 @@ tiles = "res://assets/arenas/ice_cave.tres"
 light = SubResource("Resource_0i7gr")
 climate = 3
 grounds = Array[ExtResource("2_hkuy6")]([SubResource("Resource_nyg1a"), SubResource("Resource_rs7b4"), SubResource("Resource_ko4k6"), SubResource("Resource_40hj1")])
+chunks = ExtResource("chunk")
 layers = Array[ExtResource("5_bfydo")]([SubResource("Resource_6lq03"), SubResource("Resource_e4nri"), SubResource("Resource_xcjbo"), SubResource("Resource_pq2do")])
 growth_share = 0.36
 growths = Array[ExtResource("3_mx8uu")]([SubResource("Resource_sqj6v"), SubResource("Resource_nq5kq"), SubResource("Resource_nfrko"), SubResource("Resource_rwq0i")])
