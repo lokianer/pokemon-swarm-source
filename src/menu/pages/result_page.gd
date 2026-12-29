@@ -268,6 +268,7 @@ func _paint() -> void:
 		return
 	_is_painting = true
 	_picture = await RoundPicture.take(result)
+	_is_painting = false
 	if _picture:
 		_shown = ImageTexture.create_from_image(_picture)
 		if flow and flow.page() == self:
@@ -275,6 +276,11 @@ func _paint() -> void:
 
 
 func _save_picture() -> void:
+	_paint()
+	while _is_painting: # a quick finger is faster than the picture
+		await (Engine.get_main_loop() as SceneTree).process_frame
+	if flow == null or flow.page() != self:
+		return
 	var day: String = Time.get_date_string_from_system()
 	if _picture == null or not DeviceFile.ask(self, Say.text("BILD"), OS.SYSTEM_DIR_PICTURES, "pokemon-swarm-%s.png" % day, "png", write_picture):
 		_tell(Say.text("Nicht möglich"))

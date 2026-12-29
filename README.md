@@ -9,7 +9,7 @@ three cards. It is made with Godot 4.8 and runs on Windows and Android, includin
 Current version: 1.1.4. The game is in English and German. At the start it asks GitHub for a newer version, which can be turned off
 in the settings.
 
-**The graphics, music and data of the Pokémon games are not in this repository, apart from the screenshots in the guide, and the game does not start without them.** A script
+**The graphics, music and data of the Pokémon games are not in this repository, apart from the screenshots and lists in the guide, and the game does not start without them.** A script
 takes them from the public decompilation, see [Setup](#setup).
 
 ## What is in the game
@@ -19,9 +19,10 @@ takes them from the public decompilation, see [Setup](#setup).
 - bosses at the end of each stage: gym leaders, legendary Pokémon, and the Elite Four for each generation
 - eggs in the nest, paid for by defeating Pokémon and gaining levels
 - six modes (journey, endless, daily round, boss rush, safari, Elite Four) and four grades of difficulty
+- 60 items for a round, and the result can be saved as a picture
 - a round can be stopped and continued later, and the save can be exported and imported
 
-[Guide](https://lokianer.github.io/pokemon-swarm-source/): controls, menus, what every Pokémon needs to evolve, and how to unlock the next generation.
+[Guide](https://lokianer.github.io/pokemon-swarm-source/): controls, menus, all items and attacks, what every Pokémon needs to evolve, and how to unlock the next generation.
 
 ## Setup
 

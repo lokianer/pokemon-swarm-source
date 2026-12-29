@@ -2,32 +2,38 @@
 """python tools/guide_site.py: makes the web pages of the guide, docs/*.html in English and docs/de/*.html in German.
 
 The words come from tools/guide/start.<language>.md (controls, runs, menus) and from docs/evolutions*.md, which tools/evolution_guide.gd
-writes out of the game. Pictures are docs/guide/<language>/*.png, see tests/guide_pictures.gd. The letters are those of the menus, an own
+writes out of the game. Items and attacks come from tools/guide/lists.<language>.json, see tools/item_guide.gd. Pictures are docs/guide/<language>/*.png, see tests/guide_pictures.gd. The letters are those of the menus, an own
 typeface (tools/draw_menu_font.py). GitHub Pages of the public repository shows it all at https://lokianer.github.io/pokemon-swarm-source/
 """
-import html, os, re, shutil
+import html, json, os, re, shutil
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 DOCS = os.environ.get("GUIDE_DOCS", HERE + "/docs")
 REPOSITORY = "https://github.com/lokianer/pokemon-swarm-source"
-PAGES = [("controls", "electric"), ("run", "fire"), ("fusions", "fairy"), ("menus", "dragon"), ("evolving", "grass"), ("generations", "psychic"), ("ranged", "poison"), ("forms", "water")]
+PAGES = [("controls", "electric"), ("run", "fire"), ("items", "steel"), ("attacks", "fighting"), ("fusions", "fairy"), ("menus", "dragon"), ("evolving", "grass"), ("generations", "psychic"), ("ranged", "poison"), ("forms", "water")]
 WORDS = {
-    "en": dict(other="de", other_name="Deutsch", guide="Guide", larger="Show larger", close="Close", back="Back", home="Home", download="Download", find=dict(evolving="Search for a Pokémon or item", fusions="Search for a type or name"), none="Nothing found.", menu="Pages",
+    "en": dict(other="de", other_name="Deutsch", guide="Guide", larger="Show larger", close="Close", back="Back", home="Home", download="Download", find=dict(evolving="Search for a Pokémon or item", fusions="Search for a type or name", items="Search for an item or effect", attacks="Search for an attack or Pokémon"),
+        intro=dict(items="You get items in a run, from cards, Poké Balls and chests, and can carry 5 different ones. Taking one again raises its level. Cursed items also have a drawback and only come as cards. Items for evolving are on the page <a href=\"evolving.html\">Evolving</a>.",
+            attacks="Search for a Pokémon to see everything it can learn. The number is the level from which the attack can come as a card. Ditto and Smeargle can learn nearly all attacks. TM means that some Pokémon can also learn it from a TM found on the ground."),
+        learners=lambda n: f"{n} Pokémon learn it" if n != 1 else "1 Pokémon learns it", only_machine="Only from a TM", none="Nothing found.", menu="Pages",
         lead="How to play, what the menus do, and how to get every Pokémon.",
         steps="<h2>First steps</h2><ol><li>Choose your <strong>starter</strong>.</li><li>Press the <strong>large entry</strong> at the top of the main menu to start a run.</li><li>Walk around, avoid enemies and pick up experience. Your Pokémon attacks by itself.</li><li>After the run, open the <strong>nest</strong> as soon as you have a mark, and choose a card.</li></ol>",
         note="Pokémon Swarm is a fan game. Pokémon and all names belong to Nintendo, Game Freak and The Pokémon Company.",
-        pages=dict(controls=("Controls", "Keyboard, controller, touch"), run=("A run", "Waves, cards, boss, rest"), fusions=("Fusions", "Two attacks become one"), menus=("Menus", "What every entry does"), evolving=("Evolving", "What each Pokémon needs"),
+        pages=dict(controls=("Controls", "Keyboard, controller, touch"), run=("A run", "Waves, cards, boss, rest"), items=("Items", "What each one does"), attacks=("Attacks", "Patterns and who learns them"), fusions=("Fusions", "Two attacks become one"), menus=("Menus", "What every entry does"), evolving=("Evolving", "What each Pokémon needs"),
             generations=("Next generation", "How to unlock it"), ranged=("Ranged attacks", "Who hurts from afar"), forms=("Mega and forms", "Changing during a run")),
-        heads=dict(controls=["Controls"], run=["Stages", "Bosses", "Cards", "Events"], fusions=["Fusing", "All fusions"], menus=["Main menu", "Arenas", "Pokédex", "Nest", "Settings", "Pause"], evolving=["Evolving Pokémon", "Getting items", "Evolutions: "], generations=["Unlocking", "Getting legendary"], ranged=["Pokémon that attack"], forms=["Mega", "Other forms"]),
+        heads=dict(controls=["Controls"], run=["Stages", "Bosses", "After a run", "Cards", "Events"], items=["Items: "], attacks=["Attacks: "], fusions=["Fusing", "All fusions"], menus=["Main menu", "Arenas", "Pokédex", "Nest", "Settings", "Pause"], evolving=["Evolving Pokémon", "Getting items", "Evolutions: "], generations=["Unlocking", "Getting legendary"], ranged=["Pokémon that attack"], forms=["Mega", "Other forms"]),
         first="How it works", pictures=dict(evolving=[("evolution", "The question during a run: evolve or stay")], generations=[("legend", "Zapdos shows where it is going to strike"), ("dex", "The main menu shows how many you have")],
             ranged=[("shooter", "Shooters keep their distance"), ("thrower", "The circle shows where the throw lands"), ("cloud", "Clouds stay for a moment")], forms=[("mega", "Mega Charizard X")])),
-    "de": dict(other="en", other_name="English", guide="Guide", larger="Größer anzeigen", close="Schließen", back="Zurück", home="Start", download="Herunterladen", find=dict(evolving="Pokémon oder Gegenstand suchen", fusions="Typ oder Namen suchen"), none="Nichts gefunden.", menu="Seiten",
+    "de": dict(other="en", other_name="English", guide="Guide", larger="Größer anzeigen", close="Schließen", back="Zurück", home="Start", download="Herunterladen", find=dict(evolving="Pokémon oder Gegenstand suchen", fusions="Typ oder Namen suchen", items="Item oder Wirkung suchen", attacks="Attacke oder Pokémon suchen"),
+        intro=dict(items="Items bekommst du in der Runde, aus Karten, Pokébällen und Kisten. Du kannst 5 verschiedene tragen. Nimmst du eins noch einmal, steigt seine Stufe. Verfluchte Items haben auch einen Nachteil und kommen nur als Karte. Gegenstände zum Entwickeln stehen auf der Seite <a href=\"evolving.html\">Entwicklung</a>.",
+            attacks="Such nach einem Pokémon, um alles zu sehen, was es lernen kann. Die Zahl ist das Level, ab dem die Attacke als Karte kommen kann. Ditto und Farbeagle können fast alle Attacken lernen. TM heißt: Manche Pokémon lernen sie auch durch eine TM, die am Boden liegt."),
+        learners=lambda n: f"{n} Pokémon lernen sie" if n != 1 else "1 Pokémon lernt sie", only_machine="Nur durch eine TM", none="Nichts gefunden.", menu="Seiten",
         lead="Wie du spielst, was die Menüs machen und wie du jedes Pokémon bekommst.",
         steps="<h2>Erste Schritte</h2><ol><li>Wähle deinen <strong>Starter</strong>.</li><li>Drücke im Hauptmenü den <strong>großen Eintrag</strong> oben, um eine Runde zu starten.</li><li>Lauf herum, weiche Gegnern aus und sammle EP ein. Dein Pokémon greift von selbst an.</li><li>Öffne nach der Runde das <strong>Nest</strong>, sobald du eine Marke hast, und nimm eine Karte.</li></ol>",
         note="Pokémon Swarm ist ein Fanspiel. Pokémon und alle Namen gehören Nintendo, Game Freak und The Pokémon Company.",
-        pages=dict(controls=("Steuerung", "Tastatur, Controller, Touch"), run=("Eine Runde", "Wellen, Karten, Boss, Rast"), fusions=("Verschmelzen", "Aus zwei Attacken wird eine"), menus=("Menüs", "Was jeder Eintrag macht"), evolving=("Entwicklung", "Was jedes Pokémon braucht"),
+        pages=dict(controls=("Steuerung", "Tastatur, Controller, Touch"), run=("Eine Runde", "Wellen, Karten, Boss, Rast"), items=("Items", "Was jedes bewirkt"), attacks=("Attacken", "Muster und wer sie lernt"), fusions=("Verschmelzen", "Aus zwei Attacken wird eine"), menus=("Menüs", "Was jeder Eintrag macht"), evolving=("Entwicklung", "Was jedes Pokémon braucht"),
             generations=("Nächste Generation", "So schaltest du sie frei"), ranged=("Fernkampf", "Wer aus der Ferne angreift"), forms=("Mega und Formen", "Verwandlung in der Runde")),
-        heads=dict(controls=["Steuerung"], run=["Ablauf", "Bosse", "Karten", "Ereignisse"], fusions=["Attacken verschmelzen", "Alle Verschmelzungen"], menus=["Hauptmenü", "Arenen", "Pokédex", "Nest", "Einstellungen", "Pause"], evolving=["Pokémon entwickeln", "Gegenstände", "Entwicklungen: "], generations=["Die nächste Generation", "Legendäre bekommen"], ranged=["Pokémon, die aus der Ferne"], forms=["Mega", "Andere Formen"]),
+        heads=dict(controls=["Steuerung"], run=["Ablauf", "Bosse", "Nach der Runde", "Karten", "Ereignisse"], items=["Items: "], attacks=["Attacken: "], fusions=["Attacken verschmelzen", "Alle Verschmelzungen"], menus=["Hauptmenü", "Arenen", "Pokédex", "Nest", "Einstellungen", "Pause"], evolving=["Pokémon entwickeln", "Gegenstände", "Entwicklungen: "], generations=["Die nächste Generation", "Legendäre bekommen"], ranged=["Pokémon, die aus der Ferne"], forms=["Mega", "Andere Formen"]),
         first="So geht es", pictures=dict(evolving=[("evolution", "Die Frage in der Runde: entwickeln oder bleiben")], generations=[("legend", "Zapdos zeigt, wo es gleich zuschlägt"), ("dex", "Im Hauptmenü steht, wie viele du hast")],
             ranged=[("shooter", "Schützen bleiben auf Abstand"), ("thrower", "Der Kreis zeigt, wo der Wurf landet"), ("cloud", "Wolken bleiben kurz liegen")], forms=[("mega", "Mega-Glurak X")])),
 }
@@ -79,6 +85,23 @@ def chapters(text, language):
     return found
 
 
+def lists(language):
+    """Items and attacks as chapters like those of the texts, one card each."""
+    words = WORDS[language]; found = []
+    with open(f"{HERE}/tools/guide/lists.{language}.json", encoding="utf-8") as f: data = json.load(f)
+    text = lambda t: html.escape(t, quote=False)
+    for group, items in data["items"]:
+        cards = "".join(f'<li class="evo {light}"><b>{text(name)}</b><span>{text(does)}</span><small>{often}</small></li>' for name, does, often, light in items)
+        found.append((2, f"{words['heads']['items'][0]}{group}", [f'<ul class="evos">{cards}</ul>']))
+    for kind, light, moves in data["attacks"]:
+        cards = ""
+        for name, category, pattern, does, has_machine, who in moves:
+            names = f"<details><summary>{words['learners'](len(who))}</summary>{text(', '.join(who))}</details>" if who else f"<small>{words['only_machine']}</small>"
+            cards += f'<li class="evo {light}"><b>{text(name)}</b><small>{category} · {pattern}{" · TM" if has_machine else ""}</small><span>{text(does)}</span>{names}</li>'
+        found.append((2, f"{words['heads']['attacks'][0]}{kind}", [f'<ul class="evos">{cards}</ul>']))
+    return found
+
+
 def menu(language, here):
     words = WORDS[language]
     cells = "".join(f'<a class="cell {light}" href="{key}.html"{" aria-current=page" if key == here else ""}><b>{words["pages"][key][0]}</b><span>{words["pages"][key][1]}</span></a>' for key, light in PAGES)
@@ -118,7 +141,7 @@ def build(language):
     words, folder = WORDS[language], DOCS + ("" if language == "en" else "/de")
     os.makedirs(folder, exist_ok=True)
     source = "evolutions.md" if language == "en" else "evolutions.de.md"
-    all_of_it = chapters(open(f"{HERE}/tools/guide/start.{language}.md", encoding="utf-8").read() + "\n\n" + open(f"{DOCS}/{source}", encoding="utf-8").read(), language)
+    all_of_it = chapters(open(f"{HERE}/tools/guide/start.{language}.md", encoding="utf-8").read() + "\n\n" + open(f"{DOCS}/{source}", encoding="utf-8").read(), language) + lists(language)
     used = 0
 
     def write(name, text):
@@ -132,12 +155,13 @@ def build(language):
         title, text = words["pages"][key]; sections, tabs = [], []
         shots = "".join(figure(name, caption, language) for name, caption in words["pictures"].get(key, []))
         for i, (head, content) in enumerate(parts):
-            short = words["first"] if key == "evolving" and i == 0 else re.sub(r"^Generation (\d)$", r"Gen \1", re.sub(r"^\w+: (g)?", lambda m: "G" if m[1] else "", head)) if key == "evolving" else head
+            short = words["first"] if key == "evolving" and i == 0 else re.sub(r"^Generation (\d)$", r"Gen \1", re.sub(r"^\w+: (g)?", lambda m: "G" if m[1] else "", head)) if key in ("evolving", "items", "attacks") else head
             short = short[0].upper() + short[1:]
             short = re.sub(r"^Generation (\d)$", r"Gen \1", short)
             tabs.append(f'<li><a href="#{slug(head)}"><span>{html.escape(short)}</span></a></li>')
             sections.append(f'<section id="{slug(head)}">' + (f"<h2>{inline(head)}</h2>" if len(parts) > 1 else "") + "\n".join(content) + (f'<div class="shots">{shots}</div>' if i == 0 and shots else "") + "</section>")
         find = f'<div class="find"><input type="search" aria-label="{words["find"][key]}" placeholder="{words["find"][key]}"></div><p id="none" role="status" hidden>{words["none"]}</p>' if key in words["find"] else ""
+        find = (f'<p class="intro">{words["intro"][key]}</p>' if key in words["intro"] else "") + find
         write(key, page(language, key, light, title, f'<main><header class="poster"><a class="back" href="./">{words["back"]}</a><p class="kicker">{words["guide"]}</p><h1>{title}</h1></header><div class="text">{find}'
             + (f'<ul class="tabs">{"".join(tabs)}</ul>' if len(parts) > 1 else "") + "\n".join(sections) + "</div></main>"))
     if used != len(all_of_it): raise SystemExit(f"{len(all_of_it) - used} chapters are on no page: {[h for _, h, _ in all_of_it]}")

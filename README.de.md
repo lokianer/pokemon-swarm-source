@@ -9,7 +9,7 @@ von drei Karten. Es ist mit Godot 4.8 gemacht und läuft auf Windows und Android
 Aktuelle Version: 1.1.4. Das Spiel gibt es auf Deutsch und Englisch. Beim Start fragt es auf GitHub nach einer neuen Version, das lässt
 sich in den Einstellungen abschalten.
 
-**Grafiken, Musik und Daten der Pokémon-Spiele sind bis auf die Bildschirmfotos der Anleitung nicht in diesem Repository, und ohne sie startet das Spiel nicht.** Ein Skript holt sie
+**Grafiken, Musik und Daten der Pokémon-Spiele sind bis auf Bildschirmfotos und Listen der Anleitung nicht in diesem Repository, und ohne sie startet das Spiel nicht.** Ein Skript holt sie
 aus der öffentlichen Vorlage, siehe [Einrichten](#einrichten).
 
 ## Was im Spiel ist
@@ -19,9 +19,10 @@ aus der öffentlichen Vorlage, siehe [Einrichten](#einrichten).
 - Bosse am Ende jeder Etappe: Arenaleiter, legendäre Pokémon und die Top Vier jeder Generation
 - Eier im Nest, bezahlt mit besiegten Pokémon und Leveln
 - sechs Spielarten (Reise, Endlos, Tagesrunde, Boss-Rausch, Safari, Top Vier) und vier Schwierigkeitsstufen
+- 60 Items für eine Runde, und das Ergebnis lässt sich als Bild speichern
 - eine Runde lässt sich unterbrechen und später fortsetzen, der Spielstand exportieren und importieren
 
-[Anleitung](https://lokianer.github.io/pokemon-swarm-source/de/): Steuerung, Menüs, was jedes Pokémon zum Entwickeln braucht und wie du die nächste Generation freischaltest.
+[Anleitung](https://lokianer.github.io/pokemon-swarm-source/de/): Steuerung, Menüs, alle Items und Attacken, was jedes Pokémon zum Entwickeln braucht und wie du die nächste Generation freischaltest.
 
 ## Einrichten
 

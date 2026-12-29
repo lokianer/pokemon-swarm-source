@@ -33,6 +33,19 @@ caught Pokémon. Only the bonus of the current stage is lost.
 | second | 15 levels |
 | third and later | 25 levels each |
 
+## After a run
+
+The result page shows the levels for the nest, new Pokémon and records.
+
+| Entry | What it does |
+|---|---|
+| To the nest | Appears when a mark is ready. |
+| History | Your damage per second as a curve, and the card that helped most. |
+| Picture | Shows the run as a picture and saves it as a PNG: Pokémon, level, attacks, items, helpers and defeated bosses. |
+| Menu | Back to the main menu. |
+
+![The saved picture of a run](result.png)
+
 ## Bosses
 
 Bosses have 3 attacks and a fourth one below half HP. After 3 attacks the boss is exhausted and takes 50 % more damage. Attack then.
@@ -58,9 +71,9 @@ Up to level 20 you get three cards at every second level, after that at every fo
 
 | Card | Effect |
 |---|---|
-| New attack | Takes one of 4 places. If all are taken, you choose which one goes. "Back" returns to the cards. It starts at level 1. |
+| [New attack](attacks.html) | Takes one of 4 places. If all are taken, you choose which one goes. "Back" returns to the cards. It starts at level 1. |
 | Upgrade | Raises the level of an attack, up to level 5. |
-| Item | Up to 5 different ones. Cursed items also have a drawback. |
+| [Item](items.html) | Up to 5 different ones. Cursed items also have a drawback. |
 | Helper | A Pokémon from your collection fights along with half its power, always with the same attack. Evolved ones usually have a stronger one. Up to 2. |
 | Fuse | Turns two attacks at level 5 into a stronger one. See [Fusions](fusions.html). |
 | Berry | Heals 15 % of your HP. Only appears below 40 % HP. |
@@ -81,6 +94,7 @@ Up to level 20 you get three cards at every second level, after that at every fo
 | Rival | Stays for 50 seconds. Defeat the whole team to get a chest. |
 | Shiny Pokémon | Golden outline, 25 times the HP. Always drops a chest. |
 | Swarm | Only one family comes for a minute. Good for getting its egg. |
+| Berry on the ground | Heals 10 % of your HP. Leave it there while your HP is full. |
 | Poké Ball on the ground | Contains an item. |
 | Chest | Contains an item and experience for one level. |
 

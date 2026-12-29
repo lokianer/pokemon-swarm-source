@@ -108,7 +108,7 @@ These families attack from afar, with all their evolutions:
 | What | Rule |
 |---|---|
 | Power | 2.3 times as strong as the stronger of the two. |
-| Pattern | Comes from the stronger one, such as a beam or a chain. The card says which one stays. |
+| Pattern | Comes from the stronger one, such as a beam or a chain. The card names the attack it comes from. |
 | Types | It has both. Against each enemy the better one counts. |
 | Status effects | It keeps those of both, such as burn and paralysis. |
 | Places | One place becomes free. You can learn a new attack there. |

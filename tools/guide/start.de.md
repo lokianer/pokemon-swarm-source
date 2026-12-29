@@ -33,6 +33,19 @@ und gefangene Pokémon bleiben, nur der Bonus der laufenden Etappe fehlt.
 | zweiter | 15 Level |
 | ab dem dritten | je 25 Level |
 
+## Nach der Runde
+
+Auf der Ergebnisseite stehen die Level für das Nest, neue Pokémon und Rekorde.
+
+| Eintrag | Funktion |
+|---|---|
+| Zum Nest | Erscheint, wenn eine Marke bereit ist. |
+| Verlauf | Dein Schaden pro Sekunde als Kurve und die Karte, die am meisten gebracht hat. |
+| Bild | Zeigt die Runde als Bild und speichert es als PNG: Pokémon, Level, Attacken, Items, Helfer und besiegte Bosse. |
+| Menü | Zurück zum Hauptmenü. |
+
+![Das gespeicherte Bild einer Runde](result.png)
+
 ## Bosse
 
 Bosse haben 3 Angriffe und unter halben KP einen vierten. Nach 3 Angriffen ist der Boss erschöpft und nimmt 50 % mehr Schaden. Greif dann an.
@@ -58,9 +71,9 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 
 | Karte | Wirkung |
 |---|---|
-| Neue Attacke | Kommt auf einen der 4 Plätze. Sind alle belegt, wählst du, welche dafür geht. Mit „Zurück“ kommst du wieder zu den Karten. Sie beginnt auf Stufe 1. |
+| [Neue Attacke](attacks.html) | Kommt auf einen der 4 Plätze. Sind alle belegt, wählst du, welche dafür geht. Mit „Zurück“ kommst du wieder zu den Karten. Sie beginnt auf Stufe 1. |
 | Aufwertung | Erhöht die Stufe einer Attacke. Höchstens Stufe 5. |
-| Item | Bis zu 5 verschiedene. Verfluchte Items haben auch einen Nachteil. |
+| [Item](items.html) | Bis zu 5 verschiedene. Verfluchte Items haben auch einen Nachteil. |
 | Helfer | Ein Pokémon aus deiner Sammlung kämpft mit halber Kraft mit, immer mit derselben Attacke. Entwickelte haben meist eine stärkere. Höchstens 2. |
 | Verschmelzen | Macht aus zwei Attacken auf Stufe 5 eine stärkere. Siehe [Verschmelzen](fusions.html). |
 | Beere | Heilt 15 % der KP. Kommt nur unter 40 % KP. |
@@ -81,6 +94,7 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 | Rivale | Bleibt 50 Sekunden. Besiege sein ganzes Team für eine Kiste. |
 | Shiny | Goldener Rand, 25-mal so viele KP. Lässt immer eine Kiste fallen. |
 | Schwarm | Eine Minute lang kommt nur eine Familie. Gut, um ihr Ei zu bekommen. |
+| Beere am Boden | Heilt 10 % der KP. Lass sie liegen, solange deine KP voll sind. |
 | Pokéball am Boden | Enthält ein Item. |
 | Kiste | Enthält ein Item und EP für ein Level. |
 

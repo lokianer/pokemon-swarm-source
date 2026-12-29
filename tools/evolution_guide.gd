@@ -167,7 +167,7 @@ const _FUSION_DE: String = """
 | Was | Regel |
 |---|---|
 | Kraft | %s-mal so stark wie die stärkere der beiden. |
-| Muster | Kommt von der stärkeren, zum Beispiel Strahl oder Kette. Auf der Karte steht, welches bleibt. |
+| Muster | Kommt von der stärkeren, zum Beispiel Strahl oder Kette. Auf der Karte steht, von welcher Attacke es kommt. |
 | Typen | Sie hat beide. Bei jedem Gegner zählt der bessere. |
 | Zustände | Sie behält die von beiden, zum Beispiel Brand und Paralyse. |
 | Plätze | Ein Platz wird frei. Dort kannst du eine neue Attacke lernen. |
@@ -193,7 +193,7 @@ const _FUSION_EN: String = """
 | What | Rule |
 |---|---|
 | Power | %s times as strong as the stronger of the two. |
-| Pattern | Comes from the stronger one, such as a beam or a chain. The card says which one stays. |
+| Pattern | Comes from the stronger one, such as a beam or a chain. The card names the attack it comes from. |
 | Types | It has both. Against each enemy the better one counts. |
 | Status effects | It keeps those of both, such as burn and paralysis. |
 | Places | One place becomes free. You can learn a new attack there. |
