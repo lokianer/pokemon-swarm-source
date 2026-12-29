@@ -36,7 +36,7 @@ var _shown_boss: float = 1.0
 static func family_text(count: int, price: int) -> String:
 	if price <= 0:
 		return Say.text("gefangen")
-	return Say.text("noch %s") % Lettering.number(price - count) if count < price else Say.text("Ei bereit")
+	return Say.text("noch %s") % LocalText.count(price - count) if count < price else Say.text("Ei bereit")
 
 
 func show_stage(stage: StageSetup) -> void:
@@ -136,7 +136,7 @@ func _draw_numbers() -> void:
 		Lettering.write(self, Lettering.SMALL, _left(v), Say.text("WELLE %d/%d") % [wave, waves] if wave > 0 else Say.text("BOSS"), ramp[Ramp.LIGHT])
 	var font: FontFile = Lettering.FINE if plan.is_narrow() else Lettering.TEXT
 	Lettering.write(self, font, _left(v + 15.0), Lettering.minutes(seconds), quiet)
-	Lettering.write(self, font, _left(v + 28.0), Say.text("%s besiegt") % Lettering.number(defeated), quiet)
+	Lettering.write(self, font, _left(v + 28.0), Say.text("%s besiegt") % LocalText.count(defeated), quiet)
 
 
 func _draw_one_line(quiet: Color) -> void:
@@ -144,7 +144,7 @@ func _draw_one_line(quiet: Color) -> void:
 	var at: Vector2 = _left(v)
 	if waves > 0:
 		at.x = Lettering.write(self, Lettering.SMALL, at, Say.text("WELLE %d/%d") % [wave, waves] if wave > 0 else Say.text("BOSS"), ramp[Ramp.LIGHT]) + 8.0
-	for text: String in [Lettering.minutes(seconds), Say.text("%s besiegt") % Lettering.number(defeated)]:
+	for text: String in [Lettering.minutes(seconds), Say.text("%s besiegt") % LocalText.count(defeated)]:
 		at.y = floorf(v - at.x * Slant.RISE)
 		at.x = Lettering.write(self, Lettering.FINE, at, text, quiet) + 8.0
 

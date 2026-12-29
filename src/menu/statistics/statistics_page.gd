@@ -91,7 +91,7 @@ func look(entry: StringName) -> EntryLook:
 		&"types":
 			return EntryLook.make(Say.text("TYPEN"), Lettering.MEDIUM, [Say.text("Meiste: %s") % PokeType.title(TypesUpper.sorted(numbers)[0]) if not numbers.defeated_by_type.is_empty() else Say.text("Noch keine")], kind(entry))
 		&"own":
-			return EntryLook.make(Say.text("TEAM"), Lettering.MEDIUM, [Say.text("%d gefangen") % profile.owned().size()], kind(entry))
+			return EntryLook.make(Say.text("TEAM"), Lettering.MEDIUM, [Say.text("%s gefangen") % LocalText.count(profile.owned().size())], kind(entry))
 		&"finds":
 			return EntryLook.make(Say.text("SAMMLUNG"), Lettering.MEDIUM, [LocalText.many(numbers.eggs, Say.text("Ei"), Say.text("Eier"))], kind(entry))
 		&"badges":

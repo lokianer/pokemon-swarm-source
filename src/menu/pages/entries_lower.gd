@@ -349,6 +349,10 @@ func _add_cell(entry: StringName, area: Rect2) -> void:
 		place = _fit(one)
 	while _block(one) + _AIR > place.size.y and not one.facts.is_empty():
 		one.facts = one.facts.slice(0, -1)
+	for i: int in one.facts.size():
+		while Lettering.width(Lettering.TEXT, one.facts[i]) > place.size.x and ", " in one.facts[i]: # what stands last can be left out
+			one.facts = one.facts.duplicate()
+			one.facts[i] = one.facts[i].left(one.facts[i].rfind(", "))
 	one.title_at = Vector2(place.position.x, place.get_center().y - _block(one) * 0.5 + Lettering.CAPITAL[one.font] + 1.0).round()
 	one.edge = Slant.to_plane(one.title_at).x + Lettering.width(one.font, one.look.title)
 	for i: int in one.facts.size():

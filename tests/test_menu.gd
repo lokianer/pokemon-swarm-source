@@ -344,6 +344,29 @@ func test_every_page_fits_on_every_screen() -> void:
 					_check_surfaces(view, where)
 
 
+## Shiny or not, own, seen or the goal: "3 von 14" and all the others stay where they are.
+func test_no_entry_of_a_species_loses_its_fact() -> void:
+	var profile: Profile = Profiles.everything()
+	for shiny: bool in [false, true]:
+		for state: DexEntry.State in [DexEntry.State.OWNED, DexEntry.State.SEEN, DexEntry.State.UNKNOWN]:
+			for room: MenuRoom in _rooms():
+				for has_goal: bool in [false, true]:
+					var page: SpeciesPage = SpeciesPage.new(122)
+					page.profile = profile
+					page.room = room
+					page.read()
+					page._known.shiny = shiny
+					page._known.state = state
+					page._goal = profile.goals()[0] if has_goal and state != DexEntry.State.OWNED else null
+					profile.pinned = 122 if page._goal else 0
+					var view: EntriesLower = EntriesLower.new(page, page.rows()[0][0] as StringName)
+					var where: String = "%s, state %d, shiny %s, goal %s" % [room.lower, state, shiny, has_goal]
+					for cell: EntriesLower.Cell in view.cells:
+						check(cell.facts.size() > 0 or cell.look.facts.is_empty() and cell.look.text == "", "%s: %s says nothing" % [where, cell.entry])
+					_check_words(view, where)
+					_check_surfaces(view, where)
+
+
 func test_the_guide_opens_no_browser_here() -> void:
 	WebPage.last = ""
 	SettingsPage.new().choose(&"guide")

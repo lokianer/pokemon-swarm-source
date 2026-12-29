@@ -29,9 +29,9 @@ static func _with(font: FontFile, letter: int) -> FontFile:
 	return font if font.has_char(letter) else TEXT
 
 
-## It has no capital for this one either.
+## Capitals only, and it has none for the ß.
 static func _spell(font: FontFile, text: String) -> String:
-	return text if font == TEXT or font == FINE else text.replace("ß", "SS")
+	return text if font == TEXT or font == FINE else text.replace("ß", "SS").to_upper()
 
 
 ## Whether there is a letter that neither this typeface nor the usual one has.
@@ -86,17 +86,6 @@ static func _line(on: CanvasItem, font: FontFile, at: Vector2, text: String, col
 		var with: FontFile = _with(font, text.unicode_at(i))
 		x += with.draw_char(on.get_canvas_item(), Vector2(x, at.y - floori(x / _STEP) + first), text.unicode_at(i), with.fixed_size, color)
 	return x
-
-
-## 48217 becomes 48.217.
-static func number(value: int) -> String:
-	var digits: String = str(absi(value))
-	var text: String = ""
-	for i: int in digits.length():
-		if i > 0 and (digits.length() - i) % 3 == 0:
-			text += "," if Say.is_english else "."
-		text += digits[i]
-	return ("-" if value < 0 else "") + text
 
 
 ## 46020 seconds become 12:47.

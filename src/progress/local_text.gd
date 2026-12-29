@@ -3,15 +3,30 @@ extends RefCounted
 ## Numbers, times and lists as they are written in the language of the player.
 
 
+const _MILLION: int = 1000000
 const _MONTHS: Array[String] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
-## 1324 → "1.324"
+## 1324 → "1.324", from a million on short: 1234567 → "1,23 Mio."
 static func count(value: int) -> String:
+	if absi(value) >= _MILLION:
+		return ("-" if value < 0 else "") + _short(absi(value))
 	var text: String = str(absi(value))
 	for at: int in range(text.length() - 3, 0, -3):
 		text = text.insert(at, "," if Say.is_english else ".")
 	return "-" + text if value < 0 else text
+
+
+## Three digits and the word for the rest, cut off instead of rounded: nobody has a million before it is really there.
+static func _short(value: int) -> String:
+	var unit: int = _MILLION * 1000 if value >= _MILLION * 1000 else _MILLION
+	var word: String = ("B" if Say.is_english else " Mrd.") if unit > _MILLION else ("M" if Say.is_english else " Mio.")
+	var whole: int = floori(float(value) / unit)
+	var places: int = maxi(0, 3 - str(whole).length())
+	if places == 0:
+		return count(whole) + word
+	var behind: String = str(floori(float(value % unit) * 100.0 / unit)).pad_zeros(2).left(places).rstrip("0")
+	return str(whole) + (("." if Say.is_english else ",") + behind if behind else "") + word
 
 
 ## Only the word that belongs to the number.

@@ -48,6 +48,14 @@ func test_names_in_both_languages() -> void:
 	Say.is_english = false
 
 
+func test_large_numbers_are_short() -> void:
+	var values: Array[int] = [0, 999, 1000, 999999, 1000000, 1050000, 1239999, 12345678, 999999999, 1000000000, 25600000000, 1234000000000, -2500000]
+	equal(values.map(LocalText.count), ["0", "999", "1.000", "999.999", "1 Mio.", "1,05 Mio.", "1,23 Mio.", "12,3 Mio.", "999 Mio.", "1 Mrd.", "25,6 Mrd.", "1.234 Mrd.", "-2,5 Mio."], "German")
+	Say.is_english = true
+	equal(values.map(LocalText.count), ["0", "999", "1,000", "999,999", "1M", "1.05M", "1.23M", "12.3M", "999M", "1B", "25.6B", "1,234B", "-2.5M"], "English")
+	Say.is_english = false
+
+
 ## In the settings, and it stays after the next start.
 func test_choosing_the_language() -> void:
 	var profile: Profile = Profiles.evenings()

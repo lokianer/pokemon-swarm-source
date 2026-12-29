@@ -63,9 +63,7 @@ func rows() -> Array[Array]:
 		all.append([&"pin", BACK])
 	else:
 		if _is_owned() and field == null:
-			all.append([&"name", &"shine"] if _known.shiny else [&"name", BACK])
-			if _known.shiny:
-				all.append([BACK])
+			all.append([&"name", &"shine", BACK] if _known.shiny else [&"name", BACK]) # one more row would leave no room for the facts
 		else:
 			all.append([&"shine", BACK] if _known.shiny else [BACK])
 	return all
@@ -73,8 +71,10 @@ func rows() -> Array[Array]:
 
 func heights() -> Array[float]:
 	var all: Array[float] = []
-	for row: Array in rows():
-		all.append(96.0 if row[0] in [&"lead", &"pin", &"hunt"] and row.size() == 1 else 58.0)
+	all.resize(rows().size())
+	all.fill(58.0)
+	all[0] = 70.0
+	all[-1] = 72.0 # the lower edge of the screen cuts off its left end
 	return all
 
 

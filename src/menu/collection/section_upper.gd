@@ -103,7 +103,9 @@ func draw_tiles(on: CanvasItem, facts: Array[Fact]) -> float:
 			at = Vector2(left + 2.0, place.position.y + 29.0 - left * Slant.RISE)
 			below = Vector2(left, place.end.y - 5.0 - left * Slant.RISE)
 		var number: String = facts[i].text if facts[i].text else LocalText.count(roundi(facts[i].value * arrival(0.05 + PACE * i, 0.6)))
-		Lettering.write(on, Lettering.LARGE, at.round(), number, ramp[Ramp.GLOW], ramp[Ramp.MID], 2)
+		var whole: String = facts[i].text if facts[i].text else LocalText.count(facts[i].value)
+		var font: FontFile = Lettering.LARGE if Lettering.width(Lettering.LARGE, whole) <= (half if is_first else edge(at.y) + 4.0) - at.x or i == facts.size() - 1 and is_first else Lettering.MEDIUM
+		Lettering.write(on, font, at.round(), number, ramp[Ramp.GLOW], ramp[Ramp.MID], 2)
 		Lettering.write(on, Lettering.TEXT, below.round(), facts[i].word, ramp[Ramp.LIGHT])
 	return above + ceilf(facts.size() * 0.5) * _TILE + 16.0
 

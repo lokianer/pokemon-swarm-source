@@ -76,7 +76,7 @@ func _draw_place(at: Rect2, icon: Texture2D, type: int, level: int, most: int) -
 
 ## On a dark strip along the lower edge, so that it can be read on every icon.
 func _draw_number(at: Rect2, value: int) -> void:
-	var text: String = str(value) if value < 1000 else "%dk" % roundi(value / 1000.0)
+	var text: String = str(value) if value < 1000 else "%dk" % roundi(value / 1000.0) if value < 1000000 else "%dM" % floori(value / 1000000.0)
 	Slant.fill(self, Rect2(at.position.x, at.end.y - 9.0, at.size.x, 9.0), ramp[Ramp.INK])
 	var u: float = at.get_center().x - Lettering.width(Lettering.FINE, text) * 0.5
 	Lettering.write(self, Lettering.FINE, Slant.to_screen(u, at.end.y).floor(), text, ramp[Ramp.GLOW])
