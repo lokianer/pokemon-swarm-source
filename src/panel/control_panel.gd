@@ -9,6 +9,7 @@ signal card_marked
 signal card_chosen(index: int)
 signal card_locked(index: int)
 signal redraw_wanted
+signal back_wanted
 signal pause_pressed
 
 var plan: PanelPlan = PanelPlan.new(ScreenPlan.PANEL)
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_cards.chosen.connect(card_chosen.emit)
 	_cards.locked.connect(card_locked.emit)
 	_cards.redraw_wanted.connect(redraw_wanted.emit)
+	_cards.back_wanted.connect(back_wanted.emit)
 	_cards.marked_another.connect(card_marked.emit)
 	resized.connect(_lay_out)
 	_lay_out()

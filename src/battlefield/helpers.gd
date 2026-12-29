@@ -15,6 +15,13 @@ var waiting: Array[int] = []
 ## Those of them that are shiny.
 var shiny: Array[int] = []
 
+## Factor on their attacks, from an item of the leader.
+var power: float = 1.0:
+	set(next):
+		power = next
+		for helper: Helper in present:
+			helper.slot.sheet.power = next
+
 var _attacks: Attacks
 var _share: float = 0.5
 var _back: Vector2 = Vector2.UP
@@ -29,6 +36,7 @@ func setup(attacks: Attacks, numbers: Array[int], share: float, shiny_ones: Arra
 	for helper: Helper in present:
 		helper.queue_free()
 	present.clear()
+	power = 1.0
 	_attacks.guests.clear()
 
 
@@ -38,6 +46,7 @@ func add(number: int, leader: Player, level: int, trained: int = 1) -> void:
 	add_child(helper)
 	helper.join(SpeciesData.of(number, number in shiny), _place(leader, present.size()), level, _share)
 	helper.slot.level = clampi(trained, 1, helper.slot.attack.levels.size())
+	helper.slot.sheet.power = power
 	present.append(helper)
 	_attacks.guests.append(helper.slot)
 	changed.emit()

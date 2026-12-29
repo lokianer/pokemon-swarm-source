@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/flame_orb.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Heiß-Orb"
+text = "50 % mehr Schaden, du verlierst 15 % der KP pro Minute."
+icon = ExtResource("icon")
+stat = 1
+amount = 0.5
+most_levels = 1
+other_stat = 36
+other_amount = 0.0025
+is_cursed = true

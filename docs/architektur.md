@@ -1,7 +1,7 @@
 # Architektur
 
 Die Spielregeln stehen in `design.md`, das Einrichten in [assets.de.md](assets.de.md).
-Stand: 2026-12-29, Version 1.1.3.
+Stand: 2026-12-29, Version 1.1.4.
 
 ## Überblick
 
@@ -119,7 +119,7 @@ der ganze Bildschirm und malt nur ihren Teil:
 | Ebene | Was |
 |---|---|
 | `leader_row` | oben: Bild, Name, Level, KP und EP |
-| `build_row` | darunter elf Plätze: vier Attacken, drei Helfer, vier Items |
+| `build_row` | darunter elf Plätze: vier Attacken, zwei Helfer, fünf Items |
 | `round_facts` | Welle, Zeit, Boss, Familien auf dem Boden und Nest |
 | `move_table` | mit echtem Stick statt des Touch-Sticks: Attacken mit Stufe, Schaden/s und Anteil |
 | `touch_stick`, `pause_button` | der Daumen darf überall unter den Plätzen ziehen, nur nicht auf der Pause |

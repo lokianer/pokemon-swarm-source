@@ -12,8 +12,10 @@ const _ROLLING: Array[String] = ["rollout", "rapid_spin", "gyro_ball", "ice_spin
 ## Moves that take a turn to charge or arrive later.
 const _CHARGING: Array[String] = ["two_turns_attack", "solar_beam", "semi_invulnerable", "future_sight"]
 
-## Ditto and Karpador, who learn nothing by themselves: everything they are taught counts.
-const _GIFTED: Array[int] = [132, 129]
+## Ditto, Farbeagle and Karpador, who learn next to nothing by themselves: everything they are taught counts.
+const _GIFTED: Array[int] = [132, 235, 129]
+## With so many attacks nobody gets one that its kind cannot learn in the games.
+const _ENOUGH: int = 2
 
 static var _possible: Dictionary[int, Array] = {}
 static var _loaded: AttackRules
@@ -93,8 +95,8 @@ static func for_key(key: String) -> AttackData:
 
 
 ## Everything this kind can use at this level. First what it has learned itself, the newest last. If that is too little, what it
-## can be taught in the games. Only for the few who still have too little, such as Karpador and Ditto: what the stages before
-## and after it know, and then what is usual for its types.
+## can be taught in the games, and what the stages before it know. Only for the few who have next to nothing even then, such as
+## Cosmog: what the stages after it know, and then what is usual for its types.
 static func learnable(record: SpeciesRecord, level: int) -> Array[AttackData]:
 	var moves: Array[MoveRecord] = []
 	for move: MoveRecord in record.attacks_at(level):
@@ -104,11 +106,9 @@ static func learnable(record: SpeciesRecord, level: int) -> Array[AttackData]:
 	for learned: LearnedMove in record.taught:
 		if (moves.size() < least or record.number in _GIFTED) and learned.level <= level and not learned.move in moves:
 			moves.append(learned.move)
-	if moves.size() < least:
-		for relative: SpeciesRecord in _line(record):
-			for learned: LearnedMove in relative.moves:
-				if moves.size() < least and learned.level <= level and learned.move.power > 0 and not learned.move in moves:
-					moves.append(learned.move)
+	_inherit(moves, _stages_before(record), level, least)
+	if moves.size() < _ENOUGH:
+		_inherit(moves, _with_later_stages(record).slice(1), level, least)
 		for type: PokeType.Kind in record.types:
 			for learned: LearnedMove in SpeciesBook.usual_moves(type):
 				if moves.size() < least and not learned.move in moves:
@@ -119,6 +119,13 @@ static func learnable(record: SpeciesRecord, level: int) -> Array[AttackData]:
 	return found
 
 
+static func _inherit(moves: Array[MoveRecord], from: Array[SpeciesRecord], level: int, least: int) -> void:
+	for relative: SpeciesRecord in from:
+		for learned: LearnedMove in relative.moves:
+			if moves.size() < least and learned.level <= level and not learned.move in moves:
+				moves.append(learned.move)
+
+
 ## Everything this kind can ever be offered, each with the first level for that.
 static func possible(record: SpeciesRecord) -> Array[LearnedMove]:
 	if _possible.has(record.number):
@@ -127,7 +134,7 @@ static func possible(record: SpeciesRecord) -> Array[LearnedMove]:
 	for learned: LearnedMove in record.moves + record.taught:
 		levels.append(learned.level)
 	levels.append_array(rules().least_attacks_from)
-	for relative: SpeciesRecord in _line(record):
+	for relative: SpeciesRecord in _stages_before(record) + _with_later_stages(record).slice(1):
 		for learned: LearnedMove in relative.moves:
 			levels.append(learned.level)
 	levels.sort()
@@ -185,7 +192,8 @@ static func might_at(record: SpeciesRecord, level: int) -> float:
 	var sum: float = 0.0
 	for i: int in mini(rules().slots, found.size()):
 		sum += found[found.size() - 1 - i]
-	return sum
+	var missing: int = maxi(0, rules().slots - found.size()) # the few get all the cards, which makes up for half of that
+	return sum * (1.0 + 0.5 * missing / found.size())
 
 
 ## Factor on the attack of a kind that brings all of them closer together. Most of it is one number for the whole family.
@@ -217,14 +225,13 @@ static func usual_might_of(record: SpeciesRecord) -> float:
 	return exp(sum / levels.size())
 
 
-## Whom a kind can learn from: all stages before it, the closest first, then all after it. Not itself and not its brothers.
-static func _line(record: SpeciesRecord) -> Array[SpeciesRecord]:
+## The closest first.
+static func _stages_before(record: SpeciesRecord) -> Array[SpeciesRecord]:
 	var line: Array[SpeciesRecord] = []
 	var stage: SpeciesRecord = record
 	while stage.evolves_from > 0:
 		stage = SpeciesBook.record(stage.evolves_from)
 		line.append(stage)
-	line.append_array(_with_later_stages(record).slice(1))
 	return line
 
 

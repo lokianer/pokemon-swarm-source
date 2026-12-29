@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/smoke_ball.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Rauchball"
+text = "Wirst du getroffen, stößt er alle in der Nähe zurück. Alle 20 s."
+icon = ExtResource("icon")
+stat = 33
+amount = 20.0
+most_levels = 1

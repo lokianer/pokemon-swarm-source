@@ -11,6 +11,7 @@ You only walk during a run. Attacks happen by themselves.
 | Take a card | 1, 2, 3 | mark it with the stick, then A | tap |
 | Draw new cards | R | X (Square) | button above the cards |
 | Lock a card | Q, then the card | Y (Triangle), then the card | button above the cards, then the card |
+| Take no card | Esc, Backspace | B (Circle) | button above the cards |
 | Pokédex: change generation | Page Up, Page Down | L1, R1 | tap a tab |
 | One or two screens | Tab, F1 | Select | |
 
@@ -57,9 +58,9 @@ Up to level 20 you get three cards at every second level, after that at every fo
 
 | Card | Effect |
 |---|---|
-| New attack | Takes one of 4 places. If all are taken, you choose which one goes. It starts at level 1. |
+| New attack | Takes one of 4 places. If all are taken, you choose which one goes. "Back" returns to the cards. It starts at level 1. |
 | Upgrade | Raises the level of an attack, up to level 5. |
-| Item | Up to 4 different ones. Cursed items also have a drawback. |
+| Item | Up to 5 different ones. Cursed items also have a drawback. |
 | Helper | A Pokémon from your collection fights along with half its power, always with the same attack. Evolved ones usually have a stronger one. Up to 2. |
 | Fuse | Turns two attacks at level 5 into a stronger one. See [Fusions](fusions.html). |
 | Berry | Heals 15 % of your HP. Only appears below 40 % HP. |
@@ -67,6 +68,7 @@ Up to level 20 you get three cards at every second level, after that at every fo
 - **Beyond level 100:** Every further level gives one point to HP, attack, defense or speed, at random.
 - **Draw again:** 2 times per run. You get three other cards.
 - **Lock:** 2 times per run. The card does not come back in this run.
+- **No card:** Always possible, after a question. You get nothing for it.
 
 ![Three cards to choose from](cards.png)
 

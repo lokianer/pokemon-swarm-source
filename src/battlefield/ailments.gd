@@ -49,6 +49,7 @@ func afflict(kind: MoveExtra.Kind, enemy: Enemy, amount: int, slot: AttackSlot) 
 		_begin(enemy, amount * _rules.sick_share, slot)
 	if held + slowed + softened + sick > 0.0:
 		enemy.suffer(held, slowed, softened, sick, _COLORS.get(kind, Color.WHITE))
+		enemy.in_ice = enemy.in_ice or kind == MoveExtra.Kind.FREEZE
 
 
 func step(delta: float) -> void:

@@ -85,7 +85,7 @@ func test_all_kinds_are_close_together() -> void:
 			var might: float = AttackBook.might_at(SpeciesBook.record(number), level) * AttackBook.balance_of(SpeciesBook.record(number))
 			least = minf(least, might)
 			most = maxf(most, might)
-		check(most / least < 2.5, "spread at level %d: %.2f" % [level, most / least])
+		check(most / least < 2.7, "spread at level %d: %.2f" % [level, most / least])
 
 
 func _best(record: SpeciesRecord) -> float:

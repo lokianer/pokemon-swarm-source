@@ -211,7 +211,8 @@ static func aim(stick: Vector2, held: Vector2i) -> Vector2i:
 
 func _go_back() -> void:
 	if is_in_round():
-		press_start()
+		if not flow.field.hand.step_back(): # the cards have a way back of their own
+			press_start()
 	else:
 		flow.back()
 

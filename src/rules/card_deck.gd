@@ -26,6 +26,8 @@ class Situation:
 	var health: float = 1.0
 	## It has taken another form already.
 	var has_form: bool = false
+	## Balls and chests lie around in this round.
+	var has_treasures: bool = true
 	## Subjects of the cards that do not come any more.
 	var locked: Array[String] = []
 
@@ -164,7 +166,30 @@ static func _is_of_use(item: StatUpgrade, at: Situation) -> bool:
 			return at.slots.any(func(slot: AttackSlot) -> bool: return slot.attack.category() == MoveRecord.Category.SPECIAL)
 		StatUpgrade.Stat.YOUNG:
 			return at.sheet.is_young
+		StatUpgrade.Stat.COUNT:
+			return at.slots.any(func(slot: AttackSlot) -> bool: return slot.attack.levels[slot.level - 1].count > 1)
+		StatUpgrade.Stat.STAY:
+			return at.slots.any(func(slot: AttackSlot) -> bool: return slot.attack.form == AttackData.Form.POOL)
+		StatUpgrade.Stat.SHARP:
+			return at.sheet.bonus(StatUpgrade.Stat.CRITICAL) > 0.0
+		StatUpgrade.Stat.FROZEN:
+			return at.slots.any(func(slot: AttackSlot) -> bool: return _freezes(slot.attack))
+		StatUpgrade.Stat.HELPERS:
+			return not at.helpers.is_empty()
+		StatUpgrade.Stat.TREASURES:
+			return at.has_treasures
+		StatUpgrade.Stat.SLUDGE:
+			return PokeType.Kind.POISON in at.sheet.record.types
 	return true
+
+
+static func _freezes(attack: AttackData) -> bool:
+	var moves: Array[MoveRecord] = []
+	if attack.move:
+		moves.append(attack.move)
+	for part: AttackData in attack.parts:
+		moves.append(part.move)
+	return moves.any(func(move: MoveRecord) -> bool: return move.extras.any(func(extra: MoveExtra) -> bool: return extra.kind in [MoveExtra.Kind.FREEZE, MoveExtra.Kind.ANY]))
 
 
 static func _new_helpers(at: Situation) -> Array[Card]:

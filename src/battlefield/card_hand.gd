@@ -1,7 +1,8 @@
 class_name CardHand
 extends RefCounted
 ## The cards that a new level brings, and what the player does with them: choose one, draw others or lock one. Whether somebody
-## evolves is a question of the same kind, and what to do with a TM. A fifth attack asks which one has to go for it.
+## evolves is a question of the same kind, and what to do with a TM. A fifth attack asks which one has to go for it. The
+## player can go back from there, and can also take no card at all.
 
 signal offered(cards: Array[Card])
 signal choices_changed(redraws: int, locks: int)
@@ -15,7 +16,7 @@ var locked: Array[String] = []
 ## The attack of the TM that the player is asked about, null if it is about something else.
 var machine: AttackData
 
-var _put_aside: Array[String] = [] # subjects of the cards that lay there before the question which attack has to go
+var _put_aside: Array[String] = [] # subjects of the cards that lay there before a question about them
 var _ask_from: int = 0 # level at which evolving is offered again after it was declined
 var _dice_before: int = 0 # their state, before the cards were drawn
 var _field: Battlefield
@@ -114,12 +115,31 @@ func choose(index: int) -> void:
 			_field.attacks.swap(card.slot, card.machine, 1)
 			_note(card.machine)
 			_field.say(Say.text("%s gelernt!") % card.machine.title)
+		Card.Kind.BACK:
+			lay_out(_put_aside.duplicate())
+			return
 		Card.Kind.DECLINE:
 			for one: Card in before:
 				if one.kind == Card.Kind.NEW_ATTACK: # those of a TM may come again
 					locked.append(one.subject())
 	machine = null
 	_field.carry_on()
+
+
+## From the question which attack has to go back to what was offered before, and from the cards to the question whether to take
+## none of them. Says whether there was such a step.
+func step_back() -> bool:
+	if _field.state != Battlefield.State.CHOOSING or cards.is_empty():
+		return false
+	if cards[0].kind == Card.Kind.FORGET or cards[0].kind == Card.Kind.BACK:
+		lay_out(_put_aside.duplicate())
+		return true
+	if not can_change():
+		return false
+	var before: Array[Card] = cards
+	_ask([Card.for_going_back(), Card.for_skipping()])
+	_put_aside.assign(before.map(func(one: Card) -> String: return one.subject()))
+	return true
 
 
 ## The question whether to evolve stays as it is, and that about a TM.
@@ -199,6 +219,7 @@ func situation() -> CardDeck.Situation:
 	at.waiting = _field.helpers.waiting
 	at.shiny = _field.helpers.shiny
 	at.has_form = _field.shape.form != null
+	at.has_treasures = not RoundMode.is_rush(_field.setup.mode)
 	at.health = float(_field.player.hp) / _field.player.max_hp
 	at.locked = locked
 	return at

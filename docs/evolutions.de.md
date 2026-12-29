@@ -108,7 +108,7 @@ Diese Familien greifen aus der Ferne an, mit allen Entwicklungen:
 | Was | Regel |
 |---|---|
 | Kraft | 2,3-mal so stark wie die stärkere der beiden. |
-| Angriffsweise | Kommt von der stärkeren, zum Beispiel Strahl oder Welle. |
+| Muster | Kommt von der stärkeren, zum Beispiel Strahl oder Kette. Auf der Karte steht, welches bleibt. |
 | Typen | Sie hat beide. Bei jedem Gegner zählt der bessere. |
 | Zustände | Sie behält die von beiden, zum Beispiel Brand und Paralyse. |
 | Plätze | Ein Platz wird frei. Dort kannst du eine neue Attacke lernen. |

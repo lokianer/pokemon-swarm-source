@@ -11,6 +11,7 @@ In der Runde läufst du nur. Angriffe passieren von selbst.
 | Karte nehmen | 1, 2, 3 | mit Stick markieren, dann A | antippen |
 | Karten neu ziehen | R | X (Quadrat) | Knopf über den Karten |
 | Karte sperren | Q, dann die Karte | Y (Dreieck), dann die Karte | Knopf über den Karten, dann die Karte |
+| Keine Karte nehmen | Esc, Rücktaste | B (Kreis) | Knopf über den Karten |
 | Pokédex: Generation wechseln | Bild auf, Bild ab | L1, R1 | Reiter antippen |
 | Ein oder zwei Bildschirme | Tab, F1 | Select | |
 
@@ -57,9 +58,9 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 
 | Karte | Wirkung |
 |---|---|
-| Neue Attacke | Kommt auf einen der 4 Plätze. Sind alle belegt, wählst du, welche dafür geht. Sie beginnt auf Stufe 1. |
+| Neue Attacke | Kommt auf einen der 4 Plätze. Sind alle belegt, wählst du, welche dafür geht. Mit „Zurück“ kommst du wieder zu den Karten. Sie beginnt auf Stufe 1. |
 | Aufwertung | Erhöht die Stufe einer Attacke. Höchstens Stufe 5. |
-| Item | Bis zu 4 verschiedene. Verfluchte Items haben auch einen Nachteil. |
+| Item | Bis zu 5 verschiedene. Verfluchte Items haben auch einen Nachteil. |
 | Helfer | Ein Pokémon aus deiner Sammlung kämpft mit halber Kraft mit, immer mit derselben Attacke. Entwickelte haben meist eine stärkere. Höchstens 2. |
 | Verschmelzen | Macht aus zwei Attacken auf Stufe 5 eine stärkere. Siehe [Verschmelzen](fusions.html). |
 | Beere | Heilt 15 % der KP. Kommt nur unter 40 % KP. |
@@ -67,6 +68,7 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 - **Über Level 100:** Jedes weitere Level gibt einen Punkt auf KP, Angriff, Verteidigung oder Tempo, zufällig.
 - **Neu ziehen:** 2-mal pro Runde. Du bekommst drei andere Karten.
 - **Sperren:** 2-mal pro Runde. Die Karte kommt in dieser Runde nicht mehr.
+- **Keine Karte:** Geht immer, nach einer Rückfrage. Du bekommst dafür nichts.
 
 ![Drei Karten zur Wahl](cards.png)
 

@@ -71,7 +71,10 @@ func step(delta: float) -> void:
 	traces = traces.filter(func(trace: Trace) -> bool: return trace.time < _rules.trace_warning + _rules.trace_time)
 	var here: Vector2 = _field.player.position
 	var is_on_ice: bool = false
+	var is_shod: bool = _field.sheet.bonus(StatUpgrade.Stat.GROUND) > 0.0
 	for trace: Trace in traces:
+		if is_shod:
+			break
 		if trace.type == PokeType.Kind.ICE:
 			is_on_ice = is_on_ice or trace.time >= _rules.trace_warning and _is_in(trace, here)
 		elif _pause <= 0.0 and _hurts(trace, here) and not _field.player.is_safe() and _field.player.hp > 0:

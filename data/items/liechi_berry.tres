@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/liechi_berry.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Lydzibeere"
+text = "40 % mehr Schaden, solange du unter 30 % KP hast."
+icon = ExtResource("icon")
+stat = 30
+amount = 0.4
+most_levels = 2

@@ -80,6 +80,58 @@ func test_nobody_has_to_learn() -> void:
 	_screen.free()
 
 
+## Whoever sees what it costs can still take another card, and the TM asks again as well.
+func test_the_player_can_think_again() -> void:
+	var field: Battlefield = _new_field(4)
+	_fill(field)
+	field.sheet.level = 60
+	field.progress.level = 60
+	field.hand._show([Card.for_item(field.round_data.upgrades[0], 1), Card.for_attack(AttackBook.for_key("flamethrower"), 1)] as Array[Card])
+	var before: Array = _subjects(field)
+	field.hand.choose(1)
+	check(field.hand.step_back(), "back")
+	equal([_subjects(field), field.hand.can_change()], [before, true], "to the same cards")
+	field.hand.choose(1)
+	field.hand.step_back()
+	field.hand.choose(0)
+	equal([field.sheet.items.size(), field.attacks.slots.size(), field.state], [1, 4, Battlefield.State.RUNNING], "and another one is taken")
+	check(not field.attacks.slots.any(func(slot: AttackSlot) -> bool: return slot.attack.key == "flamethrower"), "nothing was learned")
+	_pick_up(field, "flamethrower")
+	check(not field.hand.step_back(), "a question with a no has no other way")
+	field.hand.choose(0)
+	field.hand.step_back()
+	equal(_kinds(field), [Card.Kind.MACHINE, Card.Kind.DECLINE], "the TM asks from its beginning")
+	field.hand.choose(1)
+	equal([field.state, field.hand.step_back()], [Battlefield.State.RUNNING, false], "and it goes on")
+	_screen.free()
+
+
+func test_no_card_at_all() -> void:
+	var field: Battlefield = _new_field(4)
+	field.hand._show([Card.for_item(field.round_data.upgrades[0], 1), Card.for_item(field.round_data.upgrades[1], 1)] as Array[Card])
+	var before: Array = _subjects(field)
+	field.hand.step_back()
+	equal(_kinds(field), [Card.Kind.BACK, Card.Kind.SKIP], "it asks first")
+	var run: Dictionary = JSON.parse_string(JSON.stringify(field.remember()))
+	field.hand.redraw()
+	field.hand.lock(0)
+	equal([field.hand.redraws, field.hand.locks], [field.round_data.redraws, field.round_data.locks], "nothing to draw or to lock here")
+	field.hand.choose(0)
+	equal(_subjects(field), before, "the same cards")
+	field.hand.step_back()
+	field.hand.step_back()
+	equal(_subjects(field), before, "also with the button")
+	field.hand.step_back()
+	field.hand.choose(1)
+	equal([field.state, field.sheet.items.size(), field.attacks.slots.size()], [Battlefield.State.RUNNING, 0, 1], "it goes on without one")
+	equal(field.hand.locked, [] as Array[String], "and they can come again")
+	_screen.free()
+	field = _new_field(4)
+	check(field.resume(run), "a round that was put aside at the question")
+	equal(_subjects(field), before, "shows the cards again")
+	_screen.free()
+
+
 func test_no() -> void:
 	var field: Battlefield = _new_field(4)
 	_fill(field)
@@ -146,7 +198,7 @@ func test_the_cards_fit() -> void:
 				var three: PanelPlan = PanelPlan.new(size)
 				var slot: AttackSlot = AttackSlot.new(AttackBook.for_move(SpeciesBook.move("dynamic_punch")))
 				slot.level = 5
-				for card: Card in [Card.for_machine(offered), Card.for_declining(offered), Card.for_forgetting(AttackSlot.new(offered), slot.attack), Card.for_forgetting(slot, offered)]:
+				for card: Card in [Card.for_machine(offered), Card.for_declining(offered), Card.for_forgetting(AttackSlot.new(offered), slot.attack), Card.for_forgetting(slot, offered), Card.for_going_back(), Card.for_skipping()]:
 					card.sheet = sheet
 					card.slots = [slot, slot, slot, slot]
 					var words: CardWords = CardWords.new(card, plan if card.kind == Card.Kind.FORGET else three)
@@ -182,6 +234,10 @@ func test_a_swarm_is_called_by_who_comes() -> void:
 			for i: int in 20:
 				check(field.swarm.wildlife.one_of(family, level).number in named, "whoever comes is named")
 	_screen.free()
+
+
+func _subjects(field: Battlefield) -> Array:
+	return field.hand.cards.map(func(card: Card) -> String: return card.subject())
 
 
 func _kinds(field: Battlefield) -> Array:

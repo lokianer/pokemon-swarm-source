@@ -7,6 +7,8 @@ enum Point { HEALTH, ATTACK, DEFENSE, SPEED }
 
 ## So many points of speed are enough, else nobody could steer any more.
 const MOST_SPEED: int = 20
+## Below this share of the health some items help.
+const LITTLE_HEALTH: float = 0.3
 const PHYSICAL: MoveRecord.Category = MoveRecord.Category.PHYSICAL
 const SPECIAL: MoveRecord.Category = MoveRecord.Category.SPECIAL
 
@@ -113,19 +115,31 @@ func weather(type: PokeType.Kind) -> float:
 func boost(attack_data: AttackData, effectiveness: float) -> float:
 	var sum: float = 1.0 + _ability_for(attack_data, effectiveness)
 	for item: StatUpgrade in items:
-		var fits: bool = false
-		match item.stat:
-			StatUpgrade.Stat.TYPE:
-				fits = attack_data.has_type(item.type)
-			StatUpgrade.Stat.PHYSICAL:
-				fits = attack_data.category() == PHYSICAL
-			StatUpgrade.Stat.SPECIAL:
-				fits = attack_data.category() == SPECIAL
-			StatUpgrade.Stat.EXPERT:
-				fits = effectiveness > 1.0
-		if fits:
+		if _helps(item.stat, item, attack_data, effectiveness):
 			sum += item.amount * items[item]
-	return sum
+		if item.other_amount != 0.0 and _helps(item.other_stat, item, attack_data, effectiveness):
+			sum += item.other_amount * items[item]
+	return maxf(0.1, sum)
+
+
+func _helps(stat: StatUpgrade.Stat, item: StatUpgrade, attack_data: AttackData, effectiveness: float) -> bool:
+	match stat:
+		StatUpgrade.Stat.TYPE:
+			return attack_data.has_type(item.type)
+		StatUpgrade.Stat.PHYSICAL:
+			return attack_data.category() == PHYSICAL
+		StatUpgrade.Stat.SPECIAL:
+			return attack_data.category() == SPECIAL
+		StatUpgrade.Stat.EXPERT:
+			return effectiveness > 1.0
+		StatUpgrade.Stat.PINCH:
+			return health < LITTLE_HEALTH
+	return false
+
+
+## Factor for the damage of a critical hit.
+func critical() -> float:
+	return AttackBook.rules().critical * (1.0 + bonus(StatUpgrade.Stat.SHARP))
 
 
 func _has(effect: AbilityBook.Effect) -> bool:
@@ -175,7 +189,7 @@ func extras() -> float:
 
 
 func berries() -> float:
-	return 1.0 + ability.amount if _has(AbilityBook.Effect.BERRY) else 1.0
+	return 1.0 + bonus(StatUpgrade.Stat.BERRIES) + (ability.amount if _has(AbilityBook.Effect.BERRY) else 0.0)
 
 
 func _nature(value: NatureBook.Value) -> float:
@@ -194,7 +208,7 @@ func force_of(attack_data: AttackData, at_level: int) -> float:
 	var rules: AttackRules = AttackBook.rules()
 	var power_now: float = rules.crowd_damage * pow(rules.level_step, at_level - 1) * rules.overall * AttackBook.strength_of(attack_data.move) * attack_data.factor
 	var exact: float = DamageRules.exact(power_now, attack_data.type, attack(attack_data.category()), record.types, _formula.value(_formula.usual_defense), [])
-	return exact * boost(attack_data, 1.0) * weather(attack_data.type) * haste() * (1.0 + bonus(StatUpgrade.Stat.CRITICAL) * (rules.critical - 1.0))
+	return exact * boost(attack_data, 1.0) * weather(attack_data.type) * haste() * (1.0 + bonus(StatUpgrade.Stat.CRITICAL) * (critical() - 1.0))
 
 
 ## All attacks together.
@@ -212,7 +226,16 @@ func pause_of(attack_data: AttackData, at_level: int) -> float:
 
 ## Health that comes back by itself in a minute.
 func healing() -> float:
-	return bonus(StatUpgrade.Stat.REGENERATION) * max_hp() * 60.0
+	return (bonus(StatUpgrade.Stat.REGENERATION) + (bonus(StatUpgrade.Stat.SLUDGE) if _likes_sludge() else 0.0)) * max_hp() * 60.0
+
+
+## Health that gets lost by itself in a minute.
+func wounds() -> float:
+	return (bonus(StatUpgrade.Stat.WOUND) + (0.0 if _likes_sludge() else bonus(StatUpgrade.Stat.SLUDGE))) * max_hp() * 60.0
+
+
+func _likes_sludge() -> bool:
+	return PokeType.Kind.POISON in record.types
 
 
 ## The same with one more of this item.

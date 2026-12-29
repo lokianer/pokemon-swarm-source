@@ -9,14 +9,14 @@ func title() -> String:
 
 func rows() -> Array[Array]:
 	var taken: int = field.carried().size()
-	var second: Array[StringName] = [place("item", 2, taken), place("item", 3, taken)]
-	if taken > 4: # a mega stone comes on top
-		second.append(place("item", 4, taken))
-	return [[&"values"], [place("item", 0, taken), place("item", 1, taken)], second, [BACK]]
+	var last: Array[StringName] = [place("item", 4, taken)]
+	if taken > field.round_data.item_slots: # a mega stone comes on top
+		last.append(place("item", 5, taken))
+	return [[&"values"], [place("item", 0, taken), place("item", 1, taken)], [place("item", 2, taken), place("item", 3, taken)], last, [BACK]]
 
 
 func heights() -> Array[float]:
-	return [80.0, 66.0, 66.0, 58.0]
+	return [54.0, 56.0, 56.0, 56.0, 48.0]
 
 
 func _item(entry: StringName) -> StatUpgrade:

@@ -14,7 +14,7 @@ func rows() -> Array[Array]:
 		[place("attack", 0, own), place("attack", 1, own)],
 		[place("attack", 2, own), place("attack", 3, own)],
 		[place("helper", 0, helping), place("helper", 1, helping)],
-		[place("helper", 2, helping), BACK],
+		[place("helper", 2, helping), BACK] if helping > field.round_data.most_helpers else [BACK], # from a round that was saved before 1.1.3
 	]
 
 

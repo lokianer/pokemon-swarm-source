@@ -32,6 +32,8 @@ var slowed: float = 0.0
 var softened: float = 0.0
 var sick: float = 0.0
 var is_ailing: bool = false
+## It is ice that holds it.
+var in_ice: bool = false
 ## One of the few who attack from afar at the moment, see EnemyFire: how many pixels it stays away, seconds it still aims (then it
 ## stands), and until it can aim again.
 var is_gunner: bool = false
@@ -108,6 +110,10 @@ func pace(delta: float) -> float:
 	return 0.0 if held > 0.0 else AttackBook.rules().creep if slowed > 0.0 else 1.0
 
 
+func is_frozen() -> bool:
+	return in_ice and held > 0.0
+
+
 ## Factor for damage it takes.
 func softness() -> float:
 	return AttackBook.rules().softer if softened > 0.0 else 1.0
@@ -133,5 +139,6 @@ func _recover() -> void:
 	slowed = 0.0
 	softened = 0.0
 	sick = 0.0
+	in_ice = false
 	is_ailing = false
 	_picture.self_modulate = _usual_color

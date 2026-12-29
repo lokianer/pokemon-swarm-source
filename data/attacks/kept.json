@@ -1,0 +1,22 @@
+{
+"vulpix":{"flame_wheel": 14},
+"machop":{"brutal_swing": 5},
+"machoke":{"brutal_swing": 5},
+"victreebel":{"power_whip": 5},
+"golem":{"ancient_power": 5},
+"slowbro":{"future_sight": 5},
+"farfetchd":{"brutal_swing": 5},
+"gastly":{"confusion": 5},
+"haunter":{"confusion": 10},
+"gengar":{"confusion": 10},
+"spinarak":{"bug_bite": 14},
+"crobat":{"aerial_ace": 14},
+"chinchou":{"icy_wind": 10, "flip_turn": 5},
+"porygon2":{"shock_wave": 14},
+"timburr":{"force_palm": 14},
+"gurdurr":{"force_palm": 14, "brutal_swing": 10},
+"conkeldurr":{"bulldoze": 14, "brutal_swing": 10},
+"solosis":{"shock_wave": 10},
+"duosion":{"shock_wave": 10},
+"deino":{"dragon_tail": 14}
+}

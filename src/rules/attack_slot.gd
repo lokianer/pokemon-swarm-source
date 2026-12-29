@@ -14,6 +14,9 @@ var helper: SpeciesData
 var share: float = 1.0
 
 var _rest: float = 0.5
+## Its values with the items of the leader, null without any. And what they were made for.
+var _changed: AttackLevel
+var _made_for: Array = []
 
 
 func _init(learned: AttackData, belongs_to: SpeciesData = null) -> void:
@@ -22,7 +25,24 @@ func _init(learned: AttackData, belongs_to: SpeciesData = null) -> void:
 
 
 func values() -> AttackLevel:
-	return attack.levels[level - 1]
+	return _changed if _changed else attack.levels[level - 1]
+
+
+## Larger, longer on the ground, or one more of those that come several at a time.
+func change(size: float, stay: float, count: int) -> void:
+	if size == 0.0 and stay == 0.0 and count == 0:
+		_changed = null
+		return
+	var wanted: Array = [level, size, stay, count]
+	if _changed and _made_for == wanted:
+		return
+	_made_for = wanted
+	_changed = attack.levels[level - 1].duplicate()
+	_changed.size *= 1.0 + size
+	if attack.form == AttackData.Form.POOL:
+		_changed.time *= 1.0 + stay
+	if _changed.count > 1:
+		_changed.count += count
 
 
 ## Whole points of damage for a hit that is worth `exact`. What is cut off is added to the next hit, so that rounding changes

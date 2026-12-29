@@ -32,7 +32,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | Runde unterbrechen | Startmenü oder Rast → „Ins Hauptmenü“ speichert. Es gibt einen Platz: Eine neue Runde löscht die alte, nach Rückfrage |
 | Geräte abgleichen | der ganze Spielstand in einer Datei. Einstellungen bleiben beim Gerät |
 | Karten zeigen, was sie ändern | „Neu“, „Verbessert“ mit alter und neuer Stufe, bei vier belegten Plätzen „Ersetzt eine Attacke“, „Sofort“ |
-| Attacken passen zum Pokémon | nur, was die Art in den Spielen lernen kann. Ausnahmen: Ditto kann alles, Karpador außerdem Wasser |
+| Attacken passen zum Pokémon | nur, was die Art oder ihre Vorstufe in den Spielen lernen kann (PokéAPI, alle Hauptspiele). Ausnahmen: Ditto und Farbeagle können alles, Karpador außerdem Wasser. Icognito, Gufa, Cosmog und Cosmovum bekommen etwas dazu, 20 weitere behalten einzelne Attacken von Hand (`data/attacks/kept.json`) |
 | nichts am Boden ist groß | höchstens 11 Pixel |
 
 ## 3. Die Runde
@@ -56,8 +56,8 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | Ring | zu Beginn der Wellen 3 und 6: 9 + 2,2·x Gegner |
 | zugleich im Bild | höchstens 170, Ringe dürfen darüber |
 | wildes Level | 3 + 5·x, je weiterer Generation etwas mehr |
-| KP eines Gegners | Basiswertsumme / 33 · 1,15 · 2^(x / 4,4) · K^0,7 |
-| Berührung | (5 % + 0,3 %·x) · K^0,5 der eigenen KP nach Verteidigung und Typ, danach 0,7 s Schutz |
+| KP eines Gegners | Basiswertsumme / 33 · 1,15 · 2^(x / 5) · K^0,7 |
+| Berührung | (5 % + 0,2 %·x) · K^0,5 der eigenen KP nach Verteidigung und Typ, danach 0,7 s Schutz |
 | EP je Gegner | EP-Wert / 45, zwischen 1 und 8 |
 | Kosten eines Levels | 3 + n² / 12,5; Start Lv. 5, Grenze Lv. 100. Danach geht es mit 101, 102 … weiter: Jedes Level gibt 1 Punkt auf KP, Angriff, Verteidigung oder Tempo (zufällig, Tempo höchstens 20-mal) und Karten, bis alles voll ist. Diese Level zählen auch für das Nest |
 | Boss-KP | rund 1200 / 3000 / 4800, danach weiter wie die Gegner; währenddessen kommen 35 % des Schwarms |
@@ -65,7 +65,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Regisseur K** passt sich nach jeder Welle an: unter 10 % KP verloren · 1,10, bis 35 % gleich, bis 70 % · 0,90, darüber
   · 0,80. Grenzen 0,5 bis 2, wird über Runden gemerkt, allererste Runde 0,8. Er wirkt auf Zähigkeit und Berührung und
   nicht auf die Menge, denn mehr Gegner machen es wegen der EP leichter.
-- **Ziel der Eichung** (Etappe 1 / 2 / 3 geschafft): geschickter Bot 95 / 60 / 45 %, ungeschickter 90 / 55 / 30 % (bis 1.0.12: 98 / 85 / 65 und 85 / 60 / 30). Gemessen mit 1.1 in Generation 3, je 20 Runden: 95 / 60 / 45 und 95 / 60 / 35. Nach dem Umbau der Attacken, Generation 1 und 3 zusammen: 97 / 76 / 55 (29 Runden) und 97 / 56 / 31 (36 Runden).
+- **Ziel der Eichung** (Etappe 1 / 2 / 3 geschafft): geschickter Bot 95 / 60 / 45 %, ungeschickter 90 / 55 / 30 % (bis 1.0.12: 98 / 85 / 65 und 85 / 60 / 30). Gemessen mit 1.1 in Generation 3, je 20 Runden: 95 / 60 / 45 und 95 / 60 / 35. Nach dem Umbau der Attacken, Generation 1 und 3 zusammen: 97 / 76 / 55 (29 Runden) und 97 / 56 / 31 (36 Runden). Mit den echten Attacken von 1.1.4 fiel der ungeschickte auf 27 % in Etappe 2; mit mehr Beeren und etwas schwächeren Gegnern sind es in Generation 3 wieder 92 / 58 (38 Runden).
 - **Gegner aus Daten:** Werte, Tempo und Größe kommen aus der echten Art. Flug schwebt über Bäume und Wasser, Geist geht
   durch alles, Wasser schwimmt. Entwicklung ohne Level: wildes Lv. 28, dritte Form 36.
 - **Schwarm einer Familie:** In 60 % der Etappen kommt ab Welle 2 bis 4 eine Minute lang nur eine Familie, wenn möglich eine, deren Ei noch fehlt. Sie ist 30 % schwächer.
@@ -186,16 +186,22 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
   noch entwickeln kann. Eine fünfte Attacke kommt nur, wenn sie klar besser ist als die schwächste. Welche für sie geht, wählt man selbst, und sie
   beginnt auf Stufe 1, wie bei einer TM.
 - **Verschmelzen:** Der Name hängt am Typenpaar, 171 feste Namen in `data/attacks/fusions.json`. Zwei voll ausgebaute Attacken werden auf einer Karte zu einer mit 2,3-facher Kraft der stärkeren. Sie hat beide Typen (es zählt der
-  bessere) und die Zustände beider, und ein Platz wird frei. Verschmolzene verschmelzen nicht noch einmal.
+  bessere) und die Zustände beider, und ein Platz wird frei. Das Muster (Strahl, Kette …) kommt von der stärkeren, die Karte nennt beide. Verschmolzene verschmelzen nicht noch einmal.
 - **Neu ziehen und sperren:** je zweimal pro Runde. Neu ziehen (Taste R oder X) bringt drei andere Karten. Sperren (Taste Q oder Y, dann die Karte wählen)
   nimmt eine Karte für den Rest der Runde heraus, eine andere rückt nach. Die Knöpfe liegen über dem Bild des Pokémon.
+- **Zurück und keine Karte:** Bei der Frage, welche Attacke gehen soll, führt „Zurück“ (Knopf, Esc oder B) wieder zu denselben Karten. Derselbe Knopf heißt
+  über den Karten „Keine Karte“: Nach einer Rückfrage geht es ohne Karte weiter, die Karten können später wiederkommen.
 - **Verfluchte Items:** Toxik-Orb (doppelter Schaden, halbe KP), Eisenkugel (doppelte Verteidigung, 35 % langsamer), Wahlschal (Attacken 60 % öfter,
-  40 % weniger Verteidigung). Nur als Karte, etwas seltener als andere.
-- **41 Items** (`data/items/`): sieben für die Werte, 18 für je einen Typ (+20 %), drei verfluchte, 13 mit eigener Wirkung: Überreste heilen
-  langsam (1,8 % der KP pro Minute und Stufe), Scope-Linse bringt Volltreffer, King-Stein stößt zurück, Seegesang heilt durch Schaden (0,2 % je Stufe, durch Schaden höchstens 0,4 % der KP pro Sekunde), Beulenhelm sticht,
+  40 % weniger Verteidigung), Heiß-Orb (50 % mehr Schaden, 15 % der KP pro Minute weg), Wahlband und Wahlbrille (eine Kategorie 60 % stärker, die andere
+  40 % schwächer), Giftschleim (nur für Gift-Pokémon). Nur als Karte, etwas seltener als andere.
+- **60 Items** (`data/items/`): sieben für die Werte, 18 für je einen Typ (+20 %), sieben verfluchte, 28 mit eigener Wirkung: Überreste heilen
+  langsam (3 % der KP pro Minute und Stufe, bis 1.1.3 1,8 %), Scope-Linse bringt Volltreffer, King-Stein stößt zurück, Seegesang heilt durch Schaden (1 % je Stufe, durch Schaden höchstens 2 % der KP pro Sekunde), 1,5 % der Besiegten lassen eine Beere (10 % KP) fallen, Beulenhelm sticht,
   Flinkklaue lässt eine Attacke sofort wiederkommen, Fokusgurt steht noch einmal auf, Glücks-Ei bringt mehr EP und so weiter.
+  Was bei einem Treffer oder von selbst wirkt (Luftballon, Rauchball, Rote Karte, Tsitrubeere), steht in `held_items.gd`. Angeboten wird nur, was gerade nützt:
+  Schneeball braucht eine Eis-Attacke, die einfriert, Scharfklaue die Scope-Linse, EP-Teiler einen Helfer, Griffklaue eine Fläche am Boden.
 - **Zustände** aus den echten Attacken: Brand und Gift schaden drei Sekunden lang, Frost, Schlaf und Verwirrung halten fest,
   Paralyse bremst, gesenkte Verteidigung macht weich. Wer festsitzt, tut nicht weh. Bosse lassen sich nicht festhalten.
+- **Items:** bis zu fünf verschiedene in einer Runde (bis 1.1.3 vier), ein Mega-Stein kommt dazu.
 - **Helfer:** ein Pokémon aus der eigenen Sammlung läuft mit und benutzt eine feste Attacke mit halber Kraft (von Hand gewählt, `data/attacks/helpers.json`; je weiter entwickelt, desto stärker), höchstens zwei,
   jeder fünf Stufen. Frisch Geschlüpfte kommen zuerst.
 
@@ -220,6 +226,8 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
 - **Lieblinge:** Ein Stern auf der Seite eines eigenen Pokémon stellt es in jeder Auswahl nach vorn.
 - **Einträge:** Zu jeder Art, die man schon getroffen hat, steht der kurze Text aus den Spielen auf ihrer Seite, auf Knopfdruck hört man den Ruf (`DexText`).
 - **Spitznamen:** bis zu zehn Zeichen, gehen bei der Entwicklung mit.
+- **Rundenbild:** Nach einer Runde speichert „BILD“ auf der Ergebnisseite ein PNG (1920 × 1080) mit Pokémon, Level, Attacken mit Stufe und Anteil am Schaden,
+  Items, Helfern und besiegten Bossen. Name oder Spitzname stehen nicht darauf. Aus einer gespeicherten und danach nicht fortgesetzten Runde gibt es keins.
 - **Verlauf:** Das Ergebnis zeigt den Schaden pro Sekunde als Kurve und die Attackenkarte, nach der er am meisten stieg.
 - **Hauptmenü:** oben das nächste Ziel als Satz mit Bild, daneben „Los“, das genau diese Runde startet. Dazu Arenen,
   Pokémon, Pokédex, Nest, Statistik, Einstellungen.

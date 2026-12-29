@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/choice_specs.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Wahlbrille"
+text = "Spezielle Attacken 60 % stärker, körperliche 40 % schwächer."
+icon = ExtResource("icon")
+stat = 12
+amount = 0.6
+most_levels = 1
+other_stat = 11
+other_amount = -0.4
+is_cursed = true

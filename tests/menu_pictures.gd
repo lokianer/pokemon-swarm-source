@@ -212,6 +212,14 @@ func _result(title: String) -> void:
 		await _wait(20)
 		_main.menus.flow.mark(&"history")
 		await _save("history")
+	if _is_wanted("round_picture") and RoundPicture.is_possible(result):
+		_main.menus.flow.page().tap()
+		await _wait(20)
+		_main.menus.flow.mark(&"picture")
+		await _wait(20)
+		await _save("round_picture")
+		RenderingServer.render_loop_enabled = true
+		RoundPicture.write_file(_folder.path_join("shared.png"), await RoundPicture.take(result))
 
 
 ## A good round with two bosses.
@@ -219,7 +227,10 @@ func _example() -> RoundResult:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 5
 	var goal: Goal = _main.profile.goals()[0]
-	return Profiles.result_of(_main.profile, goal.arena, goal.leader, 2, rng)
+	var result: RoundResult = Profiles.result_of(_main.profile, goal.arena, goal.leader, 2, rng)
+	for i: int in result.attacks.size():
+		result.damage_by_move[result.attacks[i].attack.key] = 90000.0 / (i + 1)
+	return result
 
 
 func _go(way: Array[StringName], marked: StringName) -> void:
@@ -253,7 +264,7 @@ func _play() -> void:
 	field.set_move(Vector2.ZERO)
 	bot.free()
 	for item: StatUpgrade in field.round_data.upgrades: # what a longer round would have
-		if field.sheet.items.size() < 3:
+		if field.sheet.items.size() < field.round_data.item_slots:
 			field.sheet.add(item)
 	for number: int in _main.profile.owned().slice(0, 2):
 		if field.helpers.present.size() < 2:

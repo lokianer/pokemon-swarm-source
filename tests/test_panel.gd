@@ -43,6 +43,26 @@ func test_every_card_fits() -> void:
 		check(bad.is_empty(), "%d of %d do not fit on %s, for example %s" % [bad.size(), cards.size(), size, bad.slice(0, 3)])
 
 
+## Whoever fuses two attacks reads whose pattern stays, even with the longest names.
+func test_a_fusion_says_which_pattern_stays() -> void:
+	var longest: Dictionary[AttackData.Form, AttackSlot] = {}
+	for key: String in SpeciesBook.move_keys():
+		var attack: AttackData = AttackBook.for_move(SpeciesBook.move(key))
+		if not longest.has(attack.form) or attack.title.length() > longest[attack.form].attack.title.length():
+			longest[attack.form] = AttackSlot.new(attack)
+	var strong: StatSheet = StatSheet.new(SpeciesData.leader(150), 100)
+	for size: Vector2i in _SIZES:
+		var plan: PanelPlan = PanelPlan.new(size)
+		for first: AttackSlot in longest.values():
+			for second: AttackSlot in longest.values():
+				var card: Card = Card.for_fusion(first, second)
+				card.sheet = strong
+				equal(card.attack.form, first.attack.form, "the first one decides")
+				var words: CardWords = CardWords.new(card, plan)
+				var all: String = " ".join(words.lines)
+				check(words.fits() and not words.has_gaps() and card.text().split(". ")[1] in all, "%s: %s of %s" % [size, all, card.text()])
+
+
 func test_every_name_fits() -> void:
 	for size: Vector2i in _SIZES:
 		var plan: PanelPlan = PanelPlan.new(size)
@@ -86,18 +106,18 @@ func test_the_attacks_take_the_place_of_the_stick() -> void:
 		check(bad.is_empty(), "%d names are too long on %s: %s" % [bad.size(), size, bad.slice(0, 4)])
 
 
-## Four attacks, three helpers and four items stand side by side.
+## Four attacks, two helpers and five items stand side by side. A mega stone comes on top and makes them a little narrower.
 func test_a_full_build_fits() -> void:
 	for size: Vector2i in _SIZES:
 		var plan: PanelPlan = PanelPlan.new(size)
-		var places: Array[Rect2] = plan.places(4, 3, 4)
-		equal(places.size(), 11, "places")
-		for i: int in places.size():
-			var corners: PackedVector2Array = Slant.quad(places[i])
-			for corner: Vector2 in corners:
-				check(Rect2(Vector2.ZERO, size).grow(-2.0).has_point(corner), "place %d on %s: %s" % [i, size, corner])
-			check(places[i].size.x >= 15.0, "a finger wide enough to see it: %.0f" % places[i].size.x)
-			check(i == 0 or places[i].position.x > places[i - 1].end.x, "side by side")
+		for items: int in [5, 6]:
+			var places: Array[Rect2] = plan.places(4, 2, items)
+			equal(places.size(), 6 + items, "places")
+			for i: int in places.size():
+				for corner: Vector2 in Slant.quad(places[i]):
+					check(Rect2(Vector2.ZERO, size).grow(-2.0).has_point(corner), "place %d on %s: %s" % [i, size, corner])
+				check(places[i].size.x >= (15.0 if items == 5 else 13.0), "a finger wide enough to see it: %.0f" % places[i].size.x)
+				check(i == 0 or places[i].position.x > places[i - 1].end.x, "side by side")
 
 
 func test_a_finger_chooses_a_card() -> void:
@@ -127,21 +147,33 @@ func test_drawing_again_and_locking() -> void:
 		_panel.card_chosen.connect(func(index: int) -> void: wanted.append("choose %d" % index))
 		_panel.card_locked.connect(func(index: int) -> void: wanted.append("lock %d" % index))
 		_panel.redraw_wanted.connect(func() -> void: wanted.append("redraw"))
+		_panel.back_wanted.connect(func() -> void: wanted.append("back"))
 		_panel.show_choices(1, 1)
 		_panel.show_cards(_hand())
 		_panel.show_state(Battlefield.State.CHOOSING)
 		await _wait(0.4)
-		_tap(Vector2(15, 12))
-		_tap(Vector2(15, 50))
+		_tap(Vector2(15, 9))
+		_tap(Vector2(15, 32))
 		_tap(_middle_of(1))
-		_tap(Vector2(15, 50))
+		_tap(Vector2(15, 32))
 		_tap(_middle_of(1))
-		equal(wanted, ["redraw", "lock 1", "choose 1"] as Array[String], "on %s" % size)
+		_tap(Vector2(15, 54))
+		equal(wanted, ["redraw", "lock 1", "choose 1", "back"] as Array[String], "on %s" % size)
 		_panel.show_choices(0, 0)
 		_panel.show_cards(_hand())
 		await _wait(0.4)
-		_tap(Vector2(15, 12))
-		equal(wanted.size(), 3, "nothing is left")
+		_tap(Vector2(15, 9))
+		_tap(Vector2(15, 32))
+		equal(wanted.size(), 4, "nothing is left")
+		var ember: AttackSlot = AttackSlot.new(AttackBook.for_key("ember"))
+		_panel.show_cards([Card.for_forgetting(ember, ember.attack)] as Array[Card])
+		await _wait(0.4)
+		_tap(Vector2(15, 30))
+		equal(wanted.slice(4), ["back"], "from the question which attack goes only back")
+		_panel.show_cards([Card.for_going_back(), Card.for_skipping()] as Array[Card])
+		await _wait(0.4)
+		_tap(Vector2(15, 54))
+		equal(wanted.size(), 5, "the question whether to take none has its own answers")
 		_end()
 
 

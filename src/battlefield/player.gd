@@ -30,6 +30,7 @@ var _evolving: float = 0.0
 var _next_species: SpeciesData
 var _shake: float = 0.0
 var _mended: float = 0.0 # less than a whole point
+var _worn: float = 0.0 # the same for what gets lost
 var _untold: int = 0 # points that came back since `mended`
 var _told: float = 0.0 # seconds since then
 
@@ -90,6 +91,15 @@ func mend(amount: float) -> void:
 		_untold += mini(floori(_mended), max_hp - hp)
 		heal(floori(_mended))
 		_mended = fmod(_mended, 1.0)
+
+
+## Loses a little at a time, but never the last point.
+func wear(amount: float) -> void:
+	_worn += amount
+	if _worn >= 1.0:
+		hp = maxi(mini(hp, 1), hp - floori(_worn))
+		_worn = fmod(_worn, 1.0)
+		_tell()
 
 
 ## A higher maximum gives the same amount of health on top, as in the games.

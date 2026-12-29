@@ -286,6 +286,22 @@ func test_a_profile_without_a_file() -> void:
 	equal(profile.setup_for(0, _arena(PokeType.Kind.FIRE)).leader, 7, "no leader means the best one")
 
 
+## At a rest somebody leads already, so that another one could evolve is no reason to go anywhere.
+func test_no_offer_at_a_rest_is_about_another_leader() -> void:
+	var owned: Array[int] = _everybody(1)
+	for number: int in [8, 9, 11, 12, 146]:
+		owned.erase(number)
+	for pinned: int in [0, 8, 12]:
+		var profile: Profile = _profile(owned)
+		profile.pinned = pinned
+		check(profile.offers().any(func(offer: ArenaOffer) -> bool: return "entwickelt sich" in offer.sentence), "before a round it is one")
+		var so_far: RoundResult = _result(profile, { 16: 100 }, 40)
+		so_far.leader_stages = [25]
+		so_far.arenas = [_arena(PokeType.Kind.FIRE)]
+		for offer: ArenaOffer in profile.offers(so_far):
+			check(offer.sentence != "" and not "entwickelt sich" in offer.sentence and not "Spiele mit" in offer.sentence, "%s: %s" % [offer.title, offer.sentence])
+
+
 ## The next generation opens after the round, so its Pokémon must not appear at a rest.
 func test_a_running_round_opens_no_generation() -> void:
 	var owned: Array[int] = _everybody(1)

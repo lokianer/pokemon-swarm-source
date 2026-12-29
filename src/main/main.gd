@@ -44,6 +44,7 @@ func _ready() -> void:
 	panel.card_chosen.connect(func(_index: int) -> void: soundtrack.card_chosen())
 	panel.card_locked.connect(func(index: int) -> void: field.hand.lock(index))
 	panel.redraw_wanted.connect(func() -> void: field.hand.redraw())
+	panel.back_wanted.connect(func() -> void: field.hand.step_back())
 	panel.card_marked.connect(soundtrack.card_marked)
 	menus.round_wanted.connect(_begin)
 	menus.saved_round_wanted.connect(_go_on_with_saved)

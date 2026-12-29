@@ -2,7 +2,7 @@ class_name Card
 extends RefCounted
 ## One of the choices after a level-up.
 
-enum Kind { NEW_ATTACK, STRONGER_ATTACK, ITEM, NEW_HELPER, STRONGER_HELPER, FORM, EVOLVE, STAY, FUSION, MACHINE, DECLINE, FORGET }
+enum Kind { NEW_ATTACK, STRONGER_ATTACK, ITEM, NEW_HELPER, STRONGER_HELPER, FORM, EVOLVE, STAY, FUSION, MACHINE, DECLINE, FORGET, BACK, SKIP }
 ## What taking it means for what is there already.
 enum Change { NEW, BETTER, AT_ONCE, AS_IT_IS, FUSED, CURSED, FORGOTTEN }
 
@@ -99,6 +99,19 @@ static func for_forgetting(known: AttackSlot, offered: AttackData) -> Card:
 	return card
 
 
+## The question whether to go without a card: back to them, or really none.
+static func for_going_back() -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.BACK
+	return card
+
+
+static func for_skipping() -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.SKIP
+	return card
+
+
 static func for_helper(number: int, is_shiny: bool = false) -> Card:
 	var card: Card = Card.new()
 	card.kind = Kind.NEW_HELPER
@@ -115,9 +128,14 @@ static func for_stronger_helper(present: AttackSlot) -> Card:
 	return card
 
 
+## Whether it is one of the two answers to the question whether to go without a card.
+func is_about_none() -> bool:
+	return kind == Kind.BACK or kind == Kind.SKIP
+
+
 ## What it is about, whatever level it brings. The same for everything that can be locked with it. Empty if it cannot be locked.
 func subject() -> String:
-	if kind in [Kind.MACHINE, Kind.DECLINE, Kind.FORGET]:
+	if kind in [Kind.MACHINE, Kind.DECLINE, Kind.FORGET, Kind.BACK, Kind.SKIP]:
 		return ""
 	if attack:
 		return attack.key
@@ -131,6 +149,8 @@ func subject() -> String:
 func title() -> String:
 	if kind == Kind.DECLINE:
 		return Say.text("Nicht lernen")
+	if is_about_none():
+		return Say.text("Karte wählen") if kind == Kind.BACK else Say.text("Keine Karte")
 	return form.title if form else attack.title if attack else helper.title if helper else item.title
 
 
@@ -141,7 +161,7 @@ func text() -> String:
 		Kind.STRONGER_ATTACK:
 			return _with(_stronger(sheet, attack, 1.0) if sheet else "", attack.levels[level - 1].text)
 		Kind.FUSION:
-			return _with(Figures.force(sheet.force_of(attack, level)) + "." if sheet else "", Say.text("Aus %s und %s.") % [slot.attack.title, other.attack.title])
+			return _with(Figures.force(sheet.force_of(attack, level)) + "." if sheet else "", _pattern())
 		Kind.NEW_HELPER:
 			return Say.text("Kämpft mit: %s.") % AttackBook.for_helper(helper.record()).title
 		Kind.STRONGER_HELPER:
@@ -154,10 +174,22 @@ func text() -> String:
 			return Say.text("Nächste Frage ab Level %d.") % level
 		Kind.DECLINE:
 			return Say.text("Alle Attacken bleiben.")
+		Kind.BACK:
+			return Say.text("Zurück zu den Karten.")
+		Kind.SKIP:
+			return Say.text("Du bekommst für dieses Level nichts.")
 		Kind.FORGET:
 			return Say.text("Stufe %d. Mit %s: %s") % [level, machine.title, Figures.stronger(sheet.force_of(machine, 1), sheet.force_of(attack, level)) if sheet else ""]
 	var figures: String = Figures.item(sheet, slots, item) if sheet else ""
 	return figures if figures and item.stat in [StatUpgrade.Stat.HEAL, StatUpgrade.Stat.REGENERATION] else _with(figures, item.text)
+
+
+## Which of the two decides how the fused attack flies, and what is lost with the other one.
+func _pattern() -> String:
+	var kept: String = slot.attack.form_title()
+	if slot.attack.form == other.attack.form:
+		return Say.text("Muster: %s, wie %s und %s.") % [kept, slot.attack.title, other.attack.title]
+	return Say.text("Muster: %s wie %s, nicht %s wie %s.") % [kept, slot.attack.title, other.attack.form_title(), other.attack.title]
 
 
 func _stronger(who: StatSheet, what: AttackData, share: float) -> String:
@@ -172,6 +204,8 @@ func _with(figures: String, words: String) -> String:
 func icon() -> Texture2D:
 	if kind == Kind.DECLINE:
 		return MachineBook.picture(machine.type)
+	if is_about_none(): # CardRows draws it
+		return null
 	return HeroBook.picture(form.hero) if form else attack.icon if attack else helper.portrait() if helper else item.icon
 
 
@@ -179,6 +213,8 @@ func icon() -> Texture2D:
 func tag() -> String:
 	if kind == Kind.MACHINE:
 		return Say.text("TM")
+	if is_about_none():
+		return Say.text("ZURÜCK") if kind == Kind.BACK else Say.text("SICHER?")
 	match change():
 		Change.BETTER: return Say.text("VERBESSERT")
 		Change.AT_ONCE: return Say.text("SOFORT")
@@ -194,7 +230,7 @@ func change() -> Change:
 		return Change.FUSED
 	if item and item.is_cursed:
 		return Change.CURSED
-	if kind == Kind.STAY or kind == Kind.DECLINE:
+	if kind == Kind.STAY or kind == Kind.DECLINE or is_about_none():
 		return Change.AS_IT_IS
 	if kind == Kind.FORGET:
 		return Change.FORGOTTEN
@@ -244,4 +280,6 @@ func category() -> int:
 func type() -> int:
 	if kind == Kind.DECLINE:
 		return machine.type
+	if is_about_none():
+		return -1
 	return form.record.types[0] if form else attack.type if attack else helper.types[0] if helper else item.type if item.stat == StatUpgrade.Stat.TYPE else -1

@@ -107,4 +107,15 @@ static func result_of(profile: Profile, arena: StringName, leader: int, stages: 
 	for i: int in floori(float(result.seconds) / RoundResult.STEP):
 		result.history.append(300 + i * i * 9 + (i % 6) * 120 + (4000 if i > 20 else 0))
 	result.cards = [[3, "scratch"], [20, "ember"]]
+	var place: int = 0
+	for attack: AttackData in AttackBook.learnable(SpeciesBook.record(result.leader_stages[-1]), result.level).slice(0, 4):
+		result.attacks.append(AttackSlot.new(attack))
+		result.attacks[-1].level = 5 - place
+		place += 1
+	var helped: Array[int] = [25, 134]
+	for number: int in helped:
+		result.helpers.append(AttackSlot.new(AttackBook.learnable(SpeciesBook.record(number), 50)[0], SpeciesData.of(number)))
+		result.helpers[-1].level = 2
+	for item: StatUpgrade in (load("res://data/round.tres") as RoundData).upgrades.slice(5, 10):
+		result.items[item] = 2
 	return result

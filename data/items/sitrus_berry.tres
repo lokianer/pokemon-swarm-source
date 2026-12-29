@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/sitrus_berry.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Tsitrubeere"
+text = "Heilt 25 % der KP, sobald du unter 30 % fällst. Einmal je Arena."
+icon = ExtResource("icon")
+stat = 29
+amount = 0.25
+most_levels = 1

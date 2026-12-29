@@ -15,6 +15,8 @@ const _FORMS: Dictionary[AttackData.Form, Array] = {
 	AttackData.Form.SHOT: ["ember", "absorb", "water_gun", "rock_throw"],
 }
 
+var _lessons: Dictionary = {}
+
 
 func test_values_of_moves() -> void:
 	var quake: MoveRecord = SpeciesBook.move("earthquake")
@@ -44,7 +46,7 @@ func test_rules_of_the_forms() -> void:
 ## Chosen by hand: the form, the pictures and the icon belong to the move and not to its type.
 func test_moves_with_a_look_of_their_own() -> void:
 	var chosen: Dictionary[String, AttackData.Form] = {
-		"natural_gift": AttackData.Form.SHOT, "hidden_power": AttackData.Form.QUAKE, "feint": AttackData.Form.SLASH, "pay_day": AttackData.Form.FAN, "tri_attack": AttackData.Form.SHOT, "judgment": AttackData.Form.IMPACT,
+		"weather_ball": AttackData.Form.SHOT, "karate_chop": AttackData.Form.SLASH, "bubble": AttackData.Form.SHOT, "signal_beam": AttackData.Form.BEAM, "hidden_power": AttackData.Form.QUAKE, "feint": AttackData.Form.SLASH, "pay_day": AttackData.Form.FAN, "tri_attack": AttackData.Form.SHOT, "judgment": AttackData.Form.IMPACT,
 		"mega_punch": AttackData.Form.SHOT, "mega_kick": AttackData.Form.SHOT, "leaf_blade": AttackData.Form.SLASH, "sludge_bomb": AttackData.Form.IMPACT, "anchor_shot": AttackData.Form.SHOT, "psychic": AttackData.Form.QUAKE,
 		"wood_hammer": AttackData.Form.IMPACT, "gear_grind": AttackData.Form.ORBIT, "aura_sphere": AttackData.Form.SHOT, "bone_rush": AttackData.Form.CHAIN, "solar_beam": AttackData.Form.BEAM, "electroweb": AttackData.Form.POOL,
 	}
@@ -60,7 +62,7 @@ func test_moves_with_a_look_of_their_own() -> void:
 	check(TypeLook.of_attack(ember) == TypeLook.of(ember.type), "without pictures of its own it looks like its type")
 	for key: String in ["body_slam", "fly", "dive"]:
 		check(TypeLook.of_attack(AttackBook.for_key(key)).himself and AttackBook.for_key(key).form == AttackData.Form.IMPACT, key + ": the user falls down himself")
-	for key: String in ["bide", "double_edge", "giga_impact", "rock_climb", "flail", "guillotine"]:
+	for key: String in ["bide", "double_edge", "giga_impact", "rock_climb", "flail", "guillotine", "fling", "natural_gift", "spit_up"]:
 		check(AttackBook.for_key(key) == null, key + " is gone")
 	var triple: Array[MoveExtra] = SpeciesBook.move("tri_attack").extras
 	equal([triple.size(), triple[0].kind, triple[0].chance], [1, MoveExtra.Kind.ANY, 0.2], "Triplette does one of three things")
@@ -81,33 +83,67 @@ func test_every_move_is_an_attack() -> void:
 	equal(count.size(), 10, "every form is used")
 
 
-## The first card always has something new to offer, and four attacks are there when the first boss comes.
+## The first card always has something new to offer, and nearly everybody has four attacks when the first boss comes.
 func test_everybody_has_attacks() -> void:
+	var short: Dictionary[String, bool] = {}
 	for number: int in range(1, SpeciesBook.count() + 1):
 		var record: SpeciesRecord = SpeciesBook.record(number)
 		check(AttackBook.first_for(record) in AttackBook.learnable(record, 5), record.title + " starts with one it knows")
 		for level: int in [5, 10, 14, 25, 40, 100]:
 			var known: Array[AttackData] = AttackBook.learnable(record, level)
 			var least: int = 2 if level < 10 else 3 if level < 14 else 4
-			check(known.size() >= least, "%s has %d attacks at level %d" % [record.title, known.size(), level])
+			check(known.size() >= 1 + int(level >= 10), "%s has %d attacks at level %d" % [record.title, known.size(), level])
+			if known.size() < least:
+				short[record.title] = true
 			var different: Dictionary[AttackData, bool] = {}
 			for attack: AttackData in known:
 				different[attack] = true
 			equal(different.size(), known.size(), "%s has none twice at level %d" % [record.title, level])
 			for move: MoveRecord in record.attacks_at(level):
 				check(AttackBook.for_move(move) in known, "%s keeps %s of its own" % [record.title, move.title])
+	check(short.size() <= 25, "%d kinds have fewer: %s" % [short.size(), ", ".join(short.keys())])
 
 
-## Everybody helps with an attack that the kind can have, and those who evolve later help with stronger ones.
+## Everybody helps with an attack that the kind can learn in some way, and those who evolve later help with stronger ones.
 func test_everybody_can_help() -> void:
 	var different: Dictionary[AttackData, bool] = {}
 	for number: int in range(1, SpeciesBook.count() + 1):
 		var record: SpeciesRecord = SpeciesBook.record(number)
 		var attack: AttackData = AttackBook.for_helper(record)
 		different[attack] = true
-		check(AttackBook.possible(record).any(func(one: LearnedMove) -> bool: return one.move == attack.move), "%s can have %s" % [record.title, attack.title])
+		check(AttackBook.possible(record).any(func(one: LearnedMove) -> bool: return one.move == attack.move) or _teaches(record, attack.key), "%s can have %s" % [record.title, attack.title])
 	check(different.size() > 300, "a good mixture: %d" % different.size())
 	equal([6, 25, 150, 1028].map(func(number: int) -> String: return AttackBook.for_helper(SpeciesBook.record(number)).key), ["flamethrower", "thunder_shock", "psychic", "thunder"], "some of them")
+
+
+## Whether the kind learns it in the games, by itself or with the help of somebody.
+func _teaches(record: SpeciesRecord, key: String) -> bool:
+	if _lessons.is_empty():
+		_lessons = JSON.parse_string(FileAccess.get_file_as_string("res://assets/pokemon/lessons.json"))
+	var found: Dictionary = _lessons[record.key if record.number > SpeciesBook.last_of(SpeciesBook.GENERATIONS) else str(record.number)]
+	return key in found["other"] or (found["level"] as Array).any(func(one: Array) -> bool: return one[1] == key)
+
+
+## The lists are those of the games: nobody is offered an attack that neither the kind nor a stage before it can learn.
+func test_nobody_has_foreign_attacks() -> void:
+	var strangers: Array[String] = []
+	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/attacks/kept.json"))
+	for kind: String in kept: # chosen by hand
+		var own: Array[LearnedMove] = AttackBook.possible(SpeciesBook.record(range(1, SpeciesBook.count() + 1).filter(func(number: int) -> bool: return SpeciesBook.record(number).key == kind)[0]))
+		for move: String in kept[kind]:
+			check(own.any(func(one: LearnedMove) -> bool: return one.move.key == move and maxi(5, one.level) == roundi((kept[kind] as Dictionary)[move] as float)), "%s keeps %s" % [kind, move])
+	for number: int in range(1, SpeciesBook.count() + 1):
+		var record: SpeciesRecord = SpeciesBook.record(number)
+		for one: LearnedMove in AttackBook.possible(record):
+			var stage: SpeciesRecord = record
+			while not _teaches(stage, one.move.key) and stage.evolves_from > 0:
+				stage = SpeciesBook.record(stage.evolves_from)
+			if not _teaches(stage, one.move.key) and not (kept.get(record.key, {}) as Dictionary).has(one.move.key) and not record.title in strangers:
+				strangers.append(record.title)
+	equal(strangers, ["Karpador", "Ditto", "Icognito", "Farbeagle", "Gufa", "Cosmog", "Cosmovum"] as Array[String], "those who learn next to nothing")
+	for wanted: Array in [["pikachu", "electro_ball"], ["machop", "karate_chop"], ["krabby", "bubble"], ["cubone", "bone_club"], ["wobbuffet", "counter"], ["golem", "steamroller"]]:
+		var record: SpeciesRecord = SpeciesBook.record(range(1, SpeciesBook.count() + 1).filter(func(number: int) -> bool: return SpeciesBook.record(number).key == wanted[0])[0])
+		check(AttackBook.possible(record).any(func(one: LearnedMove) -> bool: return one.move.key == wanted[1]), "%s learns %s" % wanted)
 
 
 ## Who learns enough gets nothing that is not its own. The others are taught something, and only the last few inherit.

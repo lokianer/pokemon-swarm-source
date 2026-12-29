@@ -23,7 +23,7 @@ extends Resource
 @export var card_again: float = 0.25
 ## Below this share of the health one of the cards is a berry.
 @export var berry_below: float = 0.4
-@export var item_slots: int = 4
+@export var item_slots: int = 5
 @export var most_helpers: int = 2
 ## A helper is so strong compared to a leader of its kind.
 @export var helper_share: float = 0.5
@@ -78,10 +78,10 @@ extends Resource
 @export var level_without_one: int = 28
 @export var level_without_one_later: int = 36
 ## Minutes in which their health doubles.
-@export var health_doubles: float = 4.4
+@export var health_doubles: float = 5.0
 ## Share of the usual health of the leader that a touch costs, and how much it grows with every minute.
 @export var touch: float = 0.05
-@export var touch_growth: float = 0.003
+@export var touch_growth: float = 0.002
 ## The first ones hardly hurt: this share of it at the very beginning, and all of it after so many minutes.
 @export var gentle_start: float = 0.4
 @export var gentle_minutes: float = 1.0
@@ -139,7 +139,7 @@ extends Resource
 
 @export_group("Berries")
 ## Share of defeated enemies that leave a berry, and how much of the health it gives back.
-@export var berry_chance: float = 0.012
+@export var berry_chance: float = 0.015
 @export var berry_heal: float = 0.1
 
 @export_group("Rare finds")

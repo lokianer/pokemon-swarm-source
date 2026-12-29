@@ -55,7 +55,7 @@ extends Resource
 ## Moves that drain in the games give back this share of what they drain there: 0.03 of half the damage.
 @export var drain_share: float = 0.03
 ## Damage grows much faster than health. So damage never heals more than this share of the full health in a second.
-@export var drain_limit: float = 0.004
+@export var drain_limit: float = 0.02
 ## Seconds until an attack that is ready again at once is used again.
 @export var again_after: float = 0.12
 

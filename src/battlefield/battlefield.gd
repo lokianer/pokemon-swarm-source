@@ -90,6 +90,7 @@ var _went_home: bool = false
 var _wait: float = 0.0 # seconds until the ending or the way is over
 var _next_stage: StageSetup
 var _treasures: Treasures = Treasures.new()
+var held: HeldItems = HeldItems.new(self)
 var _sky: ArenaSky = ArenaSky.new()
 var _until_boss: float = 0.0 # seconds in which the next boss is waited for, in a round with nothing but bosses
 
@@ -166,6 +167,7 @@ func remember() -> Dictionary:
 		"hp": player.hp,
 		"second_winds": second_winds,
 		"treasures": _treasures.to_table(),
+		"held": held.to_table(),
 		"attacks": attacks.slots.map(func(slot: AttackSlot) -> Array: return [slot.attack.key, slot.level]),
 		"items": sheet.items.keys().map(func(item: StatUpgrade) -> Array: return [_name_of(item), sheet.items[item]]),
 		"helpers": helpers.present.map(func(helper: Helper) -> Array: return [helper.species.number, helper.slot.level]),
@@ -219,10 +221,12 @@ func _restore_leader(data: Dictionary) -> void:
 	sheet.level = progress.level
 	_usual.level = progress.level
 	sheet.is_young = _can_evolve()
-	for item: StatUpgrade in round_data.upgrades:
-		for held: Array in RoundMemory.pairs(data, "items"):
-			if held[0] == _name_of(item):
-				sheet.items[item] = held[1]
+	for one: Array in RoundMemory.pairs(data, "items"): # in the order in which they were taken
+		for item: StatUpgrade in round_data.upgrades:
+			if one[0] == _name_of(item):
+				sheet.items[item] = one[1]
+	_share_items()
+	held.restore(SaveFile.take_table(data, "held"))
 	player.start(sheet.species, sheet.max_hp())
 	player.hurt_to(SaveFile.take_int(data, "hp"))
 
@@ -295,6 +299,8 @@ func _prepare(new_setup: RoundSetup) -> void:
 	waves = WaveDirector.new(round_data, dice)
 	director = Director.new(setup.director, round_data)
 	second_winds = round_data.second_winds
+	held = HeldItems.new(self)
+	_treasures.more = 0
 	hand.begin()
 	swarm.setup(world, dice)
 	pickups.world = world
@@ -344,9 +350,22 @@ func so_far() -> RoundResult:
 	result.level = progress.shown()
 	result.species = sheet.species
 	result.director = director.factor
+	result.attacks = _noted(attacks.slots)
+	result.helpers = _noted(attacks.guests)
+	result.items = carried()
 	if swarm.boss and swarm.boss.alive:
 		RoundLog.wounded(result, swarm.boss.species.number, fight.lost_share())
 	return result
+
+
+## The same attacks at the levels they have now.
+func _noted(slots: Array[AttackSlot]) -> Array[AttackSlot]:
+	var all: Array[AttackSlot] = []
+	for slot: AttackSlot in slots:
+		var note: AttackSlot = AttackSlot.new(slot.attack, slot.helper)
+		note.level = slot.level
+		all.append(note)
+	return all
 
 
 ## The part of the world that can be seen.
@@ -415,6 +434,7 @@ func _physics_process(delta: float) -> void:
 func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = _START) -> void:
 	stage = next
 	if is_new:
+		held.arrive()
 		log_book.arrived_in(stage.arena)
 	_is_stage_done = false
 	_part = -1
@@ -495,7 +515,7 @@ func _step(delta: float) -> void:
 	traces.step(delta)
 	helpers.step(delta, player, progress.level)
 	shape.step(delta)
-	player.mend(sheet.bonus(StatUpgrade.Stat.REGENERATION) * player.max_hp * delta)
+	held.step(delta)
 	attacks.step(delta, sheet)
 	if state != State.RUNNING:
 		return
@@ -614,8 +634,15 @@ func take_item(item: StatUpgrade) -> void:
 		StatUpgrade.Stat.SECOND_WIND:
 			second_winds += roundi(item.amount)
 	sheet.add(item)
+	_share_items()
 	player.set_max_hp(sheet.max_hp())
 	tell_build()
+
+
+## What items change for somebody else than the leader.
+func _share_items() -> void:
+	helpers.power = 1.0 + sheet.bonus(StatUpgrade.Stat.HELPERS)
+	_treasures.more = roundi(sheet.bonus(StatUpgrade.Stat.TREASURES))
 
 
 ## Items and the stone, with their levels.
@@ -647,7 +674,8 @@ func _on_enemy_touched(enemy: Enemy) -> void:
 		return
 	if enemy.species.touch_type == PokeType.Kind.WATER:
 		effects.play(_SPLASH, 4, player.middle(), 14.0)
-	hurt_player(hit_by(enemy, enemy.touch))
+	hurt_player(hit_by(enemy, enemy.touch), false, true)
+	held.touched_by(enemy)
 	var thorns: float = sheet.bonus(StatUpgrade.Stat.THORNS)
 	if thorns > 0.0 and state == State.RUNNING:
 		var way: Vector2 = (enemy.position - player.position).normalized()
@@ -678,11 +706,14 @@ func hit_with(enemy: Enemy, share: float, type: PokeType.Kind) -> DamageRules.Hi
 	return DamageRules.hit(share * _usual.max_hp(), type, strength, enemy.species.types, sheet.defense(category), sheet.species.types)
 
 
-func hurt_player(hit: DamageRules.Hit, is_small: bool = false) -> void:
-	if setup.mode == RoundMode.Kind.SAFARI:
+func hurt_player(hit: DamageRules.Hit, is_small: bool = false, is_touch: bool = false) -> void:
+	if setup.mode == RoundMode.Kind.SAFARI or not is_small and held.catches():
 		return
-	player.hurt(hit.amount, is_small)
-	numbers.show_text(player.middle() - Vector2(0, 10), str(hit.amount), Color("ff6a58"), hit.effectiveness > 1.0)
+	var amount: int = hit.amount if is_touch else maxi(1, roundi(hit.amount * (1.0 - sheet.bonus(StatUpgrade.Stat.AFAR))))
+	player.hurt(amount, is_small)
+	if not is_small:
+		held.was_hit()
+	numbers.show_text(player.middle() - Vector2(0, 10), str(amount), Color("ff6a58"), hit.effectiveness > 1.0)
 
 
 ## No health is left: the leader gets up again, or the round is over.

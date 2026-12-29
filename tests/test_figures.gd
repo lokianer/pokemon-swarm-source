@@ -31,7 +31,7 @@ func test_cards_say_before_and_after() -> void:
 	check(card.text().begins_with("KP %d statt %d." % [sheet.with(card.item).max_hp(), sheet.max_hp()]), card.text())
 	card = Card.for_item(load("res://data/items/leftovers.tres") as StatUpgrade, 1)
 	card.sheet = sheet
-	equal(card.text(), "Heilt %d KP pro Minute." % roundi(sheet.max_hp() * 0.018), "healing")
+	equal(card.text(), "Heilt %d KP pro Minute." % roundi(sheet.max_hp() * 0.03), "healing")
 	var slot: AttackSlot = AttackSlot.new(AttackBook.for_move(SpeciesBook.move("flamethrower")))
 	card = Card.for_attack(slot.attack, 2, slot)
 	card.sheet = sheet

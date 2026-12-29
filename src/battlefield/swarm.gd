@@ -374,8 +374,14 @@ func throw_back(from: Vector2, reach: float) -> void:
 	for enemy: Enemy in enemies:
 		var gap: Vector2 = enemy.position - from
 		if gap.length() < reach:
-			var way: Vector2 = gap.normalized() if gap.length() > 0.1 else Vector2.from_angle(enemy.number)
-			enemy.push = way * (reach - gap.length()) * (1.0 - _PUSH_LEFT) * 60.0 * minf(1.0, enemy.lightness())
+			throw_away(enemy, from, reach - gap.length())
+
+
+## Throws one of them so many pixels away from there.
+func throw_away(enemy: Enemy, from: Vector2, pixels: float) -> void:
+	var gap: Vector2 = enemy.position - from
+	var way: Vector2 = gap.normalized() if gap.length() > 0.1 else Vector2.from_angle(enemy.number)
+	enemy.push = way * pixels * (1.0 - _PUSH_LEFT) * 60.0 * minf(1.0, enemy.lightness())
 
 
 ## Up to `count` enemies, the closest first.

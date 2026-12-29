@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/heavy_duty_boots.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Plateauschuhe"
+text = "Feuer, Gift, Strom, Eis und Wolken am Boden machen dir nichts."
+icon = ExtResource("icon")
+stat = 21
+amount = 1.0
+most_levels = 1

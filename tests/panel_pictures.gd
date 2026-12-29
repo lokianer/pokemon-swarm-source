@@ -4,7 +4,7 @@ extends SceneTree
 ## Needs real rendering, so not with --headless.
 
 const _SIZES: Array[Vector2i] = [Vector2i(310, 270), Vector2i(270, 276), Vector2i(230, 270)]
-const _STATES: Array[String] = ["ready", "early", "late", "boss", "table", "cards", "helpers", "swap", "forms", "evolution", "fusion", "machine", "forget"]
+const _STATES: Array[String] = ["ready", "early", "late", "boss", "table", "cards", "helpers", "swap", "forms", "evolution", "fusion", "machine", "forget", "none"]
 
 
 func _initialize() -> void:
@@ -72,7 +72,7 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 		slots.append(AttackSlot.new(AttackBook.for_move(SpeciesBook.move(key))))
 		slots[-1].level = 5 if is_late and slots.size() == 1 else slots.size()
 	var items: Dictionary[StatUpgrade, int] = {}
-	for i: int in 4 if is_late else 1:
+	for i: int in 5 if is_late else 1:
 		items[data.upgrades[i]] = i + 1
 	var sheet: StatSheet = StatSheet.new(SpeciesData.leader(leader), 60 if is_late else 12)
 	var damage: PackedInt32Array = []
@@ -80,7 +80,7 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 		damage.append(roundi(sheet.force_of(slot.attack, slot.level)))
 	panel.show_build(slots, items, damage)
 	if is_late:
-		for number: int in [133, 1, 7]:
+		for number: int in [133, 1]:
 			var slot: AttackSlot = AttackSlot.new(slots[1].attack)
 			slot.helper = SpeciesData.leader(number)
 			panel._build._helpers.append(slot)
@@ -91,7 +91,7 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 		panel.show_shares([0.46, 0.08, 0.31, 0.15])
 	if state == "ready":
 		panel.show_state(Battlefield.State.READY)
-	elif state in ["cards", "helpers", "swap", "forms", "evolution", "fusion", "machine", "forget"]:
+	elif state in ["cards", "helpers", "swap", "forms", "evolution", "fusion", "machine", "forget", "none"]:
 		var hand: Array[Card] = [Card.for_attack(AttackBook.for_move(SpeciesBook.move("flamethrower")), 1), Card.for_attack(slots[0].attack, 3, slots[0]), Card.for_item(data.upgrades[2], 2)]
 		if state == "swap":
 			hand[2] = Card.for_attack(AttackBook.for_move(SpeciesBook.move("surf")), 1)
@@ -116,10 +116,12 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 			if state == "forget":
 				slots[2] = AttackSlot.new(AttackBook.for_key("ember+water_gun"))
 				hand.assign(slots.map(func(slot: AttackSlot) -> Card: return Card.for_forgetting(slot, offered)))
+		if state == "none":
+			hand = [Card.for_going_back(), Card.for_skipping()]
 		for card: Card in hand:
 			card.sheet = sheet
 			card.slots = slots
-		var is_question: bool = state in ["evolution", "machine", "forget"]
+		var is_question: bool = state in ["evolution", "machine", "forget", "none"]
 		panel.show_choices(0 if is_question else 2, 0 if is_question else 1)
 		if state == "helpers":
 			hand[0] = Card.for_item(load("res://data/items/toxic_orb.tres") as StatUpgrade, 1)

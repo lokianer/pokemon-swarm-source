@@ -1,16 +1,17 @@
 class_name BuildRow
 extends PanelLayer
-## What the leader has learned and carries: four places for attacks, three for helpers, four for items. Each one is lit in
+## What the leader has learned and carries: four places for attacks, two for helpers, five for items. Each one is lit in
 ## the colour of its type and has a bar that says how far it is trained. The number on an attack is its damage per second.
 
 const _BAR: float = 3.0
 const _GOLD: Color = Color("f2ce55")
 
 var attack_places: int = 4
-var helper_places: int = 3
-var item_places: int = 4
+var helper_places: int = 2
+var item_places: int = 5
 
-var _item_places: int = 4
+var _item_places: int = 5
+var _helper_places: int = 2
 var _damage: PackedInt32Array = []
 var _slots: Array[AttackSlot] = []
 var _helpers: Array[AttackSlot] = []
@@ -27,13 +28,14 @@ func show_build(slots: Array[AttackSlot], items: Dictionary[StatUpgrade, int], d
 
 func show_helpers(helpers: Array[Helper]) -> void:
 	_helpers.assign(helpers.map(func(helper: Helper) -> AttackSlot: return helper.slot))
+	_helper_places = maxi(helper_places, helpers.size()) # rounds that were saved before 1.1.3 can have three
 	queue_redraw()
 
 
 func _draw() -> void:
 	Slant.fill(self, Rect2(plan.build.position - Vector2(0, PanelPlan.GAP), plan.build.size + Vector2(0, 2.0 * PanelPlan.GAP)), ramp[Ramp.DEEP])
 	Slant.fill(self, plan.build, ramp[Ramp.INK])
-	var places: Array[Rect2] = plan.places(attack_places, helper_places, _item_places)
+	var places: Array[Rect2] = plan.places(attack_places, _helper_places, _item_places)
 	for i: int in attack_places:
 		if i < _slots.size():
 			_draw_place(places[i], _slots[i].attack.icon, _slots[i].attack.type, _slots[i].level, _slots[i].attack.levels.size())
@@ -41,7 +43,7 @@ func _draw() -> void:
 				_draw_number(places[i], _damage[i])
 		else:
 			_draw_empty(places[i])
-	for i: int in helper_places:
+	for i: int in _helper_places:
 		var at: Rect2 = places[attack_places + i]
 		if i < _helpers.size():
 			var slot: AttackSlot = _helpers[i]
@@ -51,7 +53,7 @@ func _draw() -> void:
 			_draw_empty(at)
 	var held: Array[StatUpgrade] = _items.keys()
 	for i: int in _item_places:
-		var at: Rect2 = places[attack_places + helper_places + i]
+		var at: Rect2 = places[attack_places + _helper_places + i]
 		if i < held.size():
 			_draw_place(at, held[i].icon, -1, _items[held[i]], held[i].most_levels)
 		else:

@@ -10,6 +10,7 @@ var _rules: GrowthRules
 var _luck: int
 var _round: int
 var _stage: int = 0
+var _is_resting: bool = false # the leader is on its way already, so nothing can be about another one
 var _pinned: int
 var _wanted: int # next step on the way to the pinned species
 var _last_arenas: Array[StringName] = []
@@ -37,6 +38,7 @@ func during(so_far: RoundResult) -> RoundPlanner:
 	preview.book(so_far)
 	var planner: RoundPlanner = RoundPlanner.new(preview, _luck, _round, _pinned, _last_arenas + so_far.arenas, _rules)
 	planner._stage = so_far.arenas.size()
+	planner._is_resting = true
 	return planner
 
 
@@ -147,12 +149,13 @@ func _note_prices(stage: StageSetup) -> void:
 ## The home of the nearest egg, the way to the pinned species, and a surprise. Is there no egg any more, then a legend or an evolution.
 func offers() -> Array[ArenaOffer]:
 	var steps: Array[int] = []
-	for step: EvolutionThing in _collection.steps(FamilyBook.Way.LEVEL):
-		steps.append(step.into)
+	if not _is_resting:
+		for step: EvolutionThing in _collection.steps(FamilyBook.Way.LEVEL):
+			steps.append(step.into)
 	var goals: Array[int] = _eggs + _legends + steps
 	var found: Array[ArenaOffer] = []
 	found.append(_offer(ArenaOffer.Kind.NEXT_GOAL, goals[0] if not goals.is_empty() else 0, found))
-	var other: int = _wanted if not _collection.is_ready(_wanted) else 0
+	var other: int = _wanted if not _collection.is_ready(_wanted) and not (_is_resting and _needs_a_leader(_wanted)) else 0
 	if other == 0: # nothing to hunt for the pinned one, so something else that is near
 		goals = _legends + _eggs + steps
 		goals.erase(found[0].number)
@@ -160,6 +163,16 @@ func offers() -> Array[ArenaOffer]:
 	found.append(_offer(ArenaOffer.Kind.PINNED, other, found))
 	found.append(_offer(ArenaOffer.Kind.SURPRISE, 0, found))
 	return found
+
+
+## Only a round with somebody certain in front brings this species nearer.
+func _needs_a_leader(number: int) -> bool:
+	match _collection.way_to(number):
+		FamilyBook.Way.LEVEL, FamilyBook.Way.THING, FamilyBook.Way.FRIENDSHIP:
+			return true
+		FamilyBook.Way.LEGEND:
+			return not _collection.is_called(number)
+	return false
 
 
 ## Open arenas to go to for a species, the best first: where its egg lives, where the legend is really the boss, or where the one

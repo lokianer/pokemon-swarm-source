@@ -29,12 +29,12 @@ func _field() -> Battlefield:
 		tree.root.add_child(field)
 		field.begin(Setups.round_of(101))
 		field.set_physics_process(false)
-		for item: StatUpgrade in field.round_data.upgrades.slice(0, 4):
+		for item: StatUpgrade in field.round_data.upgrades.slice(0, 5):
 			field.sheet.add(item)
 		for attack: AttackData in AttackBook.learnable(field.sheet.species.record(), 60):
 			if field.attacks.slots.size() < 4:
 				field.attacks.learn(attack)
-		for number: int in [25, 16, 1]:
+		for number: int in [25, 16]:
 			field.helpers.add(number, field.player, 20)
 		_fields.append(field)
 	return _fields[0]
@@ -832,14 +832,19 @@ func test_the_places_of_a_running_round() -> void:
 	equal(page.look(&"attack_1").title, slot.attack.title.to_upper(), "the second attack")
 	equal((page.upper(&"attack_1") as PosterUpper).poster.headline, slot.attack.title.to_upper(), "is told above")
 	equal((page.upper(&"helper_0") as PosterUpper).poster.kicker, "PIKACHU", "a helper is called by its name")
+	var places: Callable = func() -> int: return page.rows().reduce(func(sum: int, row: Array) -> int: return sum + row.filter(func(entry: StringName) -> bool: return "helper" in entry).size(), 0)
+	equal(places.call(), page.field.round_data.most_helpers, "as many places as there can be helpers")
+	while page.field.helpers.present.size() < 3:
+		page.field.helpers.add(7, page.field.player, 5)
+	equal(places.call(), 3, "a round from an older version keeps its third one")
 	flow.back()
 	flow.choose_entry(&"values")
 	page = flow.page()
-	equal(page.field.sheet.items.size(), 4, "all places for items are taken")
-	page.field.sheet.items.erase(page.field.sheet.items.keys()[3])
-	check(not page.has(&"item_3") and page.has(&"item_2"), "a free one cannot be marked")
-	check(page.look(&"note_item_3").is_pale, "and is pale")
-	page.field.sheet.add(page.field.round_data.upgrades[3])
+	equal(page.field.sheet.items.size(), 5, "all places for items are taken")
+	page.field.sheet.items.erase(page.field.sheet.items.keys()[4])
+	check(not page.has(&"item_4") and page.has(&"item_3"), "a free one cannot be marked")
+	check(page.look(&"note_item_4").is_pale, "and is pale")
+	page.field.sheet.add(page.field.round_data.upgrades[4])
 
 
 ## A result page over the main menu, for a round with so many bosses.
@@ -884,6 +889,38 @@ func test_a_tap_leads_to_the_end_of_the_result() -> void:
 		check(page.is_done() and flow.page() == page, "%s shows everything at once" % action)
 		flow.back()
 		check(flow.page() is MainPage, "from there back leads to the main menu")
+
+
+func test_a_round_can_be_kept_as_a_picture() -> void:
+	var flow: MenuFlow = _result(2)
+	var page: ResultPage = flow.page()
+	check(not page.rows().any(func(row: Array) -> bool: return &"picture" in row), "not while something is still told")
+	page.step(1.0)
+	flow.back()
+	check(&"picture" in page.rows()[-1], "but then")
+	var path: String = OS.get_cache_dir().path_join("swarm_round_picture_test.png")
+	page._picture = Image.create_empty(RoundPicture.SIZE.x, RoundPicture.SIZE.y, false, Image.FORMAT_RGB8)
+	page.write_picture(path)
+	var again: Image = Image.load_from_file(path)
+	equal(again.get_size(), RoundPicture.SIZE * 3, "large enough to look at")
+	equal(page.look(&"picture").facts, [Say.text("Gespeichert")], "and it says so")
+	DirAccess.remove_absolute(path)
+	page.write_picture("res://nowhere/at_all.png")
+	equal(page.look(&"picture").facts, [Say.text("Fehlgeschlagen")], "or that it did not work")
+	page.result.attacks.clear()
+	check(not &"picture" in page.rows()[-1], "nothing without attacks, as after a round that was only found again")
+
+
+## What the picture shows is the moment at which the round ended.
+func test_the_result_knows_what_the_leader_had() -> void:
+	var main: Main = await _started()
+	_resting(main)
+	var result: RoundResult = main.field.so_far()
+	equal(result.attacks.size(), main.field.attacks.slots.size(), "all attacks")
+	var level: int = result.attacks[0].level
+	main.field.attacks.slots[0].level = level + 1
+	equal(result.attacks[0].level, level, "and it stays as it was")
+	main.queue_free()
 
 
 ## A round that was lost is no reason to be sad.

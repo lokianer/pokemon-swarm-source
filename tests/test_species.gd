@@ -71,13 +71,13 @@ func test_everybody_can_attack() -> void:
 	for number: int in range(1, SpeciesBook.count() + 1):
 		var record: SpeciesRecord = SpeciesBook.record(number)
 		var attacks: Array[MoveRecord] = record.attacks_at(1)
-		check(not attacks.is_empty() and attacks[0].power >= 10 and attacks[0].title != "", record.title + " has an attack from the start")
+		check(not attacks.is_empty() and (attacks[0].power >= 10 or attacks[0].power == 0) and attacks[0].title != "", record.title + " has an attack from the start")
 		var level: int = 0
 		for learned: LearnedMove in record.moves:
 			check(learned.level >= level and learned.level <= 100, record.title + " learns in order")
 			level = learned.level
 		borrowed += 1 if record.has_borrowed_moves else 0
-	equal(borrowed, 13, "kinds with borrowed attacks")
+	equal(borrowed, 10, "kinds with borrowed attacks")
 
 
 func test_lists() -> void:

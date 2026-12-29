@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("script")
 title = "Seegesang"
-text = "0,2 % des Schadens heilt dich."
+text = "1 % des Schadens heilt dich."
 icon = ExtResource("icon")
 stat = 13
-amount = 0.002
+amount = 0.01
 most_levels = 3

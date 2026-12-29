@@ -8,6 +8,7 @@ extends PanelLayer
 signal chosen(index: int)
 signal marked_another
 signal redraw_wanted
+signal back_wanted
 signal locked(index: int)
 
 const _LOCK: float = 0.3 # seconds in which a new hand cannot be chosen by accident
@@ -18,6 +19,7 @@ const _LIGHT: float = 80.0 # length of the light that runs along the marked row
 const _SPEED: float = 150.0
 const _LARGE: int = 32 # icons up to this size are shown twice as large
 const _FRAME: float = 64.0
+const _BUTTONS: int = 3
 const _GOLD: Color = Color("f2ce55")
 const _RED: Color = Color("ff5c5c")
 const _TAGS: Dictionary[Card.Change, Color] = {
@@ -27,7 +29,8 @@ const _TAGS: Dictionary[Card.Change, Color] = {
 }
 
 var cards: Array[Card] = []
-## How often each of the two buttons over the picture of the leader still works. Without any it can be seen.
+## How often two of the buttons over the picture of the leader still work. The third one goes a step back. With a question
+## that has no such step the leader can be seen.
 var redraws: int = 0
 var locks: int = 0
 ## The next card that is chosen gets locked instead.
@@ -86,12 +89,29 @@ func switch_locking() -> void:
 		queue_redraw()
 
 
-## 0 for drawing again, 1 for locking, -1 for none of the two buttons.
+func go_back() -> void:
+	if _way_back() and _age >= _LOCK:
+		back_wanted.emit()
+
+
+## 0 for drawing again, 1 for locking, 2 for the step back, -1 for none of the buttons.
 func button_at(at: Vector2) -> int:
 	var spot: Vector2 = Slant.to_plane(at)
-	if redraws + locks == 0 or spot.x > LeaderRow.edge_of(plan) or spot.y > plan.leader.end.y:
+	if _way_back() == "" or spot.x > LeaderRow.edge_of(plan) or spot.y > plan.leader.end.y:
 		return -1
-	return 0 if spot.y < plan.leader.end.y * 0.5 else 1
+	return clampi(floori(spot.y / plan.leader.end.y * _BUTTONS), 0, _BUTTONS - 1) if _can_change() else 2
+
+
+## Whether these are the cards of a level and not a question.
+func _can_change() -> bool:
+	return not cards.is_empty() and cards[0].subject() != ""
+
+
+## What the third button says, empty if there is none.
+func _way_back() -> String:
+	if _can_change():
+		return Say.text("KEINE KARTE")
+	return Say.text("ZURÜCK") if not cards.is_empty() and cards[0].kind == Card.Kind.FORGET else ""
 
 
 ## Card at this place of the screen, -1 for none.
@@ -129,6 +149,8 @@ func _gui_input(event: InputEvent) -> void:
 			redraw_all()
 		elif button == 1:
 			switch_locking()
+		elif button == 2:
+			go_back()
 	elif drag and drag.index == _finger and card_at(drag.position) != _held:
 		_held = -1 # pulled away: that was not meant
 
@@ -159,25 +181,24 @@ func _draw() -> void:
 			Slant.fill(self, row, ramp[Ramp.INK])
 			continue
 		_draw_card(i, row)
-	if redraws + locks > 0:
-		_draw_button(0, Say.text("NEU ZIEHEN"), redraws)
-		_draw_button(1, Say.text("SPERREN"), locks)
+	if _can_change():
+		_draw_button(0, "%s %d" % [Say.text("NEU ZIEHEN"), redraws], redraws > 0)
+		_draw_button(1, "%s %d" % [Say.text("SPERREN"), locks], locks > 0)
+		_draw_button(2, _way_back(), true)
+	elif _way_back(): # alone it has the whole surface
+		_draw_button(0, _way_back(), true, 1)
 
 
-func _draw_button(place: int, word: String, times: int) -> void:
-	var half: float = plan.leader.end.y * 0.5
+func _draw_button(place: int, word: String, works: bool, buttons: int = _BUTTONS) -> void:
+	var high: float = plan.leader.end.y / buttons
 	var from: float = plan.leader.position.x
-	var area: Rect2 = Rect2(from, half * place + 2.0 if place else plan.leader.position.y, LeaderRow.edge_of(plan) - from, 0.0)
-	area.size.y = half * (place + 1) - area.position.y
+	var area: Rect2 = Rect2(from, high * place + 2.0 if place else plan.leader.position.y, LeaderRow.edge_of(plan) - from, 0.0)
+	area.size.y = high * (place + 1) - area.position.y
 	var is_on: bool = place == 1 and is_locking
 	Slant.fill(self, Rect2(from, area.position.y - 2.0, area.size.x, area.size.y + 2.0), ramp[Ramp.INK])
-	Slant.fill(self, area, _RED if is_on else ramp[Ramp.DEEP] if times > 0 else ramp[Ramp.SHADE])
-	var color: Color = ramp[Ramp.INK] if is_on else ramp[Ramp.GLOW] if times > 0 else ramp[Ramp.DEEP]
-	var lines: PackedStringArray = word.split(" ")
-	lines[-1] += " %d" % times
-	var base: float = half * place + half * 0.5 + 6.0 - (lines.size() - 1) * 5.0
-	for i: int in lines.size():
-		Lettering.write(self, Lettering.FINE, Vector2(4.0, base + i * 10.0), lines[i], color)
+	Slant.fill(self, area, _RED if is_on else ramp[Ramp.DEEP] if works else ramp[Ramp.SHADE])
+	var color: Color = ramp[Ramp.INK] if is_on else ramp[Ramp.GLOW] if works else ramp[Ramp.DEEP]
+	Lettering.write(self, Lettering.FINE, Vector2(4.0, high * (place + 0.5) + 4.0).floor(), word, color)
 
 
 func _draw_card(i: int, row: Rect2) -> void:
@@ -213,7 +234,9 @@ func _draw_light(row: Rect2, light: PackedColorArray) -> void:
 
 func _draw_picture(card: Card, row: Rect2, tile: Rect2, here: bool, late: float) -> void:
 	var middle: Vector2 = plan.middle_of(Rect2(tile.position, Vector2(tile.size.x, row.size.y))) + Vector2(-2.0 - late, -2.0)
-	if card.helper or card.form:
+	if card.is_about_none():
+		_draw_hand(middle, card.kind == Card.Kind.SKIP)
+	elif card.helper or card.form:
 		var big: HeroPicture = HeroBook.picture(card.form.hero) if card.form else HeroBook.picture(card.helper.number, card.helper.shiny)
 		var frame: float = _FRAME if here and fmod(_age, 1.6) < 0.5 and _age > _ARRIVAL else 0.0
 		var body: Rect2 = big.body
@@ -225,11 +248,24 @@ func _draw_picture(card: Card, row: Rect2, tile: Rect2, here: bool, late: float)
 		var side: Vector2 = icon.get_size() * times
 		draw_texture_rect(icon, Rect2((middle - side * 0.5).floor(), side), false, Color(0, 0, 0, 0))
 	if is_locking:
-		var corner: Vector2 = Vector2.ONE * 12.0
-		draw_line(middle - corner, middle + corner, _RED, 3.0)
-		draw_line(middle + corner * Vector2(-1, 1), middle + corner * Vector2(1, -1), _RED, 3.0)
+		_cross_out(middle)
 	var most: int = card.attack.levels.size() if card.attack else card.slot.attack.levels.size() if card.slot else card.item.most_levels if card.item else 0
 	_draw_ticks(card.level if card.helper == null and card.form == null or card.slot else 0, most, row, tile)
+
+
+func _cross_out(middle: Vector2) -> void:
+	var corner: Vector2 = Vector2.ONE * 12.0
+	draw_line(middle - corner, middle + corner, _RED, 3.0)
+	draw_line(middle + corner * Vector2(-1, 1), middle + corner * Vector2(1, -1), _RED, 3.0)
+
+
+## Three cards as they lie on this screen, one below the other.
+func _draw_hand(middle: Vector2, is_crossed_out: bool) -> void:
+	var plane: Vector2 = Slant.to_plane(middle)
+	for i: int in 3:
+		Slant.fill(self, Rect2(plane + Vector2(-18.0, -14.0 + i * 10.0), Vector2(36.0, 8.0)), ramp[Ramp.LIGHT])
+	if is_crossed_out:
+		_cross_out(middle)
 
 
 ## One tick for each level, the new one shines.

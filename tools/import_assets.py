@@ -57,6 +57,25 @@ ITEMS = {
     "hard_stone": ("hard_stone", "hard_stone"), "spell_tag": ("spell_tag", "spell_tag"), "dragon_fang": ("dragon_fang", "dragon_fang"),
     "black_glasses": ("black_glasses", "black_type_enhancing_item"), "metal_coat": ("metal_coat", "metal_coat"),
     "silk_scarf": ("silk_scarf", "silk_scarf"), "fairy_feather": ("fairy_feather", "fairy_feather"),
+    "assault_vest": ("assault_vest", "assault_vest"),
+    "heavy_duty_boots": ("heavy_duty_boots", "heavy_duty_boots"),
+    "air_balloon": ("air_balloon", "air_balloon"),
+    "loaded_dice": ("loaded_dice", "loaded_dice"),
+    "wide_lens": ("wide_lens", "wide_lens"),
+    "grip_claw": ("grip_claw", "grip_claw"),
+    "razor_claw": ("razor_claw", "razor_claw"),
+    "snowball": ("snowball", "snowball"),
+    "lum_berry": ("lum_berry", "lum_berry"),
+    "sitrus_berry": ("sitrus_berry", "sitrus_berry"),
+    "liechi_berry": ("liechi_berry", "liechi_berry"),
+    "amulet_coin": ("amulet_coin", "amulet_coin"),
+    "exp_share": ("exp_share", "exp_share"),
+    "smoke_ball": ("smoke_ball", "smoke_ball"),
+    "red_card": ("red_card", "red_card"),
+    "black_sludge": ("black_sludge", "black_sludge"),
+    "flame_orb": ("flame_orb", "flame_orb"),
+    "choice_band": ("choice_band", "choice_band"),
+    "choice_specs": ("choice_specs", "choice_specs"),
     **{f"tm_{kind}": ("tm", f"{kind}_tm_hm") for kind in ("normal", "fire", "water", "electric", "grass", "ice", "fighting", "poison", "ground", "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy")},
 }
 # The sources have no shiny egg: the usual one with golden spots on a bluish shell.
@@ -93,7 +112,7 @@ def save(im, rel):
 def pokemon():
     """Data and walking pictures of all kinds, and the egg they hatch from."""
     species_sheets.build(picture, save, OUT)
-    used.append(("Pokémon", "graphics/pokemon/*/overworld.png mit overworld_normal.pal und overworld_shiny.pal (1025 Arten und 57 Regionalformen)")); used.append(("Werte, Entwicklungen, Attacken", "src/data/pokemon/species_info/gen_1_families.h bis gen_9_families.h, src/data/pokemon/level_up_learnsets/gen_9.h, src/data/moves_info.h, src/data/types_info.h"))
+    used.append(("Pokémon", "graphics/pokemon/*/overworld.png mit overworld_normal.pal und overworld_shiny.pal (1025 Arten und 57 Regionalformen)")); used.append(("Werte, Entwicklungen, Attacken", "src/data/pokemon/species_info/gen_1_families.h bis gen_9_families.h, src/data/moves_info.h, src/data/types_info.h"))
     egg, shards = (picture(f"graphics/pokemon/egg/{n}.png", "graphics/pokemon/egg/normal.pal", "Ei") for n in ("hatch", "shard")); strip = Image.new("RGBA", (egg.width * 4, 32))
     for i in range(4): strip.paste(egg.crop((0, i * 32, egg.width, i * 32 + 32)), (i * egg.width, 0))
     for name, change in (("", {}), ("_shiny", SHINY_EGG)): save(recoloured(strip, change), f"pokemon/egg{name}.png"); save(recoloured(shards, change), f"pokemon/egg_shards{name}.png")

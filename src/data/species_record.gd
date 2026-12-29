@@ -157,11 +157,11 @@ func best_attack() -> int:
 	return maxi(attack, special_attack)
 
 
-## Attacks with a real power it knows at this level, the newest last. Never empty: who learns the first one later has it from the start.
+## Attacks it knows at this level, the newest last. Never empty: who learns the first one later has it from the start.
 func attacks_at(level: int) -> Array[MoveRecord]:
 	var known: Array[MoveRecord] = []
 	for learned: LearnedMove in moves:
-		if learned.move.power > 0 and (learned.level <= level or known.is_empty()):
+		if learned.level <= level or known.is_empty():
 			known.append(learned.move)
 	return known
 

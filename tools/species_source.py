@@ -144,12 +144,6 @@ def english():
     return kinds, dict(re.findall(r"\[(MOVE_\w+)\]\s*=\s*\{\s*\.name\s*=\s*COMPOUND_STRING\(\"([^\"]*)\"\)", read("src/data/moves_info.h")))
 
 
-def learnables():
-    """Everything that a kind can learn in any way, by its key: level, machine, tutor or egg. Kinds with several forms have one list for all."""
-    table = {k.lower(): set(v) for k, v in json.loads(read("src/data/pokemon/all_learnables.json")).items()}
-    return lambda key: table[key] if key in table else set().union(*(v for k, v in table.items() if k.startswith(key + "_")))
-
-
 def extras(body):
     """[kind, chance in percent] of everything a move does to its target besides the damage. What it does to its user does not count."""
     found = []
@@ -180,11 +174,6 @@ def moves():
     return found
 
 
-def learnsets():
-    text, _ = lines(read("src/data/pokemon/level_up_learnsets/gen_9.h"))
-    return {n: [(int(l), m) for l, m in re.findall(r"LEVEL_UP_MOVE\(\s*(\d+)\s*,\s*(MOVE_\w+)\s*\)", body)] for n, body in re.findall(r"LevelUpMove (s\w+)\[\]\s*=\s*\{(.*?)\};", text, re.S)}
-
-
 def pictures():
     """Names of pictures and palettes: file without its ending."""
     return dict(re.findall(r"(g(?:ObjectEventPic|OverworldPalette|ShinyOverworldPalette)_\w+)\[\]\s*=\s*\w+\(\"([^\"]+?)\.\w+\"\)", read("src/data/graphics/pokemon.h")))
@@ -212,7 +201,7 @@ def load():
     """All kinds by national number. The first form in the sources is the usual one, evolutions of all forms count."""
     order = re.findall(r"\bF\((\w+)\)", re.search(r"#define FOREACH_SPECIES_IN_NATIONAL_DEX\(F\)([^\n]*)", read("include/constants/pokedex.h")).group(1)); number = {n: i for i, n in enumerate(order)}
     files = pictures(); big = battle_pictures(); tables = dict(re.findall(r"SpriteFrameImage (sPicTable_\w+)\[\]\s*=\s*\{\s*\w+\(\s*(gObjectEventPic_\w+)", read("src/data/object_events/object_event_pic_tables_followers.h")))
-    german, damaging, learned = names("german_names.txt"), moves(), learnsets(); kinds, forms, links = {}, {}, []
+    german, damaging = names("german_names.txt"), moves(); kinds, forms, links = {}, {}, []
     for g in range(1, 10):
         text, macros = lines(read(f"src/data/pokemon/species_info/gen_{g}_families.h"))
         starts = [(m.group(1), m.end()) for m in re.finditer(r"\[SPECIES_(\w+)\]\s*=\s*", text)]
@@ -229,12 +218,12 @@ def load():
             def num(key, default): return int(value(expand(field(body, key, default), macros)))
             types = [choose(t)[len("TYPE_"):] for t in split(re.sub(r"^(MON_TYPES\s*\(|\{)|[)}]$", "", choose(field(body, "types", ""))).strip())]
             if not set(types) <= set(TYPES): raise ValueError(f"{name}: unknown types {types}")
-            own = learned.get(field(body, "levelUpLearnset", ""), []); a = body.index("OVERWORLD(") + 9; world = split(body[a + 1:closing(body, a)])
+            a = body.index("OVERWORLD(") + 9; world = split(body[a + 1:closing(body, a)])
             kinds[n] = {"number": n, "key": dex[0].lower(), "title": german.get(n, "?"), "generation": next(i + 1 for i, last in enumerate(GENERATIONS) if n <= last), "types": list(dict.fromkeys(types)),
                 "abilities": [a for a in (choose(x)[len("ABILITY_"):].lower() for x in split(expand(field(body, "abilities", "{}"), macros)[1:-1]) if x.strip()) if a != "none"],
                 "stats": [num("base" + s, "50") for s in ("HP", "Attack", "Defense", "SpAttack", "SpDefense", "Speed")], "catch_rate": num("catchRate", "45"), "experience": num("expYield", "60"),
                 "legendary": bool(re.search(r"\.is(SubLegendary|RestrictedLegendary)\s*=\s*TRUE", body)), "mythical": bool(re.search(r"\.isMythical\s*=\s*TRUE", body)), "ultra_beast": bool(re.search(r"\.isUltraBeast\s*=\s*TRUE", body)), "paradox": bool(re.search(r"\.isParadox\s*=\s*TRUE", body)),
-                "moves": [(l, m) for l, m in sorted(dict((m, l) for l, m in reversed(own)).items(), key=lambda x: x[1]) for l, m in [(m, l)] if m in damaging], "from": 0, "evolutions": [],
+                "from": 0, "evolutions": [],
                 "sheet": files.get(tables.get(world[0], ""), "") + ".png", "palette": files.get(world[5], "") + ".pal", "shiny": files.get(world[6], "") + ".pal",
                 "front": big.get(field(body, "frontPic"), "") + ".png", "front_palette": big.get(field(body, "palette"), "") + ".pal", "front_shiny": big.get(field(body, "shinyPalette"), "") + ".pal"}
             if region:
@@ -293,14 +282,13 @@ def main():
     kinds, damaging = load(); print(len(kinds), "kinds,", len(damaging), "moves that do damage")
     print("missing numbers:", [i for i in range(1, GENERATIONS[-1] + 1) if i not in kinds][:20]); print("without a picture:", [k["key"] for k in kinds.values() if not all(os.path.exists(source + "/" + k[p]) for p in ("sheet", "palette", "shiny"))])
     print("without a name:", [n for n, k in kinds.items() if k["title"] == "?"]); print("odd values:", [k["key"] for k in kinds.values() if not (1 <= min(k["stats"]) and max(k["stats"]) <= 255 and 1 <= len(k["types"]) <= 2 and 3 <= k["catch_rate"] <= 255)])
-    print("without a move that does damage:", [k["key"] for k in kinds.values() if not k["moves"]]); low = 1
+    low = 1
     for g, last in enumerate(GENERATIONS): part = [kinds[i] for i in range(low, last + 1)]; print(f"generation {g + 1}: {len(part)} kinds, stage 1 to 3: {[sum(k['stage'] == s for k in part) for s in (1, 2, 3)]}, {sum(k['stage'] > 1 and k['from'] > last for k in part)} with an earlier stage from a later generation, {sum(k['legendary'] for k in part)} legendary, {sum(k['mythical'] for k in part)} mythical"); low = last + 1
     tally = {}
     for k in kinds.values():
         for e in k["evolutions"]: tally[e["kind"]] = tally.get(e["kind"], 0) + 1
     print("evolutions:", tally, sum(e["regional"] for k in kinds.values() for e in k["evolutions"]), "only of a regional form")
-    if "--moves" in sys.argv: print(" ".join(sorted({m[5:] for k in kinds.values() for _, m in k["moves"]})))
-    for n in (4, 5, 10, 11, 25, 52, 54, 63, 79, 81, 132, 133, 143, 150, 201, 236, 265, 290, 412, 489, 493, 772, 789, 808, 869, 891, 924, 999, 1011): k = kinds[n]; print(n, k["title"], k["types"], k["stats"], k["catch_rate"], k["experience"], "stage", k["stage"], "from", k["from"], [(e["into"], e["kind"], e["level"], e["item"]) for e in k["evolutions"]], [(l, m[5:]) for l, m in k["moves"]][:6], k["sheet"][17:])
+    for n in (4, 5, 10, 11, 25, 52, 54, 63, 79, 81, 132, 133, 143, 150, 201, 236, 265, 290, 412, 489, 493, 772, 789, 808, 869, 891, 924, 999, 1011): k = kinds[n]; print(n, k["title"], k["types"], k["stats"], k["catch_rate"], k["experience"], "stage", k["stage"], "from", k["from"], [(e["into"], e["kind"], e["level"], e["item"]) for e in k["evolutions"]], k["sheet"][17:])
 
 
 if __name__ == "__main__":

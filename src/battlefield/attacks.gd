@@ -100,6 +100,8 @@ func step(delta: float, sheet: StatSheet) -> void:
 	_drain_left = minf(limit, _drain_left + limit * delta)
 	var haste: float = sheet.haste()
 	var again: float = sheet.bonus(StatUpgrade.Stat.AGAIN)
+	for slot: AttackSlot in slots:
+		slot.change(sheet.bonus(StatUpgrade.Stat.SIZE), sheet.bonus(StatUpgrade.Stat.STAY), roundi(sheet.bonus(StatUpgrade.Stat.COUNT)))
 	_everybody.assign(slots)
 	_everybody.append_array(guests)
 	for slot: AttackSlot in _everybody:
@@ -138,8 +140,10 @@ func strike(enemy: Enemy, slot: AttackSlot, way: Vector2, later: float = 0.0) ->
 			_defense_of(enemy, category), enemy.species.types) * slot.share * _sheet.weather(type)
 	if slot.user == null:
 		exact *= _sheet.boost(attack, effectiveness)
+		if enemy.is_frozen():
+			exact *= 1.0 + _sheet.bonus(StatUpgrade.Stat.FROZEN)
 		if _happens(_sheet.bonus(StatUpgrade.Stat.CRITICAL)):
-			exact *= rules.critical
+			exact *= _sheet.critical()
 			effectiveness = maxf(effectiveness, PokeType.STRONG) # shown in gold as well
 		if enemy is Boss:
 			exact *= _sheet.against_bosses()

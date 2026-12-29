@@ -65,5 +65,6 @@ walking pictures of Krabby and Kingler are sorted anew. Tiles are recoloured and
 | German names of Pokémon and attacks, fetched by `tools/fetch_names.py` | [PokéAPI](https://github.com/PokeAPI/pokeapi) (code BSD-3-Clause) |
 | Pokédex texts in German and English, fetched by `tools/fetch_entries.py` | [PokéAPI](https://github.com/PokeAPI/pokeapi) (code BSD-3-Clause), texts from the games |
 | Which attacks a Pokémon learns from a TM, fetched by `tools/fetch_machines.py` | [PokéAPI](https://github.com/PokeAPI/pokeapi) (code BSD-3-Clause) |
+| Which attacks a Pokémon learns in other ways, fetched by `tools/fetch_lessons.py` | [PokéAPI](https://github.com/PokeAPI/pokeapi) (code BSD-3-Clause) |
 | Abilities and natures | checked with PokéAPI |
 | Elite Four and champions | checked with [PokéWiki](https://www.pokewiki.de) |

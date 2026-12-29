@@ -7,9 +7,15 @@ extends Resource
 ## Drain: share of the damage that heals. Expert: attacks that are very effective. Thorns: power of what hits back when somebody
 ## touches the leader. Young: defense as long as it can still evolve. Again: chance that an attack is ready at once.
 ## Type: attacks of `type`.
+## Afar: less damage from everything but a touch. Ground: nothing that enemies leave there hurts. Balloon, smoke and throw: seconds
+## until it works again. Count, size and stay: of the own attacks. Sharp: critical hits. Frozen: hits against who is frozen.
+## Berries: what they heal. Emergency: share of the health, once in each arena. Pinch: attacks as long as little health is left.
+## Treasures: so many more in each arena. Helpers: their attacks. Sludge: share of the health per second, heals poison types and
+## hurts all others. Wound: share of the health per second that gets lost.
 enum Stat {
 	MAX_HP, ATTACK, DEFENSE, SPEED, HASTE, MAGNET, HEAL, REGENERATION, SECOND_WIND, CRITICAL, FLINCH, PHYSICAL, SPECIAL, DRAIN,
-	EXPERT, THORNS, YOUNG, AGAIN, EXPERIENCE, TYPE,
+	EXPERT, THORNS, YOUNG, AGAIN, EXPERIENCE, TYPE, AFAR, GROUND, BALLOON, COUNT, SIZE, STAY, SHARP, FROZEN, BERRIES, EMERGENCY,
+	PINCH, TREASURES, HELPERS, SMOKE, THROW, SLUDGE, WOUND,
 }
 
 @export var title: String = "":

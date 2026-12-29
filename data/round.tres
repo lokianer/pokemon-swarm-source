@@ -43,6 +43,25 @@
 [ext_resource type="Resource" path="res://data/items/toxic_orb.tres" id="toxic_orb"]
 [ext_resource type="Resource" path="res://data/items/iron_ball.tres" id="iron_ball"]
 [ext_resource type="Resource" path="res://data/items/choice_scarf.tres" id="choice_scarf"]
+[ext_resource type="Resource" path="res://data/items/assault_vest.tres" id="assault_vest"]
+[ext_resource type="Resource" path="res://data/items/heavy_duty_boots.tres" id="heavy_duty_boots"]
+[ext_resource type="Resource" path="res://data/items/air_balloon.tres" id="air_balloon"]
+[ext_resource type="Resource" path="res://data/items/loaded_dice.tres" id="loaded_dice"]
+[ext_resource type="Resource" path="res://data/items/wide_lens.tres" id="wide_lens"]
+[ext_resource type="Resource" path="res://data/items/grip_claw.tres" id="grip_claw"]
+[ext_resource type="Resource" path="res://data/items/razor_claw.tres" id="razor_claw"]
+[ext_resource type="Resource" path="res://data/items/snowball.tres" id="snowball"]
+[ext_resource type="Resource" path="res://data/items/lum_berry.tres" id="lum_berry"]
+[ext_resource type="Resource" path="res://data/items/sitrus_berry.tres" id="sitrus_berry"]
+[ext_resource type="Resource" path="res://data/items/liechi_berry.tres" id="liechi_berry"]
+[ext_resource type="Resource" path="res://data/items/amulet_coin.tres" id="amulet_coin"]
+[ext_resource type="Resource" path="res://data/items/exp_share.tres" id="exp_share"]
+[ext_resource type="Resource" path="res://data/items/smoke_ball.tres" id="smoke_ball"]
+[ext_resource type="Resource" path="res://data/items/red_card.tres" id="red_card"]
+[ext_resource type="Resource" path="res://data/items/black_sludge.tres" id="black_sludge"]
+[ext_resource type="Resource" path="res://data/items/flame_orb.tres" id="flame_orb"]
+[ext_resource type="Resource" path="res://data/items/choice_band.tres" id="choice_band"]
+[ext_resource type="Resource" path="res://data/items/choice_specs.tres" id="choice_specs"]
 [ext_resource type="Script" path="res://src/data/wave_data.gd" id="wave"]
 
 [sub_resource type="Resource" id="wave_1"]
@@ -76,5 +95,5 @@ ring = 1.0
 
 [resource]
 script = ExtResource("round")
-upgrades = Array[ExtResource("upgrade")]([ExtResource("hp_up"), ExtResource("protein"), ExtResource("iron"), ExtResource("carbos"), ExtResource("calcium"), ExtResource("magnet"), ExtResource("oran_berry"), ExtResource("leftovers"), ExtResource("focus_sash"), ExtResource("scope_lens"), ExtResource("kings_rock"), ExtResource("muscle_band"), ExtResource("wise_glasses"), ExtResource("shell_bell"), ExtResource("expert_belt"), ExtResource("rocky_helmet"), ExtResource("life_orb"), ExtResource("eviolite"), ExtResource("quick_claw"), ExtResource("lucky_egg"), ExtResource("silk_scarf"), ExtResource("charcoal"), ExtResource("mystic_water"), ExtResource("light_ball"), ExtResource("miracle_seed"), ExtResource("never_melt_ice"), ExtResource("black_belt"), ExtResource("poison_barb"), ExtResource("soft_sand"), ExtResource("sharp_beak"), ExtResource("twisted_spoon"), ExtResource("silver_powder"), ExtResource("hard_stone"), ExtResource("spell_tag"), ExtResource("dragon_fang"), ExtResource("black_glasses"), ExtResource("metal_coat"), ExtResource("fairy_feather"), ExtResource("toxic_orb"), ExtResource("iron_ball"), ExtResource("choice_scarf")])
+upgrades = Array[ExtResource("upgrade")]([ExtResource("hp_up"), ExtResource("protein"), ExtResource("iron"), ExtResource("carbos"), ExtResource("calcium"), ExtResource("magnet"), ExtResource("oran_berry"), ExtResource("leftovers"), ExtResource("focus_sash"), ExtResource("scope_lens"), ExtResource("kings_rock"), ExtResource("muscle_band"), ExtResource("wise_glasses"), ExtResource("shell_bell"), ExtResource("expert_belt"), ExtResource("rocky_helmet"), ExtResource("life_orb"), ExtResource("eviolite"), ExtResource("quick_claw"), ExtResource("lucky_egg"), ExtResource("silk_scarf"), ExtResource("charcoal"), ExtResource("mystic_water"), ExtResource("light_ball"), ExtResource("miracle_seed"), ExtResource("never_melt_ice"), ExtResource("black_belt"), ExtResource("poison_barb"), ExtResource("soft_sand"), ExtResource("sharp_beak"), ExtResource("twisted_spoon"), ExtResource("silver_powder"), ExtResource("hard_stone"), ExtResource("spell_tag"), ExtResource("dragon_fang"), ExtResource("black_glasses"), ExtResource("metal_coat"), ExtResource("fairy_feather"), ExtResource("toxic_orb"), ExtResource("iron_ball"), ExtResource("choice_scarf"), ExtResource("assault_vest"), ExtResource("heavy_duty_boots"), ExtResource("air_balloon"), ExtResource("loaded_dice"), ExtResource("wide_lens"), ExtResource("grip_claw"), ExtResource("razor_claw"), ExtResource("snowball"), ExtResource("lum_berry"), ExtResource("sitrus_berry"), ExtResource("liechi_berry"), ExtResource("amulet_coin"), ExtResource("exp_share"), ExtResource("smoke_ball"), ExtResource("red_card"), ExtResource("black_sludge"), ExtResource("flame_orb"), ExtResource("choice_band"), ExtResource("choice_specs")])
 waves = Array[ExtResource("wave")]([SubResource("wave_1"), SubResource("wave_2"), SubResource("wave_3"), SubResource("wave_4"), SubResource("wave_5"), SubResource("wave_6")])

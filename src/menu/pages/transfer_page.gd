@@ -4,9 +4,6 @@ extends MenuPage
 
 const _FILE: String = "pokemon-swarm.json"
 
-## The page that waits for the window of the device. Nothing else would keep it alive meanwhile.
-static var _waiting: TransferPage
-
 var _note: String = ""
 
 
@@ -57,28 +54,9 @@ static func summary(of: Profile, with_run: bool, kicker: String) -> Poster:
 
 
 func choose(entry: StringName) -> void:
-	if not DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
-		_tell(Say.text("Auf diesem Gerät nicht möglich."))
-		return
 	var saving: bool = entry == &"export"
-	var filters: PackedStringArray = PackedStringArray() if OS.has_feature("android") else PackedStringArray(["*.json;JSON"]) # Android would hide files whose kind it does not know
-	_waiting = self
-	var error: Error = DisplayServer.file_dialog_show(Say.text("SPIELSTAND"), OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS), _FILE if saving else "", false,
-			DisplayServer.FILE_DIALOG_MODE_SAVE_FILE if saving else DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, filters, _on_answered.bind(saving))
-	if error != OK:
-		_waiting = null
+	if not DeviceFile.ask(self, Say.text("SPIELSTAND"), OS.SYSTEM_DIR_DOCUMENTS, _FILE if saving else "", "json", write_to if saving else read_from):
 		_tell(Say.text("Auf diesem Gerät nicht möglich."))
-
-
-static func _on_answered(was_chosen: bool, paths: PackedStringArray, _filter: int, saving: bool) -> void:
-	var page: TransferPage = _waiting
-	_waiting = null
-	if not was_chosen or paths.is_empty() or page == null or page.flow == null or page.flow.page() != page:
-		return
-	if saving:
-		page.write_to(paths[0])
-	else:
-		page.read_from(paths[0])
 
 
 func write_to(path: String) -> void:

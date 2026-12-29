@@ -57,9 +57,9 @@ func test_a_fifth_attack_is_better_than_the_weakest() -> void:
 	check(seen > 20, "%d new attacks in 150 hands" % seen)
 
 
-func test_there_are_four_places_for_items() -> void:
+func test_there_are_five_places_for_items() -> void:
 	var at: CardDeck.Situation = _situation(4, 12)
-	for title: String in ["Protein", "Eisen", "Carbon", "Überreste"]:
+	for title: String in ["Protein", "Eisen", "Carbon", "Überreste", "KP-Plus"]:
 		at.sheet.add(_item(title))
 	for luck: int in 100:
 		for card: Card in _draw(at, luck):
@@ -124,7 +124,7 @@ func test_when_there_is_nothing_left() -> void:
 		var slot: AttackSlot = AttackSlot.new(AttackBook.fuse(known[i % known.size()], known[(i + 1) % known.size()]))
 		slot.level = 5
 		at.slots.append(slot)
-	for title: String in ["Protein", "Eisen", "Carbon", "Magnet"]:
+	for title: String in ["Protein", "Eisen", "Carbon", "Magnet", "KP-Plus"]:
 		for i: int in _item(title).most_levels:
 			at.sheet.add(_item(title))
 	equal(_draw(at, 1).size(), 0, "no card at all with full health")

@@ -184,7 +184,7 @@ func _move(shot: Shot, delta: float) -> bool:
 			if before < _rules.throw_time and shot.time >= _rules.throw_time and _is_in(shot):
 				_hurt(shot)
 			return shot.time < _rules.throw_time + _BURST
-	if shot.time >= _rules.ranged_warning and _is_in(shot):
+	if shot.time >= _rules.ranged_warning and _is_in(shot) and _field.sheet.bonus(StatUpgrade.Stat.GROUND) <= 0.0:
 		_hurt(shot)
 	return shot.time < _rules.ranged_warning + _rules.cloud_time
 
