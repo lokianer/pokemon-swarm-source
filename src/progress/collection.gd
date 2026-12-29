@@ -356,6 +356,11 @@ func rename(number: int, name_: String) -> void:
 		_entry(number).nickname = DexEntry.clean_name(name_)
 
 
+func set_favorite(number: int, is_one: bool) -> void:
+	if owns(number):
+		_entry(number).is_favorite = is_one
+
+
 ## Without a check whether it has this one, see Profile.choose_nature().
 func choose_nature(number: int, key: String) -> void:
 	if owns(number):

@@ -1,6 +1,6 @@
 class_name Helper
 extends Walker
-## A Pokémon from the collection that walks along and uses its first attack by itself. Nobody can hurt it.
+## A Pokémon from the collection that walks along and uses one attack by itself. Nobody can hurt it.
 
 const _GHOST: Color = Color(1.0, 1.0, 1.0, 0.82)
 const _HURRY: float = 4.5 # share of the way to its place that it makes in a second
@@ -13,7 +13,7 @@ func join(kind: SpeciesData, at: Vector2, level: int, share: float) -> void:
 	show_species(kind)
 	position = at
 	_picture.self_modulate = _GHOST
-	slot = AttackSlot.new(AttackBook.first_for(species.record()), species)
+	slot = AttackSlot.new(AttackBook.for_helper(species.record()), species)
 	slot.user = self
 	slot.sheet = StatSheet.of(species.record(), level)
 	slot.share = share

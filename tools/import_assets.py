@@ -14,7 +14,7 @@ Every run also refreshes the table in CREDITS.md.
 import argparse, json, os, re, sys
 sys.dont_write_bytecode = True
 from PIL import Image
-import places, species_sheets, species_source, type_effects
+import draw_gangs, places, species_sheets, species_source, type_effects
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 OUT = HERE + "/assets/"
@@ -134,10 +134,13 @@ def items():
 
 def people():
     """Walking pictures of people, brought into the order of the Pokémon: down, up, left, two of each, 32 x 32."""
-    for name, own, what in (("rocket_m", "rocket_m", "Team Rocket"), ("rocket_f", "rocket_f", "Team Rocket"), ("blue", "rival", "Rivale")):
+    for name, own, what in (("rocket_m", "rocket_m", "Team Rocket"), ("rocket_f", "rocket_f", "Team Rocket"), ("giovanni", "giovanni", "Giovanni"), ("blue", "rival", "Rivale")):
         im = picture(f"graphics/object_events/pics/people/{name}.png", what=what); strip = Image.new("RGBA", (192, 32))
         for i in range(6): strip.paste(im.crop(((i + 3) * 16, 0, (i + 3) * 16 + 16, 32)), (i * 32 + 8, 0))
         save(strip, f"people/{own}.png")
+    for name, (base, dyes, on_top) in draw_gangs.FIGURES.items():
+        rel = f"graphics/object_events/pics/people/{base}.png"; used.append(("Vorlagen für die Figuren der anderen Teams, umgefärbt und ergänzt von `tools/draw_gangs.py`", rel))
+        save(draw_gangs.draw(Image.open(src(rel)), dyes, on_top), f"people/{name}.png")
 
 
 def ui():

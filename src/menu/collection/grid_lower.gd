@@ -202,8 +202,18 @@ func _draw_signs(on: CanvasItem, i: int, area: Rect2, face: SpeciesGrid.Face) ->
 		Sparkle.paint(on, Rect2(Slant.to_screen(area.position.x + 14.0, area.position.y + 8.0), Vector2(20, 20)), 2, age + i * 0.73, 3.0, _gold[Ramp.GLOW])
 	if face.is_lit or face.is_pinned:
 		Slant.fill(on, Rect2(area.end.x - 10.0, area.position.y + 3.0, 7.0, 4.0), _gold[Ramp.LIGHT])
+	if face.is_favorite:
+		_draw_star(on, Slant.to_screen(area.position.x + 8.0, area.position.y + 9.0).round())
 	for k: int in face.fits if face.fits > 0 else 0:
 		Slant.fill(on, Rect2(area.end.x - 11.0 - k * 7.0, area.position.y + 5.0, 5.0, 4.0), _own(face)[Ramp.LIGHT])
+
+
+## A small golden star of whole pixels.
+func _draw_star(on: CanvasItem, middle: Vector2) -> void:
+	for row: Rect2 in [Rect2(0, -4, 1, 2), Rect2(-1, -2, 3, 1), Rect2(-4, -1, 9, 1), Rect2(-3, 0, 7, 1), Rect2(-2, 1, 5, 1), Rect2(-3, 2, 3, 1), Rect2(1, 2, 3, 1), Rect2(-3, 3, 1, 1), Rect2(3, 3, 1, 1)] as Array[Rect2]:
+		on.draw_rect(Rect2(middle + row.position + Vector2(1, 1), row.size), _gold[Ramp.INK])
+	for row: Rect2 in [Rect2(0, -4, 1, 2), Rect2(-1, -2, 3, 1), Rect2(-4, -1, 9, 1), Rect2(-3, 0, 7, 1), Rect2(-2, 1, 5, 1), Rect2(-3, 2, 3, 1), Rect2(1, 2, 3, 1), Rect2(-3, 3, 1, 1), Rect2(3, 3, 1, 1)] as Array[Rect2]:
+		on.draw_rect(Rect2(middle + row.position, row.size), _gold[Ramp.LIGHT])
 
 
 ## The marked one comes forward: its cell opens in the light of its type.

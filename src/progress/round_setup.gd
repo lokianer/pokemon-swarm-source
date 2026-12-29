@@ -28,6 +28,8 @@ var grade: int = 0
 var day: int = 0
 ## Generation of the Elite Four in RoundMode.LEAGUE, else 0.
 var league: int = 0
+## Generations of which the player has a starter. The gangs of these can come.
+var starters_from: Array[int] = [1]
 ## How often the rival was beaten.
 var rival_wins: int = 0
 ## Badges the player has. Each makes attacks a little stronger.

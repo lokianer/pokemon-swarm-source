@@ -1,12 +1,12 @@
 class_name Helpers
 extends Node2D
-## Up to three Pokémon from the collection that walk along behind the leader.
+## Up to two Pokémon from the collection that walk along behind the leader.
 
 signal changed
 
 const _HELPER: PackedScene = preload("res://src/battlefield/helper.tscn")
 const _TURN: float = 3.0 # how quickly their places swing round when the leader turns
-## Where they walk: pixels behind the leader and to the side.
+## Where they walk: pixels behind the leader and to the side. The third place is for rounds that were saved before there were only two.
 const _PLACES: Array[Vector2] = [Vector2(24, 13), Vector2(24, -13), Vector2(38, 0)]
 
 var present: Array[Helper] = []

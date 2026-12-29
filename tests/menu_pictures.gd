@@ -73,6 +73,9 @@ func _walk() -> void:
 	await _menu("league_locked", [&"arenas", &"league"])
 	await _menu("nature", [&"pokemon", _first_owned(), &"nature"], &"nature")
 	await _menu("ability", [&"dex", _first_owned()], &"ability")
+	await _menu("entry", [&"dex", _first_owned()], &"entry")
+	await _menu("star", [&"dex", _first_owned(), &"star"], &"star")
+	await _menu("favorite", [&"pokemon"])
 	await _champion()
 	await _menu("leader", [&"arenas", &"0", &"leader"])
 	await _menu("pokemon", [&"pokemon"])
@@ -85,6 +88,7 @@ func _walk() -> void:
 	await _menu("settings_erase", [&"settings"], &"erase")
 	await _menu("erase", [&"settings", &"erase"])
 	await _menu("nest", [&"nest"])
+	await _nest_question()
 	for entry: StringName in [&"foes", &"rounds", &"finds", &"badges", &"runs"]:
 		await _menu("statistics_" + entry, [&"statistics"], entry)
 	for entry: StringName in [&"music", &"light", &"stick_size", &"vibration", &"updates"]:
@@ -134,6 +138,25 @@ func _rest(title: String, marked: StringName) -> void:
 	_main.menus.show_rest(_example(), 1)
 	await _go([], marked)
 	await _save(title)
+
+
+## Somebody in the nest who can evolve in several ways, before and after the question. Needs a save with a mark.
+func _nest_question() -> void:
+	if not _is_wanted("nest_question") and not _is_wanted("nest_answers"):
+		return
+	for number: int in [25, 133]:
+		_main.profile._collection.add(number, false, DexEntry.Origin.EGG)
+	_main.profile.nest.refresh()
+	_main.menus.flow.open_main()
+	await _go([&"nest"], &"")
+	var page: NestPage = _main.menus.flow.page() as NestPage
+	for entry: StringName in page.list.entries:
+		if page.visit.part == NestVisit.Part.CARDS and page._is_question(entry):
+			_main.menus.flow.mark(entry)
+			await _save("nest_question")
+			_main.menus.flow.choose()
+			await _save("nest_answers")
+			return
 
 
 func _first_owned() -> StringName:

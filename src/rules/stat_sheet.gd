@@ -2,6 +2,11 @@ class_name StatSheet
 extends RefCounted
 ## Works out the values of the leader or of a helper from its kind, its level and the collected items.
 
+## What a level beyond the highest one can make better, by one point.
+enum Point { HEALTH, ATTACK, DEFENSE, SPEED }
+
+## So many points of speed are enough, else nobody could steer any more.
+const MOST_SPEED: int = 20
 const PHYSICAL: MoveRecord.Category = MoveRecord.Category.PHYSICAL
 const SPECIAL: MoveRecord.Category = MoveRecord.Category.SPECIAL
 
@@ -18,6 +23,9 @@ var items: Dictionary[StatUpgrade, int] = {}
 var is_young: bool = false
 ## Factor on its attacks, for the time of a mega form.
 var power: float = 1.0
+
+## Points from the levels beyond the highest one.
+var points: Dictionary[Point, int] = {}
 
 ## Factors from badges on its attacks and from friendship on its health.
 var trained: float = 1.0
@@ -52,6 +60,32 @@ static func of(kind: SpeciesRecord, at_level: int) -> StatSheet:
 
 func add(item: StatUpgrade) -> void:
 	items[item] = level_of(item) + 1
+
+
+## One more point for one of the values, by chance. Says which one.
+func add_point(dice: RandomNumberGenerator) -> Point:
+	var open: Array[Point] = [Point.HEALTH, Point.ATTACK, Point.DEFENSE]
+	if point(Point.SPEED) < MOST_SPEED:
+		open.append(Point.SPEED)
+	var which: Point = open[dice.randi_range(0, open.size() - 1)]
+	points[which] = point(which) + 1
+	return which
+
+
+func point(which: Point) -> int:
+	return points.get(which, 0)
+
+
+func all_points() -> int:
+	return points.values().reduce(func(sum: int, one: int) -> int: return sum + one, 0)
+
+
+## From a save file, in the order of Point.
+func restore_points(saved: Array) -> void:
+	points.clear()
+	for which: Point in Point.values():
+		if which < saved.size() and (saved[which] is float or saved[which] is int):
+			points[which] = maxi(0, int(saved[which] as float))
 
 
 func level_of(item: StatUpgrade) -> int:
@@ -186,6 +220,7 @@ func with(item: StatUpgrade) -> StatSheet:
 	var other: StatSheet = StatSheet.new(species, level)
 	other.record = record
 	other.items = items.duplicate()
+	other.points = points
 	other.is_young = is_young
 	other.power = power
 	other.trained = trained
@@ -201,22 +236,22 @@ func with(item: StatUpgrade) -> StatSheet:
 
 
 func max_hp() -> int:
-	return roundi(_formula.value(record.hp) * _formula.leader_health * (1.0 + _rules.health_growth * (level - _rules.base_level)) * (1.0 + bonus(StatUpgrade.Stat.MAX_HP)) * sturdy)
+	return roundi(_formula.value(record.hp) * _formula.leader_health * (1.0 + _rules.health_growth * (level - _rules.base_level)) * (1.0 + bonus(StatUpgrade.Stat.MAX_HP)) * sturdy) + point(Point.HEALTH)
 
 
 ## Physical moves use the attack, special ones the special attack.
 func attack(category: MoveRecord.Category = PHYSICAL) -> float:
 	var base: int = record.special_attack if category == SPECIAL else record.attack
-	return _formula.value(base) * AttackBook.balance_of(record) * power * trained * _nature(NatureBook.Value.SPECIAL_ATTACK if category == SPECIAL else NatureBook.Value.ATTACK) * _growth() * (1.0 + bonus(StatUpgrade.Stat.ATTACK))
+	return _formula.value(base) * AttackBook.balance_of(record) * power * trained * _nature(NatureBook.Value.SPECIAL_ATTACK if category == SPECIAL else NatureBook.Value.ATTACK) * _growth() * (1.0 + bonus(StatUpgrade.Stat.ATTACK)) + point(Point.ATTACK)
 
 
 func defense(category: MoveRecord.Category = PHYSICAL) -> float:
 	var base: int = record.special_defense if category == SPECIAL else record.defense
-	return _formula.value(base) * _nature(NatureBook.Value.SPECIAL_DEFENSE if category == SPECIAL else NatureBook.Value.DEFENSE) * _growth() * (1.0 + bonus(StatUpgrade.Stat.DEFENSE) + (bonus(StatUpgrade.Stat.YOUNG) if is_young else 0.0))
+	return _formula.value(base) * _nature(NatureBook.Value.SPECIAL_DEFENSE if category == SPECIAL else NatureBook.Value.DEFENSE) * _growth() * (1.0 + bonus(StatUpgrade.Stat.DEFENSE) + (bonus(StatUpgrade.Stat.YOUNG) if is_young else 0.0)) + point(Point.DEFENSE)
 
 
 func speed() -> float:
-	return species.speed * _nature(NatureBook.Value.SPEED) * (1.0 + bonus(StatUpgrade.Stat.SPEED))
+	return species.speed * _nature(NatureBook.Value.SPEED) * (1.0 + bonus(StatUpgrade.Stat.SPEED)) + point(Point.SPEED)
 
 
 ## Attacks come this many times as fast.

@@ -69,6 +69,8 @@ var origin: Origin = Origin.NONE
 var origin_round: int = 0
 var origin_arena: StringName = &""
 
+## It stands in front wherever the player chooses among the own ones.
+var is_favorite: bool = false
 ## Keys of the attacks it has used in a round.
 var moves: PackedStringArray = []
 
@@ -152,6 +154,10 @@ func to_table(is_shiny: bool) -> Dictionary:
 	data["origin_round"] = origin_round
 	data["origin_arena"] = String(origin_arena)
 	data["moves"] = Array(moves)
+	if is_favorite:
+		data["favorite"] = true
+	else:
+		data.erase("favorite")
 	if nickname:
 		data["nickname"] = nickname
 	else:
@@ -176,5 +182,6 @@ func restore(data: Dictionary) -> void:
 	origin_arena = StringName(SaveFile.take_text(data, "origin_arena"))
 	nickname = clean_name(SaveFile.take_text(data, "nickname"))
 	nature = SaveFile.take_text(data, "nature")
+	is_favorite = SaveFile.take_bool(data, "favorite")
 	moves = RoundMemory.moves(SaveFile.take_list(data, "moves"))
 	_rest = data

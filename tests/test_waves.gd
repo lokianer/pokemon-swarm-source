@@ -159,12 +159,15 @@ func test_level_up() -> void:
 	equal([progress.level, progress.points], [8, 2], "the rest is kept")
 
 
-func test_nobody_gets_above_the_highest_level() -> void:
+func test_levels_beyond_the_highest_one() -> void:
 	var progress: Progress = Progress.new(_data)
 	progress.add(1000000)
 	while progress.rise():
 		pass
-	equal(progress.level, 100, "highest level")
+	equal(progress.level, 100, "its strength stays that of the highest level")
+	check(progress.beyond > 100 and progress.shown() == 100 + progress.beyond, "but it goes on: %d" % progress.shown())
+	var before: int = progress.beyond
 	progress.points = progress.needed() + 3
 	check(progress.rise(), "a full bar still counts")
-	equal([progress.level, progress.points], [100, 3], "but brings no level")
+	equal([progress.level, progress.beyond, progress.points], [100, before + 1, 3], "one more")
+	check(progress.needed() > _data.points_for(100), "each costs a little more")

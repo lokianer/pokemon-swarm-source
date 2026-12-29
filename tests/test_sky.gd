@@ -115,7 +115,7 @@ func test_beating_the_rival() -> void:
 	check(_test.field.pickups.has(Pickups.Kind.CHEST), "the last one leaves a chest")
 	for i: int in 60 * 8:
 		_test.field.visits.step_rival(_TICK, _test.field.view())
-	check(visit.rival == null, "and the rival goes")
+	check(visit.trainers.is_empty(), "and the rival goes")
 	_test.close()
 
 

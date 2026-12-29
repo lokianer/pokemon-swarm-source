@@ -49,7 +49,7 @@ These files have to be at their usual places in your hack:
 | Eggs | `graphics/pokemon/egg/hatch.png`, `shard.png` | |
 | Attack effects | `graphics/battle_anims/sprites/*.png` | as in the original |
 | Items | `graphics/items/icons/*.png`, `graphics/items/icon_palettes/*.pal` | 24 × 24 |
-| Rival, Team Rocket | `graphics/object_events/pics/people/blue.png`, `rocket_m.png`, `rocket_f.png` | 144 × 32, nine pictures of 16 × 32 |
+| Rival, Team Rocket | `graphics/object_events/pics/people/blue.png`, `rocket_m.png`, `rocket_f.png`, `giovanni.png` | 144 × 32, nine pictures of 16 × 32 |
 | Item ball, fossil | `graphics/object_events/pics/misc/item_ball.png`, `fossil.png` | |
 | Letters, frame | `graphics/fonts/latin_normal.png`, `latin_small.png`, `graphics/text_window/std.png`, `charmap.txt`, `src/fonts.c` | |
 | Tiles of the arenas | `data/tilesets/primary/`, `data/tilesets/secondary/` | with `src/data/tilesets/*.h` |
@@ -72,6 +72,7 @@ All of it is listed in `.gitignore`, so it does not get into a commit by acciden
 |---|---|---|
 | `python tools/fetch_names.py` | `tools/german_*.txt` | German names of Pokémon and attacks |
 | `python tools/fetch_machines.py` | `assets/pokemon/machines.json` | attacks from TMs |
+| `python tools/fetch_entries.py` | `assets/text/entries.json` | Pokédex texts |
 | `python tools/import_assets.py` | `assets/pokemon`, `effects`, `items`, `people`, `ui`, `fonts` | walking pictures, values, effects, items, letters. Parts: `--only pokemon`, `moves`, `effects`, `items`, `people`, `ui`, `font`, `own` |
 | `python tools/import_menu.py` | `assets/menu/heroes` | large pictures of all Pokémon |
 | `python tools/form_sheets.py` | `assets/pokemon/forms*`, `assets/items/mega_stones.png` | Mega Evolutions and other forms |
@@ -90,7 +91,7 @@ You can also put finished files into `assets/` yourself. Same name, same size, t
 |---|---|---|
 | `assets/items/NAME.png` | 24 × 24 | the names are in `tools/import_assets.py` under `ITEMS` |
 | `assets/pokemon/gen1.png` to `gen10.png`, each also as `_shiny` | 1920 wide | six pictures for each kind next to each other. `species.json` says where each kind is |
-| `assets/people/rival.png`, `rocket_m.png`, `rocket_f.png` | 192 × 32 | down, down, up, up, left, left |
+| `assets/people/rival.png`, `rocket_m.png`, `rocket_f.png` | 192 × 32 | down, down, up, up, left, left; the same for the other teams, drawn by `tools/draw_gangs.py` |
 | `assets/effects/NAME.png` | see `EFFECTS` in `tools/import_assets.py` | frames next to each other |
 | `assets/arenas/NAME.png` with `NAME.tres` | 512 wide | written by `tools/arena_tiles.py`, one function for each arena |
 | `assets/sound/music/NAME.ogg` | | the titles are in `data/sounds.json`. Set the start of the loop in Godot under “Import” |

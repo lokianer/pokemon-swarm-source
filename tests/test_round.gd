@@ -55,7 +55,7 @@ func test_everything_is_handed_out_before_the_rest() -> void:
 	_end()
 
 
-## At the highest level a full bar still brings cards, until there is nothing left to choose.
+## At the highest level a full bar still brings cards, until there is nothing left to choose, and always a point for one of the values.
 func test_cards_go_on_at_the_highest_level() -> void:
 	_begin()
 	_is_unhurt = true
@@ -71,12 +71,29 @@ func test_cards_go_on_at_the_highest_level() -> void:
 		_steps(_TICK * 2.0)
 	check(hands[0] > 20, "%d hands" % hands[0])
 	check(CardDeck.is_complete(_field.hand.situation()), "everything is complete")
-	equal([_field.progress.level, _field.sheet.level], [100, 100], "no further level")
+	equal([_field.progress.level, _field.sheet.level], [100, 100], "the strength of level 100")
+	var points: int = _field.sheet.all_points()
+	check(points > 20, "%d points" % points)
+	equal([_field.progress.beyond, _field.so_far().level], [points, 100 + points], "one for every level beyond")
 	check(_field.sheet.max_hp() >= health, "nothing is lost")
 	var before: int = hands[0]
 	_field.progress.points = _field.progress.needed()
 	_steps(_TICK * 2.0)
 	equal([hands[0], _field.state], [before, Battlefield.State.RUNNING], "then nothing interrupts the round")
+	equal(_field.sheet.all_points(), points + 1, "but the points go on")
+	var sheet: StatSheet = _field.sheet
+	var held: Dictionary[StatSheet.Point, int] = sheet.points
+	var with_points: Array[float] = [sheet.max_hp(), sheet.attack(), sheet.defense(), sheet.speed()]
+	sheet.points = {}
+	var gains: Array[int] = [roundi(with_points[0] - sheet.max_hp()), roundi(with_points[1] - sheet.attack()), roundi(with_points[2] - sheet.defense()), roundi(with_points[3] - sheet.speed())]
+	sheet.points = held
+	equal(gains, StatSheet.Point.values().map(sheet.point), "each is worth exactly one")
+	for i: int in 300:
+		sheet.add_point(_field.dice)
+	equal(sheet.point(StatSheet.Point.SPEED), StatSheet.MOST_SPEED, "nobody becomes too fast to steer")
+	var again: StatSheet = StatSheet.new(sheet.species, 100)
+	again.restore_points(JSON.parse_string(JSON.stringify(StatSheet.Point.values().map(sheet.point))) as Array)
+	equal(again.all_points(), sheet.all_points(), "a save file keeps them")
 	_end()
 
 

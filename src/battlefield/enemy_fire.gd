@@ -115,7 +115,7 @@ func _choose_gunners(seen: Rect2) -> void:
 	for enemy: Enemy in _field.swarm.enemies:
 		if gunners.size() >= _rules.ranged_most:
 			return
-		if enemy.is_gunner or enemy is Boss or enemy is Thief or not seen.has_point(enemy.position):
+		if enemy.is_gunner or enemy is Boss or not seen.has_point(enemy.position):
 			continue
 		var kind: RangedBook.Kind = RangedBook.kind_of(enemy.species.number)
 		if kind == RangedBook.Kind.SHOOTER or kind == RangedBook.Kind.THROWER:

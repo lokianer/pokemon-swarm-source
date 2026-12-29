@@ -18,7 +18,6 @@ func test_every_card_fits() -> void:
 	for key: String in SpeciesBook.move_keys():
 		var attack: AttackData = AttackBook.for_move(SpeciesBook.move(key))
 		cards.append(Card.for_attack(attack, 1))
-		cards[-1].replaces = longest
 		var slot: AttackSlot = AttackSlot.new(attack)
 		for level: int in range(2, attack.levels.size() + 1):
 			cards.append(Card.for_attack(attack, level, slot))
@@ -33,7 +32,7 @@ func test_every_card_fits() -> void:
 	var strong: StatSheet = StatSheet.new(SpeciesData.leader(150), 100)
 	for card: Card in cards:
 		card.sheet = strong
-		card.slots = [longest]
+		card.slots = [longest, longest, longest, longest] # so a new one needs a place
 	for size: Vector2i in _SIZES:
 		var plan: PanelPlan = PanelPlan.new(size)
 		var bad: Array[String] = []

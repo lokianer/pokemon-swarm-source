@@ -21,6 +21,7 @@ static func of_setup(setup: RoundSetup) -> Dictionary:
 		"league": setup.league,
 		"nature": setup.nature,
 		"rival_wins": setup.rival_wins,
+		"starters_from": setup.starters_from.duplicate(),
 		"grade": setup.grade,
 		"badges": setup.badges,
 		"hearts": setup.hearts,
@@ -53,6 +54,8 @@ static func setup_from(data: Dictionary, stage: StageSetup) -> RoundSetup:
 		return null
 	setup.nature = str(data.get("nature", ""))
 	setup.rival_wins = maxi(0, int(_number(data, "rival_wins")))
+	if data.has("starters_from"): # older ones do not have it
+		setup.starters_from.assign(range(1, setup.generation + 1).filter(func(generation: int) -> bool: return float(generation) in _list(data, "starters_from") or generation in _list(data, "starters_from")))
 	setup.grade = clampi(int(_number(data, "grade")), 0, RoundMode.GRADES.size() - 1)
 	setup.badges = maxi(0, int(_number(data, "badges")))
 	setup.hearts = maxi(0, int(_number(data, "hearts")))

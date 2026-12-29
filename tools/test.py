@@ -14,12 +14,19 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TIMES = ROOT / ".godot" / "test_times.json"
 COMMAND = ["godot", "--headless", "--path", str(ROOT), "--fixed-fps", "60", "--script", "res://tests/run_tests.gd", "--", "--times"]
+LONGEST = 240          # seconds for one Godot, about twice as long as all tests take
 SUM = re.compile(r"(\d+) tests passed, (\d+) failed, (\d+) checks")
 
 
 def run(tests):
     """All pipes have to be read at the same time: a Godot whose pipe is full waits, and then they run one after the other."""
-    return subprocess.run(COMMAND + tests, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    process = subprocess.Popen(COMMAND + tests, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    try:
+        text = process.communicate(timeout=LONGEST)[0]
+    except subprocess.TimeoutExpired:     # a script that does not compile can leave a test waiting forever
+        process.kill()
+        text = process.communicate()[0]
+    return process.returncode, text
 
 
 def main():
@@ -42,14 +49,13 @@ def main():
     with ThreadPoolExecutor(len(groups)) as pool:
         ended = list(pool.map(run, [group for _, group in groups]))
     total, broken = [0, 0, 0], False
-    for (_, group), process in zip(groups, ended):
-        text = process.stdout + process.stderr
+    for (_, group), (code, text) in zip(groups, ended):
         found = SUM.search(text)
         for name, took in re.findall(r"^time (\S+) (\d+)", text, re.M):
             times[name] = int(took)
         if found:
             total = [a + int(b) for a, b in zip(total, found.groups())]
-        if not found or process.returncode:
+        if not found or code:
             broken = True
             lines = [line for line in text.splitlines() if not line.startswith(("time ", "Godot Engine")) and line.strip()]
             print(*(lines[:40] or [f"nothing from: {' '.join(group)}"]), sep="\n")

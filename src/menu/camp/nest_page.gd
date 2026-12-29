@@ -2,6 +2,7 @@ class_name NestPage
 extends SpeciesGrid
 ## The nest: how far the next mark is and which eggs are near, the cards of a mark that waits, the hatching on both screens,
 ## and what can be done with whoever has come out. What there is to choose from walks in a grid like that of the collection.
+## Somebody who can evolve in several ways stands there once and is asked about after that.
 
 const DEPART: StringName = &"depart"
 const NEXT: StringName = &"next"
@@ -13,6 +14,7 @@ const _CRACKS: Array[NestVisit.Part] = [NestVisit.Part.CRACK_1, NestVisit.Part.C
 
 var visit: NestVisit
 
+var _asked: int = 0 # whose ways to evolve are to be seen, 0 for all cards
 var _groups: Dictionary[StringName, int] = {} # tab -> place of the first one behind it
 var _camp: Camp
 var _water: EggWater
@@ -28,6 +30,8 @@ func read() -> void:
 
 
 func _fill() -> void:
+	if visit.part != NestVisit.Part.CARDS or _ways(_asked).size() < 2:
+		_asked = 0
 	var all: Array[StringName] = _waiting_ones()
 	if visit.part != NestVisit.Part.CARDS and all.size() <= _LARGE:
 		all.clear()
@@ -54,8 +58,36 @@ func _waiting_ones() -> Array[StringName]:
 		NestVisit.Part.BAG:
 			return _numbered("thing", visit.things.size())
 		NestVisit.Part.CARDS:
-			return _numbered("card", visit.cards().size())
+			return _ways(_asked) if _asked > 0 else _numbered("card", visit.cards().size()).filter(_is_first_way)
 	return []
+
+
+## The cards with a thing for this Pokémon.
+func _ways(number: int) -> Array[StringName]:
+	return _numbered("card", visit.cards().size()).filter(func(entry: StringName) -> bool: return _is_thing(entry) and _number_of(entry) == number)
+
+
+func _is_first_way(entry: StringName) -> bool:
+	return not _is_thing(entry) or _ways(_number_of(entry))[0] == entry
+
+
+func _is_thing(entry: StringName) -> bool:
+	return visit.cards()[_place(entry)].kind == NestCard.Kind.THING
+
+
+## This one stands for several things.
+func _is_question(entry: StringName) -> bool:
+	return _asked == 0 and visit.part == NestVisit.Part.CARDS and list.has(entry) and _is_thing(entry) and _ways(_number_of(entry)).size() > 1
+
+
+## Shows the things for one Pokémon, or all cards again.
+func _ask(number: int) -> void:
+	var from: int = _asked
+	_asked = number
+	_above = &""
+	_fill()
+	flow.turn_over()
+	flow.mark(first() if number > 0 else _ways(from)[0])
 
 
 func step(delta: float) -> void:
@@ -103,10 +135,17 @@ func first() -> StringName:
 		var all: Array[Array] = all_rows()
 		return all[0][0] if not all.is_empty() else &""
 	if visit.part == NestVisit.Part.CARDS:
-		for i: int in visit.cards().size():
-			if profile.nest.is_wanted(visit.cards()[i]):
-				return list.entries[i]
+		for entry: StringName in list.entries:
+			if _is_wanted(entry):
+				return entry
 	return list.entries[0]
+
+
+## The player wants it, or one of the things it stands for.
+func _is_wanted(entry: StringName) -> bool:
+	if not _is_question(entry):
+		return profile.nest.is_wanted(visit.cards()[_place(entry)])
+	return _ways(_number_of(entry)).any(func(one: StringName) -> bool: return profile.nest.is_wanted(visit.cards()[_place(one)]))
 
 
 func make_face(entry: StringName) -> Face:
@@ -117,7 +156,13 @@ func make_face(entry: StringName) -> Face:
 	if visit.part == NestVisit.Part.CARDS:
 		var card: NestCard = visit.cards()[_place(entry)]
 		made.is_shiny = card.is_shiny or made.is_shiny
-		made.is_pinned = profile.nest.is_wanted(card)
+		made.is_pinned = _is_wanted(entry)
+		if card.kind == NestCard.Kind.THING and _asked == 0: # how many there are to choose from
+			made.word = "x%d" % _ways(card.number).size()
+		if _asked > 0: # who it would become
+			made.record = SpeciesBook.record(card.into)
+			made.is_shiny = false
+			made.word = str(made.record.national)
 		if card.kind == NestCard.Kind.LEGEND:
 			made.light = Light.SHAPE
 	elif visit.part == NestVisit.Part.EGGS and not _is_ready(entry):
@@ -133,7 +178,7 @@ func _to_show(entry: StringName) -> StringName:
 # --- What is to be seen
 
 func title() -> String:
-	return Say.text("NEST")
+	return Say.text("NEST") if _asked == 0 else SpeciesBook.record(_asked).title.to_upper()
 
 
 func rows() -> Array[Array]:
@@ -194,7 +239,10 @@ func look(entry: StringName) -> EntryLook:
 		return EntryLook.make(Say.text(_TABS[entry]), Lettering.SMALL, [], kind(entry))
 	if entry == COUNT:
 		var seen: StringName = tab_in_view()
-		var count: int = list.entries.filter(func(one: StringName) -> bool: return _group_of(one) == seen).size()
+		var count: int = 0
+		for one: StringName in list.entries:
+			if _group_of(one) == seen:
+				count += _ways(_number_of(one)).size() if _is_question(one) else 1
 		return EntryLook.make("%s: %d" % [Say.text(_TABS[seen]), count], Lettering.SMALL, [], kind(entry))
 	match entry:
 		BACK:
@@ -228,7 +276,7 @@ func upper_key(entry: StringName) -> String:
 		return "nest %d %d" % [visit.result.get_instance_id(), NestVisit.Part.EGG if visit.part in _CRACKS else visit.part]
 	if entry == BACK and all_rows().size() > 1:
 		return ""
-	return "nest %s %d" % [_to_show(entry), _number_of(_to_show(entry))]
+	return "nest %s %d %d" % [_to_show(entry), _number_of(_to_show(entry)), _asked]
 
 
 func upper(entry: StringName) -> PageView:
@@ -268,7 +316,7 @@ func poster(entry: StringName) -> Poster:
 				return _first_this(visit.things[_place(entry)])
 		NestVisit.Part.CARDS:
 			if entry != BACK:
-				return _offer(visit.cards()[_place(entry)])
+				return _question(entry) if _is_question(entry) else _offer(visit.cards()[_place(entry)])
 	return super(entry)
 
 
@@ -288,7 +336,10 @@ func choose(entry: StringName) -> void:
 		return
 	match visit.part:
 		NestVisit.Part.CARDS:
-			visit.open(_place(entry))
+			if _is_question(entry):
+				_ask(_number_of(entry))
+			else:
+				visit.open(_place(entry))
 		NestVisit.Part.EGGS:
 			if _is_ready(entry): # only levels are missing, and they are to be had everywhere
 				flow.open(DeparturePage.new(profile.offers()[0].arena))
@@ -307,6 +358,9 @@ func choose(entry: StringName) -> void:
 
 
 func back() -> bool:
+	if _asked > 0:
+		_ask(0)
+		return true
 	return visit.skip()
 
 
@@ -410,12 +464,35 @@ func _waiting(card: NestCard) -> Poster:
 func _offer(card: NestCard) -> Poster:
 	var is_thing: bool = card.kind == NestCard.Kind.THING
 	var words: Array[String] = _lines(card.text())
+	if is_thing and _asked == 0:
+		words.append(Say.text("Das einzige Item zur Wahl."))
 	if visit.is_golden():
 		words.append_array(_lines(Say.text("Shiny-Chance: %s.") % LocalText.percent(profile.nest.shiny_chance)))
 	var show: Poster = Poster.make(EggPicture.kind(card.number), _calling(),
 			(card.thing().title() if is_thing else SpeciesBook.record(card.number).title).to_upper(), words, HeroBook.picture(card.number, profile.is_shiny(card.number)))
 	show.shadow_of = HeroBook.picture(card.into) if is_thing else null
 	show.is_secret = not is_thing
+	show.flock = Flock.of(show.kind, profile)
+	return show
+
+
+## What the things for somebody are called, each name once.
+func _things_for(number: int) -> Array[String]:
+	var names: Array[String] = []
+	for entry: StringName in _ways(number):
+		var title_of: String = visit.cards()[_place(entry)].thing().title()
+		if not title_of in names:
+			names.append(title_of)
+	return names
+
+
+## Somebody who can evolve in several ways.
+func _question(entry: StringName) -> Poster:
+	var record: SpeciesRecord = SpeciesBook.record(_number_of(entry))
+	var words: Array[String] = _lines(Say.text("%d Items zur Wahl: %s.") % [_ways(record.number).size(), ", ".join(_things_for(record.number))])
+	if visit.is_golden():
+		words.append_array(_lines(Say.text("Shiny-Chance: %s.") % LocalText.percent(profile.nest.shiny_chance)))
+	var show: Poster = Poster.make(EggPicture.kind(record.number), _calling(), record.title.to_upper(), words, HeroBook.picture(record.number, profile.is_shiny(record.number)))
 	show.flock = Flock.of(show.kind, profile)
 	return show
 

@@ -45,10 +45,12 @@ func show_boss(record: SpeciesRecord, is_legend: bool, share: float, partner: Sp
 	_letters.show_boss(record, is_legend, share, partner)
 
 
-## Arrows to those of them who are out of sight.
-func point_to(thieves: Array[Thief], view: Rect2) -> void:
-	_arrows.thieves = thieves
+## Arrows with this letter to those of them who are out of sight.
+func point_to(targets: Array[Enemy], view: Rect2, letter: String, is_urgent: bool = false) -> void:
+	_arrows.targets = targets
 	_arrows.view = view
+	_arrows.letter = letter
+	_arrows.is_urgent = is_urgent
 
 
 ## Stays at the upper edge until it is empty.

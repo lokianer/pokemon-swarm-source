@@ -59,6 +59,7 @@ var _record: SpeciesRecord
 var _portrait: AtlasTexture
 
 static var _known: Dictionary[Vector3i, SpeciesData] = {} # (number or that of the form, shiny, role)
+static var _people: Dictionary[String, SpeciesData] = {}
 
 
 ## As one of the many. Shared by everybody of this kind.
@@ -85,25 +86,17 @@ static func boss_as(other: SpeciesForm, is_shiny: bool = false) -> SpeciesData:
 	return _find(other.number, is_shiny, _Role.BOSS, other)
 
 
-## A grunt of Team Rocket, a man or a woman. As quick and tough as Rattikarl.
-static func rocket(is_woman: bool) -> SpeciesData:
-	return _person(Vector3i(-1, 1 if is_woman else 0, _Role.ENEMY), "rocket_f" if is_woman else "rocket_m", "Team Rocket")
-
-
-static func rival() -> SpeciesData:
-	return _person(Vector3i(-2, 0, _Role.ENEMY), "rival", "Rival")
-
-
-static func _person(key: Vector3i, picture: String, name_for_all: String) -> SpeciesData:
-	if not _known.has(key):
+## Somebody with a walking picture in assets/people.
+static func person(picture: String, name_for_all: String) -> SpeciesData:
+	if not _people.has(picture):
 		var strip: Texture2D = load("res://assets/people/%s.png" % picture)
 		var data: SpeciesData = SpeciesData.new(20, false, _Role.ENEMY)
 		data._record = data._record.disguised(name_for_all, strip, Rect2i(9, 11, 14, 20))
 		data.radius = 8.0
 		data.middle = 11.0
 		data.blocked_by = 0
-		_known[key] = data
-	return _known[key]
+		_people[picture] = data
+	return _people[picture]
 
 
 ## The entry in the SpeciesBook, or how it is in this form.

@@ -4,7 +4,7 @@ extends RefCounted
 
 enum Kind { NEW_ATTACK, STRONGER_ATTACK, ITEM, NEW_HELPER, STRONGER_HELPER, FORM, EVOLVE, STAY, FUSION, MACHINE, DECLINE, FORGET }
 ## What taking it means for what is there already.
-enum Change { NEW, BETTER, INSTEAD, AT_ONCE, AS_IT_IS, FUSED, CURSED, FORGOTTEN }
+enum Change { NEW, BETTER, AT_ONCE, AS_IT_IS, FUSED, CURSED, FORGOTTEN }
 
 var kind: Kind = Kind.ITEM
 var attack: AttackData
@@ -14,11 +14,9 @@ var helper: SpeciesData
 var form: SpeciesForm
 ## The known attack or the attack of the helper that gets stronger.
 var slot: AttackSlot
-## The attack that has to go for a new one, null as long as there is a free place.
-var replaces: AttackSlot
 ## The other one of two that are fused.
 var other: AttackSlot
-## The attack of a TM, on the cards that say no to it or give up another one for it.
+## The attack of a TM or a new one, on the cards that say no to it or give up another one for it.
 var machine: AttackData
 ## Level the attack, item or helper has after taking the card.
 var level: int = 1
@@ -145,7 +143,7 @@ func text() -> String:
 		Kind.FUSION:
 			return _with(Figures.force(sheet.force_of(attack, level)) + "." if sheet else "", Say.text("Aus %s und %s.") % [slot.attack.title, other.attack.title])
 		Kind.NEW_HELPER:
-			return Say.text("Kämpft mit: %s.") % AttackBook.first_for(helper.record()).title
+			return Say.text("Kämpft mit: %s.") % AttackBook.for_helper(helper.record()).title
 		Kind.STRONGER_HELPER:
 			return Say.text("%s: %s") % [slot.attack.title, _with(_stronger(slot.sheet, slot.attack, slot.share) if slot.sheet else "", slot.attack.levels[level - 1].text)]
 		Kind.FORM:
@@ -183,7 +181,6 @@ func tag() -> String:
 		return Say.text("TM")
 	match change():
 		Change.BETTER: return Say.text("VERBESSERT")
-		Change.INSTEAD: return Say.text("ERSETZT")
 		Change.AT_ONCE: return Say.text("SOFORT")
 		Change.AS_IT_IS: return Say.text("BLEIBT")
 		Change.FUSED: return Say.text("VERSCHMELZEN")
@@ -201,25 +198,27 @@ func change() -> Change:
 		return Change.AS_IT_IS
 	if kind == Kind.FORGET:
 		return Change.FORGOTTEN
-	if replaces:
-		return Change.INSTEAD
 	if item and item.most_levels == 0:
 		return Change.AT_ONCE
 	return Change.BETTER if level > 1 and kind != Kind.NEW_HELPER else Change.NEW
 
 
-## Beside the tag: what it is, which level it had, or what has to go.
+## Whether one of the attacks has to go for it.
+func needs_a_place() -> bool:
+	return kind in [Kind.NEW_ATTACK, Kind.MACHINE] and slots.size() >= AttackBook.rules().slots
+
+
+## Beside the tag: what it is, which level it had, or that something has to go.
 func detail() -> String:
 	match change():
 		Change.BETTER: return Say.text("Stufe %d") % (level - 1)
-		Change.INSTEAD: return replaces.attack.title
 		Change.AT_ONCE, Change.AS_IT_IS, Change.FORGOTTEN: return ""
 		Change.FUSED: return Say.text("1 Platz frei")
 	if form:
 		return Say.text("Formwechsel")
 	if kind == Kind.EVOLVE:
 		return Say.text("Entwicklung")
-	if kind == Kind.MACHINE and slots.size() >= AttackBook.rules().slots:
+	if needs_a_place():
 		return Say.text("Ersetzt eine Attacke")
 	return Say.text("Attacke") if attack else Say.text("Helfer") if helper else Say.text("Item")
 
@@ -227,7 +226,7 @@ func detail() -> String:
 ## What sort of thing it is, for the line below the title.
 func sort() -> String:
 	if kind == Kind.DECLINE:
-		return Say.text("TM")
+		return Say.text("Attacke")
 	if kind == Kind.EVOLVE or kind == Kind.STAY:
 		return Say.text("Entwicklung")
 	return Say.text("Formwechsel") if form else PokeType.title(attack.type) if attack else Say.text("Helfer") if helper else Say.text("Item")
@@ -236,7 +235,7 @@ func sort() -> String:
 ## MoveRecord.Category of the attack that it brings or trains, -1 if it is about none.
 func category() -> int:
 	match kind:
-		Kind.NEW_HELPER: return AttackBook.first_for(helper.record()).category()
+		Kind.NEW_HELPER: return AttackBook.for_helper(helper.record()).category()
 		Kind.STRONGER_HELPER: return slot.attack.category()
 	return attack.category() if attack and kind != Kind.FORGET else -1
 

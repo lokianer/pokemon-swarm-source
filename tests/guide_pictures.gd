@@ -49,17 +49,18 @@ func _take_cloud() -> void:
 
 func _take_rocket() -> void:
 	_begin(25, &"village_green", 60.0)
-	var order: WaveDirector.Order = WaveDirector.Order.new()
-	var places: Array[Vector2] = [Vector2(80, 30), Vector2(420, -40), Vector2(-120, 300)]
-	var thieves: Array[Thief] = []
-	for i: int in 3:
-		thieves.append(_field.swarm.spawn_thief(SpeciesData.rocket(i % 2 == 1), order, _field.player, _field.view()))
-		thieves[i].position = _field.player.position + places[i]
-		thieves[i].goal = thieves[i].position
-	for i: int in 9:
-		_field.pickups.leave(_field.player.position + places[0] + Vector2.from_angle(i * 2.4) * (18.0 + 4.0 * i), Pickups.Kind.EXPERIENCE, 5)
-	_field.hud.show_count(Say.text("Team Rocket %d/%d") % [3, 3])
-	_field.hud.point_to(thieves, _field.view())
+	var visit: GangVisit = _field.visits.gang
+	var data: RoundData = _field.round_data.duplicate()
+	data.gang_chance = 1.0
+	visit.plan(data, 1, 0, Gang.of_generations([1]), true)
+	_field.waves.time = visit._begins
+	_field.visits.step_gang(0.0, _field.view())
+	var places: Array[Vector2] = [Vector2(70, 34), Vector2(420, -40), Vector2(-90, -30)]
+	for i: int in visit.team.size():
+		visit.team[i].position = _field.player.position + places[i]
+	for i: int in visit.trainers.size():
+		visit.trainers[i].position = _field.player.position + Vector2(100, -40 + 26 * i)
+	_field.hud.point_to(visit.team, _field.view(), visit.gang.letter)
 	await _save("rocket")
 
 

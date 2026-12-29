@@ -42,8 +42,8 @@ func _init(card: Card, plan: PanelPlan) -> void:
 	var text: String = card.text()
 	if card.change() == Card.Change.BETTER:
 		after = str(card.level)
-	if is_low and card.change() == Card.Change.INSTEAD:
-		text = Say.text("Ersetzt %s. %s") % [detail, text]
+	if is_low and card.needs_a_place():
+		text = "%s. %s" % [detail, text]
 	title = card.title().to_upper()
 	label_down = 16.0 if is_low else 12.0
 	title_down = 17.0 if is_low else 29.0

@@ -2,7 +2,7 @@ extends SceneTree
 ## Lets the bot play whole rounds through the real screens, as fast as the computer can:
 ##   godot --headless --path . --fixed-fps 60 --script res://tests/bot_round.gd -- 101 102 103
 ## The numbers are worlds, the word clumsy lets the clumsy bot play, stages=3 lets it go on at the rests, leader=25 plays another Pokémon,
-## cursed=0 leaves the cursed items out, plain=1 night, weather and the rival, wins=5 how often the rival was beaten before, news=1 tells everything that is said on the way.
+## cursed=0 leaves the cursed items out, plain=1 night, weather, the rival and Team Rocket, wins=5 how often the rival was beaten before, news=1 tells everything that is said on the way.
 ## mode=2 is the third RoundMode.Kind, mode=5 league=1 the Elite Four of the first generation.
 ## Ends with 1 if the engine reports an error or a warning or a round does not end.
 
@@ -26,6 +26,7 @@ func _run() -> void:
 		var data: RoundData = load("res://data/round.tres")
 		data.night_ghosts = 0.0
 		data.weather_power = 1.0
+		data.gang_chance = 0.0
 		data.rival_from = 100000.0
 		data.rival_until = 100000.0
 	for argument: String in OS.get_cmdline_user_args():

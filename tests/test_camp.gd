@@ -186,14 +186,43 @@ func test_a_second_egg_keeps_its_secret() -> void:
 func test_an_evolution_thing() -> void:
 	var page: NestPage = _open(_with_cards(1))
 	page.flow.choose_entry(_card(page.visit, NestCard.Kind.THING))
+	page.flow.choose() # for Raichu, not for the one from Alola
 	equal([page.visit.part, page.visit.result.number], [NestVisit.Part.REWARD, 0], "nothing hatches, the thing is there at once")
 	equal(page.visit.leader(), page.visit.result.thing.from, "whoever needs it can lead the next round")
 	equal(page.poster(&"depart").kicker, "IM BEUTEL", "where it lies now")
 
 
+## Pikachu can become Raichu or the one from Alola: it stands there once, and then the player says which.
+func test_several_things_for_one() -> void:
+	var owned: Array[int] = []
+	owned.assign(Array(SpeciesBook.numbers_up_to(6)))
+	owned.erase(26)
+	owned.erase(1028)
+	var page: NestPage = _open(_profile(owned, {}, { "open_marks": 1 }))
+	var ways: Array[NestCard] = page.visit.cards().filter(func(card: NestCard) -> bool: return card.number == 25)
+	equal(ways.map(func(card: NestCard) -> int: return card.into), [26, 1028], "both are missing")
+	var pikachu: Array[StringName] = page.list.entries.filter(func(entry: StringName) -> bool: return page.face(entry).record.number == 25)
+	equal(pikachu.size(), 1, "one Pikachu")
+	equal(page.face(pikachu[0]).word, "x2", "how many there are, before anything is taken")
+	var words: String = " ".join(page.poster(pikachu[0]).lines)
+	check(words.contains("Donnerstein") and words.contains("Alola-Andenken"), "and which: %s" % words)
+	var count: int = page.list.entries.size()
+	page.flow.choose_entry(pikachu[0])
+	equal([page.visit.part, page.visit.result, page.title()], [NestVisit.Part.CARDS, null, "PIKACHU"], "nothing is taken yet")
+	equal(page.list.entries.map(func(entry: StringName) -> int: return page.face(entry).record.number), [26, 1028], "whom it can become")
+	page.flow.back()
+	equal([page.flow.page(), page.list.entries.size(), page.flow.marked()], [page, count, pikachu[0]], "back to all of them")
+	page.flow.choose()
+	page.flow.choose_entry(page.list.entries[1])
+	equal([page.visit.result.thing.into, page.profile.bag().size()], [1028, 1], "the one from Alola")
+	equal(page.title(), "NEST", "the question is over")
+	equal(page.profile.setup_for(25, &"").evolves_into[25], 1028, "and that is who it becomes")
+
+
 func test_a_shiny_egg_on_top_of_a_thing() -> void:
 	var page: NestPage = _open(_with_cards(1, { "opened": 1, "shiny_chance": 1.0 }))
 	page.flow.choose_entry(_card(page.visit, NestCard.Kind.THING))
+	page.flow.choose() # for Raichu, not for the one from Alola
 	equal([page.visit.part, page.poster(&"").kicker], [NestVisit.Part.GIFT, "IM BEUTEL"], "first the thing")
 	var seconds: float = _wait_for(page, NestVisit.Part.EGG) + _wait_for(page, NestVisit.Part.REWARD)
 	check(page.visit.result.shiny and page.visit.leader() == page.visit.result.number, "then a shiny one hatches")

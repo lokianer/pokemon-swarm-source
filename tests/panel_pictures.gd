@@ -94,10 +94,7 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 	elif state in ["cards", "helpers", "swap", "forms", "evolution", "fusion", "machine", "forget"]:
 		var hand: Array[Card] = [Card.for_attack(AttackBook.for_move(SpeciesBook.move("flamethrower")), 1), Card.for_attack(slots[0].attack, 3, slots[0]), Card.for_item(data.upgrades[2], 2)]
 		if state == "swap":
-			hand[0].replaces = slots[1]
-			hand[0].level = 2
-			hand[2] = Card.for_attack(AttackBook.for_move(SpeciesBook.move("surf")), 2)
-			hand[2].replaces = slots[1]
+			hand[2] = Card.for_attack(AttackBook.for_move(SpeciesBook.move("surf")), 1)
 		if state == "helpers":
 			hand = [Card.for_item(data.upgrades[1], 1), Card.for_helper(133), Card.for_helper(4)]
 		if state == "forms":

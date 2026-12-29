@@ -7,6 +7,8 @@ extends RefCounted
 signal moved(entry: StringName)
 signal chosen(entry: StringName)
 signal went_back
+## Somebody shall be heard, also if it was the last one.
+signal cry_wanted(number: int)
 ## Another page is on top, or the one below it again.
 signal page_changed(page: MenuPage)
 ## The page on top shows something else without a step of the player: at once, or with a cut as for another entry.
@@ -143,6 +145,11 @@ func start() -> void:
 		back_to_round()
 	else:
 		choose()
+
+
+## Lets somebody be heard.
+func hear(number: int) -> void:
+	cry_wanted.emit(number)
 
 
 func open(next: MenuPage) -> void:

@@ -28,7 +28,7 @@ func look(entry: StringName) -> EntryLook:
 	var record: SpeciesRecord = RoundPosters.leader(field)
 	match entry:
 		&"resume":
-			return EntryLook.make(Say.text("WEITER"), Lettering.LARGE, [Say.text("%s, Level %d") % [record.title, field.sheet.level]], light, RoundPosters.picture(field))
+			return EntryLook.make(Say.text("WEITER"), Lettering.LARGE, [Say.text("%s, Level %d") % [record.title, field.progress.shown()]], light, RoundPosters.picture(field))
 		&"values":
 			return EntryLook.make(Say.text("WERTE"), Lettering.MEDIUM, [Say.text("%d/%d KP") % [field.player.hp, field.player.max_hp]], light,
 					RoundPosters.picture(field), float(field.player.hp) / field.player.max_hp)

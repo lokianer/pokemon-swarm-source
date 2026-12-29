@@ -150,7 +150,7 @@ func test_nobody_stands_in_a_tree() -> void:
 		_end()
 
 
-## Enemies, bosses, Team Rocket and the rival with a team appear on free ground, on maps with a lot of water or lava.
+## Enemies, bosses and the teams of trainers appear on free ground, on maps with a lot of water or lava.
 func test_everybody_appears_on_free_ground() -> void:
 	for arena: StringName in [&"volcano", &"coast", &"sea_cave"]:
 		_begin(101, arena)
@@ -161,13 +161,11 @@ func test_everybody_appears_on_free_ground() -> void:
 				_go(home + Vector2.from_angle(i * 0.14) * (250 + 30 * i))
 			var order: WaveDirector.Order = _order(6)
 			_field.swarm.spawn(order, _field.player, _field.view())
-			_field.swarm.spawn_thief(SpeciesData.rocket(false), order, _field.player, _field.view())
 			_field.swarm.spawn_rare(SpeciesData.of(19), order, _field.player, _field.view())
 			for side: float in [-70.0, 0.0, 70.0]:
-				_field.swarm.spawn_for_rival(SpeciesData.of(58), order, _field.swarm.place_outside(_field.player, _field.view()) + Vector2(side, 0))
+				_field.swarm.spawn_for_trainer(SpeciesData.of(58), order, _field.swarm.place_outside(_field.player, _field.view()) + Vector2(side, 0))
 			for enemy: Enemy in _field.swarm.enemies:
-				var blocked_by: int = _EVERYTHING if enemy is Thief else enemy.species.blocked_by
-				if _field.world.is_blocked(enemy.position, blocked_by):
+				if _field.world.is_blocked(enemy.position, enemy.species.blocked_by):
 					wet += 1
 			_field.swarm.clear()
 		equal(wet, 0, "%s: in the water or in a tree" % arena)
@@ -184,7 +182,7 @@ func test_nobody_stays_in_the_water() -> void:
 		if wet == Vector2.INF and _field.world.is_blocked(at, WorldGenerator.WET) and at.distance_to(_field.player.position) > 40.0:
 			wet = at
 	check(wet != Vector2.INF, "there is water")
-	var enemy: Enemy = _field.swarm.spawn_for_rival(SpeciesData.of(58), _order(1), _field.player.position)
+	var enemy: Enemy = _field.swarm.spawn_for_trainer(SpeciesData.of(58), _order(1), _field.player.position)
 	enemy.position = wet
 	_steps(240)
 	check(not _field.world.is_blocked(enemy.position, _EVERYTHING), "it has come out")

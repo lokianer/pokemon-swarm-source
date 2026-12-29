@@ -161,10 +161,12 @@ func _is_lucky(own: float) -> bool:
 	return false
 
 
-## All eggs that are paid and all things that help, then the second eggs. Else what helps with the last ones. If nobody is
+## All eggs that are paid and all things that help, then the second eggs. Whoever has a thing to choose can choose its other ways too. Else what helps with the last ones. If nobody is
 ## missing, a shiny egg of everybody who is not shiny yet.
 func _everything() -> Array[NestCard]:
-	var all: Array[NestCard] = _eggs() + _things(_collection.things())
+	var things: Array[EvolutionThing] = _collection.things()
+	things.append_array(_collection.candies().filter(func(candy: EvolutionThing) -> bool: return things.any(func(thing: EvolutionThing) -> bool: return thing.from == candy.from)))
+	var all: Array[NestCard] = _eggs() + _things(things)
 	if all.is_empty():
 		all = _trails() + _things(_collection.candies())
 	if all.is_empty() and _collection.missing().is_empty():

@@ -6,7 +6,7 @@
 
 A fan game in the style of Vampire Survivors, with Pokémon. You walk, your Pokémon attacks on its own, and after each level you pick one of
 three cards. It is made with Godot 4.8 and runs on Windows and Android, including handhelds with two screens like the AYN Thor.
-Current version: 1.1.2. The game is in English and German. At the start it asks GitHub for a newer version, which can be turned off
+Current version: 1.1.3. The game is in English and German. At the start it asks GitHub for a newer version, which can be turned off
 in the settings.
 
 **The graphics, music and data of the Pokémon games are not in this repository, apart from the screenshots in the guide, and the game does not start without them.** A script

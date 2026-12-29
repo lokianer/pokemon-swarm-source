@@ -21,7 +21,7 @@ const _FRAME: float = 64.0
 const _GOLD: Color = Color("f2ce55")
 const _RED: Color = Color("ff5c5c")
 const _TAGS: Dictionary[Card.Change, Color] = {
-	Card.Change.NEW: _GOLD, Card.Change.BETTER: Color("6fdc7c"), Card.Change.INSTEAD: Color("ff7a5c"), Card.Change.AT_ONCE: Color("7cc7ff"),
+	Card.Change.NEW: _GOLD, Card.Change.BETTER: Color("6fdc7c"), Card.Change.AT_ONCE: Color("7cc7ff"),
 	Card.Change.AS_IT_IS: Color("c9b8a8"), Card.Change.FUSED: Color("d79bff"), Card.Change.CURSED: Color("ff5c8a"),
 	Card.Change.FORGOTTEN: Color("ff7a5c"),
 }
@@ -228,8 +228,6 @@ func _draw_picture(card: Card, row: Rect2, tile: Rect2, here: bool, late: float)
 		var corner: Vector2 = Vector2.ONE * 12.0
 		draw_line(middle - corner, middle + corner, _RED, 3.0)
 		draw_line(middle + corner * Vector2(-1, 1), middle + corner * Vector2(1, -1), _RED, 3.0)
-	if card.replaces:
-		_draw_old(card.replaces.attack.icon, tile, late)
 	var most: int = card.attack.levels.size() if card.attack else card.slot.attack.levels.size() if card.slot else card.item.most_levels if card.item else 0
 	_draw_ticks(card.level if card.helper == null and card.form == null or card.slot else 0, most, row, tile)
 
@@ -271,16 +269,12 @@ func _draw_words(card: Card, words: CardWords, i: int, light: PackedColorArray, 
 				light[Ramp.LIGHT].lerp(light[Ramp.GLOW], 0.5) if here else pale.lerp(ramp[Ramp.INK], 0.18))
 
 
-## The line above the name: the tag, and beside it the old level and the new one, or what has to go.
+## The line above the name: the tag, and beside it the old level and the new one.
 func _draw_change(card: Card, words: CardWords, u: float, v: float, color: Color) -> void:
 	_draw_tag(card, words, u, v)
 	var from: float = u + words.tag_width() + CardWords.GAP
 	var at: Vector2 = Slant.to_screen(from, v).floor()
 	var wide: float = Lettering.width(Lettering.FINE, words.detail)
-	if card.change() == Card.Change.INSTEAD:
-		var red: Color = _TAGS[Card.Change.INSTEAD]
-		Lettering.write(self, Lettering.FINE, at, words.detail, color.lerp(red, 0.5))
-		return
 	Lettering.write(self, Lettering.FINE, at, words.detail, color)
 	if words.after:
 		var arrow: Vector2 = Slant.to_screen(from + wide + 3.0, v - 4.0).floor()
@@ -293,14 +287,3 @@ func _draw_change(card: Card, words: CardWords, u: float, v: float, color: Color
 func _draw_tag(card: Card, words: CardWords, u: float, v: float) -> void:
 	Slant.fill(self, Rect2(u, v - 9.0, words.tag_width(), 11.0), _TAGS[card.change()])
 	Lettering.write(self, Lettering.FINE, Slant.to_screen(u + CardWords.TAG_EDGE, v).floor(), words.tag, ramp[Ramp.INK])
-
-
-## The attack that has to go, small and crossed out in the corner of the picture.
-func _draw_old(icon: Texture2D, tile: Rect2, late: float) -> void:
-	var side: Vector2 = icon.get_size().min(Vector2.ONE * 18.0)
-	var at: Vector2 = Vector2(4.0 - late, Slant.to_screen(0.0, tile.position.y).y + 4.0).floor()
-	draw_rect(Rect2(at - Vector2.ONE, side + Vector2.ONE * 2.0), ramp[Ramp.INK])
-	draw_texture_rect(icon, Rect2(at, side), false, Color(0.6, 0.6, 0.6))
-	var red: Color = _TAGS[Card.Change.INSTEAD]
-	draw_line(at, at + side, red, 2.0)
-	draw_line(at + Vector2(side.x, 0), at + Vector2(0, side.y), red, 2.0)

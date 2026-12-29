@@ -1,6 +1,6 @@
-class_name Rival
+class_name Trainer
 extends Walker
-## The rival stands at the edge of the fight and watches the own team. Nobody can hurt anybody here: only the team fights.
+## A trainer, such as the rival or somebody of Team Rocket, stands at the edge of the fight and watches the own team. Nobody can hurt anybody here: only the team fights.
 
 const _NEAR: float = 90.0 # pixels from the leader
 const _FAR: float = 125.0

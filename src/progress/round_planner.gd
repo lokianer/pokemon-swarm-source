@@ -53,6 +53,7 @@ func setup_for(leader: int, arena: StringName, director: float, target: int = 0,
 	setup.helpers = _helpers(setup.leader)
 	setup.shiny_helpers = setup.helpers.filter(func(number: int) -> bool: return _collection.is_shiny(number))
 	setup.rival_wins = _collection.rival_wins
+	setup.starters_from.assign(range(1, setup.generation + 1).filter(func(generation: int) -> bool: return RivalBook.starters(generation).any(_collection.owns)))
 	setup.badges = _collection.badges.size()
 	setup.hearts = _rules.hearts_after(_collection.rounds_led(setup.leader))
 	setup.nickname = _collection.entry(setup.leader).nickname
@@ -70,6 +71,7 @@ func daily_for(leader: int, day: int) -> RoundSetup:
 	var arena: ArenaTable.Arena = arenas[Luck.of(day, "daily arena", 0).randi_range(0, arenas.size() - 1)]
 	var setup: RoundSetup = setup_for(leader, arena.id, _rules.first_director)
 	setup.day = day
+	setup.starters_from.assign(range(1, setup.generation + 1)) # the same gangs for everybody
 	setup.world_seed = Luck.of(day, "daily world", 0).randi_range(1, _WORLDS)
 	var rng: RandomNumberGenerator = Luck.of(day, "daily families", 0)
 	var stage: StageSetup = StageSetup.new()

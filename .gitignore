@@ -43,5 +43,6 @@ __pycache__/
 /assets/people/
 /assets/pokemon/
 /assets/sound/
+/assets/text/entries.json*
 /assets/ui/*
 !/assets/ui/shadow*

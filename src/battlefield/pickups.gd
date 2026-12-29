@@ -104,23 +104,6 @@ func has(kind: Kind) -> bool:
 	return drops.any(func(drop: Drop) -> bool: return drop.kind == kind)
 
 
-## Experience that lies there and is not on its way yet, null if there is none.
-func nearest_experience(to: Vector2) -> Drop:
-	var closest: Drop = null
-	var gap: float = INF
-	for drop: Drop in drops:
-		if drop.kind == Kind.EXPERIENCE and drop.speed == 0.0 and drop.at.distance_squared_to(to) < gap:
-			gap = drop.at.distance_squared_to(to)
-			closest = drop
-	return closest
-
-
-## Somebody else has it now. Gives back its value.
-func take(drop: Drop) -> int:
-	drops.erase(drop)
-	return drop.value
-
-
 func pull_experience() -> void:
 	for drop: Drop in drops:
 		if drop.kind == Kind.EXPERIENCE:

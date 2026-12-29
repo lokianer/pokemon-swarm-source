@@ -185,6 +185,11 @@ func rename(number: int, name_: String) -> void:
 	_tell()
 
 
+func set_favorite(number: int, is_one: bool) -> void:
+	_collection.set_favorite(number, is_one)
+	_tell()
+
+
 ## Keys of the natures it can choose from besides neutral, one for each heart.
 func natures(number: int) -> PackedStringArray:
 	return NatureBook.of(_luck, number, entry(number).hearts()) if is_owned(number) else PackedStringArray()

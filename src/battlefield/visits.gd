@@ -1,36 +1,39 @@
 class_name Visits
 extends RefCounted
-## Who comes in the middle of a stage: a horde, somebody rare, Team Rocket and the rival. World and stage alone decide when and
+## Who comes in the middle of a stage: a horde, somebody rare, a gang such as Team Rocket, and the rival. World and stage alone decide when and
 ## who, so a round that goes on later knows it as well.
 
-var raid: RocketRaid = RocketRaid.new()
+const _HURRY: float = 10.0 # so many seconds before the gang goes the arrows to it blink
+
+var gang: GangVisit = GangVisit.new()
 var rival: RivalVisit = RivalVisit.new()
 ## Seconds of the waves of this stage.
 var rare_from: float = INF
 
 var _field: Battlefield
+var _known: int = 0 # of the gang, that everybody knows of
 
 
 func _init(field: Battlefield) -> void:
 	_field = field
-	raid.told.connect(field.say)
-	raid.counted.connect(func(left: int, all: int) -> void: field.hud.show_count(Say.text("Team Rocket %d/%d") % [left, all] if left > 0 else ""))
+	gang.told.connect(field.say)
+	gang.beaten.connect(_on_gang_beaten)
 	rival.told.connect(field.say)
 	rival.beaten.connect(_on_rival_beaten)
 
 
 func step(delta: float, seen: Rect2) -> void:
-	step_raid(delta, seen)
+	step_gang(delta, seen)
 	step_rival(delta, seen)
 	_watch_rare(seen)
 
 
-## Team Rocket stays away when the rival comes.
+## The gangs stay away when the rival comes.
 func plan() -> void:
 	var is_allowed: bool = _field.setup.mode == RoundMode.Kind.JOURNEY or RoundMode.is_endless(_field.setup.mode)
 	rival.wins = _field.setup.rival_wins + _field.log_book.rivals_beaten()
 	rival.plan(_field.round_data, _field.setup.world_seed, _field.waves.stage, _field.stage, _field.setup.generation, _field.sheet.species.types, is_allowed)
-	raid.plan(_field.round_data, _field.setup.world_seed, _field.waves.stage, is_allowed and not rival.is_planned())
+	gang.plan(_field.round_data, _field.setup.world_seed, _field.waves.stage, Gang.of_generations(_field.setup.starters_from), is_allowed and not rival.is_planned())
 
 
 ## Somebody rare comes once in some stages. World and stage alone decide when.
@@ -100,24 +103,60 @@ func _call_rare(seen: Rect2) -> void:
 	_field.say(Say.text("Seltenes %s!") % kind.title)
 
 
-func step_raid(delta: float, seen: Rect2) -> void:
-	var order: WaveDirector.Order = WaveDirector.Order.new()
-	_field.measure_out(order)
-	raid.step(delta, _field.waves.time if not _field.waves.is_boss_time() else -1.0, order, _field.swarm, _field.pickups, _field.player, seen)
-	_field.hud.point_to(raid.thieves, seen)
+## Pokémon of trainers are at least as high as the leader.
+func step_gang(delta: float, seen: Rect2) -> void:
+	_step_visit(gang, delta, seen)
+	_field.hud.point_to(gang.team, seen, gang.gang.letter if gang.gang else "", gang.time_left() < _HURRY)
+	_count_gang()
 
 
 ## The team is as large as the own one: the leader and its helpers. After each win one more comes.
 func step_rival(delta: float, seen: Rect2) -> void:
+	_step_visit(rival, delta, seen)
+
+
+## Somebody of a trainer is beaten.
+func lose(enemy: Enemy) -> void:
+	for visit: TeamVisit in [rival, gang] as Array[TeamVisit]:
+		if enemy in visit.team:
+			visit.lose(enemy)
+			return
+
+
+## The stage is over.
+func stop() -> void:
+	rival.stop()
+	gang.stop()
+	_count_gang()
+
+
+## First stages of all who can come with a trainer in this stage.
+func families() -> Array[int]:
+	return rival.families + gang.families
+
+
+func _step_visit(visit: TeamVisit, delta: float, seen: Rect2) -> void:
 	var order: WaveDirector.Order = WaveDirector.Order.new()
 	_field.measure_out(order)
 	order.level = maxi(order.level, _field.progress.level)
-	rival.step(delta, _field.waves.time if not _field.waves.is_boss_time() else -1.0, order, 1 + _field.helpers.present.size(), _field.swarm, _field.player, seen)
+	visit.step(delta, _field.waves.time if not _field.waves.is_boss_time() else -1.0, order, 1 + _field.helpers.present.size(), _field.swarm, _field.player, seen)
 	if Engine.get_physics_frames() % 40 == 0:
-		for enemy: Enemy in rival.team:
+		for enemy: Enemy in visit.team:
 			_field.marks.spread(enemy.position, 20.0, Color("ff4a3c"), 0.65, 5.0)
+
+
+func _count_gang() -> void:
+	var left: int = gang.team.size()
+	if left != _known:
+		_known = left
+		_field.hud.show_count("%s %d/%d" % [gang.title(), left, gang.size] if left > 0 else "")
 
 
 func _on_rival_beaten(at: Vector2) -> void:
 	_field.log_book.beat_rival(rival.families[0])
 	_field.pickups.leave(at + Vector2(0, 12), Pickups.Kind.CHEST, 0)
+
+
+## A ball with an item, from the head a chest.
+func _on_gang_beaten(at: Vector2) -> void:
+	_field.pickups.leave(at + Vector2(0, 12), Pickups.Kind.CHEST if gang.has_head else Pickups.Kind.BALL, 0)

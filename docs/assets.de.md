@@ -51,7 +51,7 @@ Diese Dateien müssen in deinem Romhack an ihrem üblichen Platz liegen:
 | Eier | `graphics/pokemon/egg/hatch.png`, `shard.png` | |
 | Attacken-Effekte | `graphics/battle_anims/sprites/*.png` | wie im Original |
 | Items | `graphics/items/icons/*.png`, `graphics/items/icon_palettes/*.pal` | 24 × 24 |
-| Rivale, Team Rocket | `graphics/object_events/pics/people/blue.png`, `rocket_m.png`, `rocket_f.png` | 144 × 32, neun Bilder zu 16 × 32 |
+| Rivale, Team Rocket | `graphics/object_events/pics/people/blue.png`, `rocket_m.png`, `rocket_f.png`, `giovanni.png` | 144 × 32, neun Bilder zu 16 × 32 |
 | Item-Ball, Fossil | `graphics/object_events/pics/misc/item_ball.png`, `fossil.png` | |
 | Schrift, Rahmen | `graphics/fonts/latin_normal.png`, `latin_small.png`, `graphics/text_window/std.png`, `charmap.txt`, `src/fonts.c` | |
 | Kacheln der Arenen | `data/tilesets/primary/`, `data/tilesets/secondary/` | mit `src/data/tilesets/*.h` |
@@ -74,6 +74,7 @@ Alles davon steht in `.gitignore` und kommt nicht versehentlich in einen Commit.
 |---|---|---|
 | `python tools/fetch_names.py` | `tools/german_*.txt` | deutsche Namen der Pokémon und Attacken |
 | `python tools/fetch_machines.py` | `assets/pokemon/machines.json` | Attacken aus TMs |
+| `python tools/fetch_entries.py` | `assets/text/entries.json` | Pokédex-Texte |
 | `python tools/import_assets.py` | `assets/pokemon`, `effects`, `items`, `people`, `ui`, `fonts` | Laufbilder, Werte, Effekte, Items, Schrift. Teile: `--only pokemon`, `moves`, `effects`, `items`, `people`, `ui`, `font`, `own` |
 | `python tools/import_menu.py` | `assets/menu/heroes` | große Bilder aller Pokémon |
 | `python tools/form_sheets.py` | `assets/pokemon/forms*`, `assets/items/mega_stones.png` | Mega-Entwicklungen und andere Formen |
@@ -92,7 +93,7 @@ Fertige Dateien kannst du auch selbst nach `assets/` legen. Gleicher Name, gleic
 |---|---|---|
 | `assets/items/NAME.png` | 24 × 24 | die Namen stehen in `tools/import_assets.py` unter `ITEMS` |
 | `assets/pokemon/gen1.png` bis `gen10.png`, je auch mit `_shiny` | 1920 breit | je Art sechs Bilder nebeneinander. Wo welche Art steht, sagt `species.json` |
-| `assets/people/rival.png`, `rocket_m.png`, `rocket_f.png` | 192 × 32 | unten, unten, oben, oben, links, links |
+| `assets/people/rival.png`, `rocket_m.png`, `rocket_f.png` | 192 × 32 | unten, unten, oben, oben, links, links; ebenso die anderen Teams, gezeichnet von `tools/draw_gangs.py` |
 | `assets/effects/NAME.png` | siehe `EFFECTS` in `tools/import_assets.py` | Bilder nebeneinander |
 | `assets/arenas/NAME.png` mit `NAME.tres` | 512 breit | schreibt `tools/arena_tiles.py`, je Arena eine Funktion |
 | `assets/sound/music/NAME.ogg` | | die Titel stehen in `data/sounds.json`. Den Anfang der Schleife stellt man in Godot unter „Import“ ein |

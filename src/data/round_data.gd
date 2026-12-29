@@ -24,7 +24,7 @@ extends Resource
 ## Below this share of the health one of the cards is a berry.
 @export var berry_below: float = 0.4
 @export var item_slots: int = 4
-@export var most_helpers: int = 3
+@export var most_helpers: int = 2
 ## A helper is so strong compared to a leader of its kind.
 @export var helper_share: float = 0.5
 
@@ -155,16 +155,21 @@ extends Resource
 @export var machine_chance: float = 0.0002
 
 @export_group("Team Rocket")
-## They come in this share of the stages, so many seconds after its beginning, and so many of them.
-@export var raid_chance: float = 0.35
-@export var raid_from: float = 50.0
-@export var raid_until: float = 170.0
-@export var raid_size: int = 3
-## After so many seconds they run away with what they have.
-@export var raid_time: float = 14.0
-## So many times the health of an enemy of that moment, and the points each of them has with it.
-@export var raid_health: float = 5.0
-@export var raid_purse: int = 15
+## They come in this share of the stages, so many seconds after its beginning, and go after so many.
+@export var gang_chance: float = 0.35
+@export var gang_from: float = 50.0
+@export var gang_until: float = 150.0
+@export var gang_time: float = 45.0
+## So many Pokémon in the first stage, one more for every two stages, and at most so many. Each has so many times the health and
+## the touch of an enemy of that moment.
+@export var gang_team: int = 3
+@export var gang_most: int = 6
+@export var gang_health: float = 6.0
+@export var gang_touch: float = 1.2
+## The head comes instead in this share of the visits, from this stage on, counted from 0.
+@export var gang_head_from: int = 2
+@export var gang_head_chance: float = 0.25
+@export var gang_head_health: float = 10.0
 
 @export_group("Modes")
 ## Factors for health and touch of the enemies, by grade.

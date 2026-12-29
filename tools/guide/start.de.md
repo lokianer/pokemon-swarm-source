@@ -57,13 +57,14 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 
 | Karte | Wirkung |
 |---|---|
-| Neue Attacke | Kommt auf einen der 4 Plätze. Sind alle belegt, ersetzt sie die schwächste. |
+| Neue Attacke | Kommt auf einen der 4 Plätze. Sind alle belegt, wählst du, welche dafür geht. Sie beginnt auf Stufe 1. |
 | Aufwertung | Erhöht die Stufe einer Attacke. Höchstens Stufe 5. |
 | Item | Bis zu 4 verschiedene. Verfluchte Items haben auch einen Nachteil. |
-| Helfer | Ein Pokémon aus deiner Sammlung kämpft mit halber Kraft mit. Höchstens 3. |
+| Helfer | Ein Pokémon aus deiner Sammlung kämpft mit halber Kraft mit, immer mit derselben Attacke. Entwickelte haben meist eine stärkere. Höchstens 2. |
 | Verschmelzen | Macht aus zwei Attacken auf Stufe 5 eine stärkere. Siehe [Verschmelzen](fusions.html). |
 | Beere | Heilt 15 % der KP. Kommt nur unter 40 % KP. |
 
+- **Über Level 100:** Jedes weitere Level gibt einen Punkt auf KP, Angriff, Verteidigung oder Tempo, zufällig.
 - **Neu ziehen:** 2-mal pro Runde. Du bekommst drei andere Karten.
 - **Sperren:** 2-mal pro Runde. Die Karte kommt in dieser Runde nicht mehr.
 
@@ -73,7 +74,8 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 
 | Was kommt | Was du tun solltest |
 |---|---|
-| Team Rocket | Drei Rüpel sammeln deine EP ein und fliehen nach 14 Sekunden. Folge den roten Pfeilen. Für jeden besiegten bekommst du doppelt so viele EP zurück. |
+| Team Rocket | Zwei Rüpel mit mindestens 3 Pokémon, für 45 Sekunden. Folge den roten Pfeilen. Besiege alle für einen Pokéball. Später kommt manchmal der Boss selbst. Seine Pokémon sind voll entwickelt, dafür lässt er eine Kiste da. |
+| Andere Teams | Wie Team Rocket. Sie kommen, sobald du einen Starter aus ihrer Generation hast: Magma, Aqua, Galaktik, Plasma, Flare, Skull, Yell und Star. |
 | Rivale | Bleibt 50 Sekunden. Besiege sein ganzes Team für eine Kiste. |
 | Shiny | Goldener Rand, 25-mal so viele KP. Lässt immer eine Kiste fallen. |
 | Schwarm | Eine Minute lang kommt nur eine Familie. Gut, um ihr Ei zu bekommen. |
@@ -129,10 +131,12 @@ Wähle einen der drei Vorschläge oder „Alle Arenen“. „Top Vier“ öffnet
 |---|---|
 | Spielen | Startet eine Runde mit ihm. Fehlt es dir, startet eine Runde, die dafür hilft. |
 | Als Ziel | Hauptmenü, Arenen und Nest richten sich nach diesem Pokémon. |
+| Stern | Macht es zum Liebling. Lieblinge stehen in jeder Auswahl vorn. |
 | Werte | KP, Angriff und so weiter. |
 | Attacken | Was es lernt. Sichtbar, sobald es die Attacke eingesetzt hat. |
 | Fähigkeit | Wirkt nur, wenn es anführt. |
 | Wesen | 10 % mehr auf einen Wert, 10 % weniger auf einen anderen. Neue gibt es nach 1, 3, 6, 10 und 15 Runden als Anführer. |
+| Eintrag | Ein kurzer Text. Drücken spielt den Ruf ab. |
 | Familie | Alle Entwicklungsstufen. |
 | Bilanz | Was es bei dir geschafft hat. |
 | Spitzname | Name ändern. |
@@ -143,7 +147,7 @@ Wähle einen der drei Vorschläge oder „Alle Arenen“. „Top Vier“ öffnet
 ## Nest
 
 1. Sammle Level in Runden. Alle 100 Level gibt es eine Marke.
-2. Öffne das Nest und wähle, was du haben willst: jedes Ei, das bereit ist, und jeden Gegenstand für eine Entwicklung.
+2. Öffne das Nest und wähle, was du haben willst: jedes Ei, das bereit ist, und jeden Gegenstand für eine Entwicklung. Kann sich ein Pokémon verschieden entwickeln, wählst du danach, in wen. Beispiel: Pikachu wird Raichu oder Alola-Raichu.
 3. Je nach Karte schlüpft ein Ei, du bekommst einen Gegenstand oder die Spur eines Legendären.
 
 - **Ei fehlt?** Besiege mehr Gegner dieser Familie. Die nötige Zahl steht auf ihrer Seite im Pokédex.

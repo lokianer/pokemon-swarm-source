@@ -40,6 +40,7 @@ func _ready() -> void:
 func begin(menus: Menus, settings: GameSettings) -> void:
 	_menus = menus
 	menus.flow.moved.connect(_on_moved)
+	menus.flow.cry_wanted.connect(func(number: int) -> void: jukebox.play_cry(number))
 	menus.flow.chosen.connect(func(_entry: StringName) -> void: jukebox.play_effect(&"confirm"))
 	menus.flow.went_back.connect(func() -> void: jukebox.play_effect(&"cancel"))
 	menus.flow.page_changed.connect(_on_page_changed)

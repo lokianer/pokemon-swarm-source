@@ -17,7 +17,7 @@ static func picture(field: Battlefield) -> Texture2D:
 
 static func pause(field: Battlefield) -> Poster:
 	var show: Poster = Poster.make(light(field), Say.text("PAUSE"), RoundResult.time_text(floori(field.clock)), [], picture(field))
-	show.lines = [Say.text("%s, Level %d") % [leader(field).title, field.sheet.level], Say.text("%s besiegt") % LocalText.count(field.so_far().defeated)]
+	show.lines = [Say.text("%s, Level %d") % [leader(field).title, field.progress.shown()], Say.text("%s besiegt") % LocalText.count(field.so_far().defeated)]
 	show.lines.append(field.progress_text())
 	return _over_field(show)
 

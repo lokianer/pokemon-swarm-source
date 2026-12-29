@@ -182,46 +182,101 @@ func test_friends_evolve() -> void:
 	check(profile.nest.choices().all(func(card: NestCard) -> bool: return card.into != 169), "no bell is needed")
 
 
-func test_team_rocket_steals_and_pays_back() -> void:
+func test_team_rocket_has_a_team() -> void:
 	_begin(RoundMode.Kind.JOURNEY)
-	var data: RoundData = _field.round_data.duplicate()
-	data.raid_chance = 1.0
-	_field.visits.raid.plan(data, 1, 0, true)
-	for i: int in 12:
-		_field.pickups.leave(_field.player.position + Vector2.from_angle(TAU * i / 12.0) * 90.0, Pickups.Kind.EXPERIENCE, 5)
-	_field.waves.time = _field.visits.raid._begins
-	_steps(0.1)
-	var thieves: Array[Thief] = _field.visits.raid.thieves.duplicate()
-	equal(thieves.size(), 3, "three of them")
-	check("Team Rocket klaut EP!" in _news, "everybody hears it")
+	var visit: GangVisit = _gang_in(0)
+	equal([visit.team.size(), visit.trainers.size(), visit.has_head], [3, 2, false], "two grunts with three Pokémon")
+	check("Team Rocket greift an!" in _news, "everybody hears it")
 	equal(_field.hud._letters._count, "TEAM ROCKET 3/3", "all of them are there")
 	equal(_field.swarm.to_list().size(), 0, "they are not kept for later")
-	var richest: Thief = thieves[0]
-	for i: int in 60 * 12:
-		if richest.loot > 0:
-			break
-		_field.swarm.step(_TICK, _field.player, _field.view())
-		_field.visits.step_raid(_TICK, _field.view())
-		for thief: Thief in thieves:
-			richest = thief if thief.loot > richest.loot else richest
-	check(richest.loot >= 5, "they take what lies there: %d" % richest.loot)
+	for enemy: Enemy in visit.team:
+		check(enemy.species.record().first_stage(1).number in Gang.all()[0].families, "%s belongs to Team Rocket" % enemy.species.title)
 	var arrows: WayArrows = _field.hud._arrows
-	equal(arrows.thieves.size(), 3, "an arrow for each")
+	equal([arrows.targets.size(), arrows.letter], [3, "R"], "an arrow for each")
 	equal(arrows.place_for(_field.player.position), Vector2.INF, "not for who can be seen")
 	check(Rect2(Vector2.ZERO, arrows.size).has_point(arrows.place_for(_field.player.position + Vector2(900, 300))), "it stands on the screen")
-	var before: int = _field.so_far().defeated
-	_field.pickups.clear()
-	_field.swarm.hurt(richest, 9999999, Vector2.ZERO)
-	equal(_field.pickups.drops[0].value, richest.loot * 2 + 15, "twice of it comes back")
-	equal(_field.so_far().defeated, before, "they are no Pokémon")
-	_field.visits.step_raid(_TICK, _field.view())
-	equal(_field.hud._letters._count, "TEAM ROCKET 2/3", "one less")
-	for i: int in 60 * 12:
-		_field.swarm.step(_TICK, _field.player, _field.view())
-		_field.visits.step_raid(_TICK, _field.view())
-	check(_field.visits.raid.thieves.is_empty(), "the others get away")
+	var fallen: Array[Enemy] = visit.team.duplicate()
+	for i: int in fallen.size():
+		check(not _field.pickups.has(Pickups.Kind.BALL), "nothing before the last one")
+		_field.swarm.hurt(fallen[i], 9999999, Vector2.ZERO)
+		_field.visits.step_gang(_TICK, _field.view())
+		equal(_field.hud._letters._count, "TEAM ROCKET %d/3" % (2 - i) if i < 2 else "", "one less")
+	check("Team Rocket besiegt!" in _news and _field.pickups.has(Pickups.Kind.BALL), "the last one leaves a ball")
+	equal(_field.so_far().rivals.size(), 0, "that is no win over the rival")
+	for i: int in 60 * 8:
+		_field.visits.step_gang(_TICK, _field.view())
+	check(visit.trainers.is_empty(), "and the grunts go")
+	_end()
+
+
+func test_team_rocket_does_not_wait_for_ever() -> void:
+	_begin(RoundMode.Kind.JOURNEY)
+	var visit: GangVisit = _gang_in(0)
+	for i: int in ceili(_field.round_data.gang_time * 60.0) + 2:
+		_field.visits.step_gang(_TICK, _field.view())
+	check("Team Rocket haut ab." in _news and visit.team.is_empty(), "time is over")
+	check(not _field.pickups.has(Pickups.Kind.BALL), "nothing for that")
 	equal(_field.hud._letters._count, "", "nobody is counted any more")
 	_end()
+
+
+func test_giovanni_comes_himself() -> void:
+	_begin(RoundMode.Kind.JOURNEY)
+	var visit: GangVisit = _gang_in(6, 1.0)
+	equal([visit.has_head, visit.trainers.size(), visit.team.size()], [true, 1, 6], "alone with a whole team, later in a journey")
+	check(visit.team.all(func(enemy: Enemy) -> bool: return enemy.species.record().evolutions_with(1).is_empty()), "all of them in their last stage, whatever the level")
+	check("Giovanni greift an!" in _news, "everybody hears it")
+	for enemy: Enemy in visit.team.duplicate() as Array[Enemy]:
+		_field.swarm.hurt(enemy, 9999999, Vector2.ZERO)
+	check("Giovanni besiegt!" in _news and _field.pickups.has(Pickups.Kind.CHEST), "he leaves a chest")
+	_end()
+
+
+## Every gang has figures, names and Pokémon of its time.
+func test_all_gangs() -> void:
+	equal(Gang.all().size(), 10, "two for the third generation")
+	for gang: Gang in Gang.all():
+		for picture: String in gang.grunts + ([gang.head] as Array[String]):
+			var strip: Texture2D = load("res://assets/people/%s.png" % picture)
+			check(strip != null and strip.get_size() == Vector2(192, 32), "a figure for %s" % picture)
+		check(gang.families.size() >= 6 and gang.head_families.size() >= 6, "%s can bring a whole team" % gang.title())
+		for number: int in gang.families + gang.head_families:
+			var record: SpeciesRecord = SpeciesBook.record(number)
+			check(SpeciesBook.since(number) <= gang.generation, "%s is there with %s" % [record.title, gang.title()])
+			equal(record.first_stage(gang.generation).number, number, "%s is a first stage" % record.title)
+			check(record.catch_rate > 3, "no legend: %s" % record.title)
+
+
+## The gang of a generation comes to those who have a starter of it.
+func test_a_gang_waits_for_the_starter() -> void:
+	var profile: Profile = Profile.new({"luck": 7})
+	profile.choose_first(4)
+	equal(profile.setup_for(4, &"").starters_from, [1] as Array[int], "Team Rocket from the beginning")
+	profile = Profiles.everything()
+	var setup: RoundSetup = profile.setup_for(4, &"")
+	equal(setup.starters_from, [1, 2, 3, 4, 5, 6, 7, 8, 9] as Array[int], "all of them for who has everybody")
+	setup.starters_from = [1, 3]
+	var again: RoundSetup = RoundMemory.setup_from(JSON.parse_string(JSON.stringify(RoundMemory.of_setup(setup))) as Dictionary, setup.stage)
+	equal(again.starters_from, [1, 3] as Array[int], "a saved round knows it")
+	equal(Gang.of_generations([1, 3]).map(func(gang: Gang) -> String: return gang.letter), ["R", "M", "A"], "who can come then")
+	_begin(RoundMode.Kind.JOURNEY)
+	var visit: GangVisit = _gang_in(0, 0.0, 9)
+	equal([visit.title(), _field.hud._letters._count], ["Team Star", "TEAM STAR 3/3"], "another one")
+	_end()
+
+
+## The gang is there, in a stage like this one.
+func _gang_in(stage: int, head_chance: float = 0.0, which: int = 1) -> GangVisit:
+	var data: RoundData = _field.round_data.duplicate()
+	data.gang_chance = 1.0
+	data.gang_head_chance = head_chance
+	_field.swarm.clear()
+	_field.pickups.clear()
+	var visit: GangVisit = _field.visits.gang
+	visit.plan(data, 1, stage, Gang.of_generations([which]), true)
+	_field.waves.time = visit._begins
+	_field.visits.step_gang(_TICK, _field.view())
+	return visit
 
 
 func _begin(mode: RoundMode.Kind, setup: RoundSetup = Setups.round_of(101)) -> Battlefield:

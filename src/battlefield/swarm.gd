@@ -10,7 +10,6 @@ signal shiny_came(enemy: Enemy)
 const HALF: Vector2 = Vector2(4, 3)
 
 const _ENEMY: PackedScene = preload("res://src/battlefield/enemy.tscn")
-const _THIEF: PackedScene = preload("res://src/battlefield/thief.tscn")
 const _BOSS: PackedScene = preload("res://src/battlefield/boss.tscn")
 const _GRID: float = 24.0 # pixels, to find neighbours quickly
 const _COLUMNS: int = 64 # of the grid, enough for every screen
@@ -78,7 +77,7 @@ func step(delta: float, player: Player, view: Rect2) -> void:
 		var enemy: Enemy = _listed[i]
 		var kind: SpeciesData = enemy.species
 		var at: Vector2 = _places[i]
-		if not known.has_point(at) and not enemy is Thief:
+		if not known.has_point(at):
 			_replace(enemy, player, view)
 			continue
 		if still > 0.0 and not enemy is Boss:
@@ -97,7 +96,7 @@ func step(delta: float, player: Player, view: Rect2) -> void:
 		var speed: Vector2 = enemy.steer(way, distance, delta)
 		if enemy.is_ailing:
 			speed *= enemy.pace(delta)
-		if distance < _radii[i] + player_radius and not enemy is Thief and not (enemy is Boss and (enemy as Boss).is_busy()): # then only its attack counts
+		if distance < _radii[i] + player_radius and not (enemy is Boss and (enemy as Boss).is_busy()): # then only its attack counts
 			speed = Vector2.ZERO
 			if enemy.held <= 0.0:
 				touched.emit(enemy)
@@ -111,9 +110,7 @@ func step(delta: float, player: Player, view: Rect2) -> void:
 		speed += enemy.apart + enemy.push
 		enemy.push *= push_left
 		var to: Vector2 = at + speed * delta
-		if enemy is Thief:
-			enemy.position = (enemy as Thief).detour.step(_world, at, speed * delta, delta)
-		elif blocked_by == 0 or _flow.is_open(to - HALF, to + HALF, blocked_by):
+		if blocked_by == 0 or _flow.is_open(to - HALF, to + HALF, blocked_by):
 			enemy.position = to
 		else:
 			enemy.position = _world.slide(at, speed * delta, HALF, blocked_by)
@@ -183,18 +180,6 @@ func lose(fallen: Boss) -> void:
 	partner = null
 
 
-## One of Team Rocket. It belongs to nobody's family and is not kept for later.
-func spawn_thief(kind: SpeciesData, order: WaveDirector.Order, player: Player, view: Rect2) -> Thief:
-	var thief: Thief = _THIEF.instantiate()
-	add_child(thief)
-	_appeared += 1
-	thief.number = _appeared
-	thief.appear(kind, place_outside(player, view), order)
-	thief.goal = player.position
-	enemies.append(thief)
-	return thief
-
-
 ## Somebody shiny who takes a while to beat.
 func spawn_rare(kind: SpeciesData, order: WaveDirector.Order, player: Player, view: Rect2) -> Enemy:
 	var enemy: Enemy = _let_in(kind, _edge_point(view, player.move, kind.blocked_by), order)
@@ -202,14 +187,14 @@ func spawn_rare(kind: SpeciesData, order: WaveDirector.Order, player: Player, vi
 	return enemy
 
 
-## One of the team of the rival.
-func spawn_for_rival(kind: SpeciesData, order: WaveDirector.Order, at: Vector2) -> Enemy:
+## One of the team of a trainer.
+func spawn_for_trainer(kind: SpeciesData, order: WaveDirector.Order, at: Vector2) -> Enemy:
 	var enemy: Enemy = _let_in(kind, _free_near(at, kind.blocked_by), order)
-	enemy.is_rival = true
+	enemy.has_trainer = true
 	return enemy
 
 
-## Where the rival may walk.
+## Where trainers may walk.
 func ground() -> World:
 	return _world
 
@@ -252,9 +237,7 @@ func remove(enemy: Enemy) -> void:
 	enemy.alive = false
 	enemy.visible = false
 	enemies.erase(enemy)
-	if enemy is Thief:
-		_former.append(enemy)
-	elif not enemy is Boss:
+	if not enemy is Boss:
 		_pool.append(enemy)
 
 
@@ -272,7 +255,7 @@ func clear() -> void:
 ## Everybody but the boss, for going on later: kind, level, factor for the health, share of a touch, health and place. A rare one
 ## has a 1 behind it, another shiny one a 2.
 func to_list() -> Array:
-	return enemies.filter(func(enemy: Enemy) -> bool: return not enemy is Boss and not enemy is Thief and not enemy.is_rival).map(func(enemy: Enemy) -> Array:
+	return enemies.filter(func(enemy: Enemy) -> bool: return not enemy is Boss and not enemy.has_trainer).map(func(enemy: Enemy) -> Array:
 		var values: Array = [enemy.species.number, enemy.level, enemy.strength, enemy.touch, enemy.hp, enemy.position.x, enemy.position.y]
 		return values + [1] if enemy.is_rare else values + [2] if enemy.species.shiny else values)
 
@@ -416,7 +399,7 @@ func nearest(point: Vector2, within: float, count: int = 1) -> Array[Enemy]:
 func _replace(enemy: Enemy, player: Player, view: Rect2) -> void:
 	var kind: SpeciesData = enemy.species
 	var at: Vector2 = _edge_point(view, player.move, WorldGenerator.SOLID)
-	if not enemy is Boss and not enemy.is_rare and not enemy.is_rival and not enemy.species.shiny:
+	if not enemy is Boss and not enemy.is_rare and not enemy.has_trainer and not enemy.species.shiny:
 		var order: WaveDirector.Order = WaveDirector.Order.new()
 		order.level = enemy.level
 		order.strength = enemy.strength

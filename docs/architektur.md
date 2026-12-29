@@ -1,7 +1,7 @@
 # Architektur
 
 Die Spielregeln stehen in `design.md`, das Einrichten in [assets.de.md](assets.de.md).
-Stand: 2026-12-29, Version 1.1.2.
+Stand: 2026-12-29, Version 1.1.3.
 
 ## Überblick
 
@@ -84,8 +84,9 @@ gebaut: die Dorfwiese von Hand in ihrer Datei, die anderen in `MAPS` von `tools/
 Schichten, Bewuchs und Landmarks gibt es noch zum Vergleichen (`--pieces=0` bei `arena_pictures.gd`, `pieces=0` bei `measure.gd`).
 
 **Spielarten:** `RoundMode.prepare(setup, mode, grade)` macht aus einer Reise eine andere Spielart, die Zahlen stehen in `RoundData` und
-`GrowthRules`. **Team Rocket:** `RocketRaid` plant und lenkt, `Thief` ist ein `Enemy`, der nicht gespeichert wird. **Rivale:** `RivalVisit` plant, wann er kommt und mit wem, `Rival` ist nur seine Figur. Sein Team sind
-`Enemy` mit `is_rival`, auch sie werden nicht gespeichert. **Nacht und Wetter:** `ArenaSky.over()` rechnet sie aus Welt und Etappe aus, `World` zeigt
+`GrowthRules`. **Trainer:** `TeamVisit` lässt jemanden mit einem Team kommen und wieder gehen, `Trainer` ist nur die Figur. Das Team sind `Enemy` mit
+`has_trainer`, sie werden nicht gespeichert. `RivalVisit` ist der Rivale, `GangVisit` sind Team Rocket und die anderen Teams. Wer sie sind und wen sie
+dabeihaben, steht in `Gang`, ihre Figuren zeichnet `tools/draw_gangs.py`. Welche kommen können, steht in `RoundSetup.starters_from`. **Nacht und Wetter:** `ArenaSky.over()` rechnet sie aus Welt und Etappe aus, `World` zeigt
 sie, `Wildlife.ghosts` und `StatSheet.weather()` wirken. Was eine Arena davon haben kann, steht in `ArenaData.climate` und `more_weather`,
 welchen Typ ein Wetter stärkt, in `WeatherData.STRONGER`. **Tagesrunde:** `RoundPlanner.daily_for()` rechnet sie aus dem Datum aus, `PlayerNumbers.daily` ist der Rekord.
 **Fähigkeiten:** `AbilityBook` kennt Namen und Wirkung, `AbilityBook.of()` wählt aus den echten Fähigkeiten der Familie eine aus, `StatSheet` rechnet damit. Was bei

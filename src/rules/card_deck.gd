@@ -6,7 +6,7 @@ extends RefCounted
 enum Sort { NEW_ATTACK, STRONGER_ATTACK, NEW_ITEM, STRONGER_ITEM, NEW_HELPER, STRONGER_HELPER, FORM, FUSION }
 
 const _NEW_FORM: float = 1.6 # a form that is not there yet comes more often
-const _BETTER: float = 1.1 # a fifth attack has to be worth so many times as much as the one that goes
+const _BETTER: float = 1.1 # a fifth attack has to be worth so many times as much as the weakest one
 const _WAITING: int = 3 # helpers to choose from at a time
 
 
@@ -128,8 +128,7 @@ static func _new_attacks(at: Situation) -> Array[Card]:
 			continue
 		if is_full and worth(attack, at.sheet) < worth(weakest.attack, at.sheet) * _BETTER:
 			continue
-		var card: Card = Card.for_attack(attack, weakest.level if is_full else 1)
-		card.replaces = weakest if is_full else null
+		var card: Card = Card.for_attack(attack, 1)
 		card.weight = pow(worth(attack, at.sheet), 1.5) * (1.0 if forms.has(attack.form) else _NEW_FORM)
 		found.append(card)
 	return found

@@ -40,7 +40,7 @@ func test_the_sorts_differ() -> void:
 	check(mixed >= 190, "%d of 200 hands are mixed" % mixed)
 
 
-func test_a_fifth_attack_takes_the_place_of_the_weakest() -> void:
+func test_a_fifth_attack_is_better_than_the_weakest() -> void:
 	var at: CardDeck.Situation = _situation(6, 40)
 	at.slots.clear()
 	for key: String in ["scratch", "ember", "flamethrower", "dragon_claw"]:
@@ -51,9 +51,8 @@ func test_a_fifth_attack_takes_the_place_of_the_weakest() -> void:
 		for card: Card in _draw(at, luck):
 			if card.kind == Card.Kind.NEW_ATTACK:
 				seen += 1
-				equal(card.replaces, at.slots[0], "Kratzer is the weakest one")
-				equal(card.level, 3, "the new one is as well trained")
-				equal([card.tag(), card.detail()], ["ERSETZT", "Kratzer"], "the card says so")
+				card.slots = at.slots
+				equal([card.level, card.tag(), card.detail()], [1, "NEU", "Ersetzt eine Attacke"], "it begins at the first rank, and the card says what it costs")
 				check(CardDeck.worth(card.attack, at.sheet) > CardDeck.worth(at.slots[0].attack, at.sheet), card.title() + " is better")
 	check(seen > 20, "%d new attacks in 150 hands" % seen)
 
@@ -107,7 +106,7 @@ func test_helpers_come_from_the_collection() -> void:
 	equal(seen.size(), 3, "all three can come")
 	check(seen["Pikachu"] > seen["Evoli"], "who is new comes first")
 	for number: int in [25, 7, 133]:
-		at.helpers.append(AttackSlot.new(AttackBook.first_for(SpeciesBook.record(number)), SpeciesData.of(number)))
+		at.helpers.append(AttackSlot.new(AttackBook.for_helper(SpeciesBook.record(number)), SpeciesData.of(number)))
 	at.waiting = [16]
 	var stronger: int = 0
 	for luck: int in 200:

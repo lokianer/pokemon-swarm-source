@@ -54,10 +54,10 @@ func rows() -> Array[Array]:
 	if not _is_owned():
 		all.append([&"hunt"] if _goal != null else [&"pin"])
 	elif field == null:
-		all.append([&"lead"])
+		all.append([&"lead", &"star"])
 	if _is_met():
 		all.append([&"values", &"moves"])
-		all.append([&"nature", &"ability"] if _is_owned() and field == null else [&"ability"])
+		all.append([&"nature", &"ability", &"entry"] if _is_owned() and field == null else [&"ability", &"entry"])
 	all.append([&"family", &"past"])
 	if _goal != null:
 		all.append([&"pin", BACK])
@@ -76,6 +76,10 @@ func heights() -> Array[float]:
 	all[0] = 70.0
 	all[-1] = 72.0 # the lower edge of the screen cuts off its left end
 	return all
+
+
+func splits() -> Array[float]:
+	return [0.7] if rows()[0].size() == 2 else []
 
 
 func kind(_entry: StringName) -> PokeType.Kind:
@@ -113,6 +117,12 @@ func look(entry: StringName) -> EntryLook:
 			return EntryLook.make(Say.text("FAMILIE"), Lettering.MEDIUM, [Say.text("%d von %d") % [there, _family.size()] if _family.size() > 1 else Say.text("Keine Entwicklung")], light)
 		&"past":
 			return EntryLook.make(Say.text("BILANZ") if _is_owned() else Say.text("GESEHEN"), Lettering.MEDIUM, [PastUpper.short(_known)], light)
+		&"star":
+			var star: EntryLook = EntryLook.make(Say.text("STERN"), Lettering.MEDIUM, [Say.text("Liebling") if _known.is_favorite else Say.text("Keiner")], light)
+			star.glows = _known.is_favorite
+			return star
+		&"entry":
+			return EntryLook.make(Say.text("EINTRAG"), Lettering.MEDIUM, [Say.text("Ruf")], light)
 		&"name":
 			return EntryLook.make(Say.text("SPITZNAME"), Lettering.MEDIUM, [_known.nickname if _known.nickname else Say.text("Keiner")], light)
 		&"shine":
@@ -123,7 +133,7 @@ func look(entry: StringName) -> EntryLook:
 func upper_key(entry: StringName) -> String:
 	if entry == BACK:
 		return ""
-	var what: String = entry if entry in [&"values", &"moves", &"nature", &"ability", &"family", &"past"] else &"portrait"
+	var what: String = entry if entry in [&"values", &"moves", &"nature", &"ability", &"family", &"past", &"entry"] else &"portrait"
 	return "species %d %s %s %d" % [number, what, "shiny" if _is_shiny() else "plain", hash(_known.nature) if entry == &"nature" else _part if entry == &"moves" else profile.pinned]
 
 
@@ -136,6 +146,7 @@ func upper(entry: StringName) -> PageView:
 		&"ability": view = AbilityUpper.new(profile, number, _is_shiny())
 		&"family": view = FamilyUpper.new(profile, number, _is_shiny())
 		&"past": view = PastUpper.new(profile, number, _is_shiny())
+		&"entry": view = SpeciesUpper.new(profile, number, [DexText.of(number)], _is_shiny())
 		_:
 			view = SpeciesUpper.new(profile, number, SpeciesUpper.story(profile, number), _is_shiny())
 			view.poster.share = SpeciesUpper.way(profile, number)
@@ -153,6 +164,11 @@ func choose(entry: StringName) -> void:
 			flow.open(DeparturePage.new(_goal.arena, _goal.leader, _goal.number))
 		&"pin":
 			profile.pinned = number if profile.pinned != number else 0
+		&"star":
+			profile.set_favorite(number, not _known.is_favorite)
+			flow.refresh()
+		&"entry":
+			flow.hear(number)
 		&"name":
 			flow.open(NamePage.new(number))
 		&"shine":

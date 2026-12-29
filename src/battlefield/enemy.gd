@@ -18,7 +18,7 @@ var stuck: int = 0
 ## Shiny and strong. It keeps its health when it is left behind, and leaves a chest.
 var is_rare: bool = false
 ## One of the team of the rival. It keeps its health too.
-var is_rival: bool = false
+var has_trainer: bool = false
 ## Counts up with everyone who appears.
 var number: int = 0
 ## Wild level, factor for the health and what a touch costs, as in the order it came with.
@@ -50,7 +50,7 @@ func appear(kind: SpeciesData, at: Vector2, order: WaveDirector.Order) -> void:
 	show_species(kind)
 	position = at
 	is_rare = false
-	is_rival = false
+	has_trainer = false
 	level = order.level
 	strength = order.strength
 	touch = order.touch

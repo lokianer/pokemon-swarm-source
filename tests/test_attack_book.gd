@@ -98,6 +98,18 @@ func test_everybody_has_attacks() -> void:
 				check(AttackBook.for_move(move) in known, "%s keeps %s of its own" % [record.title, move.title])
 
 
+## Everybody helps with an attack that the kind can have, and those who evolve later help with stronger ones.
+func test_everybody_can_help() -> void:
+	var different: Dictionary[AttackData, bool] = {}
+	for number: int in range(1, SpeciesBook.count() + 1):
+		var record: SpeciesRecord = SpeciesBook.record(number)
+		var attack: AttackData = AttackBook.for_helper(record)
+		different[attack] = true
+		check(AttackBook.possible(record).any(func(one: LearnedMove) -> bool: return one.move == attack.move), "%s can have %s" % [record.title, attack.title])
+	check(different.size() > 300, "a good mixture: %d" % different.size())
+	equal([6, 25, 150, 1028].map(func(number: int) -> String: return AttackBook.for_helper(SpeciesBook.record(number)).key), ["flamethrower", "thunder_shock", "psychic", "thunder"], "some of them")
+
+
 ## Who learns enough gets nothing that is not its own. The others are taught something, and only the last few inherit.
 func test_who_knows_little_inherits() -> void:
 	var own: Array[MoveRecord] = SpeciesBook.record(4).attacks_at(40)

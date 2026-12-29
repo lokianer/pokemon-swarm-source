@@ -44,6 +44,7 @@ enum State { READY, RUNNING, CHOOSING, EVOLVING, PAUSED, ENDING, RESTING, TRAVEL
 
 const _THORNS_PUSH: float = 150.0
 const _TOUCH_POWER: float = 30.0 # of the hit that burning and poison are measured by
+const _POINTS: Dictionary[StatSheet.Point, String] = { StatSheet.Point.HEALTH: "KP", StatSheet.Point.ATTACK: "Angriff", StatSheet.Point.DEFENSE: "Verteidigung", StatSheet.Point.SPEED: "Tempo" }
 const _START: Vector2 = Vector2(8, 60)
 const _PUFF: Texture2D = preload("res://assets/effects/hit.png")
 const _SPLASH: Texture2D = preload("res://assets/effects/water.png")
@@ -156,6 +157,7 @@ func remember() -> Dictionary:
 		"waves": waves.to_table(),
 		"director": director.factor,
 		"level": progress.level,
+		"values": StatSheet.Point.values().map(sheet.point),
 		"form": shape.form.key if shape.form else "",
 		"form_clock": shape.clock,
 		"is_changed": sheet.species.form != null,
@@ -205,6 +207,9 @@ func resume(run: Dictionary) -> bool:
 
 func _restore_leader(data: Dictionary) -> void:
 	progress.level = clampi(SaveFile.take_int(data, "level"), round_data.start_level, round_data.highest_level)
+	if progress.is_at_the_top():
+		sheet.restore_points(SaveFile.take_list(data, "values"))
+		progress.beyond = sheet.all_points()
 	progress.points = maxi(0, SaveFile.take_int(data, "points"))
 	if progress.is_at_the_top(): # older versions kept all points there
 		progress.points = mini(progress.points, progress.needed())
@@ -336,7 +341,7 @@ func so_far() -> RoundResult:
 	var result: RoundResult = log_book.copy()
 	result.won = result.won or _went_home
 	result.seconds = floori(clock)
-	result.level = progress.level
+	result.level = progress.shown()
 	result.species = sheet.species
 	result.director = director.factor
 	if swarm.boss and swarm.boss.alive:
@@ -437,7 +442,7 @@ func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = _START)
 		stage.boss = swarm.wildlife.boss()
 	if is_new:
 		stage.partner = fight.partner()
-	swarm.wildlife.load_pictures(visits.rival.families)
+	swarm.wildlife.load_pictures(visits.families())
 	var world_seed: int = setup.world_seed if waves.stage == 0 or setup.mode != RoundMode.Kind.JOURNEY else absi(hash(Vector2i(setup.world_seed, waves.stage)))
 	var arena: ArenaData = ArenaBook.find(stage.arena)
 	if arena == null: # the stage names one that is not there
@@ -559,18 +564,19 @@ func measure_out(order: WaveDirector.Order) -> void:
 
 
 func _level_up() -> void:
-	if progress.is_at_the_top() and CardDeck.is_complete(hand.situation()):
-		progress.wait_at_the_top()
-		tell_experience()
-		carry_on()
-		return
+	var is_beyond: bool = progress.is_at_the_top()
 	progress.rise()
+	if is_beyond:
+		say(Say.text("Level %d: %s +1") % [progress.shown(), Say.text(_POINTS[sheet.add_point(dice)])])
 	sheet.level = progress.level
 	_usual.level = progress.level
 	player.set_max_hp(sheet.max_hp())
 	tell_experience()
 	tell_build()
-	hand.offer_evolution()
+	if is_beyond and CardDeck.is_complete(hand.situation()): # nothing interrupts the round any more
+		carry_on()
+	else:
+		hand.offer_evolution()
 
 
 func evolve(into: SpeciesData) -> void:
@@ -711,12 +717,6 @@ func _on_enemy_struck(enemy: Enemy, slot: AttackSlot, amount: int) -> void:
 
 
 func _on_enemy_defeated(enemy: Enemy) -> void:
-	if enemy is Thief:
-		effects.play(_PUFF, 5, enemy.middle(), 22.0)
-		pickups.leave(enemy.position, Pickups.Kind.EXPERIENCE, visits.raid.ransom(enemy as Thief))
-		if visits.raid.left() == 0:
-			say(Say.text("Team Rocket besiegt!"))
-		return
 	log_book.defeated(enemy.species.number)
 	_families.add(enemy.species.number)
 	fire.leave_cloud(enemy, view())
@@ -725,8 +725,8 @@ func _on_enemy_defeated(enemy: Enemy) -> void:
 		log_book.beat_shiny(enemy.species.number)
 		effects.sparkle(enemy.middle(), 8, 16.0)
 		say(Say.text("Schillerndes %s besiegt!") % enemy.species.title)
-	if enemy.is_rival:
-		visits.rival.lose(enemy)
+	if enemy.has_trainer:
+		visits.lose(enemy)
 	if enemy.is_rare:
 		pickups.leave(enemy.position + Vector2(0, 12), Pickups.Kind.CHEST, 0)
 	score_changed.emit(log_book.count())
@@ -758,8 +758,7 @@ func finish_stage(was_beaten: bool) -> void:
 		return
 	_is_stage_done = true
 	_wait = round_data.ending_time
-	visits.rival.stop()
-	visits.raid.stop()
+	visits.stop()
 	for enemy: Enemy in swarm.enemies.duplicate():
 		effects.play(_PUFF, 5, enemy.middle(), 14.0)
 		swarm.remove(enemy)
@@ -776,7 +775,7 @@ func _go_on_at_once(was_beaten: bool) -> void:
 	swarm.forget_boss()
 	waves.begin_stage(waves.stage + 1)
 	visits.plan()
-	swarm.wildlife.load_pictures(visits.rival.families)
+	swarm.wildlife.load_pictures(visits.families())
 	_choose_sky()
 	world.change_sky(_sky)
 	if _sky.text():
@@ -841,7 +840,7 @@ func say(text: String) -> void:
 
 
 func tell_experience() -> void:
-	experience_changed.emit(progress.level, progress.points, progress.needed())
+	experience_changed.emit(progress.shown(), progress.points, progress.needed())
 
 
 func tell_build() -> void:

@@ -28,6 +28,8 @@ class Face:
 	var is_lit: bool = false
 	## The player wants it next.
 	var is_pinned: bool = false
+	## It has the star of the player.
+	var is_favorite: bool = false
 	## How well it suits, 0 to 3 lamps. Negative for none.
 	var fits: int = -1
 	## Its cell has the colour of its type.

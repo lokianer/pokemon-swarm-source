@@ -1,7 +1,7 @@
 class_name CardHand
 extends RefCounted
 ## The cards that a new level brings, and what the player does with them: choose one, draw others or lock one. Whether somebody
-## evolves is a question of the same kind, and what to do with a TM.
+## evolves is a question of the same kind, and what to do with a TM. A fifth attack asks which one has to go for it.
 
 signal offered(cards: Array[Card])
 signal choices_changed(redraws: int, locks: int)
@@ -15,6 +15,7 @@ var locked: Array[String] = []
 ## The attack of the TM that the player is asked about, null if it is about something else.
 var machine: AttackData
 
+var _put_aside: Array[String] = [] # subjects of the cards that lay there before the question which attack has to go
 var _ask_from: int = 0 # level at which evolving is offered again after it was declined
 var _dice_before: int = 0 # their state, before the cards were drawn
 var _field: Battlefield
@@ -33,15 +34,15 @@ func begin() -> void:
 
 
 func to_table() -> Dictionary:
-	var is_open: bool = can_change()
+	var hand: Array = cards.map(func(card: Card) -> String: return card.subject()) if can_change() else _put_aside.duplicate()
 	return {
 		"ask_from": _ask_from,
 		"redraws": redraws,
 		"locks": locks,
 		"locked": locked.duplicate(),
 		"machine": machine.key if machine else "",
-		"hand": cards.map(func(card: Card) -> String: return card.subject()) if is_open else [],
-		"dice": str(_dice_before if _field.state == Battlefield.State.CHOOSING and not is_open else _field.dice.state), # as a text, it is too long for a number in JSON
+		"hand": hand,
+		"dice": str(_dice_before if _field.state == Battlefield.State.CHOOSING and hand.is_empty() else _field.dice.state), # as a text, it is too long for a number in JSON
 	}
 
 
@@ -70,15 +71,16 @@ func choose(index: int) -> void:
 	if _field.state != Battlefield.State.CHOOSING or index < 0 or index >= cards.size():
 		return
 	var card: Card = cards[index]
+	var before: Array[Card] = cards
 	cards = []
 	match card.kind:
 		Card.Kind.NEW_ATTACK, Card.Kind.STRONGER_ATTACK:
-			if card.replaces:
-				_field.attacks.swap(card.replaces, card.attack)
-			else:
-				_field.attacks.learn(card.attack)
-			_field.log_book.learned(card.attack.key)
-			_field.log_book.took_card(card.attack)
+			if card.kind == Card.Kind.NEW_ATTACK and _is_full():
+				_ask_what_to_forget(card.attack)
+				_put_aside.assign(before.map(func(one: Card) -> String: return one.subject()))
+				return
+			_field.attacks.learn(card.attack)
+			_note(card.attack)
 		Card.Kind.FUSION:
 			_field.attacks.fuse(card.slot, card.other, card.attack)
 			_field.log_book.took_card(card.attack)
@@ -101,13 +103,21 @@ func choose(index: int) -> void:
 			return
 		Card.Kind.MACHINE:
 			if _is_full():
-				_ask_what_to_forget()
+				_ask_what_to_forget(machine)
 				return
 			_field.attacks.learn(card.attack)
-			_note_machine()
+			_note(machine)
+			_field.say(Say.text("%s gelernt!") % machine.title)
 		Card.Kind.FORGET:
-			_field.attacks.swap(card.slot, machine, 1)
-			_note_machine()
+			for key: String in card.slot.attack.keys(): # what the player gave up does not come back as a card
+				locked.append(key)
+			_field.attacks.swap(card.slot, card.machine, 1)
+			_note(card.machine)
+			_field.say(Say.text("%s gelernt!") % card.machine.title)
+		Card.Kind.DECLINE:
+			for one: Card in before:
+				if one.kind == Card.Kind.NEW_ATTACK: # those of a TM may come again
+					locked.append(one.subject())
 	machine = null
 	_field.carry_on()
 
@@ -126,7 +136,7 @@ func redraw() -> void:
 
 ## This card does not come any more in this round. Another one takes its place.
 func lock(index: int) -> void:
-	if locks <= 0 or not can_change() or index < 0 or index >= cards.size():
+	if locks <= 0 or not can_change() or index < 0 or index >= cards.size() or cards[index].subject() == "":
 		return
 	locks -= 1
 	locked.append(cards[index].subject())
@@ -156,10 +166,10 @@ func offer_machine(attack: AttackData) -> void:
 	_ask([Card.for_machine(attack), Card.for_declining(attack)])
 
 
-func _ask_what_to_forget() -> void:
+func _ask_what_to_forget(offered_one: AttackData) -> void:
 	var hand: Array[Card] = []
 	for slot: AttackSlot in _field.attacks.slots:
-		hand.append(Card.for_forgetting(slot, machine))
+		hand.append(Card.for_forgetting(slot, offered_one))
 	_ask(hand)
 
 
@@ -167,10 +177,9 @@ func _is_full() -> bool:
 	return _field.attacks.slots.size() >= AttackBook.rules().slots
 
 
-func _note_machine() -> void:
-	_field.log_book.learned(machine.key)
-	_field.log_book.took_card(machine)
-	_field.say(Say.text("%s gelernt!") % machine.title)
+func _note(attack: AttackData) -> void:
+	_field.log_book.learned(attack.key)
+	_field.log_book.took_card(attack)
 
 
 ## Not every level brings cards.
@@ -205,12 +214,17 @@ func _ask(hand: Array[Card]) -> void:
 
 func _take_up(hand: Array[Card]) -> void:
 	cards = hand
+	_put_aside = []
 	for card: Card in cards:
 		card.sheet = _field.sheet
 		card.slots = _field.attacks.slots
 
 
+## If nothing but new attacks is left and each would cost another one, the player can also keep them all.
 func _show(hand: Array[Card]) -> void:
+	hand = hand.filter(func(card: Card) -> bool: return card.kind != Card.Kind.DECLINE)
+	if _is_full() and not hand.is_empty() and hand.all(func(card: Card) -> bool: return card.kind == Card.Kind.NEW_ATTACK):
+		hand.append(Card.for_declining(hand[0].attack))
 	_take_up(hand)
 	if cards.is_empty(): # everything is complete
 		_field.carry_on()

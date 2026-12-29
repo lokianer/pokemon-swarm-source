@@ -362,6 +362,48 @@ func test_a_stranger_stays_a_stranger() -> void:
 		equal(one.title() == "???", profile.entry(one.number).state == DexEntry.State.UNKNOWN, "number %d of its family" % one.number)
 
 
+## The star is on its page. Whoever has it stands in front in every order, also when somebody is chosen for an arena.
+func test_favorites_stand_in_front() -> void:
+	var profile: Profile = Profiles.evenings()
+	var number: int = profile.owned()[3]
+	var page: SpeciesPage = SpeciesPage.new(number)
+	var flow: MenuFlow = _opened(page, profile)
+	equal(page.look(&"star").facts, ["Keiner"] as Array[String], "nobody has one at first")
+	flow.choose_entry(&"star")
+	check(profile.entry(number).is_favorite and page.look(&"star").glows, "now it is a favorite")
+	for arena: StringName in [&"", profile.offers()[0].arena] as Array[StringName]:
+		var all: PokemonPage = PokemonPage.new(arena)
+		_opened(all, profile)
+		for tab: StringName in all.tabs():
+			all.turn_to(tab)
+			equal([all.list.entries[0], all.list.entries.size()], [_entry(number), profile.owned().size()], "in front at %s" % tab)
+		check(all.face(_entry(number)).is_favorite, "with a star")
+	check(Profile.new(JSON.parse_string(JSON.stringify(profile.to_table())) as Dictionary).entry(number).is_favorite, "it is saved")
+	flow.choose_entry(&"star")
+	check(not profile.entry(number).is_favorite, "and taken away again")
+
+
+## Every kind has a text in both languages, and its cry can be heard as often as one likes.
+func test_the_entries_of_the_pokedex() -> void:
+	for is_english: bool in [false, true]:
+		Say.is_english = is_english
+		for number: int in range(1, SpeciesBook.count() + 1):
+			var text: String = DexText.of(number)
+			check(text.length() > 10, "number %d says something" % number)
+			for i: int in text.length():
+				if text[i] != " " and not Lettering.TEXT.has_char(text.unicode_at(i)):
+					check(false, "number %d: the typeface has no %s" % [number, text[i]])
+	Say.is_english = false
+	var page: SpeciesPage = SpeciesPage.new(25)
+	var flow: MenuFlow = _opened(page, Profiles.everything())
+	var heard: Array[int] = []
+	flow.cry_wanted.connect(func(number: int) -> void: heard.append(number))
+	flow.choose_entry(&"entry")
+	flow.choose_entry(&"entry")
+	equal(heard, [25, 25] as Array[int], "twice")
+	check((page.upper(&"entry") as SpeciesUpper).sentences[0] == DexText.of(25), "the text is above")
+
+
 func test_whom_one_hears() -> void:
 	var profile: Profile = Profiles.evenings()
 	for state: DexEntry.State in [DexEntry.State.UNKNOWN, DexEntry.State.COUNTING, DexEntry.State.OWNED]:

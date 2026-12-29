@@ -57,13 +57,14 @@ Up to level 20 you get three cards at every second level, after that at every fo
 
 | Card | Effect |
 |---|---|
-| New attack | Takes one of 4 places. If all are taken, it replaces the weakest attack. |
+| New attack | Takes one of 4 places. If all are taken, you choose which one goes. It starts at level 1. |
 | Upgrade | Raises the level of an attack, up to level 5. |
 | Item | Up to 4 different ones. Cursed items also have a drawback. |
-| Helper | A Pokémon from your collection fights along with half its power. Up to 3. |
+| Helper | A Pokémon from your collection fights along with half its power, always with the same attack. Evolved ones usually have a stronger one. Up to 2. |
 | Fuse | Turns two attacks at level 5 into a stronger one. See [Fusions](fusions.html). |
 | Berry | Heals 15 % of your HP. Only appears below 40 % HP. |
 
+- **Beyond level 100:** Every further level gives one point to HP, attack, defense or speed, at random.
 - **Draw again:** 2 times per run. You get three other cards.
 - **Lock:** 2 times per run. The card does not come back in this run.
 
@@ -73,7 +74,8 @@ Up to level 20 you get three cards at every second level, after that at every fo
 
 | What comes | What to do |
 |---|---|
-| Team Rocket | Three grunts pick up your experience and flee after 14 seconds. Follow the red arrows. Each one you defeat gives back twice what it took. |
+| Team Rocket | Two grunts with 3 or more Pokémon, for 45 seconds. Follow the red arrows. Defeat them all to get a Poké Ball. Later on the boss sometimes comes in person. All of their Pokémon are fully evolved, and they leave a chest. |
+| Other teams | Like Team Rocket. They come once you have a starter of their generation: Magma, Aqua, Galactic, Plasma, Flare, Skull, Yell and Star. |
 | Rival | Stays for 50 seconds. Defeat the whole team to get a chest. |
 | Shiny Pokémon | Golden outline, 25 times the HP. Always drops a chest. |
 | Swarm | Only one family comes for a minute. Good for getting its egg. |
@@ -129,10 +131,12 @@ Choose one of the three suggestions or "All arenas". "Elite Four" opens once you
 |---|---|
 | Play | Starts a run with it. If you do not have it, a run that helps you get it. |
 | Set as goal | Main menu, arenas and nest go by this Pokémon. |
+| Star | Makes it a favorite. Favorites come first in every list. |
 | Stats | HP, attack and so on. |
 | Attacks | What it learns. An attack becomes visible once it has been used. |
 | Ability | Only works when it leads. |
 | Nature | 10 % more on one stat, 10 % less on another. New ones come after 1, 3, 6, 10 and 15 runs as leader. |
+| Entry | A short text. Press it to hear the cry. |
 | Family | All stages of evolution. |
 | Record | What it has done for you. |
 | Nickname | Changes its name. |
@@ -143,7 +147,7 @@ Choose one of the three suggestions or "All arenas". "Elite Four" opens once you
 ## Nest
 
 1. Gain levels in runs. Every 100 levels give a mark.
-2. Open the nest and choose what you want: any egg that is ready, or any item for an evolution.
+2. Open the nest and choose what you want: any egg that is ready, or any item for an evolution. If a Pokémon can evolve in more than one way, you then choose into whom. Example: Pikachu becomes Raichu or Alolan Raichu.
 3. Depending on the card an egg hatches, or you get an item or the trail of a legendary Pokémon.
 
 - **No egg?** Defeat more enemies of that family. The number you need is on its page in the Pokédex.

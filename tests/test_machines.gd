@@ -42,6 +42,44 @@ func test_another_attack_goes() -> void:
 	_screen.free()
 
 
+## The same with a new attack from the cards of a level: the player says which one goes.
+func test_a_fifth_attack_asks_as_well() -> void:
+	var field: Battlefield = _new_field(4)
+	_fill(field)
+	var cards: Array[Card] = [Card.for_item(field.round_data.upgrades[0], 1), Card.for_attack(AttackBook.for_key("flamethrower"), 1)]
+	field.sheet.level = 60
+	field.progress.level = 60
+	field.hand._show(cards)
+	field.hand.choose(1)
+	equal(_kinds(field), [Card.Kind.FORGET, Card.Kind.FORGET, Card.Kind.FORGET, Card.Kind.FORGET], "which one")
+	equal(field.attacks.slots.size(), 4, "nothing is lost yet")
+	var run: Dictionary = JSON.parse_string(JSON.stringify(field.remember()))
+	field.hand.choose(3)
+	equal([field.attacks.slots.size(), field.attacks.slots[3].attack.key, field.attacks.slots[3].level], [4, "flamethrower", 1], "it begins at the first rank")
+	check("flamethrower" in field.so_far().learned[4], "and noted")
+	equal(field.state, Battlefield.State.RUNNING, "it goes on")
+	_screen.free()
+	field = _new_field(4)
+	check(field.resume(run), "a round that was put aside at the question")
+	equal(field.hand.cards.map(func(card: Card) -> String: return card.subject()), cards.map(func(card: Card) -> String: return card.subject()), "shows the cards before it again")
+	_screen.free()
+
+
+## When only new attacks are left the player can keep the old ones, and is not asked about these again.
+func test_nobody_has_to_learn() -> void:
+	var field: Battlefield = _new_field(4)
+	_fill(field)
+	var before: Array = field.attacks.slots.duplicate()
+	field.hand._show([Card.for_attack(AttackBook.for_key("flamethrower"), 1), Card.for_attack(AttackBook.for_key("inferno"), 1)] as Array[Card])
+	equal(_kinds(field), [Card.Kind.NEW_ATTACK, Card.Kind.NEW_ATTACK, Card.Kind.DECLINE], "one more choice")
+	field.hand.lock(2)
+	equal(field.hand.cards.size(), 3, "which cannot be locked")
+	field.hand.choose(2)
+	equal([field.attacks.slots, field.state], [before, Battlefield.State.RUNNING], "nothing has changed")
+	check("flamethrower" in field.hand.locked and "inferno" in field.hand.locked, "no more of them")
+	_screen.free()
+
+
 func test_no() -> void:
 	var field: Battlefield = _new_field(4)
 	_fill(field)

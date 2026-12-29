@@ -27,7 +27,7 @@ func look(entry: StringName) -> EntryLook:
 	if is_note(entry):
 		return nothing_yet(Say.text("Platz für ein Item"))
 	if entry == &"values":
-		return EntryLook.make(RoundPosters.leader(field).title.to_upper(), Lettering.LARGE, [Say.text("Level %d") % field.sheet.level], kind(entry),
+		return EntryLook.make(RoundPosters.leader(field).title.to_upper(), Lettering.LARGE, [Say.text("Level %d") % field.progress.shown()], kind(entry),
 				RoundPosters.picture(field), float(field.player.hp) / field.player.max_hp)
 	var item: StatUpgrade = _item(entry)
 	if item == null:

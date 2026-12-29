@@ -5,6 +5,8 @@ extends RefCounted
 ## The form follows from the values of the move, the first rule that fits counts (docs/design.md, section 4).
 
 const _RULES: String = "res://data/attacks/rules.tres"
+## By move: the numbers of all kinds that use it when they help. Chosen by hand.
+const _HELPERS: String = "res://data/attacks/helpers.json"
 ## Moves that roll or spin although their target does not say so.
 const _ROLLING: Array[String] = ["rollout", "rapid_spin", "gyro_ball", "ice_spinner", "steel_roller"]
 ## Moves that take a turn to charge or arrive later.
@@ -15,6 +17,7 @@ const _GIFTED: Array[int] = [132, 129]
 
 static var _possible: Dictionary[int, Array] = {}
 static var _loaded: AttackRules
+static var _helping: Dictionary[int, String] = {}
 static var _attacks: Dictionary[String, AttackData] = {}
 static var _balances: Dictionary[int, float] = {}
 
@@ -150,6 +153,16 @@ static func first_for(record: SpeciesRecord) -> AttackData:
 		if attack.type in record.types:
 			return attack
 	return known[0]
+
+
+## The one attack it uses as a helper.
+static func for_helper(record: SpeciesRecord) -> AttackData:
+	if _helping.is_empty():
+		var chosen: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_HELPERS))
+		for key: String in chosen:
+			for number: float in chosen[key]:
+				_helping[int(number)] = key
+	return for_key(_helping[record.number])
 
 
 ## How strong a move is compared to a usual one. The power of the games counts only in part, so that Raupy can play next to Mewtu.

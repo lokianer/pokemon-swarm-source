@@ -82,7 +82,7 @@ func _sort(tab: StringName) -> Array[int]:
 	var all: Array[int] = profile.owned()
 	all.reverse()
 	if tab == NEWEST:
-		return all
+		return _favorites_first(all)
 	var worth: Dictionary[int, Vector3] = {}
 	for i: int in all.size():
 		var number: int = all[i]
@@ -93,7 +93,14 @@ func _sort(tab: StringName) -> Array[int]:
 			first_of_all = _matchup(number) if number != _best else INF
 		worth[number] = Vector3(first_of_all, _levels[number], -i)
 	all.sort_custom(func(a: int, b: int) -> bool: return worth[a] > worth[b])
-	return all
+	return _favorites_first(all)
+
+
+## Among themselves they keep their order.
+func _favorites_first(all: Array[int]) -> Array[int]:
+	var is_one: Callable = func(number: int) -> bool: return profile.entry(number).is_favorite
+	var front: Array[int] = all.filter(is_one)
+	return front + all.filter(func(number: int) -> bool: return not number in front)
 
 
 ## How well it does on the grounds of the arena, 1 is even.
@@ -118,6 +125,7 @@ func make_face(entry: StringName) -> Face:
 	made.record = SpeciesBook.record(number)
 	made.is_shiny = profile.is_shiny(number)
 	made.is_tinted = true
+	made.is_favorite = profile.entry(number).is_favorite
 	made.word = str(_levels[number]) if _levels[number] > 0 else Say.text("NEU")
 	if arena != &"":
 		made.fits = 0

@@ -132,7 +132,13 @@ func _pick(cards: Array[Card]) -> int:
 		return 0
 	if cards[0].kind == Card.Kind.MACHINE: # only into a free place
 		return 0 if field.attacks.slots.size() < AttackBook.rules().slots else 1
+	if cards[0].kind == Card.Kind.FORGET: # the weakest one
+		var order: Array = range(cards.size())
+		order.sort_custom(func(a: int, b: int) -> bool: return CardDeck.worth(cards[a].attack, field.sheet) * cards[a].level < CardDeck.worth(cards[b].attack, field.sheet) * cards[b].level)
+		return order[0]
 	for i: int in cards.size():
+		if cards[i].needs_a_place() and field.attacks.slots.all(func(slot: AttackSlot) -> bool: return slot.level >= 3): # it would begin at the first rank
+			continue
 		if cards[i].attack and _rng.randf() < 0.7:
 			return i
 	return _rng.randi() % cards.size()

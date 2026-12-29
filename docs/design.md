@@ -31,7 +31,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | Hinweis auf neue Versionen | Das Spiel fragt beim Start einmal bei GitHub nach dem neuesten Release. Ist er neuer, steht das im Hauptmenü und öffnet die Download-Seite. Ohne Antwort passiert nichts, abschaltbar in den Einstellungen |
 | Runde unterbrechen | Startmenü oder Rast → „Ins Hauptmenü“ speichert. Es gibt einen Platz: Eine neue Runde löscht die alte, nach Rückfrage |
 | Geräte abgleichen | der ganze Spielstand in einer Datei. Einstellungen bleiben beim Gerät |
-| Karten zeigen, was sie ändern | „Neu“, „Verbessert“ mit alter und neuer Stufe, „Ersetzt“ mit Name und durchgestrichenem Bild, „Sofort“ |
+| Karten zeigen, was sie ändern | „Neu“, „Verbessert“ mit alter und neuer Stufe, bei vier belegten Plätzen „Ersetzt eine Attacke“, „Sofort“ |
 | Attacken passen zum Pokémon | nur, was die Art in den Spielen lernen kann. Ausnahmen: Ditto kann alles, Karpador außerdem Wasser |
 | nichts am Boden ist groß | höchstens 11 Pixel |
 
@@ -42,6 +42,8 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Rast:** nach jedem Boss. +50 % KP, alles ist gesichert, zwei gleich große Knöpfe: „Heim“ und „Weiter“. „Weiter“
   zeigt drei Arenen, man zieht also nach jedem Boss um. Nach 40 Minuten oder drei Runden am Stück ist „Heim“ vorgewählt.
 - **Heim** ist ein voller Erfolg. Wer umfällt, behält Level, Besiegte und Marken, nur die Bosszugabe der laufenden Etappe fehlt.
+- **Mehrere Entwicklungen:** Wer mehrere Items bekommen kann, steht im Nest einmal da, mit der Zahl der Items („x2“) und ihren Namen im oberen Bild.
+  Danach wählt man, in wen er sich entwickeln soll. Hat er ein Item zur Wahl, stehen auch seine Entwicklungen durch Level und Freundschaft da.
 - **Zugabe** für das Nest: +10 / +15 / +25 Level für Boss 1 / 2 / 3 und jeden weiteren.
 - **Zweite Luft:** Einmal je Runde fängt sich das Pokémon beim Umfallen mit 40 % KP und stößt alle weg.
 - **Pause** nur mit Start, oder wenn die App in den Hintergrund geht. Wer nichts tut, spielt weiter.
@@ -57,7 +59,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | KP eines Gegners | Basiswertsumme / 33 · 1,15 · 2^(x / 4,4) · K^0,7 |
 | Berührung | (5 % + 0,3 %·x) · K^0,5 der eigenen KP nach Verteidigung und Typ, danach 0,7 s Schutz |
 | EP je Gegner | EP-Wert / 45, zwischen 1 und 8 |
-| Kosten eines Levels | 3 + n² / 12,5; Start Lv. 5, Grenze Lv. 100. Dort bringt jeder volle Balken weiter Karten, aber kein Level, bis alles voll ist |
+| Kosten eines Levels | 3 + n² / 12,5; Start Lv. 5, Grenze Lv. 100. Danach geht es mit 101, 102 … weiter: Jedes Level gibt 1 Punkt auf KP, Angriff, Verteidigung oder Tempo (zufällig, Tempo höchstens 20-mal) und Karten, bis alles voll ist. Diese Level zählen auch für das Nest |
 | Boss-KP | rund 1200 / 3000 / 4800, danach weiter wie die Gegner; währenddessen kommen 35 % des Schwarms |
 
 - **Regisseur K** passt sich nach jeder Welle an: unter 10 % KP verloren · 1,10, bis 35 % gleich, bis 70 % · 0,90, darüber
@@ -85,8 +87,13 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - Nichts davon in der allerersten Runde.
 - **Erscheinen:** Niemand erscheint in Wasser, Lava oder Bäumen, auch Bosse, Team Rocket und der Rivale mit seinem Team nicht. Wer doch dort steht, läuft heraus.
   Kisten, TMs und andere Funde liegen immer an Land.
-- **Team Rocket:** In 35 % der Etappen kommen einmal drei Rüpel, sammeln EP vom Boden ein und fliehen nach 14 s. Oben steht, wie viele noch da sind, Pfeile am Rand zeigen auf die außer Sicht. Entkommen ist, wer 180 Pixel hinter dem Rand ist. Sie tun nicht weh und
-  zählen nicht als Besiegte. Wer sie besiegt, bekommt doppelt so viel zurück, und 15 EP dazu.
+- **Team Rocket und die anderen Teams:** In 35 % der Etappen kommen einmal zwei Rüpel für 45 s. Sie haben drei Pokémon dabei, alle zwei Etappen eins mehr,
+  höchstens sechs, auf dem Level des Anführers und mit 6-facher KP. Jedes Team hat seine eigenen Pokémon (`Gang`). Oben steht, wie viele noch übrig sind,
+  Pfeile am Rand zeigen auf die außer Sicht. Wer alle besiegt, bekommt einen Pokéball. Ab der dritten Etappe kommt in jedem vierten Fall der Boss
+  selbst: allein, mit eigenem Team aus lauter letzten Entwicklungsstufen, 10-facher KP und einer Kiste als Lohn.
+- **Welches Team kommt:** nur die von Generationen, aus denen man einen Starter hat, jedes gleich oft. Gen 1 Team Rocket (Giovanni), Gen 2 Team Rocket (Apollo),
+  Gen 3 Team Magma (Marc) und Team Aqua (Adrian), Gen 4 Team Galaktik (Zyrus), Gen 5 Team Plasma (G-Cis), Gen 6 Team Flare (Flordelis), Gen 7 Team Skull (Bromley),
+  Gen 8 Team Yell (Nezz), Gen 9 Team Star (Cosima). In der Tagesrunde kommen für alle dieselben: die aller offenen Generationen.
 - **Fernkampf:** Ab Minute 2 greifen 88 Familien aus der Ferne an (`RangedBook`): Schützen halten Abstand und schießen geradeaus, Werfer werfen auf
   den Platz des Anführers, Wolken bleiben 2 s, wo einer besiegt wurde. Höchstens fünf Angriffe zugleich, jeder kündigt sich 0,7 s an und
   kostet die Hälfte einer Berührung. Nicht in der allerersten Runde, nicht beim Boss und nicht in Kämpfen nur gegen Bosse.
@@ -106,7 +113,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Rivale:** In jeder dritten Etappe von Reise, Endlos und Tagesrunde kommt er für 50 s. Sein Team ist so groß wie das eigene, dazu ein Pokémon mehr für jeden
   Sieg über ihn, höchstens sechs. Es ist auf dem Level des Anführers, jedes hat 10-fache KP. Sein erstes Pokémon ist ein Starter, der gegen den Anführer stark
   ist. Wer alle besiegt, bekommt eine Kiste. Jeder fünfte Sieg bezahlt das Ei dieses Starters. Ist er schon da, dann das eines anderen, und fehlt keiner mehr,
-  hat das nächste Ei von einem 10 % Shiny-Chance. Team Rocket kommt in diesen Etappen nicht.
+  hat das nächste Ei von einem 10 % Shiny-Chance. Die anderen Teams kommen in diesen Etappen nicht.
 - **Shiny-Jagd:** Wer eine Familie schon hat, aber nicht schillernd, bezahlt mit weiteren Besiegten das nächste Ei zum selben Preis, so oft, bis ein Shiny schlüpft. Es liegt unter „SHINY“
   im Nest und schillert mit 2 %, nach jedem Fehlschlag 2 Punkte mehr. Unten im Lauf glitzern diese Familien.
 - **Schillernde im Lauf:** Wilde haben einen ruhigen goldenen Rand, alle 3 s funkeln kurz ein paar Sterne, bei eigenen nur die Sterne.
@@ -147,7 +154,7 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
 
 ## 4. Attacken und Karten
 
-- Jede Art benutzt ihre **echten Attacken ab ihrem echten Level**. Vier Plätze, eine fünfte ersetzt eine. Fünf Stufen.
+- Jede Art benutzt ihre **echten Attacken ab ihrem echten Level**. Vier Plätze, bei einer fünften wählt man, welche dafür geht. Fünf Stufen.
 - **Zehn Formen**, aus den Daten abgeleitet, erste passende Regel gewinnt; der Typ gibt Farbe und Effekt:
 
 | Form | Was man sieht | Woran man sie erkennt |
@@ -176,7 +183,8 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
 - **Karten:** bei jedem zweiten Level bis Lv. 20, danach bei jedem vierten, also etwa 13 in Etappe 1 und 27 bis Etappe 3.
   Drei zur Wahl, verschiedene Sorten: neue Attacke, Aufwertung, Item, Helfer. Unter 40 % KP ist eine Beere dabei (15 % KP, vom Boden 10 %). Vier
   Item-Plätze. Angeboten wird nur, was nützt: Holzkohle nur mit einer Feuer-Attacke, Evolith nur, solange sich das Pokémon
-  noch entwickeln kann. Eine fünfte Attacke ersetzt die schwächste, behält deren Stufe und kommt nur, wenn sie klar besser ist.
+  noch entwickeln kann. Eine fünfte Attacke kommt nur, wenn sie klar besser ist als die schwächste. Welche für sie geht, wählt man selbst, und sie
+  beginnt auf Stufe 1, wie bei einer TM.
 - **Verschmelzen:** Der Name hängt am Typenpaar, 171 feste Namen in `data/attacks/fusions.json`. Zwei voll ausgebaute Attacken werden auf einer Karte zu einer mit 2,3-facher Kraft der stärkeren. Sie hat beide Typen (es zählt der
   bessere) und die Zustände beider, und ein Platz wird frei. Verschmolzene verschmelzen nicht noch einmal.
 - **Neu ziehen und sperren:** je zweimal pro Runde. Neu ziehen (Taste R oder X) bringt drei andere Karten. Sperren (Taste Q oder Y, dann die Karte wählen)
@@ -188,7 +196,7 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
   Flinkklaue lässt eine Attacke sofort wiederkommen, Fokusgurt steht noch einmal auf, Glücks-Ei bringt mehr EP und so weiter.
 - **Zustände** aus den echten Attacken: Brand und Gift schaden drei Sekunden lang, Frost, Schlaf und Verwirrung halten fest,
   Paralyse bremst, gesenkte Verteidigung macht weich. Wer festsitzt, tut nicht weh. Bosse lassen sich nicht festhalten.
-- **Helfer:** ein Pokémon aus der eigenen Sammlung läuft mit und benutzt seine erste Attacke mit halber Kraft, höchstens drei,
+- **Helfer:** ein Pokémon aus der eigenen Sammlung läuft mit und benutzt eine feste Attacke mit halber Kraft (von Hand gewählt, `data/attacks/helpers.json`; je weiter entwickelt, desto stärker), höchstens zwei,
   jeder fünf Stufen. Frisch Geschlüpfte kommen zuerst.
 
 - **EP-Fund:** Etwa jeder 670. besiegte Gegner lässt einen blauen Pin fallen. Er holt alle EP auf dem Feld auf einmal.
@@ -209,6 +217,8 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
 - **Legendäre** haben kein Ei. Sie stehen als Boss auf einer Arenakarte, Wunden bleiben zwischen den Kämpfen. Das letzte
   einer Generation kommt, wenn nur noch es fehlt. Vorher haben sie eine Aufgabe (`LegendBook`): andere Legendäre besitzen, die aus früheren
   Generationen je eine Runde führen lassen, oder 800 Gegner ihres Typs besiegen. Wer schon einmal Boss war, bleibt erreichbar.
+- **Lieblinge:** Ein Stern auf der Seite eines eigenen Pokémon stellt es in jeder Auswahl nach vorn.
+- **Einträge:** Zu jeder Art, die man schon getroffen hat, steht der kurze Text aus den Spielen auf ihrer Seite, auf Knopfdruck hört man den Ruf (`DexText`).
 - **Spitznamen:** bis zu zehn Zeichen, gehen bei der Entwicklung mit.
 - **Verlauf:** Das Ergebnis zeigt den Schaden pro Sekunde als Kurve und die Attackenkarte, nach der er am meisten stieg.
 - **Hauptmenü:** oben das nächste Ziel als Satz mit Bild, daneben „Los“, das genau diese Runde startet. Dazu Arenen,
