@@ -16,7 +16,6 @@ You only walk during a run. Attacks happen by themselves.
 
 - Buttons are named as on an Xbox controller. On Nintendo controllers A and B, and X and Y, are swapped.
 - The mouse works in menus and for cards.
-- The run pauses after 20 seconds without input.
 
 ## Stages
 
@@ -144,12 +143,12 @@ Choose one of the three suggestions or "All arenas". "Elite Four" opens once you
 ## Nest
 
 1. Gain levels in runs. Every 100 levels give a mark.
-2. Open the nest and choose one of up to three cards.
+2. Open the nest and choose what you want: any egg that is ready, or any item for an evolution.
 3. Depending on the card an egg hatches, or you get an item or the trail of a legendary Pokémon.
 
 - **No egg?** Defeat more enemies of that family. The number you need is on its page in the Pokédex.
 - **Golden mark:** Every second one. A new Pokémon can only hatch as a shiny from one of these.
-- **Second egg:** Defeat enough enemies again of a family you already have. You then get another egg with its own shiny chance.
+- **Shiny hunt:** You can collect as many eggs of a Pokémon you already have as you need until a shiny hatches. Defeat enough enemies of the family again for each one. The chance grows with every egg that is not shiny, up to 10%.
 
 ![A mark in the nest](nest.png)
 

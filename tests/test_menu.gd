@@ -139,10 +139,14 @@ func test_every_entry_can_be_marked_with_the_keys() -> void:
 				all[entry] = false
 		var rows: int = flow.page().all_rows().size()
 		for i: int in rows + 1: # down through all rows, and each of them from side to side
-			for k: int in 9:
+			var list: MenuList = flow.page().list
+			var is_grid: bool = list != null and list.columns > 1 and list.has(flow.marked())
+			for k: int in list.entries.size() if is_grid else 0: # to its beginning, and then through the whole of it
+				flow.move(Vector2i.LEFT)
+			for k: int in list.entries.size() + 1 if is_grid else 9:
 				if all.has(flow.marked()):
 					all[flow.marked()] = true
-				if k < 8 and flow.marked() != &"" and not flow.page().turn(flow.marked(), 0):
+				if (is_grid or k < 8) and flow.marked() != &"" and not flow.page().turn(flow.marked(), 0):
 					flow.move(Vector2i.RIGHT)
 			flow.move(Vector2i.DOWN)
 		equal(all.keys().filter(func(entry: StringName) -> bool: return not all[entry]), [], "never marked on %s" % script.get_global_name())
@@ -1007,7 +1011,7 @@ func test_a_checkpoint_every_ten_seconds() -> void:
 
 
 ## Somebody has fallen asleep. Whoever moves in between begins anew.
-func test_twenty_seconds_without_a_finger_open_the_start_menu() -> void:
+func test_a_round_never_stops_because_nobody_moves() -> void:
 	var main: Main = await _started()
 	main.new_round(Setups.round_of(101))
 	main.steering = Vector2.RIGHT
@@ -1015,18 +1019,11 @@ func test_twenty_seconds_without_a_finger_open_the_start_menu() -> void:
 	main.field.set_physics_process(false)
 	main.set_process(false)
 	main.steering = Vector2.ZERO
-	for i: int in 19:
+	for i: int in 120:
 		main._play(1.0)
-	equal(main.field.state, Battlefield.State.RUNNING, "standing for a while is fine")
-	main.steering = Vector2.RIGHT
-	main._play(1.0)
-	main.steering = Vector2.ZERO
-	for i: int in 19:
-		main._play(1.0)
-	equal(main.field.state, Battlefield.State.RUNNING, "one step, and the time begins anew")
-	for i: int in 2:
-		main._play(1.0)
-	equal([main.field.state, _name(main.menus.flow.page())], [Battlefield.State.PAUSED, "StartPage"], "after twenty seconds the round waits in the start menu")
+	equal(main.field.state, Battlefield.State.RUNNING, "it goes on after two minutes without a finger")
+	main.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	equal(main.field.state, Battlefield.State.PAUSED, "but it waits while the app is in the background")
 	main.queue_free()
 
 

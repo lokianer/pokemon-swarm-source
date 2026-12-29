@@ -75,10 +75,15 @@ func move(direction: Vector2i) -> void:
 		if column < 0:
 			continue
 		if direction.y != 0:
-			if row.size() > 1:
+			if row.size() > 1 and column != mini(_side, row.size() - 1): # a shorter row on the way does not change the column
 				_side = column
 			row = rows[posmod(i + direction.y, rows.size())]
-			_mark(row[mini(_side, row.size() - 1)] as StringName)
+			var next: StringName = page().entry_in(row, _side)
+			if next != row[mini(_side, row.size() - 1)]:
+				_side = row.find(next)
+			_mark(next)
+		elif direction.x != 0 and page().list and page().list.columns > 1 and page().list.has(marked()): # one after the other, also over the end of a row
+			mark(page().list.neighbour(marked(), direction.x))
 		elif direction.x != 0 and row.size() > 1:
 			_side = posmod(column + direction.x, row.size())
 			_mark(row[_side] as StringName)

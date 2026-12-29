@@ -16,7 +16,6 @@ In der Runde läufst du nur. Angriffe passieren von selbst.
 
 - Die Knöpfe sind wie beim Xbox-Controller benannt. Bei Nintendo sind A und B sowie X und Y vertauscht.
 - In Menüs und bei den Karten geht auch die Maus.
-- Nach 20 Sekunden ohne Eingabe pausiert die Runde.
 
 ## Ablauf
 
@@ -144,12 +143,12 @@ Wähle einen der drei Vorschläge oder „Alle Arenen“. „Top Vier“ öffnet
 ## Nest
 
 1. Sammle Level in Runden. Alle 100 Level gibt es eine Marke.
-2. Öffne das Nest und wähle eine von bis zu drei Karten.
+2. Öffne das Nest und wähle, was du haben willst: jedes Ei, das bereit ist, und jeden Gegenstand für eine Entwicklung.
 3. Je nach Karte schlüpft ein Ei, du bekommst einen Gegenstand oder die Spur eines Legendären.
 
 - **Ei fehlt?** Besiege mehr Gegner dieser Familie. Die nötige Zahl steht auf ihrer Seite im Pokédex.
 - **Goldene Marke:** Jede zweite. Nur aus ihr kann ein neues Pokémon als Shiny schlüpfen.
-- **Zweites Ei:** Besiege noch einmal genug Gegner einer Familie, die du schon hast. Dann gibt es ein weiteres Ei mit eigener Shiny-Chance.
+- **Shiny-Jagd:** Von einem Pokémon, das du schon hast, kannst du so viele Eier sammeln, bis ein Shiny schlüpft. Besiege dafür jedes Mal wieder genug Gegner der Familie. Mit jedem Ei ohne Shiny steigt die Chance, bis höchstens 10 %.
 
 ![Marke im Nest](nest.png)
 

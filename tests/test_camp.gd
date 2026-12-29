@@ -28,8 +28,11 @@ func test_without_a_mark_the_nearest_eggs_are_there() -> void:
 
 func test_paid_eggs_wait_for_a_mark() -> void:
 	var page: NestPage = _open(_profile([4], { 16: 9999, 19: 9999, 21: 9999, 129: 100 }, { "levels": 40 }))
-	equal(page.visit.ready, [16, 19] as Array[int], "they come first, but one that is not paid stays in sight")
-	equal(page.rows(), [[&"ready_0"], [&"ready_1"], [&"egg_0"], [&"back"]] as Array[Array], "one row for each")
+	equal(page.visit.ready, [16, 19, 21] as Array[int], "all of them come first")
+	equal([page.list.entries.slice(0, 4), page.tabs()], [[&"ready_0", &"ready_1", &"ready_2", &"egg_0"], [&"tab_ready", &"tab_near"]], "a grid like that of the collection")
+	equal([page.face(&"ready_0").light, page.face(&"egg_0").light], [SpeciesGrid.Light.FULL, SpeciesGrid.Light.DIM], "who is not paid yet is dim")
+	page.flow.close_all()
+	page = _open(_profile([4], { 16: 9999, 129: 100 }, { "levels": 40 }))
 	var look: EntryLook = page.look(&"ready_0")
 	equal([look.title, look.facts, look.share], ["TAUBSI", ["Ei bereit, Marke fehlt"] as Array[String], 1.0], "what it needs")
 	equal(page.kind(&"ready_0"), EggPicture.kind(16), "in the light of its type")
@@ -39,7 +42,7 @@ func test_paid_eggs_wait_for_a_mark() -> void:
 	var all_paid: Dictionary[int, int] = {}
 	for number: int in SpeciesBook.numbers_up_to(1):
 		all_paid[number] = 9999
-	equal(_open(_profile([4], all_paid, {})).visit.ready.size(), NestVisit.MOST, "nothing left to pay for: more of the others")
+	equal(_open(_profile([4], all_paid, {})).visit.ready.size() > 50, true, "nobody is left out")
 
 
 func test_nobody_there_yet() -> void:
@@ -51,22 +54,46 @@ func test_nobody_there_yet() -> void:
 
 
 func test_moving_the_mark() -> void:
-	var page: NestPage = _open(_with_cards(1))
+	var page: NestPage = _open(_profile([4], { 16: 9999, 19: 9999, 21: 9999 }, { "open_marks": 1 }))
 	var seen: Array[StringName] = []
 	page.flow.moved.connect(func(entry: StringName) -> void: seen.append(entry))
-	for i: int in 4:
-		page.flow.move(Vector2i.DOWN)
-	page.flow.move(Vector2i.UP)
-	equal(seen, [&"card_1", &"card_2", &"back", &"card_0", &"back"] as Array[StringName], "down through all of them, round the corner, and up again")
+	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.DOWN, Vector2i.LEFT]:
+		page.flow.move(direction)
+	equal(seen, [&"card_1", &"card_2", &"back", &"card_2", &"card_1"] as Array[StringName], "side by side, and down to the way back and round the corner")
 	equal(page.upper_key(&"back"), "", "the way back leaves the picture above")
 	check(page.upper_key(&"card_0") != page.upper_key(&"card_1"), "every card has its own")
+
+
+## More than a few become a list, and every single one can be taken.
+func test_every_paid_egg_can_be_chosen() -> void:
+	var paid: Dictionary[int, int] = {}
+	for number: int in SpeciesBook.numbers_up_to(1):
+		paid[number] = 9999
+	var page: NestPage = _open(_profile([4], paid, { "open_marks": 2 }))
+	var count: int = page.visit.cards().size()
+	check(count > 50, "%d cards" % count)
+	equal([page.rows().size(), page.list.entries.size(), page.heights().size()], [page.rows().size(), count, page.rows().size()], "a grid with all of them")
+	check(page.list.columns > 5, "side by side")
+	var last: StringName = page.list.entries[-1]
+	var number: int = page.visit.cards()[-1].number
+	page.flow.press(last)
+	equal([page.flow.marked(), page.visit.part], [last, NestVisit.Part.CARDS], "the first tap shows it")
+	page.flow.press(last)
+	equal(page.visit.result.number, number, "the second one takes it")
+	_wait_for(page, NestVisit.Part.REWARD)
+	_pass(page, NestVisit.CALM + 0.05)
+	equal(page.rows(), [[&"depart"], [&"next"], [&"back"]], "no list any more")
+	page.flow.mark(&"next")
+	page.flow.choose()
+	check(page.list.entries.size() > 50 and page.flow.marked() == &"card_0", "the next mark begins at the top")
+	check(not page.visit.cards().any(func(card: NestCard) -> bool: return card.number == number and card.kind == NestCard.Kind.EGG and not card.is_second), "without the one that has hatched")
 
 
 func test_an_egg_hatches() -> void:
 	var profile: Profile = _with_cards(1)
 	var page: NestPage = _open(profile)
 	var visit: NestVisit = page.visit
-	equal([visit.part, page.rows()], [NestVisit.Part.CARDS, [[&"card_0"], [&"card_1"], [&"card_2"], [&"back"]]], "three cards")
+	equal([visit.part, page.all_rows().size()], [NestVisit.Part.CARDS, mini(1, page.tabs().size()) + page.list.rows().size() + 1], "tabs, cards and the way back")
 	var number: int = visit.cards()[0].number
 	check(not profile.is_owned(number), "it is missing")
 	page.flow.choose_entry(&"card_0")
@@ -147,10 +174,10 @@ func test_a_second_egg_keeps_its_secret() -> void:
 	check(at >= 0, "among the cards")
 	var egg: StringName = StringName("card_%d" % at)
 	page.flow.mark(egg)
-	equal([page.look(egg).facts[0], page.kind(egg)], ["Zweites Ei", PokeType.Kind.ELECTRIC], "it says what it is, in golden light")
+	equal([page.visit.cards()[at].title().begins_with("Weiteres Ei"), page.kind(egg)], [true, PokeType.Kind.ELECTRIC], "it says what it is, in golden light")
 	page.flow.choose_entry(egg)
 	_wait_for(page, NestVisit.Part.SHAPE)
-	equal(_poster(page).kicker, "ZWEITES EI", "nobody knows yet")
+	equal(_poster(page).kicker, "SHINY-JAGD", "nobody knows yet")
 	_wait_for(page, NestVisit.Part.REWARD)
 	equal([page.visit.result.number, _poster(page).kicker], [50, "SCHILLERND" if page.profile.is_shiny(50) else "GESCHLÜPFT"], "now everybody does")
 	page.flow.close_all()
@@ -322,7 +349,7 @@ func _pass(page: NestPage, seconds: float) -> void:
 		page.step(_FRAME)
 
 
-## Pikachu wants a stone and two eggs are paid: that makes three cards at every mark.
+## Two eggs of the three kinds are paid, and Pikachu wants a stone.
 func _with_cards(marks: int, more: Dictionary = {}) -> Profile:
 	var nest: Dictionary = { "open_marks": marks }
 	nest.merge(more)

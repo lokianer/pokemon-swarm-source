@@ -276,7 +276,7 @@ func test_a_mark_is_a_choice() -> void:
 		collection.count(number, 9999)
 	var nest: Nest = Nest.new(collection, 1)
 	nest.add_levels(200)
-	equal(nest.choices().size(), 3, "three cards")
+	equal(nest.choices().filter(func(card: NestCard) -> bool: return card.kind == NestCard.Kind.EGG).map(func(card: NestCard) -> int: return card.number), [16, 19, 21, 147], "every egg that is paid")
 	var kinds: Array[NestCard.Kind] = []
 	for card: NestCard in nest.choices():
 		kinds.append(card.kind)
@@ -286,7 +286,7 @@ func test_a_mark_is_a_choice() -> void:
 	equal(_titles(nest), before, "asking again changes nothing")
 	collection.count(41, 9999)
 	nest.refresh()
-	equal(_titles(nest), before, "neither does playing on")
+	equal(nest.choices().size(), before.size() + 1, "another one that is paid joins them")
 	var egg: int = nest.choices()[0].number
 	var result: NestResult = nest.take(0)
 	equal([result.number, result.golden, result.thing, result.legend], [egg, false, null, null], "an egg hatched")
@@ -308,7 +308,7 @@ func test_the_wanted_one_is_among_the_cards() -> void:
 		var nest: Nest = Nest.new(collection, seed_number)
 		nest.wanted = [147, 26, 143, 134][seed_number % 4]
 		nest.add_levels(100)
-		check(nest.choices().any(func(card: NestCard) -> bool: return card.number == nest.wanted or card.into == nest.wanted), "%s is there" % SpeciesBook.record(nest.wanted).title)
+		check(nest.choices().any(nest.is_wanted), "%s is there" % SpeciesBook.record(nest.wanted).title)
 
 
 func test_without_a_paid_egg_the_nest_helps() -> void:
@@ -462,7 +462,7 @@ func test_second_eggs_do_not_block_a_mark() -> void:
 	collection.count(50, 9999)
 	var nest: Nest = Nest.new(collection, 1)
 	nest.add_levels(100)
-	equal(_titles(nest), ["Zweites Ei von Digda"], "better than waiting")
+	equal(_titles(nest), ["Weiteres Ei von Digda"], "better than waiting")
 	_give(collection, 6)
 	nest.refresh()
 	check(nest.choices().any(func(card: NestCard) -> bool: return not card.is_second), "generation 2 is open: %s" % [_titles(nest)])
@@ -492,8 +492,10 @@ func test_the_nest_never_runs_dry() -> void:
 	var collection: Collection = _with_all(9)
 	var nest: Nest = Nest.new(collection, 1)
 	nest.add_levels(300)
+	var collection_size: int = nest.choices().size()
+	check(collection_size > 400, "all of them")
 	for i: int in 3:
-		equal(nest.choices().size(), 3, "three cards")
+		equal(nest.choices().size(), collection_size - i, "everybody who is not shiny yet")
 		var result: NestResult = nest.take(1)
 		check(result.shiny and collection.is_shiny(result.number), "a shiny one, for sure")
 

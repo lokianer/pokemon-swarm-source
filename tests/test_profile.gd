@@ -183,16 +183,19 @@ func test_a_card_is_booked() -> void:
 	equal([reward.new_species, profile.bag().size(), profile.numbers.evolutions], [[26] as Array[int], 0, 1], "it was used up when Pikachu led")
 
 
-## The pinned one comes first, also in the nest.
+func _wanted_card(profile: Profile) -> NestCard:
+	return profile.nest.choices().filter(profile.nest.is_wanted)[0]
+
+
+## The pinned one is marked in the nest.
 func test_pinning() -> void:
 	var profile: Profile = _profile([25, 16], { "nest": { "levels": 90 }, "collection": { "defeated": { "19": 9999, "21": 9999, "23": 9999, "27": 9999, "41": 9999, "143": 9999 } } })
 	profile.pinned = 143
 	profile.finish_round(_result(20, { 10: 1 }, [16]))
-	check(profile.nest.choices().any(func(card: NestCard) -> bool: return card.number == 143), "Relaxo is among the cards")
+	equal(_wanted_card(profile).number, 143, "Relaxo is what the player waits for")
 	profile.pinned = 26
 	profile.nest.add_levels(100)
-	profile.nest.take(0)
-	check(profile.nest.choices().any(func(card: NestCard) -> bool: return card.into == 26), "the stone for Pikachu")
+	equal(_wanted_card(profile).into, 26, "the stone for Pikachu")
 	profile.pinned = 9999
 	equal(profile.pinned, 0, "there is nobody with this number")
 

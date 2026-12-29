@@ -91,6 +91,22 @@ func portrait(_entry: StringName) -> PageView:
 
 # --- What they have in common
 
+## Place of the marked one as long as it can be seen, else of one in the middle.
+func place_in_view() -> int:
+	var seen: Vector2i = list.seen_rows() # with one more at each end
+	var index: int = list.entries.find(marked)
+	var row: int = floori(float(index) / list.columns)
+	if index < 0 or row <= seen.x and list.offset > list.pitch * 0.5 or row >= seen.y and seen.y * list.columns + 1 < list.entries.size() - list.columns:
+		index = clampi(floori((seen.x + seen.y + 1) * 0.5) * list.columns, 0, list.entries.size() - 1)
+	return index
+
+
+## Pulls the list until the first one behind a tab is in the first row that can be seen.
+func pull_to(tab: StringName) -> void:
+	list.follow(list.entries[-1]) # from below
+	list.follow(first_behind(tab))
+
+
 func fill(numbers: Array[int]) -> void:
 	var all: Array[StringName] = []
 	for number: int in numbers:
@@ -157,13 +173,22 @@ func step(delta: float) -> void:
 	_read_shoulders()
 
 
+## Above the grid it is the tab of what can be seen, and below a tab the first one behind it: the column means nothing there.
+func entry_in(row: Array, side: int) -> StringName:
+	if tab_in_view() in row:
+		return tab_in_view()
+	if marked in tabs() and first_behind(marked) in row:
+		return first_behind(marked)
+	return super(row, side)
+
+
 ## From a tab the way down leads to what it shows, wherever that is in the list.
 func all_rows() -> Array[Array]:
 	var all: Array[Array] = super()
 	if not marked in tabs():
 		return all
 	var start: int = all.find_custom(func(row: Array) -> bool: return first_behind(marked) in row)
-	return all.slice(0, 1) + all.slice(start) + all.slice(1, start) if start > 1 else all
+	return all.slice(0, 1) + all.slice(start) if start > 1 else all
 
 
 func choose(entry: StringName) -> void:

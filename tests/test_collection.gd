@@ -123,6 +123,50 @@ func test_a_tab_leads_to_its_generation() -> void:
 	check(int(page.marked) < _start_of(7) and int(page.marked) >= _start_of(7) - 2 * page.list.columns, "above it is the generation before, %s" % page.marked)
 
 
+## Up, down, left and right lead to the one that lies there.
+func test_the_mark_goes_where_the_stick_points() -> void:
+	var page: DexPage = DexPage.new()
+	var flow: MenuFlow = _opened(page, Profiles.everything())
+	var wide: int = page.list.columns
+	flow.mark(_entry(6))
+	flow.move(Vector2i.DOWN)
+	equal(page.marked, _entry(6 + wide), "right below it")
+	flow.move(Vector2i.UP)
+	flow.move(Vector2i.UP)
+	equal(page.marked, &"gen_1", "above the grid is the tab of what can be seen, whatever the column")
+	flow.move(Vector2i.UP)
+	equal(page.marked, MenuPage.BACK, "and round the corner the way back")
+	flow.mark(_entry(wide))
+	flow.move(Vector2i.RIGHT)
+	equal(page.marked, _entry(wide + 1), "behind the end of a row comes the next one")
+	flow.move(Vector2i.LEFT)
+	equal(page.marked, _entry(wide), "and back")
+	flow.mark(_entry(1))
+	flow.move(Vector2i.LEFT)
+	equal(page.marked, _entry(1), "there is nobody before the first")
+	var rows: Array[Array] = page.list.rows()
+	check(rows[-1].size() < wide, "the last row is shorter")
+	flow.mark(rows[-2][-1] as StringName)
+	flow.move(Vector2i.DOWN)
+	equal(page.marked, rows[-1][-1], "the last one")
+	flow.move(Vector2i.UP)
+	equal(page.marked, rows[-2][-1], "back in the same column")
+	flow.mark(&"gen_4")
+	_wait(page, 2.0)
+	flow.move(Vector2i.DOWN)
+	equal(page.marked, _entry(_start_of(4)), "from a tab to its first one")
+
+
+func test_a_thumb_is_never_still() -> void:
+	equal(Menus.aim(Vector2(0.5, 0.0), Vector2i.ZERO), Vector2i.ZERO, "not far enough")
+	equal(Menus.aim(Vector2(0.6, 0.1), Vector2i.ZERO), Vector2i.RIGHT, "a push")
+	equal(Menus.aim(Vector2(0.5, 0.1), Vector2i.RIGHT), Vector2i.RIGHT, "it is still held")
+	equal(Menus.aim(Vector2(0.6, 0.7), Vector2i.RIGHT), Vector2i.RIGHT, "a little askew")
+	equal(Menus.aim(Vector2(0.3, 0.8), Vector2i.RIGHT), Vector2i.DOWN, "clearly another direction")
+	equal(Menus.aim(Vector2(-0.8, 0.0), Vector2i.RIGHT), Vector2i.LEFT, "the other way")
+	equal(Menus.aim(Vector2(0.2, 0.0), Vector2i.RIGHT), Vector2i.ZERO, "let go")
+
+
 ## Whoever is marked can be seen completely as soon as the page is there, on every screen.
 func test_the_mark_is_in_view_from_the_beginning() -> void:
 	var profile: Profile = Profiles.evenings()

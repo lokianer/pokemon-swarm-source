@@ -17,8 +17,6 @@ const _FILE: String = "res://data/growth.tres"
 ## Chance of a golden mark, and how much it grows with every miss.
 @export_range(0.0, 1.0) var shiny_chance: float = 0.02
 @export_range(0.0, 1.0) var shiny_step: float = 0.01
-## Cards to choose from at a mark.
-@export var cards: int = 3
 
 @export_group("Eggs")
 ## Price of an egg in defeated enemies of the family = price_factor / catch rate. Depends on how many enemies a round has.

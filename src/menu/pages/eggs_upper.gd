@@ -68,7 +68,7 @@ func _lane(on: CanvasItem, family: FamilyStep, place: int, at: Vector2) -> void:
 	Slant.fill(on, Rect2(corner, Vector2(room, 9)), ramp[Ramp.SHADE])
 	Slant.fill(on, Rect2(corner, Vector2(roundf(room * now), 9)), light[Ramp.LIGHT])
 	Slant.fill(on, Rect2(corner, Vector2(roundf(room * before), 9)), light[Ramp.MID])
-	Lettering.write(on, Lettering.TEXT, at + Vector2(2, -3), Say.text("%s, zweites Ei") % record.title if family.is_second else record.title, light[Ramp.LIGHT])
+	Lettering.write(on, Lettering.TEXT, at + Vector2(2, -3), Say.text("%s, Shiny-Jagd") % record.title if family.is_second else record.title, light[Ramp.LIGHT])
 	var is_ready: bool = family.is_new_egg() and now >= 1.0
 	var hop: float = absf(sin(age * 7.0 + place)) * 5.0 if is_ready else 0.0
 	var head: Vector2 = Slant.to_screen(corner.x + room * now + 4.0, corner.y + 9.0) - Vector2(0, roundf(hop))

@@ -42,7 +42,7 @@ static func story(profile: Profile, number: int) -> Array[String]:
 	var past: String = Say.text("%s gespielt, bis Level %d.") % [LocalText.many(entry.rounds, Say.text("Runde"), Say.text("Runden")), entry.best_level]
 	var words: Array[String] = [entry.origin_text() + ".", past if entry.rounds > 0 else Say.text("Noch nicht gespielt.")]
 	if entry.wants_second:
-		words.append(Say.text("Zweites Ei: noch %s besiegen.") % LocalText.count(entry.second_left) if entry.second_left > 0 else Say.text("Zweites Ei bereit."))
+		words.append(Say.text("Nächstes Ei: noch %s besiegen.") % LocalText.count(entry.second_left) if entry.second_left > 0 else Say.text("Nächstes Ei bereit."))
 		words.append(Say.text("Shiny-Chance %s.") % LocalText.percent(entry.second_chance))
 	return words
 

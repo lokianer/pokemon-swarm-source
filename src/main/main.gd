@@ -6,7 +6,6 @@ extends Control
 const _BATTLEFIELD: PackedScene = preload("res://src/battlefield/battlefield.tscn")
 const _WORLDS: int = 1000000 # worlds have a number up to here
 const _NOTE_TIME: float = 10.0 # seconds of a round between two checkpoints
-const _PATIENCE: float = 20.0 # seconds without a finger until the round stands still
 const _SHAKE_PAUSE: int = 450 # milliseconds between two hits that can be felt
 const _LONG_BREAK: int = 45 * 60 * 1000 # milliseconds between two rounds that do not belong together any more
 
@@ -22,7 +21,6 @@ var steering: Vector2 = Vector2.ZERO
 var _stick: Vector2 = Vector2.ZERO
 var _glass: Glass = Glass.new() # only for one wide screen
 var _since_note: float = 0.0
-var _idle: float = 0.0
 var _health: int = 0 # of the leader, as far as it was told
 var _last_shake: int = 0
 var _rounds: int = 0 # one after the other
@@ -166,7 +164,6 @@ func _make_field() -> void:
 	_apply_settings()
 	_health = 0
 	_since_note = 0.0
-	_idle = 0.0
 
 
 func _process(delta: float) -> void:
@@ -217,10 +214,6 @@ func _play(delta: float) -> void:
 	_since_note += delta
 	if _since_note >= _NOTE_TIME:
 		_note_down()
-	_idle = _idle + delta if direction == Vector2.ZERO else 0.0
-	if _idle >= _PATIENCE: # somebody has fallen asleep
-		_idle = 0.0
-		menus.press_start()
 
 
 ## The menus have their own pages for a round that stands still, rests or is over, the panel only shows the others.

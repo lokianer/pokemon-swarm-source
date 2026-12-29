@@ -49,6 +49,11 @@ func has(entry: StringName) -> bool:
 	return _places.has(entry)
 
 
+## The one before or behind it, itself at both ends of the list.
+func neighbour(entry: StringName, step_: int) -> StringName:
+	return entries[clampi(_places[entry] + step_, 0, entries.size() - 1)]
+
+
 ## The entries row by row, for the stick.
 func rows() -> Array[Array]:
 	var all: Array[Array] = []

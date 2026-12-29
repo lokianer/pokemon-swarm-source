@@ -20,6 +20,8 @@ signal field_shown(is_seen: bool)
 const _FIRST_WAIT: float = 0.36 # seconds until a held direction counts again
 const _NEXT_WAIT: float = 0.14
 const _PUSHED: float = 0.55 # how far the stick has to be moved
+const _LET_GO: float = 0.35 # below this it is not held any more
+const _TURNED: float = 1.5 # so much further to the side is another direction
 const _GAP: float = 16.0 # game pixels between the two screens of a handheld
 const _BACK: StringName = &"menu_back"
 
@@ -181,9 +183,7 @@ func _process(delta: float) -> void:
 ## One step for each push of the stick, and more while it is held.
 func _read_direction(delta: float) -> Vector2i:
 	var stick: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var direction: Vector2i = Vector2i.ZERO
-	if stick.length() > _PUSHED:
-		direction = Vector2i(signi(roundi(stick.x * 2.0)), 0) if absf(stick.x) > absf(stick.y) else Vector2i(0, signi(roundi(stick.y * 2.0)))
+	var direction: Vector2i = aim(stick, _held)
 	_is_stick_free = _is_stick_free or stick.length() < _PUSHED * 0.5
 	if not _is_stick_free:
 		return Vector2i.ZERO
@@ -196,6 +196,17 @@ func _read_direction(delta: float) -> Vector2i:
 		_wait = _NEXT_WAIT
 		return direction
 	return Vector2i.ZERO
+
+
+## The direction of the stick. The one that is held stays until it is clearly another one: a thumb is never quite still, and
+## every change counts as a step.
+static func aim(stick: Vector2, held: Vector2i) -> Vector2i:
+	if stick.length() < (_PUSHED if held == Vector2i.ZERO else _LET_GO):
+		return Vector2i.ZERO
+	var along: float = stick.dot(Vector2(held))
+	if along > 0.0 and absf(stick.cross(Vector2(held))) < along * _TURNED:
+		return held
+	return Vector2i(roundi(signf(stick.x)), 0) if absf(stick.x) > absf(stick.y) else Vector2i(0, roundi(signf(stick.y)))
 
 
 func _go_back() -> void:

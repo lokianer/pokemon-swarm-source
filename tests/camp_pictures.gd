@@ -30,6 +30,7 @@ func _run() -> void:
 	await _page("eggs", _profile({ "levels": 72 }, { "16": 9999, "129": 500, "60": 45, "147": 900 }), [&"ready_0", &"egg_0", &"egg_1"])
 	await _page("golden", _profile({ "levels": 31, "opened": 1 }, { "37": 700, "129": 100, "60": 45, "147": 900 }), [&"egg_0"])
 	await _page("offer", _profile({ "open_marks": 3 }), [&"card_0", &"card_1", &"back"])
+	await _page("many", _profile({ "open_marks": 2 }, _all_paid()), [&"card_0", &"card_7", &"card_40"])
 	await _page("gold", _profile({ "open_marks": 2, "opened": 1 }), [&"card_0", &"card_1"])
 	await _page("nobody", Profile.new({}), [&"back"])
 	await _page("bag", _profile({ "open_marks": 1 }, {}, range(1, 152).filter(func(number: int) -> bool: return number != 6), [[5, 6]]), [&"thing_0"])
@@ -126,7 +127,7 @@ func _begin(profile: Profile) -> void:
 	await _wait(10)
 
 
-## Pikachu wants a stone and two eggs are paid: that makes three cards at every mark.
+## Two eggs are paid, and Pikachu wants a stone.
 func _profile(nest: Dictionary, defeated: Dictionary = {}, owned: Array = [4, 25, 1, 10, 41, 74, 63, 43, 58, 96], bag: Array = []) -> Profile:
 	var paid: Dictionary = { "16": 9999, "19": 9999 } if defeated.is_empty() else defeated
 	if _option("--species"):
@@ -136,6 +137,13 @@ func _profile(nest: Dictionary, defeated: Dictionary = {}, owned: Array = [4, 25
 		"nest": nest,
 		"collection": { "pokemon": owned.map(func(number: int) -> Dictionary: return { "number": number }), "defeated": paid, "bag": bag },
 	})
+
+
+func _all_paid() -> Dictionary:
+	var paid: Dictionary = {}
+	for number: int in range(1, 152):
+		paid[str(number)] = 9999
+	return paid
 
 
 func _wait(frames: int) -> void:

@@ -166,6 +166,11 @@ func all_rows() -> Array[Array]:
 	return all
 
 
+## Where the stick arrives when it comes into this row from above or below, `side` is the column it was in.
+func entry_in(row: Array, side: int) -> StringName:
+	return row[mini(side, row.size() - 1)]
+
+
 func has(entry: StringName) -> bool:
 	return list != null and list.has(entry) or rows().any(func(row: Array) -> bool: return entry in row and entry != LIST and not is_note(entry))
 

@@ -1,15 +1,19 @@
 class_name NestPage
-extends MenuPage
+extends SpeciesGrid
 ## The nest: how far the next mark is and which eggs are near, the cards of a mark that waits, the hatching on both screens,
-## and what can be done with whoever has come out.
+## and what can be done with whoever has come out. What there is to choose from walks in a grid like that of the collection.
 
 const DEPART: StringName = &"depart"
 const NEXT: StringName = &"next"
 const _MOST: int = 9 # Pokémon that sit in the camp
+const _LARGE: int = 3 # eggs that are near and things in the bag stand there large, more of them walk in the grid
+const _FEW: int = 6 # they share the whole grid
+const _TABS: Dictionary[StringName, String] = { &"tab_egg": "EIER", &"tab_thing": "ITEMS", &"tab_trail": "SPUREN", &"tab_second": "SHINY", &"tab_ready": "BEREIT", &"tab_near": "FAST BEREIT" }
 const _CRACKS: Array[NestVisit.Part] = [NestVisit.Part.CRACK_1, NestVisit.Part.CRACK_2, NestVisit.Part.CRACK_3]
 
 var visit: NestVisit
 
+var _groups: Dictionary[StringName, int] = {} # tab -> place of the first one behind it
 var _camp: Camp
 var _water: EggWater
 
@@ -20,11 +24,113 @@ func read() -> void:
 		visit.changed.connect(_on_changed)
 	elif visit.result == null:
 		visit.look_around()
+	_fill()
+
+
+func _fill() -> void:
+	var all: Array[StringName] = _waiting_ones()
+	if visit.part != NestVisit.Part.CARDS and all.size() <= _LARGE:
+		all.clear()
+	list.fill(all, floori((room.lower.x - 6.0) / _cell_for(all.size()).x), _cell_for(all.size()).y)
+	_faces.clear()
+	_groups.clear()
+	for i: int in all.size():
+		if not _groups.has(_group_of(all[i])):
+			_groups[_group_of(all[i])] = i
+
+
+func _cell_for(count: int) -> Vector2:
+	return Vector2(86, 82) if count <= _FEW else cell_size()
+
+
+func _is_grid() -> bool:
+	return not list.entries.is_empty()
+
+
+func _waiting_ones() -> Array[StringName]:
+	match visit.part:
+		NestVisit.Part.EGGS:
+			return _numbered("ready", visit.ready.size()) + _numbered("egg", visit.eggs.size())
+		NestVisit.Part.BAG:
+			return _numbered("thing", visit.things.size())
+		NestVisit.Part.CARDS:
+			return _numbered("card", visit.cards().size())
+	return []
 
 
 func step(delta: float) -> void:
 	visit.step(delta)
+	if _is_grid():
+		super(delta)
 
+
+# --- The grid
+
+func _group_of(entry: StringName) -> StringName:
+	match visit.part:
+		NestVisit.Part.EGGS:
+			return &"tab_ready" if _is_ready(entry) else &"tab_near"
+		NestVisit.Part.BAG:
+			return &"tab_thing"
+	var card: NestCard = visit.cards()[_place(entry)]
+	if card.is_second:
+		return &"tab_second"
+	return &"tab_egg" if card.kind == NestCard.Kind.EGG else &"tab_thing" if card.kind == NestCard.Kind.THING else &"tab_trail"
+
+
+## None if everything is of the same kind.
+func tabs() -> Array[StringName]:
+	if _groups.size() < 2:
+		return []
+	return _groups.keys()
+
+
+func tab_in_view() -> StringName:
+	return _group_of(list.entries[place_in_view()]) if _is_grid() else &""
+
+
+func turn_to(tab: StringName) -> void:
+	pull_to(tab)
+
+
+func first_behind(tab: StringName) -> StringName:
+	return list.entries[_groups.get(tab, 0) as int]
+
+
+## The one the player wants, if it is among them.
+func first() -> StringName:
+	if not _is_grid():
+		var all: Array[Array] = all_rows()
+		return all[0][0] if not all.is_empty() else &""
+	if visit.part == NestVisit.Part.CARDS:
+		for i: int in visit.cards().size():
+			if profile.nest.is_wanted(visit.cards()[i]):
+				return list.entries[i]
+	return list.entries[0]
+
+
+func make_face(entry: StringName) -> Face:
+	var made: Face = Face.new()
+	made.record = SpeciesBook.record(_number_of(entry))
+	made.is_shiny = profile.is_shiny(made.record.number)
+	made.word = str(made.record.national)
+	if visit.part == NestVisit.Part.CARDS:
+		var card: NestCard = visit.cards()[_place(entry)]
+		made.is_shiny = card.is_shiny or made.is_shiny
+		made.is_pinned = profile.nest.is_wanted(card)
+		if card.kind == NestCard.Kind.LEGEND:
+			made.light = Light.SHAPE
+	elif visit.part == NestVisit.Part.EGGS and not _is_ready(entry):
+		made.light = Light.DIM
+	return made
+
+
+## A tab shows the first one behind it.
+func _to_show(entry: StringName) -> StringName:
+	return first_behind(entry) if entry in tabs() else super(entry)
+
+
+# --- What is to be seen
 
 func title() -> String:
 	return Say.text("NEST")
@@ -34,32 +140,48 @@ func rows() -> Array[Array]:
 	if visit.is_running():
 		return []
 	var all: Array[Array] = []
-	match visit.part:
-		NestVisit.Part.EGGS:
-			all = _numbered("ready", visit.ready.size()) + _numbered("egg", visit.eggs.size())
-			if all.is_empty():
-				all.append([NOTE])
-		NestVisit.Part.BAG:
-			all = _numbered("thing", visit.things.size())
-		NestVisit.Part.CARDS:
-			all = _numbered("card", visit.cards().size())
-		NestVisit.Part.REWARD:
-			if visit.leader() > 0:
-				all.append([DEPART])
-			if not visit.cards().is_empty():
-				all.append([NEXT])
+	if _is_grid():
+		if not tabs().is_empty():
+			all.append(tabs())
+		all.append_array([[LIST], [BACK, COUNT]])
+		return all
+	for entry: StringName in _waiting_ones():
+		all.append([entry])
+	if visit.part == NestVisit.Part.EGGS and all.is_empty():
+		all.append([NOTE])
+	if visit.part == NestVisit.Part.REWARD:
+		if visit.leader() > 0:
+			all.append([DEPART])
+		if not visit.cards().is_empty():
+			all.append([NEXT])
 	all.append([BACK])
 	return all
 
 
 func heights() -> Array[float]:
+	if _is_grid() and not tabs().is_empty():
+		return super()
+	if _is_grid():
+		return [room.lower.y - 50.0, 50.0]
 	var all: Array[float] = []
 	for row: Array in rows():
 		all.append(52.0 if BACK in row else 96.0 if DEPART in row else 72.0)
 	return all
 
 
+func splits() -> Array[float]:
+	if not _is_grid():
+		return []
+	if tabs().is_empty():
+		return [0.0, 0.46]
+	return super()
+
+
 func kind(entry: StringName) -> PokeType.Kind:
+	if entry in tabs():
+		return kind(first_behind(entry))
+	if entry == COUNT:
+		return PokeType.Kind.NORMAL
 	if visit.result != null:
 		return Hatching.kind(visit) if visit.result.number > 0 else EggPicture.kind(visit.result.card.number)
 	if _number_of(entry) > 0 and not (visit.part == NestVisit.Part.CARDS and (visit.is_golden() or visit.cards()[_place(entry)].chance > 0.0) and visit.cards()[_place(entry)].kind == NestCard.Kind.EGG):
@@ -68,9 +190,15 @@ func kind(entry: StringName) -> PokeType.Kind:
 
 
 func look(entry: StringName) -> EntryLook:
+	if entry in tabs():
+		return EntryLook.make(Say.text(_TABS[entry]), Lettering.SMALL, [], kind(entry))
+	if entry == COUNT:
+		var seen: StringName = tab_in_view()
+		var count: int = list.entries.filter(func(one: StringName) -> bool: return _group_of(one) == seen).size()
+		return EntryLook.make("%s: %d" % [Say.text(_TABS[seen]), count], Lettering.SMALL, [], kind(entry))
 	match entry:
 		BACK:
-			return super(entry)
+			return EntryLook.make(Say.text("ZURÜCK"), Lettering.MEDIUM)
 		NOTE:
 			var words: EntryLook = EntryLook.make(Say.text("NOCH LEER") if profile.owned().size() < 10 else Say.text("KEIN EI MEHR"), Lettering.MEDIUM)
 			words.text = Say.text("Besiege Pokémon, um Eier zu bekommen.") if profile.owned().size() < 10 else Say.text("Die restlichen Pokémon gibt es nicht als Ei.")
@@ -89,29 +217,18 @@ func look(entry: StringName) -> EntryLook:
 		var left: int = profile.entry(goal.number).price - profile.entry(goal.number).defeated
 		return EntryLook.make(SpeciesBook.record(goal.number).title.to_upper(), Lettering.MEDIUM, [Say.text("Noch %s Gegner") % LocalText.count(left)],
 				kind(entry), _egg_picture(goal.number), goal.share)
-	if visit.part == NestVisit.Part.BAG:
-		var thing: EvolutionThing = visit.things[_place(entry)]
-		return EntryLook.make(thing.title().to_upper(), Lettering.MEDIUM, [Say.text("%s muss anführen") % SpeciesBook.record(thing.from).title],
-				kind(entry), HeroBook.picture(thing.from, profile.is_shiny(thing.from)))
-	var card: NestCard = visit.cards()[_place(entry)]
-	match card.kind:
-		NestCard.Kind.THING:
-			return EntryLook.make(card.thing().title().to_upper(), Lettering.MEDIUM,
-					[Say.text("%s wird zu %s") % [SpeciesBook.record(card.number).title, LeaderRow.short_for(card.into)]], kind(entry),
-					HeroBook.picture(card.number, profile.is_shiny(card.number)))
-		NestCard.Kind.LEGEND:
-			return EntryLook.make(SpeciesBook.record(card.number).title.to_upper(), Lettering.MEDIUM,
-					[Say.text("Letzter Kampf") if card.is_last_fight else Say.text("Ein Kampf weniger")], kind(entry), EggPicture.shape(card.number))
-	return EntryLook.make(SpeciesBook.record(card.number).title.to_upper(), Lettering.MEDIUM,
-			[Say.text("Zweites Ei") if card.is_second else Say.text("Schlüpft schillernd") if card.is_shiny else Say.text("Schlüpft sofort") if card.is_gift else Say.text("Schlüpft sofort")], kind(entry),
-			_egg_picture(card.number))
+	var thing: EvolutionThing = visit.things[_place(entry)]
+	return EntryLook.make(thing.title().to_upper(), Lettering.MEDIUM, [Say.text("%s muss anführen") % SpeciesBook.record(thing.from).title],
+			kind(entry), HeroBook.picture(thing.from, profile.is_shiny(thing.from)))
 
 
 ## The upper picture stays while the mark is on the way back, and while the egg cracks.
 func upper_key(entry: StringName) -> String:
 	if visit.result != null:
 		return "nest %d %d" % [visit.result.get_instance_id(), NestVisit.Part.EGG if visit.part in _CRACKS else visit.part]
-	return "" if entry == BACK and all_rows().size() > 1 else "nest %s %d" % [entry, _number_of(entry)]
+	if entry == BACK and all_rows().size() > 1:
+		return ""
+	return "nest %s %d" % [_to_show(entry), _number_of(_to_show(entry))]
 
 
 func upper(entry: StringName) -> PageView:
@@ -122,10 +239,12 @@ func upper(entry: StringName) -> PageView:
 		return RewardUpper.new(_secret(), room)
 	if visit.part == NestVisit.Part.REWARD and visit.result.number > 0:
 		return RewardUpper.new(_who(), room, visit.result.shiny, visit.result.is_exciting())
+	entry = _to_show(entry)
+	_above = entry
 	var number: int = _number_of(entry)
 	if visit.part == NestVisit.Part.EGGS:
 		var share: float = 1.0 if _is_ready(entry) else visit.eggs[_place(entry)].share if number > 0 else 0.0
-		return NestUpper.new(_next_mark(), _the_camp(), _friends(), profile, number, share, _is_ready(entry))
+		return NestUpper.new(_next_mark(entry), _the_camp(), _friends(), profile, number, share, _is_ready(entry))
 	if visit.part == NestVisit.Part.CARDS and visit.cards()[_place(entry)].kind == NestCard.Kind.EGG:
 		return NestUpper.new(_waiting(visit.cards()[_place(entry)]), _the_camp(), _friends(), profile, number, 1.0, true, visit.is_golden() or visit.cards()[_place(entry)].chance > 0.0)
 	return PosterUpper.new(poster(entry))
@@ -133,7 +252,7 @@ func upper(entry: StringName) -> PageView:
 
 func lower(entry: StringName) -> PageView:
 	if not visit.is_running():
-		return super(entry)
+		return super(entry) if _is_grid() else EntriesLower.new(self, entry)
 	if _water == null:
 		_water = keep(EggWater.new(visit, _the_camp())) as EggWater
 	_water.hold()
@@ -164,6 +283,9 @@ func draw_more(on: CanvasItem, view: EntriesLower) -> void:
 func choose(entry: StringName) -> void:
 	if not visit.is_calm():
 		return
+	if entry in tabs():
+		super(entry)
+		return
 	match visit.part:
 		NestVisit.Part.CARDS:
 			visit.open(_place(entry))
@@ -193,13 +315,15 @@ func tap() -> void:
 
 
 func _on_changed() -> void:
+	_above = &""
+	_fill()
 	flow.turn_over()
 
 
-static func _numbered(what: String, count: int) -> Array[Array]:
-	var all: Array[Array] = []
+static func _numbered(what: String, count: int) -> Array[StringName]:
+	var all: Array[StringName] = []
 	for i: int in count:
-		all.append([StringName("%s_%d" % [what, i])])
+		all.append(StringName("%s_%d" % [what, i]))
 	return all
 
 
@@ -249,8 +373,8 @@ func _friends() -> Array[int]:
 	return found
 
 
-## How far it is to the next mark and to the next golden one.
-func _next_mark() -> Poster:
+## How far it is to the next mark and to the next golden one. In the grid nothing else says whose egg is marked.
+func _next_mark(entry: StringName) -> Poster:
 	var nest: Nest = profile.nest
 	var rules: GrowthRules = GrowthRules.values()
 	var before: int = 0 # marks that are filled earlier than the golden one
@@ -258,6 +382,12 @@ func _next_mark() -> Poster:
 		before += 1
 	var left: int = rules.mark_levels - nest.levels
 	var show: Poster = Poster.make(kind(marked), Say.text("LEVEL IM NEST"), "%d/%d" % [nest.levels, rules.mark_levels])
+	if _is_grid() and _number_of(entry) > 0:
+		show.kicker = Say.text("EI BEREIT")
+		show.headline = SpeciesBook.record(_number_of(entry)).title.to_upper()
+		if not _is_ready(entry):
+			var known: DexEntry = profile.entry(_number_of(entry))
+			show.kicker = (Say.text("Noch %s Gegner") % LocalText.count(known.price - known.defeated)).to_upper()
 	show.values.append(Poster.Value.new(Say.text("Goldene Marke") if before == 0 else Say.text("Nächste Marke"), Say.text("noch %d") % left, float(nest.levels) / rules.mark_levels))
 	if before == 0:
 		show.values.append(Poster.Value.new(Say.text("Shiny-Chance"), LocalText.percent(nest.shiny_chance), nest.shiny_chance))
@@ -326,7 +456,7 @@ func _who() -> Poster:
 
 ## Somebody made of light: nobody knows yet whether it is shiny.
 func _secret() -> Poster:
-	var show: Poster = Poster.make(PokeType.Kind.ELECTRIC, Say.text("GOLDENE MARKE") if visit.result.golden else Say.text("ZWEITES EI") if visit.result.card.is_second else Say.text("EI"), Say.text("SCHILLERND?"), [], HeroBook.picture(visit.result.number))
+	var show: Poster = Poster.make(PokeType.Kind.ELECTRIC, Say.text("GOLDENE MARKE") if visit.result.golden else Say.text("SHINY-JAGD") if visit.result.card.is_second else Say.text("EI"), Say.text("SCHILLERND?"), [], HeroBook.picture(visit.result.number))
 	show.is_secret = true
 	return show
 

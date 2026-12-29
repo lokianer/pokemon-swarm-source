@@ -35,19 +35,12 @@ func is_closed(tab: StringName) -> bool:
 	return generation_of(tab) > profile.open_generation() and generation_of(tab) != SpeciesBook.REGIONAL
 
 
-## That of the marked one as long as it can be seen, else of those in the middle.
 func tab_in_view() -> StringName:
-	var seen: Vector2i = list.seen_rows() # with one more at each end
-	var index: int = list.entries.find(marked)
-	var row: int = floori(float(index) / list.columns)
-	if index < 0 or row <= seen.x and list.offset > list.pitch * 0.5 or row >= seen.y and seen.y * list.columns + 1 < list.entries.size() - list.columns:
-		index = clampi(floori((seen.x + seen.y + 1) * 0.5) * list.columns, 0, list.entries.size() - 1)
-	return tab_of(SpeciesBook.generation_of(int(list.entries[index])))
+	return tab_of(SpeciesBook.generation_of(int(list.entries[place_in_view()])))
 
 
 func turn_to(tab: StringName) -> void:
-	list.follow(list.entries[-1]) # from below, so that it becomes the first row that can be seen
-	list.follow(first_behind(tab))
+	pull_to(tab)
 
 
 func first_behind(tab: StringName) -> StringName:

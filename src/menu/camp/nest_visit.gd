@@ -23,7 +23,7 @@ enum Part {
 
 ## Seconds until something can be done with the reward: whoever is still tapping shall not start a round.
 const CALM: float = 0.5
-const MOST: int = 3 # eggs or things in a list
+const MOST: int = 3 # eggs that are not paid yet
 const _SOONEST: float = 0.12 # seconds between two taps that count
 const _TIMES: Dictionary[Part, float] = { Part.GIFT: 1.4, Part.EGG: 0.8, Part.CRACK_1: 0.7, Part.CRACK_2: 0.65, Part.CRACK_3: 0.6 }
 const _GOLDEN_TIMES: Dictionary[Part, float] = { Part.GIFT: 1.4, Part.EGG: 0.9, Part.CRACK_1: 0.8, Part.CRACK_2: 0.7, Part.CRACK_3: 0.65, Part.SHAPE: 1.5 }
@@ -55,9 +55,8 @@ func look_around() -> void:
 	age = 0.0
 	eggs.assign(_profile.goals().filter(func(goal: Goal) -> bool: return goal.kind == Goal.Kind.EGG))
 	ready.assign(Array(SpeciesBook.numbers_up_to(_profile.open_generation())).filter(func(number: int) -> bool: return _profile.entry(number).state == DexEntry.State.EGG_READY))
-	ready = ready.slice(0, MOST - mini(eggs.size(), 1))
-	eggs = eggs.slice(0, MOST - ready.size())
-	things = _profile.bag().slice(0, MOST)
+	eggs = eggs.slice(0, MOST)
+	things = _profile.bag()
 	if not cards().is_empty():
 		part = Part.CARDS
 	else:

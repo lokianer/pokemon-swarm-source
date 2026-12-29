@@ -14,7 +14,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 
 | Was | Regel |
 |---|---|
-| alle 100 Level ein Ei oder die Chance auf Entwicklung | Die Level aller Runden zählen zusammen, auch nach Niederlagen. Alle 100 eine **Marke**: bis zu drei Karten, Eier und Entwicklungshilfen (Stein, Tausch), immer etwas, das noch fehlt |
+| alle 100 Level ein Ei oder die Chance auf Entwicklung | Die Level aller Runden zählen zusammen, auch nach Niederlagen. Alle 100 eine **Marke**: freie Wahl aus allen bezahlten Eiern und Entwicklungshilfen (Stein, Tausch), das angepinnte Ziel zuerst. Ist kein Ei bezahlt, gibt es das nächste geschenkt |
 | Eier durch besiegte Gegner, je seltener, desto mehr | Preis = Preisfaktor* / Fangrate (mindestens 25), jede Stufe der Familie zählt |
 | nur Stufe 1, die anderen durch Entwicklung in einer Runde | Stufe 1 = niedrigste Form der offenen Generationen. Entwickelt wird beim echten Level in der Runde; ohne Level mit der Entwicklungshilfe, wenn das Pokémon anführt, oder durch Freundschaft nach drei Runden als Anführer. Vorher wird gefragt: Wer ablehnt, bleibt so und wird fünf Level später wieder gefragt |
 | nach 200 Leveln die Chance auf ein Shiny-Ei | Jede zweite Marke: 2 %, nach jedem Fehlschlag 1 Punkt mehr. Kein Ei hat mehr als 10 %, außer wenn der ganze Pokédex voll ist. Nur Aussehen, keine Stärke |
@@ -44,7 +44,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Heim** ist ein voller Erfolg. Wer umfällt, behält Level, Besiegte und Marken, nur die Bosszugabe der laufenden Etappe fehlt.
 - **Zugabe** für das Nest: +10 / +15 / +25 Level für Boss 1 / 2 / 3 und jeden weiteren.
 - **Zweite Luft:** Einmal je Runde fängt sich das Pokémon beim Umfallen mit 40 % KP und stößt alle weg.
-- **Pause von selbst** nach 20 s ohne Eingabe.
+- **Pause** nur mit Start, oder wenn die App in den Hintergrund geht. Wer nichts tut, spielt weiter.
 
 `x` = Minuten der Wellenuhr (steht beim Boss still), `n` = Level − 5, `K` = Regisseur.
 
@@ -107,8 +107,8 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
   Sieg über ihn, höchstens sechs. Es ist auf dem Level des Anführers, jedes hat 10-fache KP. Sein erstes Pokémon ist ein Starter, der gegen den Anführer stark
   ist. Wer alle besiegt, bekommt eine Kiste. Jeder fünfte Sieg bezahlt das Ei dieses Starters. Ist er schon da, dann das eines anderen, und fehlt keiner mehr,
   hat das nächste Ei von einem 10 % Shiny-Chance. Team Rocket kommt in diesen Etappen nicht.
-- **Zweites Ei:** Wer eine Familie schon hat, aber nicht schillernd, bezahlt mit weiteren Besiegten noch ein Ei zum selben Preis. Es liegt als eine der
-  Karten im Nest und schillert mit 2 %, nach jedem Fehlschlag 2 Punkte mehr. Unten im Lauf glitzern diese Familien.
+- **Shiny-Jagd:** Wer eine Familie schon hat, aber nicht schillernd, bezahlt mit weiteren Besiegten das nächste Ei zum selben Preis, so oft, bis ein Shiny schlüpft. Es liegt unter „SHINY“
+  im Nest und schillert mit 2 %, nach jedem Fehlschlag 2 Punkte mehr. Unten im Lauf glitzern diese Familien.
 - **Schillernde im Lauf:** Wilde haben einen ruhigen goldenen Rand, alle 3 s funkeln kurz ein paar Sterne, bei eigenen nur die Sterne.
 - **Seltene Gegner:** In 5 % der Etappen kommt einmal ein schillerndes Pokémon mit 25-fachen KP. Es lässt immer eine Kiste fallen und zählt als
   schillernder Fund.
