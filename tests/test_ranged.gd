@@ -1,5 +1,5 @@
 extends TestCase
-## Wild Pokémon that attack from afar: who does it, how many at once, and that everything can be seen before it hurts.
+## Wild Pokémon that attack from afar or rush: who does it, how many at once, and that everything can be seen before it hurts.
 
 const _TICK: float = 1.0 / 60.0
 
@@ -9,7 +9,7 @@ var _field: Battlefield
 
 func test_everybody_in_the_book_is_a_first_stage_of_a_single_kind() -> void:
 	var seen: Dictionary[int, bool] = {}
-	for kind: RangedBook.Kind in [RangedBook.Kind.SHOOTER, RangedBook.Kind.THROWER, RangedBook.Kind.CLOUD] as Array[RangedBook.Kind]:
+	for kind: RangedBook.Kind in [RangedBook.Kind.SHOOTER, RangedBook.Kind.THROWER, RangedBook.Kind.CLOUD, RangedBook.Kind.CHARGER] as Array[RangedBook.Kind]:
 		for number: int in RangedBook.families(kind):
 			check(not seen.has(number), "%d is there once" % number)
 			seen[number] = true
@@ -17,6 +17,7 @@ func test_everybody_in_the_book_is_a_first_stage_of_a_single_kind() -> void:
 			check(record.evolves_from == 0 and record.hatches and not record.is_legendary, "%s is a first stage" % record.title)
 	equal(RangedBook.kind_of(76), RangedBook.Kind.THROWER, "Geowaz throws like Kleinstein")
 	equal(RangedBook.type_of(110), PokeType.Kind.POISON, "Smogmog too")
+	equal(RangedBook.kind_of(112), RangedBook.Kind.CHARGER, "Rizeros rushes like Rihorn")
 	equal(RangedBook.kind_of(129), RangedBook.Kind.NONE, "Karpador does not")
 	for generation: int in range(1, 10):
 		check(seen.keys().any(func(number: int) -> bool: return SpeciesBook.generation_of(number) == generation), "generation %d has some" % generation)
@@ -75,10 +76,42 @@ func test_a_cloud_stays_for_a_moment() -> void:
 	_end()
 
 
+func test_a_rush_shows_its_lane_and_hits_who_stays() -> void:
+	_begin()
+	var charger: Enemy = _put(128, Vector2(90, 0))
+	var hp: int = _field.player.hp
+	_steps(0.5)
+	check(charger.aiming > 0.0, "it shows where it is going to run")
+	check(_field.fire.threatens(_field.player.position), "bots see the lane")
+	equal(_field.fire.running(), 1, "it counts like everybody else")
+	var from: Vector2 = charger.position
+	_steps(0.6)
+	check(charger.rushing > 0.0 and charger.position.distance_to(from) > 25.0, "it runs: %.0f" % charger.position.distance_to(from))
+	_steps(0.4)
+	check(charger.position.distance_to(_field.player.position) < 30.0, "it has arrived")
+	equal(charger.rushing, 0.0, "and stops")
+	equal(_field.player.hp > 0 and _field.player.hp < hp, true, "it hurts")
+	_end()
+
+
+func test_a_rush_misses_who_leaves_the_lane() -> void:
+	_begin()
+	var charger: Enemy = _put(128, Vector2(90, 0))
+	var hp: int = _field.player.hp
+	_steps(0.5)
+	var way: Vector2 = charger.rush
+	_field.player.position += Vector2(0, 40)
+	_steps(0.95)
+	equal(charger.rush, way, "it does not turn")
+	check(charger.position.x < _field.player.position.x - 10.0, "it has run past")
+	equal(_field.player.hp, hp, "nobody is hit")
+	_end()
+
+
 func test_never_more_than_five_and_not_too_early() -> void:
 	_begin()
 	for i: int in 30:
-		_put(116 if i % 2 else 74, Vector2.from_angle(i) * 120.0)
+		_put([116, 74, 128][i % 3] as int, Vector2.from_angle(i) * 100.0)
 	var most: int = 0
 	for i: int in 60 * 8:
 		_only_fire(_TICK)

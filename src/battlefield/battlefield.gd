@@ -361,22 +361,9 @@ func so_far() -> RoundResult:
 	result.level = progress.shown()
 	result.species = sheet.species
 	result.director = director.factor
-	result.attacks = _noted(attacks.slots)
-	result.helpers = _noted(attacks.guests)
-	result.items = carried()
 	if swarm.boss and swarm.boss.alive:
 		RoundLog.wounded(result, swarm.boss.species.number, fight.lost_share())
 	return result
-
-
-## The same attacks at the levels they have now.
-func _noted(slots: Array[AttackSlot]) -> Array[AttackSlot]:
-	var all: Array[AttackSlot] = []
-	for slot: AttackSlot in slots:
-		var note: AttackSlot = AttackSlot.new(slot.attack, slot.helper)
-		note.level = slot.level
-		all.append(note)
-	return all
 
 
 ## The part of the world that can be seen.

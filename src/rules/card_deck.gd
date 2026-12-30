@@ -184,6 +184,8 @@ static func _is_of_use(item: StatUpgrade, at: Situation) -> bool:
 
 
 static func _freezes(attack: AttackData) -> bool:
+	if attack.show and attack.show.extra.kind == MoveExtra.Kind.FREEZE:
+		return true
 	var moves: Array[MoveRecord] = []
 	if attack.move:
 		moves.append(attack.move)

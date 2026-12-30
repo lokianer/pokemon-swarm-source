@@ -56,7 +56,7 @@ func _run() -> void:
 			var deeds: Deeds = result.deeds[number]
 			print("    as %s: %d defeated, %d bosses, fastest %d s, %d without a hit" % [SpeciesBook.record(number).title, deeds.defeated, deeds.bosses, deeds.fastest, deeds.unhurt])
 		if result.gangs > 0 or result.gift:
-			print("    %d gangs, from the lottery: %s, carries %s" % [result.gangs, result.gift, ", ".join(result.items.keys().map(func(item: StatUpgrade) -> String: return item.title))])
+			print("    %d gangs, from the lottery: %s, carries %s" % [result.gangs, result.gift, ", ".join(main.field.carried().keys().map(func(item: StatUpgrade) -> String: return item.title))])
 		for note: Bot.StageNote in bot.notes:
 			var lost: PackedStringArray = []
 			for share: float in note.lost:

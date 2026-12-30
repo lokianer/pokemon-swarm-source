@@ -14,6 +14,8 @@ class Body:
 	var time: float = 0.0
 	var until: float = 1.0
 	var size: float = 10.0
+	## How much larger its pictures are than usual.
+	var large: float = 1.0
 	## Enemies it can still pass.
 	var left: int = 0
 	## Who has been hit, by number, and when.
@@ -95,6 +97,7 @@ func _add(slot: AttackSlot, at: Vector2, way: Vector2, until: float, wait: float
 	body.time = -wait
 	body.until = until
 	body.size = slot.values().size
+	body.large = slot.large()
 	body.left = slot.values().pierce
 	body.hit.clear()
 	body.points.clear()

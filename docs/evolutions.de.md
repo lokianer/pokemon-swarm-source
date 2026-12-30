@@ -73,31 +73,32 @@ anderen hast. In Generation 1 ist das Mew. Diese hier haben eigene Bedingungen:
 | Ogerpon | du Boninu, Benesaru und Beatori hast |
 | Terapagos | du Koraidon und Miraidon hast |
 
-## Pokémon, die aus der Ferne angreifen
+## Pokémon, die schießen, werfen und stürmen
 
 | Art | Was sie tun | Was hilft |
 |---|---|---|
 | Schützen | Halten Abstand und schießen geradeaus. | Zur Seite gehen. Der Schuss lenkt nicht nach. |
 | Werfer | Werfen auf die Stelle, an der du stehst. | Den Kreis am Boden verlassen. |
 | Wolken | Hinterlassen beim Besiegen eine Wolke, die etwa 2 Sekunden bleibt. | Nicht hineinlaufen. |
+| Stürmer | Zeigen eine Bahn und rennen sie entlang. | Zur Seite gehen. Sie ändern die Richtung nicht. |
 
-- Fernkampf gibt es ab Minute 2. In deiner ersten Runde und während eines Bosskampfs kommt er nicht vor.
+- Diese Angriffe gibt es ab Minute 2. In deiner ersten Runde und während eines Bosskampfs kommen sie nicht vor.
 - Höchstens 5 Angriffe laufen gleichzeitig. Jeder wird vorher angezeigt.
-- Ein Treffer macht etwa halb so viel Schaden wie eine Berührung.
+- Ein Treffer macht etwa halb so viel Schaden wie eine Berührung. Stürmer machen so viel Schaden wie eine Berührung.
 
-Diese Familien greifen aus der Ferne an, mit allen Entwicklungen:
+Diese Familien gehören dazu, mit allen Entwicklungen:
 
-| Generation | Schützen | Werfer | Wolken |
-|---|---|---|---|
-| 1 | Vulpix, Quapsel, Magnetilo, Seeper, Sterndu | Kleinstein, Owei, Tragosso | Myrapla, Sleima, Smogon |
-| 2 | Webarak, Lampi, Natu, Voltilamm, Remoraid, Hunduster | Sonnkern, Pottrott, Botogel, Larvitar | Hoppspross, Schneckmag |
-| 3 | Wingull, Trasla, Gehweiher, Frizelbliz, Camaub, Tuska | Nasgnet, Stollunior, Schneppke | Knilz, Schluppuck, Qurtel |
-| 4 | Pachirisu, Bamelin, Kikugi, Schalellos, Bronzel, Finneon | Mobai, Hippopotas, Shnebedeck | Driftlon, Skunkapuh, Glibunkel |
-| 5 | Schallquap, Monozyto, Emolga, Quabbel, Klikk, Lichtel | Vegimak, Kiesling, Praktibalk, Gelatini | Toxiped, Unratütox, Tarnpignon |
-| 6 | Flabébé, Iscalar, Algitt, Scampisto, Eguana, Viscora | Rocara, Irrbis, Arktip | Parfi |
-| 7 | Choreogel, Garstella, Araqua, Imantis, Togedemaru, Knirfish | Wuffels, Quartermak, Meteno | Bubungus, Molunk, Curelei |
-| 8 | Kamehaps, Thermopod, Brimova, Britzigel, Snomnom, Morpeko | Klonkett, Humanolith, Kubuin | Toxel, Fatalitee |
-| 9 | Tarundel, Pamo, Blipp, Voltrel, Chilingel, Flattutu | Olini, Geosali, Klibbe, Adebom | Knattox, Lumispross |
+| Generation | Schützen | Werfer | Wolken | Stürmer |
+|---|---|---|---|---|
+| 1 | Vulpix, Quapsel, Magnetilo, Seeper, Sterndu | Kleinstein, Owei, Tragosso | Myrapla, Sleima, Smogon | Rattfratz, Menki, Fukano, Ponita, Dodu, Rihorn, Tauros |
+| 2 | Webarak, Lampi, Natu, Voltilamm, Remoraid, Hunduster | Sonnkern, Pottrott, Botogel, Larvitar | Hoppspross, Schneckmag | Girafarig, Snubbull, Skaraborn, Quiekel, Phanpy, Damhirplex, Miltank |
+| 3 | Wingull, Trasla, Gehweiher, Frizelbliz, Camaub, Tuska | Nasgnet, Stollunior, Schneppke | Knilz, Schluppuck, Qurtel | Fiffyen, Zigzachs, Makuhita, Kanivanha, Sengo, Kindwurm |
+| 4 | Pachirisu, Bamelin, Kikugi, Schalellos, Bronzel, Finneon | Mobai, Hippopotas, Shnebedeck | Driftlon, Skunkapuh, Glibunkel | Bidiza, Sheinux, Koknodon, Kaumalat |
+| 5 | Schallquap, Monozyto, Emolga, Quabbel, Klikk, Lichtel | Vegimak, Kiesling, Praktibalk, Gelatini | Toxiped, Unratütox, Tarnpignon | Yorkleff, Elezeba, Rotomurf, Ganovil, Laukaps, Milza, Bisofank |
+| 6 | Flabébé, Iscalar, Algitt, Scampisto, Eguana, Viscora | Rocara, Irrbis, Arktip | Parfi | Scoppel, Leufeo, Mähikel, Balgoras |
+| 7 | Choreogel, Garstella, Araqua, Imantis, Togedemaru, Knirfish | Wuffels, Quartermak, Meteno | Bubungus, Molunk, Curelei | Mangunior, Krabbox, Pampuli, Velursi |
+| 8 | Kamehaps, Thermopod, Brimova, Britzigel, Snomnom, Morpeko | Klonkett, Humanolith, Kubuin | Toxel, Fatalitee | Raffel, Wolly, Legios, Kupfanti |
+| 9 | Tarundel, Pamo, Blipp, Voltrel, Chilingel, Flattutu | Olini, Geosali, Klibbe, Adebom | Knattox, Lumispross | Ferkuli, Mobtiff, Mopex, Schlurm, Flaniwal, Frospino |
 
 ## Attacken verschmelzen
 
@@ -107,7 +108,7 @@ Diese Familien greifen aus der Ferne an, mit allen Entwicklungen:
 
 | Was | Regel |
 |---|---|
-| Kraft | 2,3-mal so stark wie die stärkere der beiden. |
+| Kraft | [1,60000002384186, 1,89999997615814, 2,20000004768372, 2,5, 2,79999995231628]-mal so stark wie die stärkere der beiden. |
 | Muster | Kommt von der stärkeren, zum Beispiel Strahl oder Kette. Auf der Karte steht, von welcher Attacke es kommt. |
 | Typen | Sie hat beide. Bei jedem Gegner zählt der bessere. |
 | Zustände | Sie behält die von beiden, zum Beispiel Brand und Paralyse. |

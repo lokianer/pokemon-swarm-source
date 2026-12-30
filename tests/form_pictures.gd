@@ -4,6 +4,9 @@ extends SceneTree
 ##   python tools/hidden.py 55 godot --path . --fixed-fps 60 --disable-vsync --script res://tests/form_pictures.gd -- --to=FILE.png --form=beam --type=all --level=3 --at=0.16
 ## --form, --type and --level take one value, several with commas between them, or all. The same goes for --at, the seconds after
 ## the use; without it every form is shown at its best moment. Every combination gets a cell of its own. Further options: --columns=6 --cell=230x170 --scale=2 --crowd=90 --world=101 --place=8,60
+## --fusion=ELECTRIC+STEEL (or several, or all) shows fused attacks instead of forms and types.
+## --moves=ember,fire_blast shows these moves of the games.
+## --lenses=3 gives the leader that many levels of the item that makes attacks larger.
 ## --gather=190 (ticks the crowd walks up before) --plain takes the names away.
 
 const _GAP: int = 4
@@ -22,6 +25,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var fusions: PackedStringArray = _option("--fusion", "").split(",", false)
+	if "all" in fusions:
+		fusions = PackedStringArray(FusionShow.all().keys())
 	var errors: ErrorLog = ErrorLog.new()
 	OS.add_logger(errors)
 	physics_interpolation = false
@@ -33,29 +39,38 @@ func _run() -> void:
 	var scale: int = int(_option("--scale", "2"))
 	var cell: Vector2i = _pair("--cell", "230x170", "x")
 	var place: Vector2i = _pair("--place", "8,60", ",")
-	var count: int = forms.size() * types.size() * levels.size() * moments.size()
+	var shown: Array[AttackData] = []
+	for pair: String in fusions:
+		shown.append(FormBench.fused(pair))
+	var moves: PackedStringArray = _option("--moves", "").split(",", false)
+	for key: String in moves:
+		shown.append(AttackBook.for_move(SpeciesBook.move(key)))
+	for form: int in forms if shown.is_empty() else PackedInt32Array():
+		for type: int in types:
+			shown.append(FormBench.attack(form as AttackData.Form, type as PokeType.Kind))
+	var count: int = shown.size() * levels.size() * moments.size()
 	var columns: int = mini(count, int(_option("--columns", "6")))
 	var sheet: Image = Image.create_empty((cell.x * scale + _GAP) * columns, (cell.y * scale + _GAP) * ceili(count / float(columns)), false, Image.FORMAT_RGB8)
 	sheet.fill(Color("141a28"))
 	var i: int = 0
-	for form: int in forms:
-		for type: int in types:
-			for level: String in levels:
-				_bench = FormBench.new(root, FormBench.LEADERS[type as PokeType.Kind], int(_option("--crowd", "90")), scale, int(_option("--world", "101")), place)
-				_bench.gather(int(_option("--gather", "190")))
-				var attack: AttackData = FormBench.attack(form as AttackData.Form, type as PokeType.Kind)
-				_bench.learn(attack, int(level))
-				var after: float = 0.0
-				for moment: String in moments:
-					var until: float = _BEST[form as AttackData.Form] if moment == "best" else float(moment)
-					while after < until - 0.001:
-						_bench.step()
-						_bench.field.numbers._process(FormBench.TICK)
-						after += FormBench.TICK
-					var picture: Image = await _picture(cell, scale, "%s %s: %s" % [PokeType.title(type as PokeType.Kind), level, attack.title])
-					sheet.blit_rect(picture, Rect2i(Vector2i.ZERO, picture.get_size()), Vector2i(i % columns, floori(i / float(columns))) * (cell * scale + Vector2i.ONE * _GAP))
-					i += 1
-				_bench.free_all()
+	for attack: AttackData in shown:
+		for level: String in levels:
+			_bench = FormBench.new(root, FormBench.LEADERS[attack.type], int(_option("--crowd", "90")), scale, int(_option("--world", "101")), place)
+			_bench.gather(int(_option("--gather", "190")))
+			_bench.learn(attack, int(level))
+			for lens: int in int(_option("--lenses", "0")):
+				_bench.field.take_item(load("res://data/items/wide_lens.tres") as StatUpgrade)
+			var after: float = 0.0
+			for moment: String in moments:
+				var until: float = _BEST[attack.form] if moment == "best" else float(moment)
+				while after < until - 0.001:
+					_bench.step()
+					_bench.field.numbers._process(FormBench.TICK)
+					after += FormBench.TICK
+				var picture: Image = await _picture(cell, scale, "%s %s: %s" % [PokeType.title(attack.type), level, attack.title])
+				sheet.blit_rect(picture, Rect2i(Vector2i.ZERO, picture.get_size()), Vector2i(i % columns, floori(i / float(columns))) * (cell * scale + Vector2i.ONE * _GAP))
+				i += 1
+			_bench.free_all()
 	sheet.save_png(_option("--to", "user://attacks.png"))
 	for line: String in errors.found:
 		print("ENGINE: ", line)

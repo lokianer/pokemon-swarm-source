@@ -144,3 +144,20 @@ func test_every_thing_has_an_icon() -> void:
 			if thing.icon() == null and not thing.title() in missing:
 				missing.append(thing.title())
 	equal(missing, [] as Array[String], "all can be seen")
+
+
+## Somebody may not want to see the own figure. What it wears stays.
+func test_it_can_be_hidden() -> void:
+	var profile: Profile = Profiles.evenings()
+	profile.settings.trainer = false
+	var flow: MenuFlow = MenuFlow.new(profile)
+	flow.open_main()
+	var main: PosterUpper = flow.page().upper(&"go") as PosterUpper
+	equal([main.poster.trainer, main.poster.trainer_title], [null, ""], "not in the main menu")
+	var camp: Camp = Camp.make()
+	tree.root.add_child(camp)
+	camp._bring_trainer(profile, Vector2.ZERO)
+	check(camp._trainer == null, "not at the camp")
+	camp.queue_free()
+	equal(Profile.new(profile.to_table()).settings.trainer, false, "it is saved")
+	flow.close_all()

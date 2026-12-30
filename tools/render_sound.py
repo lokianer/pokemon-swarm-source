@@ -35,6 +35,7 @@ import json
 import math
 import os
 import re
+import struct
 import subprocess
 import sys
 import wave
@@ -49,6 +50,8 @@ from gba_sound import FRAME, FRAMES_PER_SECOND, RATE, SoundSource
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 TITLES = HERE + "/data/sounds.json"
 OUT = HERE + "/assets/sound"
+PACK = OUT + "/cries.pack"
+CRIES = HERE + "/.godot/cries"  # single files, only while they are worked on
 SOURCE = places.SOURCE
 FFMPEG = "ffmpeg"                                                        # has to be in the PATH
 PROCESSES = 6
@@ -281,7 +284,44 @@ def write_loop(path: str, seconds: float) -> None:
 
 
 def path_of(part: str, title: str) -> str:
-    return f"{OUT}/{part}/{title}.{'wav' if part == 'effects' else 'ogg'}"
+    return f"{CRIES if part == 'cries' else OUT + '/' + part}/{title}.{'wav' if part == 'effects' else 'ogg'}"
+
+
+def _beginning(sound: bytes) -> int:
+    """Bytes of an Ogg Vorbis file before its sound: the pages with the first three packets."""
+    at = packets = 0
+    while packets < 3:
+        sizes = sound[at + 27 : at + 27 + sound[at + 26]]
+        packets += sum(size < 255 for size in sizes)
+        at += 27 + len(sizes) + sum(sizes)
+    return at
+
+
+def pack_cries() -> int:
+    """All cries in one file, see Jukebox.cry_of(). Their beginnings are the same and are kept only once."""
+    beginning, ends, sounds = b"", [], b""
+    for number in range(1, 1026):
+        with open(path_of("cries", f"{number:04d}"), "rb") as file:
+            sound = file.read()
+        beginning = beginning or sound[: _beginning(sound)]
+        if not sound.startswith(beginning) or _beginning(sound) != len(beginning):
+            raise ValueError(f"cry {number} begins in another way than the first one")
+        sounds += sound[len(beginning) :]
+        ends.append(len(sounds))
+    with open(PACK, "wb") as file:
+        file.write(struct.pack("<1026I", len(beginning), *ends) + beginning + sounds)
+    return os.path.getsize(PACK)
+
+
+def unpack_cries() -> None:
+    """The cries as single files, to look at them or to replace a few."""
+    os.makedirs(CRIES, exist_ok=True)
+    with open(PACK, "rb") as file:
+        length, *ends = struct.unpack("<1026I", file.read(4104))
+        beginning, sounds = file.read(length), file.read()
+    for number, (start, end) in enumerate(zip([0] + ends, ends), 1):
+        with open(path_of("cries", f"{number:04d}"), "wb") as file:
+            file.write(beginning + sounds[start:end])
 
 
 @functools.lru_cache(maxsize=1)
@@ -507,12 +547,14 @@ def main() -> None:
         if not name:
             print(f"There is no cry for number {number}")
     calls = [call for call in calls if call[2]]
+    if calls and os.path.exists(PACK):
+        unpack_cries()
     with ProcessPoolExecutor(PROCESSES) as pool:
         for line in pool.map(render_title, jobs):
             print(line, flush=True)
         results = list(pool.map(render_cry, calls, chunksize=8))
     if results:
-        total = sum(size for _, _, size, _ in results)
+        total = pack_cries()
         print(f"{len(results)} cries, {total / 1e6:.2f} MB, {sum(seconds for *_, seconds in results):.0f} s")
 
 
@@ -521,6 +563,7 @@ def check(wanted: list[str], only: str | None) -> int:
     titles["cries"] = {f"{number:04d}": {} for number in range(1, 1026)}
     jobs = [(part, title, entry) for part in PARTS if only in (None, part) for title, entry in titles[part].items() if title in (wanted or [title])]
     bad = 0
+    unpack_cries()
     with ProcessPoolExecutor(PROCESSES) as pool:
         for job, (line, wrong) in zip(jobs, pool.map(check_file, jobs, chunksize=4)):
             if job[0] != "cries" or wrong or wanted:

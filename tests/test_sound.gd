@@ -65,10 +65,8 @@ func test_every_type_has_its_attack() -> void:
 
 func test_every_pokemon_has_its_cry() -> void:
 	for number: int in range(1, Jukebox.CRIES + 1):
-		check(ResourceLoader.exists(Jukebox.path_of("cries", "%04d" % number)), "cry of number %d" % number)
-	for number: int in [1, 25, 151, 493, 890, 1025]:
-		var cry: AudioStreamOggVorbis = load(Jukebox.path_of("cries", "%04d" % number))
-		check(cry.get_length() > 0.1 and cry.get_length() < 2.5, "cry %d takes %.2f s" % [number, cry.get_length()])
+		var cry: AudioStreamOggVorbis = Jukebox.cry_of(number)
+		check(cry != null and cry.get_length() > 0.1 and cry.get_length() < 2.5, "cry %d takes %.2f s" % [number, cry.get_length() if cry else 0.0])
 	for number: int in range(Jukebox.CRIES + 1, SpeciesBook.count() + 1):
 		check(SpeciesBook.record(number).national <= Jukebox.CRIES, "%s has the cry of its usual form" % SpeciesBook.record(number).title)
 
@@ -115,7 +113,7 @@ func test_a_missing_title_is_told_once_and_does_no_harm() -> void:
 		await frames(2)
 	equal(_complaints.size(), 5, "one complaint for each")
 	for problem: String in _complaints:
-		check(problem.contains("nonsense") or problem.contains("0000") or problem.contains("1083"), "it says what is missing: %s" % problem)
+		check(problem.contains("nonsense") or problem.contains("number 0 ") or problem.contains("number %d " % (SpeciesBook.count() + 1)), "it says what is missing: %s" % problem)
 	equal(_heard.size(), 0, "nothing is heard")
 	equal(jukebox.piece, &"", "no music")
 	jukebox.free()

@@ -116,10 +116,7 @@ The result page shows the levels for the nest, new Pokémon and records.
 |---|---|
 | To the nest | Appears when a mark is ready. |
 | History | Your damage per second as a curve, and the card that helped most. |
-| Picture | Shows the run as a picture and saves it as a PNG: Pokémon, level, attacks, items, helpers and defeated bosses. |
 | Menu | Back to the main menu. |
-
-![The saved picture of a run](result.png)
 
 ## Bosses
 
@@ -324,7 +321,7 @@ Higher difficulties give more, boss rush and safari less.
 
 ## Trainer and titles
 
-Under "More", "Trainer" you build your own figure. It stands in the main menu, at the campfire, at the nest and on the picture of a run.
+Under "More", "Trainer" you build your own figure. It stands in the main menu, at the campfire and at the nest.
 
 - Figure: 39 to choose from. The first plain figure is free, every other one costs 500 coins, Team Rocket 1,500. Known ones such as Brendan, Steven or Giovanni cost 10,000 to 25,000.
 - Hairstyle: 37, 6 of them free, the others 200 to 1,000 coins.
@@ -337,7 +334,7 @@ Your figure tries on whatever is marked. Press twice to buy.
 
 ![Your own figure](trainer.png)
 
-Titles are for achievements, such as "Shiny Hunter" for 10 shiny Pokémon or "Dragon Master" for 20 caught Dragon types. "Title" shows how far you are with each. The one you choose is shown in the main menu and on the picture of a run.
+Titles are for achievements, such as "Shiny Hunter" for 10 shiny Pokémon or "Dragon Master" for 20 caught Dragon types. "Title" shows how far you are with each. The one you choose is shown in the main menu.
 
 ## Bag
 

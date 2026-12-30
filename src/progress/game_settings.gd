@@ -64,6 +64,18 @@ var updates: bool = true:
 		updates = value
 		changed.emit()
 
+## Whether the own trainer is to be seen in the menus and at the camp.
+var trainer: bool = true:
+	set(value):
+		trainer = value
+		changed.emit()
+
+## Whether Discord shows what is played. Only on a computer.
+var discord: bool = false:
+	set(value):
+		discord = value
+		changed.emit()
+
 var _rest: Dictionary = {}
 
 
@@ -71,7 +83,7 @@ func to_table() -> Dictionary:
 	var data: Dictionary = _rest.duplicate()
 	data.merge({
 		"music": music, "effects": effects, "cries": cries, "light": light, "vibration": vibration, "damage_numbers": damage_numbers,
-		"stick_size": stick_size, "frame_rate": frame_rate, "language": language, "upright": upright, "updates": updates,
+		"stick_size": stick_size, "frame_rate": frame_rate, "language": language, "upright": upright, "updates": updates, "discord": discord, "trainer": trainer,
 	}, true)
 	return data
 
@@ -88,4 +100,6 @@ func restore(data: Dictionary) -> void:
 	language = SaveFile.take_text(data, "language")
 	upright = SaveFile.take_bool(data, "upright", upright)
 	updates = SaveFile.take_bool(data, "updates", updates)
+	discord = SaveFile.take_bool(data, "discord", discord)
+	trainer = SaveFile.take_bool(data, "trainer", trainer)
 	_rest = data

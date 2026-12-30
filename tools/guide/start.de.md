@@ -116,10 +116,7 @@ Auf der Ergebnisseite stehen die Level für das Nest, neue Pokémon und Rekorde.
 |---|---|
 | Zum Nest | Erscheint, wenn eine Marke bereit ist. |
 | Verlauf | Dein Schaden pro Sekunde als Kurve und die Karte, die am meisten gebracht hat. |
-| Bild | Zeigt die Runde als Bild und speichert es als PNG: Pokémon, Level, Attacken, Items, Helfer und besiegte Bosse. |
 | Menü | Zurück zum Hauptmenü. |
-
-![Das gespeicherte Bild einer Runde](result.png)
 
 ## Bosse
 
@@ -324,7 +321,7 @@ Bei höherer Schwierigkeit gibt es mehr, in Boss-Rausch und Safari weniger.
 
 ## Trainer und Titel
 
-Unter „Mehr“, „Trainer“ baust du deine eigene Figur. Sie steht im Hauptmenü, am Lagerfeuer, am Nest und auf dem Rundenbild.
+Unter „Mehr“, „Trainer“ baust du deine eigene Figur. Sie steht im Hauptmenü, am Lagerfeuer und am Nest.
 
 - Figur: 39 zur Auswahl. Die erste einfache Figur ist kostenlos, jede weitere kostet 500 Münzen, Team Rocket 1.500. Bekannte wie Brix, Troy oder Giovanni kosten 10.000 bis 25.000.
 - Frisur: 37, davon 6 kostenlos, die anderen 200 bis 1.000 Münzen.
@@ -337,7 +334,7 @@ Die markierte Auswahl siehst du sofort an deiner Figur. Zum Kaufen drückst du z
 
 ![Die eigene Figur](trainer.png)
 
-Titel gibt es für Leistungen, zum Beispiel „Shiny-Jäger“ für 10 schillernde Pokémon oder „Drachenmeister“ für 20 gefangene Drachen-Pokémon. Unter „Titel“ steht, wie weit du bei jedem bist. Den gewählten siehst du im Hauptmenü und auf dem Rundenbild.
+Titel gibt es für Leistungen, zum Beispiel „Shiny-Jäger“ für 10 schillernde Pokémon oder „Drachenmeister“ für 20 gefangene Drachen-Pokémon. Unter „Titel“ steht, wie weit du bei jedem bist. Den gewählten siehst du im Hauptmenü.
 
 ## Beutel
 

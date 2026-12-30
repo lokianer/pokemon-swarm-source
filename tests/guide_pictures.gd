@@ -16,7 +16,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Say.is_english = _option("--language") == "en"
-	for title: String in ["walk", "winter", "shooter", "thrower", "cloud", "rocket", "legend", "mega", "blast", "fire", "poison", "ice", "sparks"]:
+	for title: String in ["walk", "winter", "shooter", "thrower", "cloud", "charger", "rocket", "legend", "mega", "blast", "fire", "poison", "ice", "sparks"]:
 		if _option("--only") in ["", title]:
 			await call("_take_" + title)
 	quit()
@@ -51,6 +51,14 @@ func _take_shooter() -> void:
 	_put(60, Vector2(70, 70))
 	_steps(80)
 	await _save("shooter")
+
+
+func _take_charger() -> void:
+	_begin(25, &"village_green", 125.0)
+	_put(128, Vector2(95, -20))
+	_put(77, Vector2(-70, 75))
+	_steps(50)
+	await _save("charger")
 
 
 func _take_thrower() -> void:

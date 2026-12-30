@@ -66,15 +66,16 @@ func frame_after(share: float) -> int:
 	return clampi(floori(share * frames), 0, frames - 1)
 
 
-## Paints one picture with its middle at `at`. Always on whole pixels of the game and never turned or enlarged, because the
-## screen has several real pixels for each of them and would show it.
-func paint(canvas: CanvasItem, at: Vector2, frame: int, tint: Color = Color.WHITE, mirrored: bool = false, upside_down: bool = false) -> void:
+## Paints one picture with its middle at `at`, on whole pixels of the game and never turned. `large`: only for items that make
+## attacks larger, everything else keeps the size of its pixels.
+func paint(canvas: CanvasItem, at: Vector2, frame: int, tint: Color = Color.WHITE, mirrored: bool = false, upside_down: bool = false, large: float = 1.0) -> void:
+	var shown: Vector2 = _cell if large == 1.0 else (_cell * large).round()
+	var corner: Vector2 = at.round() - (_half if large == 1.0 else (shown * 0.5).floor())
 	if mirrored or upside_down:
-		canvas.draw_texture_rect_region(_sheet, Rect2(at.round() - _half, Vector2(-_cell.x if mirrored else _cell.x, -_cell.y if upside_down else _cell.y)), _parts[frame], tint)
-	else:
-		canvas.draw_texture_rect_region(_sheet, Rect2(at.round() - _half, _cell), _parts[frame], tint)
+		shown *= Vector2(-1.0 if mirrored else 1.0, -1.0 if upside_down else 1.0)
+	canvas.draw_texture_rect_region(_sheet, Rect2(corner, shown), _parts[frame], tint)
 
 
 ## The same for something that stands with its lowest pixel at `at`.
-func stand(canvas: CanvasItem, at: Vector2, frame: int, tint: Color = Color.WHITE, mirrored: bool = false) -> void:
-	paint(canvas, Vector2(at.x, at.y - foot), frame, tint, mirrored)
+func stand(canvas: CanvasItem, at: Vector2, frame: int, tint: Color = Color.WHITE, mirrored: bool = false, large: float = 1.0) -> void:
+	paint(canvas, Vector2(at.x, at.y - foot * large), frame, tint, mirrored, false, large)

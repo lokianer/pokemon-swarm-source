@@ -38,13 +38,17 @@ enum Form { QUAKE, CHAIN, POOL, ORBIT, RUSH, SLASH, FAN, IMPACT, BEAM, SHOT }
 var move: MoveRecord
 ## The two that were fused into this one, the stronger one first. Empty for all others.
 var parts: Array[AttackData] = []
+## Its strength at each level if it is a fused one, see AttackRules.fused. Empty for all others.
+var steps: PackedFloat32Array = []
+## How it moves and looks if it is a fused one with a show of its own, otherwise null.
+var show: FusionShow
 ## How much stronger it is than a usual one.
 var factor: float = 1.0
 
 
 ## "Strahl": the name of the way in which it reaches the enemies.
 func form_title() -> String:
-	return AttackBook.rules().forms[form].title
+	return title if show else AttackBook.rules().forms[form].title
 
 
 ## Keys of the moves in it.
@@ -66,3 +70,19 @@ func type_against(types: Array[PokeType.Kind]) -> PokeType.Kind:
 ## Which of the values of user and enemy count.
 func category() -> MoveRecord.Category:
 	return move.category if move else MoveRecord.Category.PHYSICAL
+
+
+## How much stronger it is at this level than a usual one at its first.
+func growth(level: int) -> float:
+	var rules: AttackRules = AttackBook.rules()
+	return pow(rules.level_step, levels.size() - 1) * steps[level - 1] if not steps.is_empty() else factor * pow(rules.level_step, level - 1)
+
+
+## Makes the levels of a fused one: all of them like this one, only with more damage each time.
+func grow(complete: AttackLevel) -> void:
+	levels = []
+	for step: float in steps:
+		var level: AttackLevel = complete.duplicate()
+		level.power *= step
+		level.text = "Mehr Schaden."
+		levels.append(level)

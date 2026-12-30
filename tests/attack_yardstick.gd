@@ -10,7 +10,11 @@ extends SceneTree
 ## all forms do the same at level 1 and every further level half as much again. Run it two or three times: who hits harder needs
 ## fewer hits, so the first answer is not exact.
 
+## godot --headless --path . --script res://tests/attack_yardstick.gd -- shows [only=ELECTRIC+STEEL] [set]
+## The same for the fused attacks with a show of their own, each does as much as a usual form at the highest level.
+
 const _LEADER: String = "res://data/leader.tres"
+const _SHOWS: String = "res://data/attacks/fusion_shows.json"
 const _FORM: String = "res://data/attacks/forms/%s.tres"
 const _OUTLIERS: int = 6
 const _CROWD: int = 40
@@ -31,7 +35,24 @@ func _run() -> void:
 		_compare_kinds("set" in wanted)
 	if "forms" in wanted:
 		_compare_forms(wanted)
+	if "shows" in wanted:
+		_compare_shows(wanted)
 	quit()
+
+
+func _compare_shows(wanted: PackedStringArray) -> void:
+	var only: PackedStringArray = _option(wanted, "only").split(",", false)
+	var level: int = AttackBook.rules().forms[0].levels.size()
+	for show: FusionShow in FusionShow.all().values():
+		if not only.is_empty() and not show.pair in only:
+			continue
+		var attack: AttackData = AttackData.new()
+		attack.steps = [1.0]
+		show.shape(attack, 1.0 / AttackBook.rules().overall)
+		var share: float = _measure(attack, 1, _wanted_at(level), _CROWD) / _wanted_at(level)
+		print("%-16s %3.0f %%, factor %.3f" % [show.pair, 100.0 * share, show.factor])
+		if "set" in wanted:
+			_write(_SHOWS, '"%s":\\{"form":"[A-Z]+","factor":[0-9.]+' % show.pair.replace("+", "\\+"), '"%s":{"form":"%s","factor":%.3f' % [show.pair, AttackData.Form.keys()[show.form], show.factor / share])
 
 
 ## Does exactly as much damage as the power of the attack says.
@@ -101,7 +122,8 @@ func _plain(form: AttackForm) -> AttackData:
 ## Damage per second that costs health, when everybody has so much health.
 func _measure(attack: AttackData, level: int, health: float, crowd: int) -> float:
 	var neutral: AttackData = attack.duplicate()
-	neutral.move = attack.move
+	neutral.move = attack.move if attack.move else SpeciesBook.move("tackle")
+	neutral.show = attack.show
 	neutral.type = PokeType.Kind.WATER # nothing special against the enemies here, and not a type of the leader
 	var sum: float = 0.0
 	for world: int in _WORLDS:

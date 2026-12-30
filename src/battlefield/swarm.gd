@@ -19,7 +19,6 @@ const _LOST: float = 170.0 # beyond that somebody else takes their place
 const _APART: float = 55.0 # pixels per second
 const _PUSH_LEFT: float = 0.86 # of a push after a sixtieth of a second
 const _BETWEEN: float = 15.0 # pixels between two of a bunch when they appear
-const _LOOK: float = 20.0 # pixels a swimmer looks ahead for trees
 const _STUCK: int = 40 # moments that somebody out of sight may stand behind an obstacle
 const _HARDLY: float = 0.06 # square of the pixels in one moment that do not count as walking
 const _TRIES: int = 4 # families asked to come out of a ground on which not everybody can stand
@@ -49,7 +48,8 @@ var _following: PackedInt32Array = []
 var _first: PackedInt32Array = []
 var _corner: Vector2 = Vector2.ZERO # of the grid
 var _reach: float = 0.0 # from the feet to the furthest part of anybody's body
-var _flow: FlowField = FlowField.new()
+var _flow: FlowField = FlowField.new(WorldGenerator.SOLID | WorldGenerator.WET)
+var _swimming: FlowField = FlowField.new(WorldGenerator.SOLID) # the ways of those who swim
 var _world: World
 var _rng: RandomNumberGenerator
 var _tick: int = 0
@@ -66,6 +66,7 @@ func step(delta: float, player: Player, view: Rect2) -> void:
 	_tick += 1
 	still = maxf(0.0, still - delta)
 	_flow.update(player.position, _world)
+	_swimming.update(player.position, _world)
 	_fill_grid(view)
 	var known: Rect2 = view.grow(_LOST)
 	var goal: Vector2 = player.position
@@ -87,17 +88,20 @@ func step(delta: float, player: Player, view: Rect2) -> void:
 		var distance: float = to_player.length()
 		var way: Vector2 = to_player / maxf(distance, 0.001)
 		var blocked_by: int = kind.blocked_by if not enemy is Boss or not (enemy as Boss).is_away() else 0
-		if blocked_by and _world.is_blocked(at, blocked_by): # it stands in the water or in a tree and has to come out
+		if blocked_by and (_world.is_blocked(at, blocked_by) or _ways_for(blocked_by).is_cut_off(at)): # it stands in the water, in a tree or on an island and has to come out
 			blocked_by = 0
-		if blocked_by & WorldGenerator.WET or (blocked_by and not _flow.is_open(at + way * _LOOK - HALF, at + way * _LOOK + HALF, blocked_by)):
-			var around: Vector2 = _flow.direction(at)
+		if blocked_by:
+			var around: Vector2 = _ways_for(blocked_by).direction(at)
 			if around != Vector2.ZERO:
 				way = around
 		var speed: Vector2 = enemy.steer(way, distance, delta)
+		if enemy.rushing > 0.0:
+			way = enemy.rush.normalized()
 		if enemy.is_ailing:
 			speed *= enemy.pace(delta)
 		if distance < _radii[i] + player_radius and not (enemy is Boss and (enemy as Boss).is_busy()): # then only its attack counts
 			speed = Vector2.ZERO
+			enemy.rushing = 0.0
 			if enemy.held <= 0.0:
 				touched.emit(enemy)
 				if not enemy.alive: # it has hurt itself at an item
@@ -418,6 +422,10 @@ func _replace(enemy: Enemy, player: Player, view: Rect2) -> void:
 	enemy.reset_physics_interpolation()
 
 
+func _ways_for(blocked_by: int) -> FlowField:
+	return _flow if blocked_by & WorldGenerator.WET else _swimming
+
+
 func _fill_grid(view: Rect2) -> void:
 	_corner = view.get_center() - Vector2(_COLUMNS, _ROWS) * _GRID * 0.5
 	_listed = enemies.duplicate()
@@ -483,14 +491,14 @@ func _edge_point(view: Rect2, heading: Vector2, blocked_by: int) -> Vector2:
 		if heading != Vector2.ZERO and _rng.randf() < 0.45:
 			angle = heading.angle() + _rng.randf_range(-0.8, 0.8)
 		at = _border(view.grow(_OUTSIDE), angle)
-		if not _world.is_blocked(at, blocked_by) and not (blocked_by & WorldGenerator.WET and _flow.is_cut_off(at)):
+		if not _world.is_blocked(at, blocked_by) and not (blocked_by and _ways_for(blocked_by).is_cut_off(at)):
 			return at
 	return _free_near(at, blocked_by)
 
 
 ## The closest place around a point where somebody can stand, the point itself if there is none far and wide.
 func _free_near(at: Vector2, blocked_by: int) -> Vector2:
-	return _world.free_near(at, blocked_by, func(place: Vector2) -> bool: return not (blocked_by & WorldGenerator.WET and _flow.is_cut_off(place)))
+	return _world.free_near(at, blocked_by, func(place: Vector2) -> bool: return not (blocked_by and _ways_for(blocked_by).is_cut_off(place)))
 
 
 func _ring_point(view: Rect2, share: float) -> Vector2:

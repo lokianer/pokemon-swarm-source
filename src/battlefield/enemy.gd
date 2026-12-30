@@ -34,12 +34,16 @@ var sick: float = 0.0
 var is_ailing: bool = false
 ## It is ice that holds it.
 var in_ice: bool = false
-## One of the few who attack from afar at the moment, see EnemyFire: how many pixels it stays away, seconds it still aims (then it
+## One of the few who attack from afar or rush at the moment, see EnemyFire: how many pixels it stays away, seconds it still aims (then it
 ## stands), and until it can aim again.
 var is_gunner: bool = false
 var keeps: float = 0.0
 var aiming: float = 0.0
 var ready_in: float = 0.0
+## A rush: pixels per second, and seconds until it is over.
+var rush: Vector2 = Vector2.ZERO
+var rushing: float = 0.0
+var rush_length: float = 0.0
 
 var _flapping: float = 0.0
 var _usual_color: Color = Color.WHITE
@@ -64,6 +68,7 @@ func appear(kind: SpeciesData, at: Vector2, order: WaveDirector.Order) -> void:
 	is_gunner = false
 	keeps = 0.0
 	aiming = 0.0
+	rushing = 0.0
 	alive = true
 	visible = true
 	_flapping = number * 0.7 # neighbours do not flap at the same time
@@ -83,7 +88,10 @@ func walk(way: Vector2) -> void:
 
 
 ## Where to go this moment, in pixels per second. `way` is a unit vector.
-func steer(way: Vector2, distance: float, _delta: float) -> Vector2:
+func steer(way: Vector2, distance: float, delta: float) -> Vector2:
+	if rushing > 0.0:
+		rushing -= delta
+		return rush
 	if aiming > 0.0 or distance < keeps:
 		return Vector2.ZERO
 	return way * species.speed

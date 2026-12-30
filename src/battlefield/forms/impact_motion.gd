@@ -65,7 +65,7 @@ func paint_air(canvas: CanvasItem) -> void:
 			var fall: EffectPicture = body.look.fall
 			var aside: float = 0.45 if body.look.kind in [PokeType.Kind.FIRE, PokeType.Kind.DRAGON] else 0.0
 			var high: float = _HIGH * (1.0 - near * near)
-			fall.paint(canvas, body.at + Vector2(high * aside, -high - fall.foot * 0.6), fall.frame_at(body.time), Color(1.0, 1.0, 1.0, minf(1.0, near * 5.0)))
+			fall.paint(canvas, body.at + Vector2(high * aside, -high - fall.foot * 0.6), fall.frame_at(body.time), Color(1.0, 1.0, 1.0, minf(1.0, near * 5.0)), false, false, body.large)
 
 
 ## A column out of the sky: water, or a ray of small balls with a bright line in the middle.
@@ -96,7 +96,7 @@ func _burst(canvas: CanvasItem, body: Body, after: float) -> void:
 		if age >= 0.0 and age < minf(_BURST - 0.12, beside.duration() if not beside.loops else 1.0):
 			beside.paint(canvas, body.at + way * body.size * (0.62 + 0.12 * AttackPaint.swing(i)), beside.frame_at(age), Color.WHITE, way.x < 0.0)
 	if after < (middle.duration() if not middle.loops else _BURST - 0.05):
-		middle.paint(canvas, body.at + Vector2(0, mini(0, 8 - middle.foot)), middle.frame_at(after))
+		middle.paint(canvas, body.at + Vector2(0, mini(0, 8 - middle.foot)), middle.frame_at(after), Color.WHITE, false, false, body.large)
 	var trail: EffectPicture = body.look.trail
 	var over: float = after / _BURST
 	for i: int in _SPLINTERS:

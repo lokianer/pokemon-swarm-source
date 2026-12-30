@@ -66,11 +66,23 @@ func _ready() -> void:
 	profile.changed.connect(panel.renew)
 	_apply_settings()
 	menus.begin(profile)
+	menus.flow.tells_news = get_tree().current_scene == self
 	soundtrack.begin(menus, profile.settings)
 	if _option("--leader") or _option("--arena") or _option("--world"):
 		new_round(_wanted_setup())
 	if profile.settings.updates and get_tree().current_scene == self: # tests and tools stay offline
 		_look_for_updates()
+	if get_tree().current_scene == self and DiscordStatus.is_possible():
+		var status: DiscordStatus = DiscordStatus.new()
+		status.source = _discord_news
+		add_child(status)
+
+
+## What Discord may show. Nothing if the player does not want it.
+func _discord_news() -> Dictionary:
+	if not profile.settings.discord:
+		return {}
+	return DiscordStatus.activity(field if menus.flow.is_in_round() else null, floori(Time.get_unix_time_from_system()))
 
 
 func _look_for_updates() -> void:

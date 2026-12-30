@@ -94,6 +94,12 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Welches Team kommt:** nur die von Generationen, aus denen man einen Starter hat, jedes gleich oft. Gen 1 Team Rocket (Giovanni), Gen 2 Team Rocket (Apollo),
   Gen 3 Team Magma (Marc) und Team Aqua (Adrian), Gen 4 Team Galaktik (Zyrus), Gen 5 Team Plasma (G-Cis), Gen 6 Team Flare (Flordelis), Gen 7 Team Skull (Bromley),
   Gen 8 Team Yell (Nezz), Gen 9 Team Star (Cosima). In der Tagesrunde kommen für alle dieselben: die aller offenen Generationen.
+- **Wege:** Wer läuft oder schwimmt, geht auf dem kürzesten Weg um Hindernisse herum, für beide gibt es ein eigenes `FlowField`. Hinter Bäumen oder in
+  einer Bucht ist niemand sicher. Wer auf einer Insel festsitzt, geht geradeaus durch. `tests/way_finding.gd` misst in allen Arenen, wer hängen bleibt.
+- **Bosse lassen sich nicht hinhalten:** Will ein Boss angreifen und kommt nicht heran, läuft er 2,6-mal so schnell. Nach 2,5 s nimmt er eine Attacke, die
+  bis zum Anführer reicht. Beim allerersten Boss bleibt das Tempo normal.
+- **Ansturm:** 49 Familien (`RangedBook.Kind.CHARGER`) zeigen 0,7 s eine Bahn und rennen sie entlang, höchstens 135 Pixel und bis zum nächsten Hindernis. Sie
+  zählen zu den fünf Angriffen zugleich, für sie gelten dieselben Regeln wie für den Fernkampf. Ein Treffer kostet eine ganze Berührung.
 - **Fernkampf:** Ab Minute 2 greifen 88 Familien aus der Ferne an (`RangedBook`): Schützen halten Abstand und schießen geradeaus, Werfer werfen auf
   den Platz des Anführers, Wolken bleiben 2 s, wo einer besiegt wurde. Höchstens fünf Angriffe zugleich, jeder kündigt sich 0,7 s an und
   kostet die Hälfte einer Berührung. Nicht in der allerersten Runde, nicht beim Boss und nicht in Kämpfen nur gegen Bosse.
@@ -185,8 +191,8 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
   Item-Plätze. Angeboten wird nur, was nützt: Holzkohle nur mit einer Feuer-Attacke, Evolith nur, solange sich das Pokémon
   noch entwickeln kann. Eine fünfte Attacke kommt nur, wenn sie klar besser ist als die schwächste. Welche für sie geht, wählt man selbst, und sie
   beginnt auf Stufe 1, wie bei einer TM.
-- **Verschmelzen:** Der Name hängt am Typenpaar, 171 feste Namen in `data/attacks/fusions.json`. Zwei voll ausgebaute Attacken werden auf einer Karte zu einer mit 2,3-facher Kraft der stärkeren. Sie hat beide Typen (es zählt der
-  bessere) und die Zustände beider, und ein Platz wird frei. Das Muster (Strahl, Kette …) kommt von der stärkeren, die Karte nennt beide. Verschmolzene verschmelzen nicht noch einmal.
+- **Verschmelzen:** Der Name hängt am Typenpaar, 171 feste Namen in `data/attacks/fusions.json`. Zwei voll ausgebaute Attacken werden auf einer Karte zu einer neuen auf Level 1. Sie hat dort die 1,6-fache Kraft der stärkeren und wächst mit weiteren Karten bis Level 5 auf die 2,8-fache. Sie hat beide Typen (es zählt der
+  bessere) und die Zustände beider, und ein Platz wird frei. Das Muster (Strahl, Kette …) kommt von der stärkeren, die Karte nennt beide. Typenpaare in `data/attacks/fusion_shows.json` haben eine eigene Animation und Trefferart, passend zum Namen (`src/battlefield/fusions`, Bilder aus `tools/fusion_art.py`), dazu einen eigenen Zusatzeffekt, der zu denen der beiden Attacken kommt, und sind gegen eine Menge so stark wie die anderen (`tests/attack_yardstick.gd -- shows`). Verschmolzene verschmelzen nicht noch einmal.
 - **Neu ziehen und sperren:** je zweimal pro Runde. Neu ziehen (Taste R oder X) bringt drei andere Karten. Sperren (Taste Q oder Y, dann die Karte wählen)
   nimmt eine Karte für den Rest der Runde heraus, eine andere rückt nach. Die Knöpfe liegen über dem Bild des Pokémon.
 - **Zurück und keine Karte:** Bei der Frage, welche Attacke gehen soll, führt „Zurück“ (Knopf, Esc oder B) wieder zu denselben Karten. Derselbe Knopf heißt
@@ -226,8 +232,6 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
 - **Lieblinge:** Ein Stern auf der Seite eines eigenen Pokémon stellt es in jeder Auswahl nach vorn.
 - **Einträge:** Zu jeder Art, die man schon getroffen hat, steht der kurze Text aus den Spielen auf ihrer Seite, auf Knopfdruck hört man den Ruf (`DexText`).
 - **Spitznamen:** bis zu zehn Zeichen, gehen bei der Entwicklung mit.
-- **Rundenbild:** Nach einer Runde speichert „BILD“ auf der Ergebnisseite ein PNG (1920 × 1080) mit Pokémon, Level, Attacken mit Stufe und Anteil am Schaden,
-  Items, Helfern und besiegten Bossen. Name oder Spitzname stehen nicht darauf. Aus einer gespeicherten und danach nicht fortgesetzten Runde gibt es keins.
 - **Verlauf:** Das Ergebnis zeigt den Schaden pro Sekunde als Kurve und die Attackenkarte, nach der er am meisten stieg.
 - **Hauptmenü:** oben das nächste Ziel als Satz mit Bild, daneben „Los“, das genau diese Runde startet. Dazu Arenen,
   Pokémon, Pokédex, Nest, Statistik, Einstellungen.
@@ -250,12 +254,12 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
   kosten 10.000 bis 25.000, auch als erste. Dazu 37 Frisuren (6 kostenlos), Farben und 87 Sachen für
   Kopf, Gesicht, Hals, Rücken und Hand für 100 bis 3.000. Bezahlt wird jedes nur einmal, danach wechselt man kostenlos (`trainer_book.gd`,
   Auswahl und Käufe in `trainer_look.gd`, Kauf über `Profile.dress()`). `trainer_picture.gd` setzt das Bild aus der Figur und den Sachen zusammen, gezeichnet
-  von `tools/draw_trainer.py`. Eine Frisur ist der Kopf einer anderen Figur (`trainer_hair.py`). Zu sehen im Hauptmenü, am Lagerfeuer, am Nest und auf dem Rundenbild.
+  von `tools/draw_trainer.py`. Eine Frisur ist der Kopf einer anderen Figur (`trainer_hair.py`). Zu sehen im Hauptmenü, am Lagerfeuer und am Nest.
 - **Titel:** 16 für Leistungen und einer je Typ für 20 gefangene Pokémon (`title_book.gd`). Sie folgen aus den Zahlen des Spielstands, gespeichert wird nur der gewählte.
 - **Beutel:** alles, was noch nicht benutzt ist: Steine, Andenken und andere Entwicklungsitems, dazu Items aus dem Glückslos (`bag_page.gd`). Mega-Steine gelten
   nur für die Runde, in der sie gefunden wurden, und liegen deshalb nicht darin.
 - **Seite „Mehr“:** alles, was man für die nächste Runde nicht braucht. Der Eintrag leuchtet, solange ein Los bereit ist.
-- **Trainer-ID:** sieben Ziffern aus der Glückszahl, in der Statistik und auf dem Rundenbild. Sie sagt nichts über die Person.
+- **Trainer-ID:** sieben Ziffern aus der Glückszahl, in der Statistik. Sie sagt nichts über die Person.
 - **Jahresrückblick:** im Dezember für dieses, im Januar für das letzte Jahr. Alte Spielstände, deren Pokémon alle aus einem Jahr stammen, zählen ganz dafür.
 - **Jahreszeiten:** nur in Arenen unter freiem Himmel, nur Farben und Luft. Vom 25. bis 31. Oktober sind überall 20 % mehr Geister dabei.
   Das Datum gehört zur Runde, eine fortgesetzte Runde sieht also gleich aus.

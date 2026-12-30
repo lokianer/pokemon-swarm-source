@@ -92,7 +92,7 @@ func _leap(canvas: CanvasItem, body: Body, from: Vector2, to: Vector2, progress:
 			trail.paint(canvas, _bow(from, to, share), trail.frame_after(age))
 	if progress < 1.0:
 		var picture: EffectPicture = body.look.jump
-		picture.paint(canvas, _bow(from, to, progress), picture.frame_at(body.time, to - from), Color.WHITE, to.x < from.x and picture.directions == 1)
+		picture.paint(canvas, _bow(from, to, progress), picture.frame_at(body.time, to - from), Color.WHITE, to.x < from.x and picture.directions == 1, false, body.large)
 
 
 ## Small animals that run from one to the next in a file, each with little hops.
@@ -101,7 +101,7 @@ func _scurry(canvas: CanvasItem, body: Body, from: Vector2, to: Vector2, progres
 	for i: int in body.look.count:
 		var share: float = progress * 1.6 - i * 0.3
 		if share >= 0.0 and share <= 1.0:
-			picture.paint(canvas, from.lerp(to, share) - Vector2(0, absf(sin(share * TAU)) * 4.0), picture.frame_at(body.time + i * 0.1), Color.WHITE, to.x < from.x)
+			picture.paint(canvas, from.lerp(to, share) - Vector2(0, absf(sin(share * TAU)) * 4.0), picture.frame_at(body.time + i * 0.1), Color.WHITE, to.x < from.x, false, body.large)
 
 
 ## Horns that thrust from the lower right and the upper left by turns, as in the games.
@@ -111,7 +111,7 @@ func _stab(canvas: CanvasItem, body: Body, at: Vector2, number: int, progress: f
 	var stab: int = floori(progress * _STABS)
 	var way: Vector2 = Vector2(-1, -1) if (number + stab) % 2 == 0 else Vector2(1, 1)
 	var picture: EffectPicture = body.look.jump
-	picture.paint(canvas, at - way * lerpf(16.0, 4.0, minf(1.0, fposmod(progress * _STABS, 1.0) * 1.6)), picture.frame_at(0.0, way))
+	picture.paint(canvas, at - way * lerpf(16.0, 4.0, minf(1.0, fposmod(progress * _STABS, 1.0) * 1.6)), picture.frame_at(0.0, way), Color.WHITE, false, false, body.large)
 
 
 func _bow(from: Vector2, to: Vector2, share: float) -> Vector2:

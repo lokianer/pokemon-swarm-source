@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 import places
+import slim_engine
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = places.BUILDS
@@ -44,7 +45,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         program, data = os.path.join(folder, "game.exe"), os.path.join(folder, "game.pck")
         command = ["godot", "--headless", "--path", HERE, "--export-release", "Windows", program]
-        result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        with slim_engine.used_for("Windows", "windows.exe"):
+            result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if not os.path.exists(program) or not os.path.exists(data):
             print((result.stdout + result.stderr)[-3000:])
             return 1

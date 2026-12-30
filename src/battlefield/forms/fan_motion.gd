@@ -36,4 +36,4 @@ func paint_air(canvas: CanvasItem) -> void:
 				dot.paint(canvas, body.at - body.way * (i * _BEHIND + 3.0) + Vector2(0, AttackPaint.swing(own, i) * 2.0), i, Color(body.look.main, alpha))
 		var picture: EffectPicture = body.look.fan
 		var frame: int = floori(AttackPaint.noise(own) * picture.frames) if picture.varied else picture.frame_at(body.time + AttackPaint.noise(own), body.way)
-		picture.paint(canvas, body.at, frame, Color(1.0, 1.0, 1.0, alpha), body.way.x < 0.0 and picture.directions == 1)
+		picture.paint(canvas, body.at, frame, Color(1.0, 1.0, 1.0, alpha), body.way.x < 0.0 and picture.directions == 1, false, body.large)

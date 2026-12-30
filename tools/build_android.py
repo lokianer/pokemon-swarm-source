@@ -8,9 +8,11 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 import places
 import sign_android
+import slim_engine
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = places.BUILDS
@@ -32,7 +34,10 @@ def main() -> int:
     shutil.rmtree(os.path.join(HERE, ".godot", "exported"), ignore_errors=True)
     command = ["godot", "--headless", "--path", HERE]
     if not os.path.exists(os.path.join(HERE, "android", "build")):
-        command.append("--install-android-build-template")
+        # It only comes along with an export. That one is thrown away, it has the large engine.
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            subprocess.run(command + ["--install-android-build-template", "--export-release", "Android", folder + "/first.apk"], env=env, capture_output=True)
+    slim_engine.put_into_android(emulator)
     command += ["--export-debug", "Android Emulator"] if emulator else ["--export-release", "Android"]
     result = subprocess.run(command + [target], env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if not os.path.exists(target):

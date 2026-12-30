@@ -66,7 +66,9 @@ static func for_move(move: MoveRecord) -> AttackData:
 	return _attacks[move.key]
 
 
-## One attack out of two: it moves like the first one, has the types and the effects of both, and is much stronger.
+## One attack out of two: it has the types and the effects of both and is stronger. It looks as complete as they were from the
+## beginning, with each level it only does more damage. It moves like the first one, unless this
+## pair of types has a show of its own.
 static func fuse(first: AttackData, second: AttackData) -> AttackData:
 	var both: String = "%s+%s" % [first.key, second.key]
 	if not _attacks.has(both):
@@ -74,12 +76,12 @@ static func fuse(first: AttackData, second: AttackData) -> AttackData:
 		attack.key = both
 		attack.move = first.move
 		attack.parts = [first, second]
-		attack.factor = rules().fused
-		attack.levels = []
-		for one: AttackLevel in first.levels:
-			var level: AttackLevel = one.duplicate()
-			level.power *= attack.factor
-			attack.levels.append(level)
+		attack.steps = rules().fused
+		attack.factor = attack.steps[attack.steps.size() - 1]
+		attack.grow(first.levels[first.levels.size() - 1])
+		var show: FusionShow = FusionShow.of(first.type, second.type)
+		if show:
+			show.shape(attack, strength_of(first.move))
 		_attacks[both] = attack
 	return _attacks[both]
 

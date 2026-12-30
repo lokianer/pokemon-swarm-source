@@ -40,7 +40,7 @@ static func of(type: PokeType.Kind) -> TypeLook:
 
 ## The look of an attack: the one of its type, unless its move has pictures of its own.
 static func of_attack(attack: AttackData) -> TypeLook:
-	var key: String = attack.move.key if attack.move else ""
+	var key: String = attack.move.key if attack.move and attack.show == null else ""
 	if EffectBook.own_parts(key).is_empty() and not EffectBook.falls_himself(key):
 		return of(attack.type)
 	if not _moves.has(key):

@@ -61,11 +61,16 @@ func lower(entry: StringName) -> PageView:
 
 func choose(_entry: StringName) -> void:
 	if profile.needs_first_choice():
+		profile.seen_version = News.version() # nothing is new for somebody who begins
 		flow.open(FirstPage.new())
 	elif profile.recovered != null:
 		var saved: RoundReward = profile.recovered
 		profile.recovered = null
 		flow.open_main(ResultPage.new(saved, null, true))
+	elif flow.tells_news and News.waits(profile):
+		profile.seen_version = News.version()
+		profile.save()
+		flow.open_main(NewsPage.new())
 	else:
 		flow.open_main()
 

@@ -14,6 +14,7 @@ signal started(title: StringName, pitch: float, volume_db: float)
 
 const LIST: String = "res://data/sounds.json"
 const CRIES: int = 1025
+const _CRIES: String = "res://assets/sound/cries.pack"
 const _FOLDER: String = "res://assets/sound"
 const _KEPT_CRIES: int = 12 # stay in memory
 const _HUSHED: float = 0.4 # share of the music that is left behind a pause
@@ -123,9 +124,27 @@ static func titles(part: String) -> PackedStringArray:
 	return PackedStringArray(_part(part).keys())
 
 
-## The part can also be "cries", with titles from "0001" to "1025".
 static func path_of(part: String, title: String) -> String:
 	return "%s/%s/%s.%s" % [_FOLDER, part, title, "wav" if part == "effects" else "ogg"]
+
+
+## The cry of this number in the National Dex. They lie in one file, because all of them begin with the same 3 KB: how long that
+## beginning is, where each cry ends behind it, the beginning, the cries. tools/render_sound.py writes it.
+static func cry_of(dex_number: int) -> AudioStreamOggVorbis:
+	var file: FileAccess = FileAccess.open(_CRIES, FileAccess.READ)
+	if file == null or dex_number < 1 or dex_number > CRIES:
+		return null
+	var beginning: int = file.get_32()
+	file.seek(4 * (dex_number - 1))
+	var from: int = file.get_32() if dex_number > 1 else 0
+	file.seek(4 * dex_number)
+	var to: int = file.get_32()
+	var start: int = 4 * (CRIES + 1)
+	file.seek(start)
+	var bytes: PackedByteArray = file.get_buffer(beginning)
+	file.seek(start + beginning + from)
+	bytes.append_array(file.get_buffer(to - from))
+	return AudioStreamOggVorbis.load_from_buffer(bytes) if to > from else null
 
 
 static func _part(part: String) -> Dictionary:
@@ -208,12 +227,13 @@ func play_effect(title: StringName, pitch: float = 1.0) -> void:
 func play_cry(species: int, pitch: float = 1.0) -> void:
 	var dex_number: int = SpeciesBook.record(species).national if species >= 1 and species <= SpeciesBook.count() else species # regional forms sound like the usual ones
 	if not _cries.has(dex_number):
-		var title: String = "%04d" % dex_number
-		if not _exists("cries", title):
+		var cry: AudioStreamOggVorbis = cry_of(dex_number)
+		if cry == null:
+			_miss("cry %d" % dex_number, "Jukebox: no cry of number %d in %s" % [dex_number, _CRIES])
 			return
 		if _cries.size() >= _KEPT_CRIES:
 			_cries.erase(_cries.keys()[0]) # the oldest one
-		_cries[dex_number] = load(path_of("cries", title))
+		_cries[dex_number] = cry
 	_start(_cry_rule, _cries[dex_number], pitch)
 
 
@@ -307,8 +327,13 @@ func _set_volume(bus: StringName, volume: float) -> void:
 
 func _exists(part: String, title: String) -> bool:
 	var path: String = path_of(part, title)
-	var found: bool = ResourceLoader.exists(path) and (part == "cries" or _part(part).has(title))
-	if not found and not _problems.has(path):
-		_problems[path] = true
-		complain.call("Jukebox: no \"%s\" among the %s. It has to be in %s and in %s" % [title, part, LIST, path])
+	var found: bool = ResourceLoader.exists(path) and _part(part).has(title)
+	if not found:
+		_miss(path, "Jukebox: no \"%s\" among the %s. It has to be in %s and in %s" % [title, part, LIST, path])
 	return found
+
+
+func _miss(what: String, problem: String) -> void:
+	if not _problems.has(what):
+		_problems[what] = true
+		complain.call(problem)

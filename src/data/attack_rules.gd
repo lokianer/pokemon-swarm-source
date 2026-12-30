@@ -62,7 +62,8 @@ extends Resource
 @export_group("Learning")
 @export var start_level: int = 5
 ## Attacks at the same time.
-@export var fused: float = 2.3 ## Strength of an attack that was fused from two.
+## Strength of an attack that was fused from two at each of its levels, compared to the stronger one of them at its highest.
+@export var fused: PackedFloat32Array = [1.6, 1.9, 2.2, 2.5, 2.8]
 @export var slots: int = 4
 ## Levels from which everybody knows at least one, two, three and four. Who learns too little itself inherits the rest.
 @export var least_attacks_from: PackedInt32Array = [1, 1, 10, 14]

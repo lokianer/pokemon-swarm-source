@@ -69,8 +69,15 @@ func test_two_attacks_become_one() -> void:
 	_field.attacks.fuse(card.slot, card.other, card.attack)
 	equal(_field.attacks.slots.size(), 1, "a place is free")
 	var fused: AttackSlot = _field.attacks.slots[0]
-	check(fused.is_complete(), "it is complete at once")
-	check(_field.sheet.force_of(fused.attack, fused.level) > _field.sheet.force_of(ember, ember.levels.size()) * 1.5, "and much stronger")
+	equal([fused.level, fused.attack.levels.size()], [1, 5], "it begins at level 1")
+	var before: float = _field.sheet.force_of(ember, ember.levels.size())
+	near(_field.sheet.force_of(fused.attack, 1) / before, 1.6, "and is stronger than either of them at once")
+	for i: int in 4:
+		check(not fused.is_complete(), "level %d is not the last one" % fused.level)
+		_field.attacks.learn(fused.attack)
+	check(fused.is_complete(), "it can be made stronger four times")
+	near(_field.sheet.force_of(fused.attack, 5) / before, 2.8, "and is much stronger then")
+	near(fused.attack.levels[4].power / fused.attack.levels[0].power, 2.8 / 1.6, "the hits grow like the number on the card")
 	equal(fused.attack.type_against([PokeType.Kind.WATER]), PokeType.Kind.ELECTRIC, "electric against water")
 	equal(fused.attack.type_against([PokeType.Kind.GRASS]), PokeType.Kind.FIRE, "fire against grass")
 	_field.log_book.damaged(fused.attack, 100)

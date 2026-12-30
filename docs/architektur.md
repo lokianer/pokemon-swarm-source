@@ -107,6 +107,13 @@ dem Maßstab aus `tests/attack_yardstick.gd`: Jede Stufe macht das Anderthalbfac
 - **Attacke:** gibt es schon, `AttackBook.for_move(SpeciesBook.move("ember"))` baut sie aus den Daten der Spiele. Was eine Form
   tut, steht in `src/battlefield/forms/`, ihre fünf Stufen in `data/attacks/forms/`, alle gemeinsamen Zahlen in
   `data/attacks/rules.tres` (`AttackRules`, auch Brand, Frost und so weiter: `Ailments`)
+- **Fusion mit eigener Animation:** Eintrag in `data/attacks/fusion_shows.json`, Bilder und Icon in einem Teil von
+  `tools/fusion_art.py`. `"motion"` wählt einen gemeinsamen Ablauf: `outbreak` (etwas bricht aus dem Boden, als Fläche, Linie, Fächer,
+  Kreis, Spirale oder Ring, der sich schließt), `rain` (etwas fällt vom Himmel), `volley` (vieles fliegt oder rollt los, auch hin und
+  zurück oder an einer Kette), `swing` (Schweres kreist um dich), `rays` (Strahlen drehen sich), `seekers` (jedes sucht sich ein Ziel). Sonst bekommt sie eine eigene
+  Klasse in `src/battlefield/fusions`. Jeder Teil
+  von `tools/fusion_art.py` hat sein eigenes Bild in `assets/effects/fusions`, geladen wird es erst, wenn die Fusion entsteht. Danach
+  Stärke (`tests/attack_yardstick.gd -- shows`) und Tempo (`tests/paint_speed.gd`) messen
 - **Item:** `data/items/name.tres` (`StatUpgrade`), Bild in `ITEMS` von `tools/import_assets.py`
 - **Test** (ohne Eintrag): `tests/test_name.gd` mit `extends TestCase`, jede Methode `test_…` läuft auf einem frischen Exemplar
 
@@ -136,7 +143,8 @@ der ganze Bildschirm und malt nur ihren Teil:
   dort weiter, wo es verlassen wurde. Im Startmenü tritt es zurück (`is_hushed`).
 - **Effekte** haben in `data/sounds.json` einen kürzesten Abstand und eine höchste Zahl gleichzeitig. Im Schwarm bleibt es so
   bei etwa fünf Tönen je Sekunde, `tests/test_soundtrack.gd` misst das mit dem Bot.
-- **Rufe:** eine Seite nennt mit `voice()` das Pokémon, das man beim Öffnen hört.
+- **Rufe:** eine Seite nennt mit `voice()` das Pokémon, das man beim Öffnen hört. Alle 1025 liegen in `assets/sound/cries.pack`, weil jede
+  Datei mit denselben 3 KB beginnt; `Jukebox.cry_of()` liest einen heraus, `tools/render_sound.py` schreibt sie.
 - **Neues Stück:** `python tools/render_sound.py --add beach=mus_surf --to music --for "a second one for the coast"`, dann `--import`.
 
 ## Daten aller 1025 Pokémon und 57 Regionalformen
@@ -195,6 +203,7 @@ godot --headless --path . --fixed-fps 60 --script res://tests/run_tests.gd      
 godot --headless --path . --fixed-fps 60 --script res://tests/bot_round.gd -- 101    # Bot spielt Welt 101; schlechter: -- clumsy 201
 godot --headless --path . --script res://tests/crowd_speed.gd -- 140 250               # wie lange dauert ein Takt mit so vielen Gegnern
 python tools/build_android.py                                                        # APK für das Gerät; mit "emulator" für das virtuelle
+python tools/engine/build.py windows                                                 # schlanke Engine, einmal je Plattform
 python tools/sign_android.py DATEI.apk   # eigener Schlüssel ab 1.0.8, läuft beim Bauen von selbst mit; der Schlüssel liegt außerhalb des Projekts, siehe tools/places.py
 python tools/draw_chunks.py volcano      # Chunks einer Arena neu schreiben
 python tools/arena_tiles.py scrapyard    # Tiles einer Arena neu zeichnen, die dritten Arenen je Typ stehen in arena_third.py
@@ -228,6 +237,11 @@ Bildern so starten, nie direkt.
 - **Fehlt etwas im Export?** Das zeigt sich ohne Handy und ohne Vorlagen: `godot --headless --path . --export-pack PRESET x.pck`,
   dann `godot --headless --main-pack x.pck --fixed-fps 60 --script res://tests/bot_round.gd -- 101`. Das Preset darf `tests/`
   dafür nicht ausschließen.
+- **Schlanke Engine:** Die fertigen Builds laufen auf einem eigenen Godot ohne 3D, Physik, Navigation, Vulkan und die meisten
+  Module (`tools/engine/slim.py`). Klassen daraus gibt es im Editor und in den Tests, im Build aber nicht, zum Beispiel
+  `QuadMesh` oder `Area2D`. Deshalb jede neue EXE einmal starten. `python tools/engine/build.py windows` baut die Engine (gut
+  5 Minuten, `android` ebenso), `tools/slim_engine.py` setzt sie ein. Fehlt sie, nehmen die Builds die offizielle. Auf dem Mac
+  bleibt ANGLE drin: Die virtuellen Macs von GitHub zeichnen nur damit, ohne lässt sich der Build dort nicht prüfen.
 - **Listen in Ressourcen:** Ein exportiertes `Packed…Array` mit dem Standardwert `[]` ist in der App leer, am PC nicht. Immer
   `PackedInt32Array()` und so weiter schreiben. `python tools/check_export.py` vergleicht alle Ressourcen mit dem Export; vor jeder
   neuen APK laufen lassen.

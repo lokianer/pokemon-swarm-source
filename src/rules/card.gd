@@ -44,7 +44,7 @@ static func for_fusion(first: AttackSlot, second: AttackSlot) -> Card:
 	card.attack = AttackBook.fuse(first.attack, second.attack)
 	card.slot = first
 	card.other = second
-	card.level = card.attack.levels.size()
+	card.level = 1
 	return card
 
 
@@ -186,6 +186,8 @@ func text() -> String:
 
 ## Which of the two decides how the fused attack flies, and what is lost with the other one.
 func _pattern() -> String:
+	if attack.show:
+		return attack.text
 	var kept: String = slot.attack.form_title()
 	if slot.attack.form == other.attack.form:
 		return Say.text("Muster: %s, wie %s und %s.") % [kept, slot.attack.title, other.attack.title]

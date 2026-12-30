@@ -14,7 +14,7 @@ func fill(spots: PackedVector2Array, salt: int) -> void:
 	var many: MultiMesh = MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_2D
 	many.use_custom_data = true
-	many.mesh = QuadMesh.new()
+	many.mesh = _square()
 	many.custom_aabb = AABB(Vector3.ZERO, Vector3(1200, 1200, 1))
 	many.instance_count = spots.size()
 	for i: int in spots.size():
@@ -34,3 +34,15 @@ func wander(count: int, salt: int) -> void:
 
 func tell(what: StringName, value: Variant) -> void:
 	_paint.set_shader_parameter(what, value)
+
+
+## One by one around the middle. QuadMesh would be the same, but the slim engine (tools/engine) has nothing of the third dimension.
+static func _square() -> ArrayMesh:
+	var parts: Array = []
+	parts.resize(Mesh.ARRAY_MAX)
+	parts[Mesh.ARRAY_VERTEX] = PackedVector2Array([Vector2(-0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5), Vector2(0.5, -0.5)])
+	parts[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 1), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1)])
+	parts[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var square: ArrayMesh = ArrayMesh.new()
+	square.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parts)
+	return square

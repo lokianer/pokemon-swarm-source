@@ -47,6 +47,8 @@ var trainer: TrainerLook = TrainerLook.new()
 var _director: float
 var _arenas: Array[StringName] = [] # that were played last
 var _plans: RoundPlanner # until something changes
+## The version whose news have been shown, or with which the save began.
+var seen_version: String = ""
 var _rest: Dictionary = {}
 var _is_loading: bool = true
 
@@ -83,6 +85,7 @@ func _fill(data: Dictionary) -> void:
 	pinned = SaveFile.take_int(data, "pinned")
 	nest.restore(SaveFile.take_table(data, "nest"))
 	nest.opened.connect(_on_nest_opened)
+	seen_version = SaveFile.take_text(data, "seen_version")
 	_rest = data
 
 
@@ -114,6 +117,7 @@ func to_table() -> Dictionary:
 	data["version"] = maxi(VERSION, SaveFile.take_int(data, "version"))
 	data["luck"] = _luck
 	data["pinned"] = pinned
+	data["seen_version"] = seen_version
 	data["director"] = _director
 	data["arenas"] = _arenas.map(func(id: StringName) -> String: return String(id))
 	data["collection"] = _collection.to_table()

@@ -163,7 +163,8 @@ func test_items_that_change_an_attack() -> void:
 	var learned: AttackSlot = test.learn("ember")
 	test.field.take_item(_item("Großlinse"))
 	test.step()
-	near(learned.values().size, learned.attack.levels[0].size * 1.1, "in the fight")
+	near(learned.values().size, learned.attack.levels[0].size * 1.15, "in the fight")
+	near(learned.large(), 1.15, "its pictures are larger too")
 	test.close()
 
 

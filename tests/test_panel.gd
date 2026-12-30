@@ -57,7 +57,7 @@ func test_a_fusion_says_which_pattern_stays() -> void:
 			for second: AttackSlot in longest.values():
 				var card: Card = Card.for_fusion(first, second)
 				card.sheet = strong
-				equal(card.attack.form, first.attack.form, "the first one decides")
+				equal(card.attack.form, card.attack.show.form if card.attack.show else first.attack.form, "the first one decides, or the show of this pair")
 				var words: CardWords = CardWords.new(card, plan)
 				var all: String = " ".join(words.lines)
 				check(words.fits() and not words.has_gaps() and card.text().split(". ")[1] in all, "%s: %s of %s" % [size, all, card.text()])

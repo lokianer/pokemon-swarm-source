@@ -17,6 +17,9 @@ func test_every_text_has_an_english_one() -> void:
 		_look_up(form.text, missing)
 		for level: AttackLevel in form.levels:
 			_look_up(level.text, missing)
+	_look_up(FormBench.fused("FIRE+FIRE").levels[0].text, missing)
+	for show: FusionShow in FusionShow.all().values():
+		_look_up(show.text, missing)
 	for arena: ArenaData in ArenaBook.all():
 		_look_up(arena.title, missing)
 	for words: Dictionary in [MoveExtra.TEXTS, TitleBook.TYPES, SettingsPage._TITLES, SettingsPage._TEXTS, PokemonPage._TITLES, PokemonPage._ORDERS, EvolutionThing._ITEMS, EvolutionThing._BY_KIND, DexEntry._ORIGIN_TEXTS, PlayerRecord._TITLES, WeatherData.TITLES, AbilityBook._STATS, AbilityBook._TOUCHES, AbilityBook._TRAITS, AbilityBook._TEXTS, NatureBook._VALUES]:

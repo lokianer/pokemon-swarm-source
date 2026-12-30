@@ -55,10 +55,6 @@ var history: PackedInt32Array = []
 var cards: Array[Array] = []
 ## How hard the enemies were at the end. The next round begins there. 0 leaves it as it was.
 var director: float = 0.0
-## What the leader had at the end, for the RoundPicture. Not kept in a save file.
-var attacks: Array[AttackSlot] = []
-var helpers: Array[AttackSlot] = []
-var items: Dictionary[StatUpgrade, int] = {}
 
 
 ## What an attack has done, a fused one together with what its moves did before.

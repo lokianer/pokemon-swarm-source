@@ -33,10 +33,6 @@ var _acts: Array[Act] = []
 var _act: int = 0
 var _age: float = 0.0
 var _golden: Array[bool] = []
-var _picture: Image # of the round, as soon as somebody wants to see it
-var _shown: ImageTexture
-var _is_painting: bool = false
-var _note_on_picture: String = ""
 
 
 ## `round_result` is null if nobody knows it any more.
@@ -288,40 +284,6 @@ func _names(before: String, numbers: Array[int]) -> String:
 	return before + ", ".join(names.slice(0, most)) + (" + %d" % (names.size() - most) if most < names.size() else "")
 
 
-# --- The picture of the round
-
-func _paint() -> void:
-	if _picture or _is_painting:
-		return
-	_is_painting = true
-	_picture = await RoundPicture.take(result, profile.trainer_id(), TrainerPicture.hero(profile.trainer), profile.title())
-	_is_painting = false
-	if _picture:
-		_shown = ImageTexture.create_from_image(_picture)
-		if flow and flow.page() == self:
-			flow.refresh()
-
-
-func _save_picture() -> void:
-	_paint()
-	while _is_painting: # a quick finger is faster than the picture
-		await (Engine.get_main_loop() as SceneTree).process_frame
-	if flow == null or flow.page() != self:
-		return
-	var day: String = Time.get_date_string_from_system()
-	if _picture == null or not DeviceFile.ask(self, Say.text("BILD"), OS.SYSTEM_DIR_PICTURES, "pokemon-swarm-%s.png" % day, "png", write_picture):
-		_tell(Say.text("Nicht möglich"))
-
-
-func write_picture(path: String) -> void:
-	_tell(Say.text("Gespeichert") if RoundPicture.write_file(path, _picture) == OK else Say.text("Fehlgeschlagen"))
-
-
-func _tell(note: String) -> void:
-	_note_on_picture = note
-	flow.refresh()
-
-
 # --- The page
 
 func title() -> String:
@@ -342,8 +304,6 @@ func rows() -> Array[Array]:
 	var small: Array[StringName] = []
 	if HistoryUpper.has_enough(result):
 		small.append(&"history")
-	if RoundPicture.is_possible(result):
-		small.append(&"picture")
 	small.append(&"menu")
 	all.append(small)
 	return all
@@ -384,24 +344,18 @@ func look(entry: StringName) -> EntryLook:
 			return marks
 		&"history":
 			return EntryLook.make(Say.text("VERLAUF"), Lettering.MEDIUM, [], kind(entry))
-		&"picture":
-			return EntryLook.make(Say.text("BILD"), Lettering.MEDIUM, [_note_on_picture if _note_on_picture else Say.text("Speichern")], kind(entry))
 		&"go":
 			return GoalPosters.look(profile, goal)
-	return EntryLook.make(Say.text("MENÜ") if rows()[-1].size() > 2 else Say.text("HAUPTMENÜ"), Lettering.MEDIUM, [], kind(entry)) # three share the width
+	return EntryLook.make(Say.text("HAUPTMENÜ"), Lettering.MEDIUM, [], kind(entry))
 
 
 func upper_key(entry: StringName) -> String:
-	return "result %d %s" % [_act, "history" if entry == &"history" else "picture %s" % (_shown != null) if entry == &"picture" else ""]
+	return "result %d %s" % [_act, "history" if entry == &"history" else ""]
 
 
 func upper(entry: StringName) -> PageView:
 	if entry == &"history" and is_done():
 		return HistoryUpper.new(profile, result)
-	if entry == &"picture" and is_done():
-		_paint()
-		if _shown:
-			return PictureUpper.new(_shown, kind(entry))
 	return PosterUpper.new(_sum()) if is_done() else _acts[_act].view.call() as PageView
 
 
@@ -415,6 +369,5 @@ func choose(entry: StringName) -> void:
 		return
 	match entry:
 		&"nest": flow.replace(NestPage.new())
-		&"picture": _save_picture()
 		&"go": flow.play(profile.setup_for(goal.leader, goal.arena, goal.number))
 		&"menu": flow.back()

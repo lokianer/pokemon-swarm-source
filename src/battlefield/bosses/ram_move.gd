@@ -4,6 +4,7 @@ extends BossMove
 
 const _ARROWS: float = 24.0 # pixels from one arrow of the lane to the next
 const _ARROW: float = 9.0
+const _NARROW: float = 14.0 # pixels, up to there a lane has thin edges and filled arrows
 const _HURRY: float = 95.0 # pixels per second of the arrows
 const _SHADOWS: int = 3 # of itself that stay behind
 const _STARS: Texture2D = preload("res://assets/effects/sparkle.png")
@@ -73,21 +74,34 @@ func tired_text() -> String:
 func paint_ground(canvas: CanvasItem) -> void:
 	if _struck >= 0.0:
 		return
-	var near: float = clampf(_shown / _rules.ram_warning, 0.0, 1.0)
+	paint_lane(canvas, _from, _way, _length, _rules.ram_half_width, clampf(_shown / _rules.ram_warning, 0.0, 1.0), _shown)
+
+
+## Where somebody is going to run. `near`: 0 when it is shown first, 1 when they start. `time`: seconds since then.
+static func paint_lane(canvas: CanvasItem, from: Vector2, way: Vector2, length: float, half_width: float, near: float, time: float) -> void:
 	var color: Color = WARN.lerp(NOW, near)
-	var side: Vector2 = _way.orthogonal() * _rules.ram_half_width
-	var last: Vector2 = _from + _way * (_length + _rules.ram_half_width)
-	canvas.draw_colored_polygon([_from + side, last + side, last - side, _from - side], Color(color, 0.12 + 0.2 * near)) # its smooth edge lies under the lines
+	var side: Vector2 = way.orthogonal() * half_width
+	var last: Vector2 = from + way * (length + half_width)
+	canvas.draw_colored_polygon([from + side, last + side, last - side, from - side], Color(color, 0.12 + 0.2 * near)) # its smooth edge lies under the lines
 	for edge: Vector2 in [side, -side]:
-		AttackPaint.ray(canvas, _from + edge * 1.06, last + edge * 1.06, _EDGE)
-		AttackPaint.ray(canvas, _from + edge, last + edge, color)
-	AttackPaint.ray(canvas, last + side, last - side, color)
+		if half_width > _NARROW:
+			AttackPaint.ray(canvas, from + edge * 1.06, last + edge * 1.06, _EDGE)
+			AttackPaint.ray(canvas, from + edge, last + edge, color)
+		else:
+			canvas.draw_line(from + edge, last + edge, Color(color, 0.75), 1.0)
+	if half_width > _NARROW:
+		AttackPaint.ray(canvas, last + side, last - side, color)
 	# arrows run ahead, so that everybody sees at once where it is going
-	var far: float = fmod(_shown * _HURRY, _ARROWS) + _ARROW
-	while far < _length + _rules.ram_half_width - 2.0:
-		var tip: Vector2 = _from + _way * far
+	var arrow: float = minf(_ARROW, half_width * 0.8)
+	var far: float = fmod(time * _HURRY, _ARROWS) + arrow
+	while far < length + half_width - 2.0:
+		var tip: Vector2 = from + way * far
+		if half_width <= _NARROW:
+			canvas.draw_colored_polygon([tip, tip + way.rotated(PI * 0.75) * arrow, tip + way.rotated(-PI * 0.75) * arrow], Color(color, 0.8))
+			far += _ARROWS
+			continue
 		for turn: float in [0.75, -0.75]:
-			AttackPaint.ray(canvas, tip, tip + (_way * PI).rotated(PI * turn).normalized() * _ARROW, Color(color, 0.9))
+			AttackPaint.ray(canvas, tip, tip + way.rotated(PI * turn) * arrow, Color(color, 0.9))
 		far += _ARROWS
 
 

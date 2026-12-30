@@ -38,7 +38,7 @@ func paint_air(canvas: CanvasItem) -> void:
 		for i: int in range(_GHOSTS.size() - 1, -1, -1):
 			var here: float = angle - i * _GHOST
 			var frame: int = own % picture.frames if picture.varied else picture.frame_at(body.time - i * 0.05, Vector2.from_angle(here + PI * 0.5))
-			picture.paint(canvas, middle + Vector2.from_angle(here) * radius, frame, Color(1.0, 1.0, 1.0, alpha * _GHOSTS[i]))
+			picture.paint(canvas, middle + Vector2.from_angle(here) * radius, frame, Color(1.0, 1.0, 1.0, alpha * _GHOSTS[i]), false, false, body.large)
 		if body.look.own.has(EffectBook.Part.AREA) and is_zero_approx(body.way.angle()): # around the user himself, only once
 			var around: EffectPicture = body.look.area
 			around.paint(canvas, middle + Vector2(0, 2.0 + 7.0 * sin(body.time * 9.0)), around.frame_at(body.time), Color(1.0, 1.0, 1.0, alpha))

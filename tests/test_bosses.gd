@@ -135,8 +135,8 @@ func test_a_ram_ends_at_a_wall() -> void:
 	var boss: Boss = _field.swarm.boss
 	var from: Vector2 = _before_a_wall(_field.player.position)
 	boss.position = from
-	_field.player.position = from + Vector2.RIGHT * 150.0
-	boss._time = -30.0 # it does not want to wait any longer
+	_field.player.position = from + Vector2.RIGHT * 48.0
+	boss._time = 0.0
 	_step(Vector2.ZERO)
 	equal(boss.mood, Boss.Mood.WARN, "it warns")
 	check(boss.threatens(from + Vector2.RIGHT * 40.0), "in front of the wall")
@@ -151,6 +151,23 @@ func test_a_ram_ends_at_a_wall() -> void:
 	check(side < 2.0, "%.1f pixels beside the lane" % side)
 	check(boss.position.x > from.x + 30.0, "it has run")
 	_end()
+
+
+## Whoever circles around it at a distance used to be left alone for the whole fight.
+func test_nobody_keeps_it_waiting_from_afar() -> void:
+	for far: float in [90.0, 140.0]:
+		_begin(143)
+		var boss: Boss = _field.swarm.boss
+		var pause: float = 0.0
+		var longest: float = 0.0
+		for i: int in 60 * 30:
+			var gap: Vector2 = _field.player.position - boss.position
+			var way: Vector2 = gap.normalized()
+			_step((way.orthogonal() + way * clampf((far - gap.length()) * 0.1, -1.0, 1.0)).normalized())
+			pause = 0.0 if boss.mood != Boss.Mood.WALK or not boss.is_met else pause + _TICK
+			longest = maxf(longest, pause)
+		check(longest < 10.0, "%.1f s without an attack at %.0f pixels" % [longest, far])
+		_end()
 
 
 ## It runs with its head in front, also when the leader is behind it by now.

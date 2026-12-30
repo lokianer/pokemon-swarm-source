@@ -12,6 +12,8 @@ enum Part { FLY, HIT, AREA, TRAIL, FAN, ORBIT, FALL, BURST, STREAM, LIE, WAVE, M
 
 const _DATA: String = "res://assets/effects/types.json"
 const _SHEET: String = "res://assets/effects/types.png"
+const _FUSION_DATA: String = "res://assets/effects/fusions/pictures.json"
+const _FUSION_SHEET: String = "res://assets/effects/fusions/%s.png"
 const _SHARED: String = "shared"
 const _ICONS: String = "icons"
 const _MOVES: String = "moves"
@@ -30,6 +32,10 @@ static var _own_icons: Dictionary[String, AtlasTexture] = {}
 static var _own_colours: Dictionary[String, Color] = {}
 static var _own_counts: Dictionary[String, int] = {}
 static var _own_forms: Dictionary[String, AttackData.Form] = {}
+static var _fusions: Dictionary[String, EffectPicture] = {}
+## Name of a picture: its values, and the name of its sheet.
+static var _fusion_values: Dictionary[String, Dictionary] = {}
+static var _fusion_sheets: Dictionary[String, String] = {}
 static var _falling: Array[String] = []
 
 
@@ -88,6 +94,44 @@ static func falls_himself(move_key: String) -> bool:
 static func icon_of(move: MoveRecord, form: AttackData.Form) -> Texture2D:
 	_read()
 	return _own_icons[move.key] if _own_icons.has(move.key) else icon(move.type, form)
+
+
+## Pictures of the fused attacks with a show of their own, by name. See tools/fusion_art.py.
+static func fusion(title: String) -> EffectPicture:
+	if not _fusions.has(title):
+		_read_fusions()
+		_fusions[title] = EffectPicture.new(load(_FUSION_SHEET % _fusion_sheets[title]) as Texture2D, _fusion_values[title])
+	return _fusions[title]
+
+
+## Loads the pictures of a fused attack before it is used for the first time. There are several sheets because all of them together
+## would be too large for a phone.
+static func prepare_fusion(pair: String) -> void:
+	_read_fusions()
+	var sheet: String = _fusion_values["icon " + pair]["with"]
+	for title: String in _fusion_sheets:
+		if _fusion_sheets[title] == sheet:
+			fusion(title)
+
+
+## Gives the memory back. What is needed again is loaded again.
+static func forget_fusions() -> void:
+	_fusions.clear()
+
+
+static func _read_fusions() -> void:
+	if not _fusion_values.is_empty():
+		return
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_FUSION_DATA))
+	for sheet: String in data:
+		var pictures: Dictionary = data[sheet]
+		for title: String in pictures:
+			_fusion_values[title] = pictures[title]
+			_fusion_sheets[title] = sheet
+
+
+static func fusion_icon(pair: String) -> Texture2D:
+	return fusion("icon " + pair).texture
 
 
 static func _read() -> void:

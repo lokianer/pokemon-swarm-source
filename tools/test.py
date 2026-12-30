@@ -58,7 +58,7 @@ def main():
         if not found or code:
             broken = True
             lines = [line for line in text.splitlines() if not line.startswith(("time ", "Godot Engine")) and line.strip()]
-            print(*(lines[:40] or [f"nothing from: {' '.join(group)}"]), sep="\n")
+            print(*(lines[:40] or [f"nothing from, ended with {code & 0xffffffff:#x}: {' '.join(group)}"]), sep="\n")
     TIMES.parent.mkdir(exist_ok=True)
     TIMES.write_text(json.dumps(times))
     missing = len(tests) - total[0] - total[1]

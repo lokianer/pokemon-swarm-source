@@ -2,10 +2,11 @@
 
 assets/effects/types.png and types.json. Every type has a picture for each part an attack can be made of, see PARTS. Which
 form shows which part is up to src/battlefield/forms. What belongs to no type is in SHARED, and what the sources have no
-picture for is drawn at the end of this file. A new picture needs one more line in a table.
+picture for is drawn at the end of this file. A new picture needs one more line in a table. attack_art.py draws the types
+that already have the style of the fused attacks, its pictures take the place of those in the tables.
 """
 import json, math
-import move_looks
+import attack_art, move_looks
 from PIL import Image
 
 WIDTH = 1024
@@ -469,6 +470,13 @@ def build(picture, save, out):
     for move, uses in moves.items():
         for use, spec in uses.items():
             if use not in KEPT: made["move " + move, use] = entry(*spec(picture)) if callable(spec) else make(spec)
+    for (who, use), drawing in attack_art.pictures().items():
+        key = (who if who in TABLE or who.startswith("move ") else "move " + who, use)  # Psychic is a type and a move
+        if key not in made: raise SystemExit(f"attack_art.py draws {who}, {use}, which no attack shows")
+        made[key] = entry(*drawing)
+    for move, drawing in attack_art.icons().items():
+        if ("move " + move, "icon") not in made: raise SystemExit(f"attack_art.py draws an icon for {move}, which has none of its own")
+        made["move " + move, "icon"] = entry([drawing], 1, 1)
     for name, drawing in drawings().items(): made["shared", name] = entry(*drawing)
     for name, font, w, h in (("digits", "latin_small", 4, 7), ("digits_large", "latin_normal", 5, 9)): made["shared", name] = entry(digits(picture(f"graphics/fonts/{font}.png", None, None), w, h), 1, 1, False, True)
     strips = {(s.size, s.tobytes()): s for s, _ in made.values()}; places, x, y, high, data = {}, 0, 0, 0, {kind: {} for kind, _ in made}

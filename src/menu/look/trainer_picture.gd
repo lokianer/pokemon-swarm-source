@@ -28,6 +28,11 @@ static func hero(trainer: TrainerLook) -> HeroPicture:
 	return _pictures[key]
 
 
+## The same, or null if the player does not want to see it.
+static func wanted(profile: Profile) -> HeroPicture:
+	return hero(profile.trainer) if profile.settings.trainer else null
+
+
 ## Standing and looking at the viewer, as small as it was drawn.
 static func small(trainer: TrainerLook) -> Texture2D:
 	var key: String = "small " + trainer.key()

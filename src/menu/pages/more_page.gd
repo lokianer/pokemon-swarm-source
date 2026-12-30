@@ -38,7 +38,7 @@ func kind(entry: StringName) -> PokeType.Kind:
 func look(entry: StringName) -> EntryLook:
 	match entry:
 		&"trainer":
-			return EntryLook.make(Say.text("TRAINER"), Lettering.LARGE, [TrainerPage.coins_text(profile)], kind(entry), TrainerPicture.hero(profile.trainer))
+			return EntryLook.make(Say.text("TRAINER"), Lettering.LARGE, [TrainerPage.coins_text(profile)], kind(entry), TrainerPicture.wanted(profile))
 		&"bag":
 			return EntryLook.make(Say.text("BEUTEL"), Lettering.SMALL, [LocalText.many(BagPage.size(profile), Say.text("Item"), Say.text("Items"))], kind(entry))
 		&"lottery":

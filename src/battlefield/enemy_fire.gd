@@ -1,6 +1,6 @@
 class_name EnemyFire
 extends Node2D
-## What wild Pokémon do from afar: shots, throws and clouds. Only a few of all who could do it are gunners at the same time, the others
+## What wild Pokémon do beside walking: shots, throws, clouds and rushes. Only a few of all who could do it are gunners at the same time, the others
 ## walk up to the leader like everybody. Everything is shown before it hurts. Uses no dice, so a round stays the same round.
 
 const _LOOK: float = 0.2 # seconds between two searches for gunners
@@ -11,6 +11,7 @@ const _AHEAD: float = 0.5 # seconds of its way that a shot threatens
 const _BURST: float = 0.3 # seconds
 const _FADE: float = 0.35
 const _PUFFS: int = 7
+const _SHADOWS: int = 2 # that a rush leaves behind
 
 
 class Shot:
@@ -65,7 +66,7 @@ func is_open() -> bool:
 func running() -> int:
 	var count: int = shots.size()
 	for gunner: Enemy in gunners:
-		if gunner.aiming > 0.0:
+		if gunner.aiming > 0.0 or gunner.rushing > 0.0:
 			count += 1
 	return count
 
@@ -100,6 +101,11 @@ func threatens(point: Vector2) -> bool:
 				return true
 		elif shot.at.distance_to(point) < _radius(shot):
 			return true
+	for gunner: Enemy in gunners:
+		if gunner.alive and _is_charger(gunner) and (gunner.aiming > 0.0 or gunner.rushing > 0.0):
+			var last: Vector2 = gunner.position + gunner.rush * (gunner.rushing if gunner.rushing > 0.0 else _rush_time(gunner))
+			if Geometry2D.get_closest_point_to_segment(point, gunner.position, last).distance_to(point) < gunner.species.radius + body:
+				return true
 	return false
 
 
@@ -118,7 +124,7 @@ func _choose_gunners(seen: Rect2) -> void:
 		if enemy.is_gunner or enemy is Boss or not seen.has_point(enemy.position):
 			continue
 		var kind: RangedBook.Kind = RangedBook.kind_of(enemy.species.number)
-		if kind == RangedBook.Kind.SHOOTER or kind == RangedBook.Kind.THROWER:
+		if kind != RangedBook.Kind.NONE and kind != RangedBook.Kind.CLOUD:
 			enemy.is_gunner = true
 			enemy.keeps = _rules.ranged_distance if kind == RangedBook.Kind.SHOOTER else 0.0
 			enemy.ready_in = _LOOK * (1 + gunners.size()) # not all at once
@@ -129,6 +135,7 @@ func _dismiss(gunner: Enemy) -> void:
 	gunner.is_gunner = false
 	gunner.keeps = 0.0
 	gunner.aiming = 0.0
+	gunner.rushing = 0.0
 
 
 func _serve(gunner: Enemy, delta: float, seen: Rect2) -> void:
@@ -136,7 +143,10 @@ func _serve(gunner: Enemy, delta: float, seen: Rect2) -> void:
 		return
 	if gunner.held > 0.0:
 		gunner.aiming = 0.0
+		gunner.rushing = 0.0
 		gunner.ready_in = _rules.ranged_pause
+	elif gunner.rushing > 0.0: # the swarm moves it
+		pass
 	elif gunner.aiming > 0.0:
 		gunner.aiming -= delta
 		if gunner.aiming <= 0.0:
@@ -144,12 +154,40 @@ func _serve(gunner: Enemy, delta: float, seen: Rect2) -> void:
 			_fire(gunner)
 	else:
 		gunner.ready_in -= delta
-		if gunner.ready_in <= 0.0 and running() < _rules.ranged_most and seen.has_point(gunner.position) and gunner.position.distance_to(_field.player.position) <= _rules.ranged_reach:
+		if gunner.ready_in <= 0.0 and running() < _rules.ranged_most and seen.has_point(gunner.position) and _can_begin(gunner):
 			gunner.aiming = _rules.ranged_warning
+
+
+## Near enough. A rush also needs a free way, and is settled now: whoever leaves the lane is safe.
+func _can_begin(gunner: Enemy) -> bool:
+	var gap: Vector2 = _field.player.position - gunner.position
+	if not _is_charger(gunner):
+		return gap.length() <= _rules.ranged_reach
+	if gap.length() < _rules.rush_from or gap.length() > _rules.rush_reach:
+		return false
+	var way: Vector2 = gap.normalized()
+	var free: float = _field.world.free_way(gunner.position, way, _rules.rush_length, Swarm.HALF, gunner.species.blocked_by)
+	if free < gap.length():
+		return false
+	gunner.rush = way * _rules.rush_speed
+	gunner.rush_length = free
+	gunner.turn(way)
+	return true
+
+
+func _is_charger(gunner: Enemy) -> bool:
+	return RangedBook.kind_of(gunner.species.number) == RangedBook.Kind.CHARGER
+
+
+func _rush_time(gunner: Enemy) -> float:
+	return gunner.rush_length / _rules.rush_speed
 
 
 func _fire(gunner: Enemy) -> void:
 	var leader: Player = _field.player
+	if _is_charger(gunner):
+		gunner.rushing = _rush_time(gunner)
+		return
 	if RangedBook.kind_of(gunner.species.number) == RangedBook.Kind.THROWER:
 		_add(gunner, RangedBook.Kind.THROWER, leader.position)
 	else:
@@ -213,6 +251,10 @@ func _redraw() -> void:
 
 
 func _paint_ground() -> void:
+	for gunner: Enemy in gunners:
+		if gunner.alive and gunner.aiming > 0.0 and _is_charger(gunner):
+			var shown: float = _rules.ranged_warning - gunner.aiming
+			RamMove.paint_lane(_ground, gunner.position, gunner.rush.normalized(), gunner.rush_length, gunner.species.radius, shown / _rules.ranged_warning, shown)
 	for shot: Shot in shots:
 		if shot.kind == RangedBook.Kind.THROWER and shot.time < _rules.throw_time:
 			var near: float = shot.time / _rules.throw_time
@@ -228,7 +270,12 @@ func _paint_ground() -> void:
 
 func _draw() -> void:
 	for gunner: Enemy in gunners:
-		if gunner.alive and gunner.aiming > 0.0:
+		if not gunner.alive:
+			continue
+		if _is_charger(gunner):
+			if gunner.rushing > 0.0:
+				_paint_rush(gunner)
+		elif gunner.aiming > 0.0:
 			var near: float = 1.0 - gunner.aiming / _rules.ranged_warning
 			var look: TypeLook = TypeLook.of(RangedBook.type_of(gunner.species.number))
 			var at: Vector2 = gunner.middle().round()
@@ -242,6 +289,16 @@ func _draw() -> void:
 				_paint_throw(shot)
 			RangedBook.Kind.CLOUD:
 				_paint_cloud(shot)
+
+
+## Pictures of itself stay behind, but not before the place where it began.
+func _paint_rush(gunner: Enemy) -> void:
+	var way: Vector2 = gunner.rush.normalized()
+	var look: TypeLook = TypeLook.of(RangedBook.type_of(gunner.species.number))
+	var done: float = (_rush_time(gunner) - gunner.rushing) * _rules.rush_speed
+	for i: int in range(1, _SHADOWS + 1):
+		if done > i * 11.0:
+			AttackPaint.runner(self, gunner, gunner.middle() - way * i * 11.0, way, done - i * 11.0, Color(look.light, 0.45 - 0.14 * i))
 
 
 func _paint_throw(shot: Shot) -> void:

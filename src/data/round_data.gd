@@ -249,7 +249,7 @@ extends Resource
 ## Per beaten enemy where rock is one of the two main grounds, one in a stage.
 @export var fossil_chance: float = 0.0007
 
-@export_group("Ranged attacks")
+@export_group("Attacks of the wild ones")
 ## From this minute on, at most so many at the same time. See RangedBook and EnemyFire.
 @export var ranged_from: float = 2.0
 @export var ranged_most: int = 5
@@ -268,6 +268,11 @@ extends Resource
 @export var throw_radius: float = 17.0
 @export var cloud_time: float = 2.0
 @export var cloud_radius: float = 20.0
+## Whoever rushes begins between so many pixels away from the leader, runs so far and so fast. It costs what a touch costs.
+@export var rush_from: float = 34.0
+@export var rush_reach: float = 105.0
+@export var rush_length: float = 135.0
+@export var rush_speed: float = 230.0
 
 @export_group("Two bosses")
 ## From this stage on, in this share of the stages, each with this share of the health.

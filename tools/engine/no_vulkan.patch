@@ -1,0 +1,14 @@
+diff --git a/platform/android/display_server_android.cpp b/platform/android/display_server_android.cpp
+index eb35213..49b9dd8 100644
+--- a/platform/android/display_server_android.cpp
++++ b/platform/android/display_server_android.cpp
+@@ -879,7 +879,8 @@ DisplayServerAndroid::~DisplayServerAndroid() {
+ 
+ #if defined(RD_ENABLED)
+ 	memdelete(rendering_device);
+-
++#endif
++#ifdef VULKAN_ENABLED
+ 	free_vulkan_global_context();
+ #endif
+ }

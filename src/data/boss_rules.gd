@@ -6,9 +6,9 @@ const _FILE: String = "res://data/bosses.tres"
 
 ## So long it walks up to the leader between two attacks.
 @export var walk_time: float = 3.2
-## Something stands between it and the leader. So long it looks for a way, then it attacks from where it is.
+## The leader is out of reach or something stands in between. So long it comes after them, then it takes an attack that gets there.
 @export var patience: float = 2.5
-## It hurries when it is farther away than this, so many times as fast as it walks.
+## It hurries when it is farther away than this or wants to attack, so many times as fast as it walks.
 @export var far: float = 150.0
 @export var hurry: float = 2.6
 ## After so many attacks it is tired for a while and takes so many times the damage.

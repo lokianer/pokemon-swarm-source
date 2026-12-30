@@ -221,6 +221,89 @@ func test_fused_attacks_have_names() -> void:
 		check(not seen.has(SpeciesBook.move(key).title), "%s is an attack of the games" % SpeciesBook.move(key).title)
 
 
+## The effect of the show comes on top of those of the two attacks, however rarely they have one.
+func test_shows_have_an_effect_of_their_own() -> void:
+	for pair: String in FusionShow.all():
+		var show: FusionShow = FusionShow.all()[pair]
+		check(show.extra.chance >= 0.1 and show.extra.chance <= 0.6, "%s: how often" % pair)
+		check(FormBench.fused(pair).text.ends_with(Say.text(MoveExtra.TEXTS[show.extra.kind])), "%s says so" % pair)
+	var bench: FormBench = FormBench.new(tree.root, 25, 60)
+	bench.gather(190)
+	var plain: AttackData = AttackBook.fuse(AttackBook.for_key("surf"), AttackBook.for_key("aqua_tail"))
+	check(plain.parts.all(func(part: AttackData) -> bool: return part.move.extras.is_empty()), "neither of the two does more")
+	bench.learn(plain, 5)
+	var slowed: int = 0
+	for i: int in 200:
+		bench.step()
+		for enemy: Enemy in bench.field.swarm.enemies:
+			slowed += 1 if enemy.alive and enemy.slowed > 0.0 else 0
+	check(slowed > 0, "two attacks without an effect slow somebody down")
+	bench.free_all()
+
+
+## Their pictures are spread over several sheets, each one small enough for a phone, and come back after they were forgotten.
+func test_pictures_of_the_shows() -> void:
+	for file: String in ResourceLoader.list_directory("res://assets/effects/fusions"):
+		if file.ends_with(".png"):
+			var sheet: Texture2D = load("res://assets/effects/fusions/" + file)
+			check(maxi(sheet.get_width(), sheet.get_height()) <= 4096, "%s is small enough" % file)
+	for pair: String in FusionShow.all():
+		EffectBook.prepare_fusion(pair)
+	var before: EffectPicture = EffectBook.fusion("cut")
+	EffectBook.forget_fusions()
+	check(EffectBook.fusion("cut") != before, "it was forgotten")
+	equal(EffectBook.fusion("cut").count(), before.count(), "and is the same again")
+
+
+## Each of them has values, pictures, an icon and a motion, hits somebody and is over at some time.
+## In four tests, so that they can run at the same time.
+func test_shows_of_fused_attacks() -> void:
+	_check_shows(0)
+
+
+func test_shows_of_fused_attacks_2() -> void:
+	_check_shows(1)
+
+
+func test_shows_of_fused_attacks_3() -> void:
+	_check_shows(2)
+
+
+func test_shows_of_fused_attacks_4() -> void:
+	_check_shows(3)
+
+
+func _check_shows(quarter: int) -> void:
+	var pairs: Array = FusionShow.all().keys()
+	for number: int in range(quarter, pairs.size(), 4):
+		var pair: String = pairs[number]
+		var show: FusionShow = FusionShow.all()[pair]
+		var attack: AttackData = FormBench.fused(pair)
+		check(attack.show == show and attack.form == show.form, "%s has its show" % pair)
+		equal(FusionBook.pair(attack.parts[0].type, attack.parts[1].type), pair, "the pair is written in the right order")
+		equal(FusionShow.of(attack.parts[1].type, attack.parts[0].type), show, "whichever comes first")
+		check(attack.icon != null and maxi(attack.icon.get_width(), attack.icon.get_height()) <= 50, "%s has an icon that fits" % pair)
+		var bench: FormBench = FormBench.new(tree.root, 25, 60)
+		bench.gather(190)
+		bench.learn(attack, 5)
+		var before: int = _health(bench)
+		var most: int = 0
+		for i: int in floori(show.cooldown * 60.0) - 3:
+			bench.step()
+			most = maxi(most, bench.field.attacks.on_the_way())
+		check(most == 1, "%s is alone" % pair)
+		check(_health(bench) < before, "%s hits" % pair)
+		equal(bench.field.attacks.on_the_way(), 0, "%s is over before it comes again" % pair)
+		bench.free_all()
+
+
+func _health(bench: FormBench) -> int:
+	var sum: int = 0
+	for enemy: Enemy in bench.field.swarm.enemies:
+		sum += enemy.hp
+	return sum
+
+
 ## Vulpix has no level to evolve at, so at a high wild level only Vulnona comes.
 func test_a_swarm_is_called_by_who_comes() -> void:
 	var field: Battlefield = _new_field(4)

@@ -73,31 +73,32 @@ all others. In generation 1 that is Mew. These have their own conditions:
 | Ogerpon | you own Okidogi, Munkidori and Fezandipiti |
 | Terapagos | you own Koraidon and Miraidon |
 
-## Pokémon that attack from afar
+## Pokémon that shoot, throw and charge
 
 | Kind | What they do | What helps |
 |---|---|---|
 | Shooters | Keep their distance and shoot straight ahead. | Step aside. The shot does not follow you. |
 | Throwers | Throw at the spot where you are standing. | Leave the circle on the ground. |
 | Clouds | Leave a cloud when defeated. It stays for about 2 seconds. | Do not walk into it. |
+| Chargers | Show a lane and run along it. | Step aside. They do not turn. |
 
-- Ranged attacks start at minute 2. They do not happen in your first run or during a boss fight.
+- These attacks start at minute 2. They do not happen in your first run or during a boss fight.
 - At most 5 attacks happen at the same time. Each one is shown beforehand.
-- A hit does about half as much damage as a touch.
+- A hit does about half as much damage as a touch. Chargers do as much damage as a touch.
 
-These families attack from afar, with all their evolutions:
+These are the families, with all their evolutions:
 
-| Generation | Shooters | Throwers | Clouds |
-|---|---|---|---|
-| 1 | Vulpix, Poliwag, Magnemite, Horsea, Staryu | Geodude, Exeggcute, Cubone | Oddish, Grimer, Koffing |
-| 2 | Spinarak, Chinchou, Natu, Mareep, Remoraid, Houndour | Sunkern, Shuckle, Delibird, Larvitar | Hoppip, Slugma |
-| 3 | Wingull, Ralts, Surskit, Electrike, Numel, Cacnea | Nosepass, Aron, Snorunt | Shroomish, Gulpin, Torkoal |
-| 4 | Pachirisu, Buizel, Cherubi, Shellos, Bronzor, Finneon | Bonsly, Hippopotas, Snover | Drifloon, Stunky, Croagunk |
-| 5 | Tympole, Solosis, Emolga, Frillish, Klink, Litwick | Pansage, Roggenrola, Timburr, Vanillite | Venipede, Trubbish, Foongus |
-| 6 | Flabébé, Inkay, Skrelp, Clauncher, Helioptile, Goomy | Carbink, Pumpkaboo, Bergmite | Spritzee |
-| 7 | Oricorio, Mareanie, Dewpider, Fomantis, Togedemaru, Bruxish | Rockruff, Passimian, Minior | Morelull, Salandit, Comfey |
-| 8 | Chewtle, Sizzlipede, Hatenna, Pincurchin, Snom, Morpeko | Rolycoly, Stonjourner, Eiscue | Toxel, Sinistea |
-| 9 | Tarountula, Pawmi, Tadbulb, Wattrel, Capsakid, Flittle | Smoliv, Nacli, Klawf, Bombirdier | Varoom, Glimmet |
+| Generation | Shooters | Throwers | Clouds | Chargers |
+|---|---|---|---|---|
+| 1 | Vulpix, Poliwag, Magnemite, Horsea, Staryu | Geodude, Exeggcute, Cubone | Oddish, Grimer, Koffing | Rattata, Mankey, Growlithe, Ponyta, Doduo, Rhyhorn, Tauros |
+| 2 | Spinarak, Chinchou, Natu, Mareep, Remoraid, Houndour | Sunkern, Shuckle, Delibird, Larvitar | Hoppip, Slugma | Girafarig, Snubbull, Heracross, Swinub, Phanpy, Stantler, Miltank |
+| 3 | Wingull, Ralts, Surskit, Electrike, Numel, Cacnea | Nosepass, Aron, Snorunt | Shroomish, Gulpin, Torkoal | Poochyena, Zigzagoon, Makuhita, Carvanha, Zangoose, Bagon |
+| 4 | Pachirisu, Buizel, Cherubi, Shellos, Bronzor, Finneon | Bonsly, Hippopotas, Snover | Drifloon, Stunky, Croagunk | Bidoof, Shinx, Cranidos, Gible |
+| 5 | Tympole, Solosis, Emolga, Frillish, Klink, Litwick | Pansage, Roggenrola, Timburr, Vanillite | Venipede, Trubbish, Foongus | Lillipup, Blitzle, Drilbur, Sandile, Karrablast, Axew, Bouffalant |
+| 6 | Flabébé, Inkay, Skrelp, Clauncher, Helioptile, Goomy | Carbink, Pumpkaboo, Bergmite | Spritzee | Bunnelby, Litleo, Skiddo, Tyrunt |
+| 7 | Oricorio, Mareanie, Dewpider, Fomantis, Togedemaru, Bruxish | Rockruff, Passimian, Minior | Morelull, Salandit, Comfey | Yungoos, Crabrawler, Mudbray, Stufful |
+| 8 | Chewtle, Sizzlipede, Hatenna, Pincurchin, Snom, Morpeko | Rolycoly, Stonjourner, Eiscue | Toxel, Sinistea | Skwovet, Wooloo, Falinks, Cufant |
+| 9 | Tarountula, Pawmi, Tadbulb, Wattrel, Capsakid, Flittle | Smoliv, Nacli, Klawf, Bombirdier | Varoom, Glimmet | Lechonk, Maschiff, Cyclizar, Orthworm, Cetoddle, Frigibax |
 
 ## Fusing attacks
 
@@ -107,7 +108,7 @@ These families attack from afar, with all their evolutions:
 
 | What | Rule |
 |---|---|
-| Power | 2.3 times as strong as the stronger of the two. |
+| Power | [1.60000002384186, 1.89999997615814, 2.20000004768372, 2.5, 2.79999995231628] times as strong as the stronger of the two. |
 | Pattern | Comes from the stronger one, such as a beam or a chain. The card names the attack it comes from. |
 | Types | It has both. Against each enemy the better one counts. |
 | Status effects | It keeps those of both, such as burn and paralysis. |

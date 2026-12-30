@@ -210,6 +210,33 @@ func test_everybody_arrives() -> void:
 	_end()
 
 
+## From every place with a way to the leader, on foot and swimming, also around corners and out of bays.
+func test_every_way_leads_to_the_leader() -> void:
+	for arena: StringName in [&"diglett_tunnels", &"hideout", &"night_forest", &"coast"]:
+		_begin(101, arena)
+		_steps(20)
+		for blocked_by: int in [_EVERYTHING, WorldGenerator.SOLID]:
+			var field: FlowField = FlowField.new(blocked_by)
+			for i: int in 12:
+				field.update(_field.player.position, _field.world)
+			var lost: int = 0
+			var tried: int = 0
+			for i: int in 60:
+				var at: Vector2 = ((_field.player.position + Vector2.from_angle(i * 2.4) * (60.0 + i * 3.0)) / 16.0).floor() * 16.0 + Vector2(8, 8)
+				if _field.world.is_blocked(at, blocked_by) or field.is_cut_off(at):
+					continue
+				tried += 1
+				for step: int in 600:
+					field.update(_field.player.position, _field.world)
+					var way: Vector2 = field.direction(at)
+					at = _field.world.slide(at, (way if way != Vector2.ZERO else (_field.player.position - at).normalized()) * 1.5, Swarm.HALF, blocked_by)
+					if at.distance_to(_field.player.position) < 12.0:
+						break
+				lost += int(at.distance_to(_field.player.position) >= 12.0)
+			check(tried > 20 and lost == 0, "%s: %d of %d do not arrive" % [arena, lost, tried])
+		_end()
+
+
 ## Two kinds that go straight ahead: one over the trees, one through them.
 func test_who_flies_or_haunts_takes_the_straight_way() -> void:
 	for who: int in [16, 92]:

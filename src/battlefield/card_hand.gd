@@ -123,6 +123,7 @@ func choose(index: int) -> void:
 				if one.kind == Card.Kind.NEW_ATTACK: # those of a TM may come again
 					locked.append(one.subject())
 	machine = null
+	_put_aside = []
 	_field.carry_on()
 
 

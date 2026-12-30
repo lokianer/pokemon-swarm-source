@@ -6,7 +6,7 @@ extends MenuPage
 ## The same text as docs/evolutions.md, for the browser.
 const _GUIDE: String = "https://lokianer.github.io/pokemon-swarm-source/"
 const _STEP: float = 0.1 # of a slider
-const _ORDER: Array[StringName] = [&"music", &"effects", &"cries", &"light", &"stick_size", &"vibration", &"damage_numbers", &"frame_rate", &"language", &"updates"]
+const _ORDER: Array[StringName] = [&"music", &"effects", &"cries", &"light", &"stick_size", &"vibration", &"damage_numbers", &"trainer", &"frame_rate", &"language", &"updates"]
 ## Least and most of those with a slider. The others only have two sides.
 const _SLIDERS: Dictionary[StringName, Vector2] = {
 	&"music": Vector2(0.0, 1.0),
@@ -23,9 +23,11 @@ const _TITLES: Dictionary[StringName, String] = {
 	&"stick_size": "STICK",
 	&"vibration": "VIBRATION",
 	&"damage_numbers": "SCHADENSZAHLEN",
+	&"trainer": "TRAINER",
 	&"frame_rate": "BILDRATE",
 	&"language": "SPRACHE",
 	&"updates": "ONLINE-CHECK",
+	&"discord": "DISCORD-STATUS",
 	&"upright": "AUSRICHTUNG",
 }
 const _TEXTS: Dictionary[StringName, String] = {
@@ -36,12 +38,14 @@ const _TEXTS: Dictionary[StringName, String] = {
 	&"stick_size": "Größe des Touch-Sticks.",
 	&"vibration": "Vibriert bei Treffern und Bossen.",
 	&"damage_numbers": "Zeigt den Schaden über Gegnern.",
+	&"trainer": "Zeigt deine Figur im Menü und im Lager.",
 	&"frame_rate": "120 braucht mehr Akku.",
 	&"language": "Auch für Namen und Attacken.",
 	&"updates": "Sucht beim Start auf GitHub nach Updates.",
+	&"discord": "Zeigt in Discord, was du spielst.",
 	&"upright": "Gilt bei einem Bildschirm.",
 }
-## Somebody who can do that: sings, booms, calls, glows, grabs, shakes the ground, hits, runs, talks, lives in the net, turns.
+## Somebody who can do that: sings, booms, calls, glows, grabs, shakes the ground, hits, plays a part, runs, talks, lives in the net, sits in devices, turns.
 const _FACES: Dictionary[StringName, int] = {
 	&"music": 39,
 	&"effects": 101,
@@ -50,9 +54,11 @@ const _FACES: Dictionary[StringName, int] = {
 	&"stick_size": 66,
 	&"vibration": 50,
 	&"damage_numbers": 57,
+	&"trainer": 122,
 	&"frame_rate": 135,
 	&"language": 441,
 	&"updates": 137,
+	&"discord": 479,
 	&"upright": 327,
 }
 
@@ -68,6 +74,8 @@ func _init() -> void:
 
 func read() -> void:
 	var all: Array[StringName] = _ORDER.duplicate()
+	if DiscordStatus.is_possible():
+		all.append(&"discord")
 	if can_turn:
 		all.append(&"upright")
 	list.fill(all, 1, 44.0)

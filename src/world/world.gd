@@ -3,6 +3,7 @@ extends Node2D
 ## The endless world of an arena: makes the chunks around the camera, forgets the far ones and knows what lies where.
 
 const CELL: int = 16
+const _LOOK_AHEAD: float = 6.0 # pixels between two places where something could be in the way
 const _RINGS: int = 16 # cells around a point that are looked through for a free place
 ## Pixels loaded beyond the visible part.
 const _AHEAD: float = 128.0
@@ -118,6 +119,17 @@ func free_near(at: Vector2, blocked_by: int, suits: Callable = Callable()) -> Ve
 			if not is_blocked(place, blocked_by) and (not suits.is_valid() or suits.call(place)):
 				return place
 	return at
+
+
+## How many pixels a body can go in this direction before something stops it.
+func free_way(from: Vector2, way: Vector2, most: float, half: Vector2, blocked_by: int) -> float:
+	var far: float = 0.0
+	while far < most:
+		var next: Vector2 = from + way * minf(far + _LOOK_AHEAD, most)
+		if slide(from + way * far, next - from - way * far, half, blocked_by).distance_squared_to(next) > 0.01:
+			break
+		far = minf(far + _LOOK_AHEAD, most)
+	return far
 
 
 ## Moves a body with the given half size and lets it slide along what is in the way.

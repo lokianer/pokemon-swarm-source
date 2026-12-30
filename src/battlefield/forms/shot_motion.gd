@@ -30,4 +30,4 @@ func paint_air(canvas: CanvasItem) -> void:
 			var at: Vector2 = body.at - flown * age - body.way * 8.0 + Vector2(AttackPaint.swing(i), AttackPaint.swing(i, 1)) * 2.5
 			trail.paint(canvas, at, trail.frame_after(age / (_DROP * _PIECES)))
 		body.look.fly.paint(canvas, body.at, body.look.fly.frame_at(body.time, body.way), Color(1.0, 1.0, 1.0, clampf((body.until - body.time) * 10.0, 0.0, 1.0)),
-				body.way.x < 0.0 and body.look.fly.directions == 1 and body.look.own.has(EffectBook.Part.FLY))
+				body.way.x < 0.0 and body.look.fly.directions == 1 and body.look.own.has(EffectBook.Part.FLY), false, body.large)

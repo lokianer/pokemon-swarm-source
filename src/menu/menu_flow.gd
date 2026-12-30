@@ -29,6 +29,8 @@ var profile: Profile
 ## The round that is played or stands still, null if there is none.
 var field: Battlefield
 var room: MenuRoom = MenuRoom.new()
+## Whether the news of a version open once. Not in tests and tools.
+var tells_news: bool = false
 
 var _open: Array[MenuPage] = []
 var _side: int = 0 # column, remembered while the mark passes a row with fewer entries

@@ -17,8 +17,6 @@ signal struck(places: PackedVector2Array)
 
 enum Mood { WALK, WARN, ACT, TIRED, ROAR }
 
-const _LOOK_AHEAD: float = 6.0 # pixels between two places where something could be in the way
-
 var mood: Mood = Mood.WALK
 var move: BossMove
 ## What it can do. The first one is what it does best, the last one comes only when it gets serious.
@@ -91,6 +89,22 @@ func _choose_move() -> void:
 		move = others[rng.randi_range(0, others.size() - 1)]
 
 
+func _reaches(one: BossMove, distance: float) -> bool:
+	return distance < one.reach() and one.is_open()
+
+
+## Takes another attack that gets as far as the leader. False if it has none.
+func _choose_reaching(distance: float) -> bool:
+	var count: int = moves.size() if hp <= _serious else maxi(1, moves.size() - 1)
+	var others: Array[BossMove] = moves.slice(0, count).filter(func(one: BossMove) -> bool: return _reaches(one, distance))
+	if others.is_empty():
+		return false
+	if move == blast: # it comes later
+		_blasts += 1
+	move = others[rng.randi_range(0, others.size() - 1)]
+	return true
+
+
 func steer(way: Vector2, distance: float, delta: float) -> Vector2:
 	var speed: Vector2 = Vector2.ZERO
 	_time -= delta
@@ -98,10 +112,10 @@ func steer(way: Vector2, distance: float, delta: float) -> Vector2:
 		Mood.WALK:
 			if hp <= _serious and is_met and not is_angry and not is_gentle:
 				_roar()
-			elif is_met and _time <= 0.0 and distance < move.reach() and (_time < -_rules.patience or move.is_open()):
+			elif is_met and _time <= 0.0 and (_reaches(move, distance) or (_time < -_rules.patience and _choose_reaching(distance))):
 				_warn()
-			else:
-				speed = way * species.speed * (_rules.hurry if distance > _rules.far else 1.0)
+			else: # nobody can keep it waiting by staying just out of reach
+				speed = way * species.speed * (_rules.hurry if distance > _rules.far or (is_met and _time <= 0.0 and not is_gentle) else 1.0)
 		Mood.WARN:
 			move.step(delta / move.haste)
 			if move == blast and broken() >= 1.0:
@@ -199,13 +213,7 @@ func pace(delta: float) -> float:
 
 ## How far it can go in this direction before something stops it.
 func free_way(way: Vector2, most: float) -> float:
-	var far: float = 0.0
-	while far < most:
-		var next: Vector2 = position + way * minf(far + _LOOK_AHEAD, most)
-		if world.slide(position + way * far, next - position - way * far, Swarm.HALF, species.blocked_by).distance_squared_to(next) > 0.01:
-			break
-		far = minf(far + _LOOK_AHEAD, most)
-	return far
+	return world.free_way(position, way, most, Swarm.HALF, species.blocked_by)
 
 
 ## Comes with a share of its full health. A legend is worth several fights: after one of them it flees.

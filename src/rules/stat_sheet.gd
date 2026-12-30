@@ -206,7 +206,7 @@ func damage_of(attack_data: AttackData, at_level: int) -> float:
 ## enemies or come more often instead of hitting harder.
 func force_of(attack_data: AttackData, at_level: int) -> float:
 	var rules: AttackRules = AttackBook.rules()
-	var power_now: float = rules.crowd_damage * pow(rules.level_step, at_level - 1) * rules.overall * AttackBook.strength_of(attack_data.move) * attack_data.factor
+	var power_now: float = rules.crowd_damage * attack_data.growth(at_level) * rules.overall * AttackBook.strength_of(attack_data.move)
 	var exact: float = DamageRules.exact(power_now, attack_data.type, attack(attack_data.category()), record.types, _formula.value(_formula.usual_defense), [])
 	return exact * boost(attack_data, 1.0) * weather(attack_data.type) * haste() * (1.0 + bonus(StatUpgrade.Stat.CRITICAL) * (critical() - 1.0))
 

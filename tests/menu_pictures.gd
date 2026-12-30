@@ -1,7 +1,7 @@
 extends SceneTree
 ## Walks through the menus and saves pictures of what is on the screens:
 ##   godot --path . --fixed-fps 60 --disable-vsync --script res://tests/menu_pictures.gd -- --view=two|tall|short|wide|handheld|narrow --to=FOLDER
-##       [--scale=2] [--only=title,main_go] [--save=evenings|with_a_mark|everything|newcomer|fresh] [--play=150] [--frames=2,8,40] [--language=en] [--update=1.0.9]
+##       [--scale=2] [--only=title,main_go] [--save=evenings|with_a_mark|everything|newcomer|fresh] [--play=150] [--frames=2,8,40] [--language=en] [--update=1.0.9] [--news=1.1.7]
 ## Needs real rendering, so not with --headless. With --frames there is a picture so many frames after each step instead of one
 ## when everything stands in its place.
 
@@ -27,6 +27,8 @@ func _run() -> void:
 	var errors: ErrorLog = ErrorLog.new()
 	OS.add_logger(errors)
 	Say.is_english = _option("--language") == "en"
+	if _option("--news"):
+		ProjectSettings.set_setting("application/config/version", _option("--news"))
 	UpdateCheck.newer = _option("--update")
 	_folder = _option("--to")
 	DirAccess.make_dir_recursive_absolute(_folder)
@@ -176,6 +178,8 @@ func _walk() -> void:
 	await _menu("name", [&"dex", &"25", &"name"], &"letter_K")
 	await _menu("moves", [&"dex", &"25"], &"moves")
 	await _menu("ditto", [&"dex", &"132"], &"moves")
+	_main.menus.flow.open_main(NewsPage.new())
+	await _save("news")
 	await _menu("transfer", [&"settings", &"transfer"])
 	await _menu("settings_erase", [&"settings"], &"erase")
 	await _menu("erase", [&"settings", &"erase"])
@@ -183,7 +187,7 @@ func _walk() -> void:
 	await _nest_question()
 	for entry: StringName in [&"foes", &"rounds", &"finds", &"badges", &"runs"]:
 		await _menu("statistics_" + entry, [&"more", &"statistics"], entry)
-	for entry: StringName in [&"music", &"light", &"stick_size", &"vibration", &"updates"]:
+	for entry: StringName in [&"music", &"light", &"stick_size", &"vibration", &"updates", &"discord", &"trainer"]:
 		await _menu("settings_" + entry, [&"settings"], entry)
 	for entry: StringName in [&"resume", &"values", &"attacks", &"dex", &"settings", &"put_aside", &"give_up"]:
 		await _in_round("start_" + entry, [], entry)
@@ -304,14 +308,6 @@ func _result(title: String) -> void:
 		await _wait(20)
 		_main.menus.flow.mark(&"history")
 		await _save("history")
-	if _is_wanted("round_picture") and RoundPicture.is_possible(result):
-		_main.menus.flow.page().tap()
-		await _wait(20)
-		_main.menus.flow.mark(&"picture")
-		await _wait(20)
-		await _save("round_picture")
-		RenderingServer.render_loop_enabled = true
-		RoundPicture.write_file(_folder.path_join("shared.png"), await RoundPicture.take(result, _main.profile.trainer_id(), TrainerPicture.hero(_main.profile.trainer), _main.profile.title()))
 
 
 ## A good round with two bosses.
@@ -320,8 +316,9 @@ func _example() -> RoundResult:
 	rng.seed = 5
 	var goal: Goal = _main.profile.goals()[0]
 	var result: RoundResult = Profiles.result_of(_main.profile, goal.arena, goal.leader, 2, rng)
-	for i: int in result.attacks.size():
-		result.damage_by_move[result.attacks[i].attack.key] = 90000.0 / (i + 1)
+	var known: Array[AttackData] = AttackBook.learnable(SpeciesBook.record(result.leader_stages[-1]), result.level)
+	for i: int in mini(4, known.size()):
+		result.damage_by_move[known[i].key] = 90000.0 / (i + 1)
 	return result
 
 

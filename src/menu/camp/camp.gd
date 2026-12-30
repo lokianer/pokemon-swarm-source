@@ -164,7 +164,7 @@ func gather(numbers: Array[int], profile: Profile, where: Vector2) -> void:
 		_go_to(Scene.REST)
 		_fill(numbers, profile, _AT_THE_FIRE)
 		_bring_trainer(profile, _TRAINER_AT_THE_FIRE)
-		for guest: CampGuest in _guests + ([_trainer] as Array[CampGuest]): # they arrive one after the other
+		for guest: CampGuest in _guests + (([_trainer] if _trainer else []) as Array[CampGuest]): # they arrive one after the other
 			guest.position = guest.goal + Vector2(signf(guest.goal.x) * (70.0 + 50.0 * randf()), -6.0)
 	_look()
 
@@ -218,6 +218,8 @@ func _fill(numbers: Array[int], profile: Profile, seats: Array[Vector4]) -> void
 
 
 func _bring_trainer(profile: Profile, where: Vector2) -> void:
+	if not profile.settings.trainer:
+		return
 	_trainer = CampGuest.trainer(TrainerPicture.sheet(profile.trainer))
 	_trainer.stand_at(where)
 	_grounds[scene].add_child(_trainer)

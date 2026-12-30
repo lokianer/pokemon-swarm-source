@@ -61,6 +61,18 @@ static func attack(form: AttackData.Form, type: PokeType.Kind) -> AttackData:
 	return _attacks[key]
 
 
+## A fused attack with a show of its own, out of a usual attack of both types.
+static func fused(pair: String) -> AttackData:
+	var both: Array[AttackData] = []
+	for title: String in pair.split("+"):
+		for form: AttackData.Form in AttackData.Form.values():
+			var found: AttackData = attack(form, PokeType.Kind[title])
+			if found.move and (both.is_empty() or found != both[0]):
+				both.append(found)
+				break
+	return AttackBook.fuse(both[0], both[1])
+
+
 ## Lets the crowd walk up.
 func gather(ticks: int) -> void:
 	for i: int in ticks:

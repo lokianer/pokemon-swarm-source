@@ -17,6 +17,7 @@ var swarm: Swarm
 var ailments: Ailments
 
 var _motions: Array[AttackMotion] = []
+var _shows: Dictionary[String, AttackMotion] = {}
 var _player: Player
 var _sheet: StatSheet
 var _numbers: DamageNumbers
@@ -30,6 +31,7 @@ var _marks: HitMarks = HitMarks.new()
 
 
 func _ready() -> void:
+	EffectBook.forget_fusions() # those of the round before
 	ailments = Ailments.new(self)
 	_ground = Node2D.new()
 	_ground.z_index = -1 - z_index # below all Pokémon, like everything that lies there
@@ -70,9 +72,11 @@ func swap(old: AttackSlot, attack: AttackData, level: int = 0) -> void:
 	changed.emit()
 
 
-## Two complete attacks become one, and a place gets free.
+## Two complete attacks become one at its first level, and a place gets free.
 func fuse(first: AttackSlot, second: AttackSlot, attack: AttackData) -> void:
-	swap(first, attack)
+	if attack.show:
+		EffectBook.prepare_fusion(attack.show.pair) # now, because the game stands still behind the cards
+	swap(first, attack, 1)
 	slots.erase(second)
 	changed.emit()
 
@@ -106,7 +110,7 @@ func step(delta: float, sheet: StatSheet) -> void:
 	_everybody.append_array(guests)
 	for slot: AttackSlot in _everybody:
 		slot.wait -= delta * (haste if slot.user == null else 1.0)
-		if slot.wait <= 0.0 and _motions[slot.attack.form].use(slot):
+		if slot.wait <= 0.0 and _motion_of(slot).use(slot):
 			var is_lucky: bool = again > 0.0 and slot.user == null and _rng.randf() < again
 			slot.wait = AttackBook.rules().again_after if is_lucky else slot.values().cooldown
 			used.emit(slot)
@@ -119,6 +123,17 @@ func step(delta: float, sheet: StatSheet) -> void:
 	if not (idle and _idle):
 		_redraw()
 	_idle = idle
+
+
+## Fused attacks with a show of their own have a motion of their own, made when it is needed.
+func _motion_of(slot: AttackSlot) -> AttackMotion:
+	var own: FusionShow = slot.attack.show
+	if own == null:
+		return _motions[slot.attack.form]
+	if not _shows.has(own.pair):
+		_shows[own.pair] = FusionMotion.make(own, self)
+		_motions.append(_shows[own.pair])
+	return _shows[own.pair]
 
 
 ## Who uses an attack: the leader or a helper.
@@ -157,9 +172,11 @@ func strike(enemy: Enemy, slot: AttackSlot, way: Vector2, later: float = 0.0) ->
 		push *= rules.flinch_push
 		ailments.afflict(MoveExtra.Kind.FLINCH, enemy, _hit.amount, slot)
 	if attack.move:
-		push *= _add_extras(attack.move, enemy, slot)
+		push *= _add_extras(attack.move.extras, enemy, slot)
 	if not attack.parts.is_empty():
-		push *= _add_extras(attack.parts[1].move, enemy, slot)
+		push *= _add_extras(attack.parts[1].move.extras, enemy, slot)
+	if attack.show:
+		push *= _add_extras([attack.show.extra], enemy, slot)
 	var drain: float = _sheet.bonus(StatUpgrade.Stat.DRAIN) + (attack.move.drain * rules.drain_share if attack.move else 0.0) + (attack.parts[1].move.drain * rules.drain_share if not attack.parts.is_empty() else 0.0)
 	if drain > 0.0:
 		var healed: float = minf(minf(_hit.amount, enemy.hp) * drain, _drain_left)
@@ -169,9 +186,9 @@ func strike(enemy: Enemy, slot: AttackSlot, way: Vector2, later: float = 0.0) ->
 
 
 ## Gives back the factor for the push.
-func _add_extras(move: MoveRecord, enemy: Enemy, slot: AttackSlot) -> float:
+func _add_extras(extras: Array[MoveExtra], enemy: Enemy, slot: AttackSlot) -> float:
 	var push: float = 1.0
-	for extra: MoveExtra in move.extras:
+	for extra: MoveExtra in extras:
 		if _happens(extra.chance * (_sheet.extras() if slot.user == null else 1.0)):
 			push *= AttackBook.rules().flinch_push if extra.kind == MoveExtra.Kind.FLINCH else 1.0
 			var one: MoveExtra.Kind = MoveExtra.ANY_OF[_rng.randi_range(0, MoveExtra.ANY_OF.size() - 1)] if extra.kind == MoveExtra.Kind.ANY else extra.kind

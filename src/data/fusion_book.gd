@@ -10,6 +10,11 @@ static var _names: Dictionary = {}
 static func title(first: PokeType.Kind, second: PokeType.Kind) -> String:
 	if _names.is_empty():
 		_names = JSON.parse_string(FileAccess.get_file_as_string(_DATA))
-	var pair: Array[String] = [PokeType.Kind.keys()[first], PokeType.Kind.keys()[second]]
-	pair.sort()
-	return (_names["+".join(pair)] as Array)[1 if Say.is_english else 0]
+	return (_names[pair(first, second)] as Array)[1 if Say.is_english else 0]
+
+
+## "ELECTRIC+STEEL", whichever of them comes first.
+static func pair(first: PokeType.Kind, second: PokeType.Kind) -> String:
+	var both: Array[String] = [PokeType.Kind.keys()[first], PokeType.Kind.keys()[second]]
+	both.sort()
+	return "+".join(both)

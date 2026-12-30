@@ -157,8 +157,8 @@ func _in_generation() -> int:
 ## With the trainer of the player in the corner.
 func upper(entry: StringName) -> PageView:
 	var show: Poster = poster(entry)
-	show.trainer = TrainerPicture.hero(profile.trainer)
-	show.trainer_title = profile.title()
+	show.trainer = TrainerPicture.wanted(profile)
+	show.trainer_title = profile.title() if show.trainer else ""
 	return PosterUpper.new(show)
 
 

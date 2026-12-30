@@ -28,6 +28,11 @@ func values() -> AttackLevel:
 	return _changed if _changed else attack.levels[level - 1]
 
 
+## How much larger than usual it is because of the items.
+func large() -> float:
+	return _changed.size / attack.levels[level - 1].size if _changed else 1.0
+
+
 ## Larger, longer on the ground, or one more of those that come several at a time.
 func change(size: float, stay: float, count: int) -> void:
 	if size == 0.0 and stay == 0.0 and count == 0:
@@ -41,7 +46,9 @@ func change(size: float, stay: float, count: int) -> void:
 	_changed.size *= 1.0 + size
 	if attack.form == AttackData.Form.POOL:
 		_changed.time *= 1.0 + stay
-	if _changed.count > 1:
+	if attack.show:
+		_changed.power *= attack.show.worth_of(count)
+	elif _changed.count > 1:
 		_changed.count += count
 
 

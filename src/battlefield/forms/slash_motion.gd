@@ -28,7 +28,7 @@ func use(slot: AttackSlot) -> bool:
 func paint_air(canvas: CanvasItem) -> void:
 	for body: Body in bodies:
 		var move: MoveRecord = body.slot.attack.move
-		if body.look.own.has(EffectBook.Part.MARK) and body.look.mark.frames > 1:
+		if body.look.own.has(EffectBook.Part.MARK) and body.look.mark.frames > 1 and not body.look.mark.loops: # a stroke, a fist may burn on
 			_marks(canvas, body)
 		elif body.look.own.has(EffectBook.Part.MARK):
 			_fist(canvas, body, body.look.mark, Color.WHITE)
@@ -47,7 +47,7 @@ func _marks(canvas: CanvasItem, body: Body) -> void:
 		var progress: float = (body.time - i * _AGAIN) / (_SHOWN - _AGAIN * 0.5)
 		if progress >= 0.0 and progress < 1.0:
 			var at: Vector2 = body.at + body.way * (i * 5.0) + body.way.orthogonal() * (0.0 if i == 0 else 7.0 if i == 1 else -7.0)
-			picture.paint(canvas, at, picture.frame_after(progress), Color.WHITE, (body.way.x < 0.0) != (i == 1))
+			picture.paint(canvas, at, picture.frame_after(progress), Color.WHITE, (body.way.x < 0.0) != (i == 1), false, body.large)
 
 
 func _jaws(canvas: CanvasItem, body: Body) -> void:
@@ -55,8 +55,8 @@ func _jaws(canvas: CanvasItem, body: Body) -> void:
 	var progress: float = _progress(body)
 	var gap: float = lerpf(body.size + 4.0, 5.0, minf(1.0, progress / _CLOSE))
 	var tint: Color = Color(body.look.light.lerp(Color.WHITE, 0.5), clampf((1.0 - progress) * 3.0, 0.0, 1.0))
-	teeth.paint(canvas, body.at - Vector2(0, gap), 0, tint)
-	teeth.paint(canvas, body.at + Vector2(0, gap), 0, tint, false, true)
+	teeth.paint(canvas, body.at - Vector2(0, gap), 0, tint, false, false, body.large)
+	teeth.paint(canvas, body.at + Vector2(0, gap), 0, tint, false, true, body.large)
 	if progress > _CLOSE:
 		var hit: EffectPicture = body.look.hit
 		hit.paint(canvas, body.at, hit.frame_after((progress - _CLOSE) / (1.0 - _CLOSE)))
@@ -67,4 +67,4 @@ func _fist(canvas: CanvasItem, body: Body, fist: EffectPicture, tint: Color) -> 
 	var hit: EffectPicture = body.look.hit
 	hit.paint(canvas, body.at + body.way * 5.0, hit.frame_after(progress))
 	if progress < 0.7:
-		fist.paint(canvas, body.at + body.way * lerpf(-9.0, 3.0, minf(1.0, progress * 3.0)), 0, tint, body.way.x < 0.0)
+		fist.paint(canvas, body.at + body.way * lerpf(-9.0, 3.0, minf(1.0, progress * 3.0)), fist.frame_at(body.time, body.way) if fist.loops else 0, tint, body.way.x < 0.0, false, body.large)

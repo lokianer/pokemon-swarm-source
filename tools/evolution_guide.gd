@@ -121,40 +121,42 @@ all others. In generation 1 that is Mew. These have their own conditions:
 """
 
 const _RANGED_DE: String = """
-## Pokémon, die aus der Ferne angreifen
+## Pokémon, die schießen, werfen und stürmen
 
 | Art | Was sie tun | Was hilft |
 |---|---|---|
 | Schützen | Halten Abstand und schießen geradeaus. | Zur Seite gehen. Der Schuss lenkt nicht nach. |
 | Werfer | Werfen auf die Stelle, an der du stehst. | Den Kreis am Boden verlassen. |
 | Wolken | Hinterlassen beim Besiegen eine Wolke, die etwa %d Sekunden bleibt. | Nicht hineinlaufen. |
+| Stürmer | Zeigen eine Bahn und rennen sie entlang. | Zur Seite gehen. Sie ändern die Richtung nicht. |
 
-- Fernkampf gibt es ab Minute %d. In deiner ersten Runde und während eines Bosskampfs kommt er nicht vor.
+- Diese Angriffe gibt es ab Minute %d. In deiner ersten Runde und während eines Bosskampfs kommen sie nicht vor.
 - Höchstens %d Angriffe laufen gleichzeitig. Jeder wird vorher angezeigt.
-- Ein Treffer macht etwa halb so viel Schaden wie eine Berührung.
+- Ein Treffer macht etwa halb so viel Schaden wie eine Berührung. Stürmer machen so viel Schaden wie eine Berührung.
 
-Diese Familien greifen aus der Ferne an, mit allen Entwicklungen:
+Diese Familien gehören dazu, mit allen Entwicklungen:
 
-| Generation | Schützen | Werfer | Wolken |
-|---|---|---|---|
+| Generation | Schützen | Werfer | Wolken | Stürmer |
+|---|---|---|---|---|
 """
 const _RANGED_EN: String = """
-## Pokémon that attack from afar
+## Pokémon that shoot, throw and charge
 
 | Kind | What they do | What helps |
 |---|---|---|
 | Shooters | Keep their distance and shoot straight ahead. | Step aside. The shot does not follow you. |
 | Throwers | Throw at the spot where you are standing. | Leave the circle on the ground. |
 | Clouds | Leave a cloud when defeated. It stays for about %d seconds. | Do not walk into it. |
+| Chargers | Show a lane and run along it. | Step aside. They do not turn. |
 
-- Ranged attacks start at minute %d. They do not happen in your first run or during a boss fight.
+- These attacks start at minute %d. They do not happen in your first run or during a boss fight.
 - At most %d attacks happen at the same time. Each one is shown beforehand.
-- A hit does about half as much damage as a touch.
+- A hit does about half as much damage as a touch. Chargers do as much damage as a touch.
 
-These families attack from afar, with all their evolutions:
+These are the families, with all their evolutions:
 
-| Generation | Shooters | Throwers | Clouds |
-|---|---|---|---|
+| Generation | Shooters | Throwers | Clouds | Chargers |
+|---|---|---|---|---|
 """
 
 const _FUSION_DE: String = """
@@ -254,7 +256,7 @@ func _ranged(data: RoundData, english: bool) -> String:
 	var text: String = (_RANGED_EN if english else _RANGED_DE) % [roundi(data.cloud_time), roundi(data.ranged_from), data.ranged_most]
 	for generation: int in range(1, SpeciesBook.GENERATIONS + 1):
 		var cells: PackedStringArray = [str(generation)]
-		for kind: RangedBook.Kind in [RangedBook.Kind.SHOOTER, RangedBook.Kind.THROWER, RangedBook.Kind.CLOUD] as Array[RangedBook.Kind]:
+		for kind: RangedBook.Kind in [RangedBook.Kind.SHOOTER, RangedBook.Kind.THROWER, RangedBook.Kind.CLOUD, RangedBook.Kind.CHARGER] as Array[RangedBook.Kind]:
 			var names: PackedStringArray = []
 			for number: int in RangedBook.families(kind):
 				if SpeciesBook.generation_of(number) == generation:
