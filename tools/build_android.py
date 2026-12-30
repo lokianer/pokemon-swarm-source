@@ -20,12 +20,12 @@ KEY = os.path.join(os.environ["APPDATA"], "Godot", "keystores", "debug.keystore"
 def main() -> int:
     emulator = "emulator" in sys.argv[1:]
     version = re.search(r'version/name="(.+?)"', open(os.path.join(HERE, "export_presets.cfg"), encoding="utf-8").read()).group(1)
-    target = f"{OUT}/emulator.apk" if emulator else f"{OUT}/pokemon-swarm-{version}.apk"
+    target = f"{OUT}/Sonstiges/emulator.apk" if emulator else f"{OUT}/{version}/pokemon-swarm-{version}.apk"
     env = dict(os.environ, GODOT_ANDROID_KEYSTORE_RELEASE_PATH=KEY, GODOT_ANDROID_KEYSTORE_RELEASE_USER="androiddebugkey",
                GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="android")
     if places.ANDROID:
         env |= {"JAVA_HOME": places.ANDROID + "/jdk-17", "GRADLE_USER_HOME": places.ANDROID + "/gradle"}
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.dirname(target), exist_ok=True)
     if os.path.exists(target):
         os.remove(target)
     # Godot keeps converted resources here and does not notice when only the script behind them has changed.

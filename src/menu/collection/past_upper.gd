@@ -28,7 +28,7 @@ func _init(profile: Profile, number: int, shiny: bool) -> void:
 ## For the entry on the lower screen.
 static func short(entry: DexEntry) -> String:
 	if entry.state == DexEntry.State.OWNED:
-		return Say.text("%s, Lv. %d") % [LocalText.many(entry.rounds, Say.text("Runde"), Say.text("Runden")), entry.best_level] if entry.rounds > 0 else Say.text("Noch keine Runde")
+		return LocalText.many(entry.rounds, Say.text("Runde"), Say.text("Runden"))
 	return Say.text("%s besiegt") % LocalText.count(entry.defeated_alone) if entry.defeated_alone > 0 else Say.text("Nie besiegt")
 
 

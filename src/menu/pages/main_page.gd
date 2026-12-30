@@ -24,19 +24,30 @@ func title() -> String:
 
 
 func rows() -> Array[Array]:
-	var all: Array[Array] = [[&"go"], [&"arenas", &"daily"], [&"pokemon", &"dex"], [&"nest", &"research"], [&"statistics", &"settings"]]
-	all.append([&"update", &"leave"] if UpdateCheck.newer else [&"year", &"leave"] if profile.year_to_show() > 0 else [&"leave"])
+	var all: Array[Array] = [[&"go"], [&"arenas", &"daily"], [&"pokemon", &"dex"], [&"nest", &"more"], [&"settings", &"leave"]]
+	if UpdateCheck.newer:
+		all.insert(4, [&"update"])
 	return all
 
 
+## The lot of today has not been drawn yet.
+func _has_lot() -> bool:
+	return profile.lottery.is_open(profile.today())
+
+
 func heights() -> Array[float]:
-	if room.lower.y < 250.0: # all of them have to be high enough for a finger
+	var is_low: bool = room.lower.y < 250.0 # all of them have to be high enough for a finger
+	if UpdateCheck.newer and is_low:
 		return [48.0, 45.0, 45.0, 45.0, 45.0, 50.0]
-	return [58.0, 44.0, 44.0, 44.0, 44.0, 46.0]
+	if UpdateCheck.newer:
+		return [58.0, 44.0, 44.0, 44.0, 44.0, 46.0]
+	return [56.0 if is_low else 68.0, 52.0, 52.0, 52.0, 56.0]
 
 
 func splits() -> Array[float]:
-	return [1.0, 0.56, 0.48, 0.48, 0.5, 0.62]
+	if UpdateCheck.newer:
+		return [1.0, 0.56, 0.48, 0.48, 1.0, 0.58]
+	return [1.0, 0.56, 0.48, 0.48, 0.58]
 
 
 func is_card() -> bool:
@@ -69,11 +80,9 @@ func kind(entry: StringName) -> PokeType.Kind:
 		&"pokemon": return _type_of(GoalPosters.partner(profile))
 		&"dex": return _type_of(_newest())
 		&"nest": return GoalPosters.light_of_nest(profile)
-		&"statistics": return PokeType.Kind.PSYCHIC
 		&"settings": return PokeType.Kind.STEEL
 		&"update": return PokeType.Kind.ELECTRIC
-		&"research": return PokeType.Kind.GRASS
-		&"year": return PokeType.Kind.ICE
+		&"more": return PokeType.Kind.FAIRY if _has_lot() else PokeType.Kind.GRASS
 	return PokeType.Kind.NORMAL
 
 
@@ -99,16 +108,14 @@ func look(entry: StringName) -> EntryLook:
 			elif profile.nest.open_marks > 0:
 				fact = _waiting()
 			return EntryLook.make(Say.text("NEST"), Lettering.MEDIUM, [fact], light)
-		&"statistics":
-			return EntryLook.make(Say.text("STATISTIK"), Lettering.MEDIUM, [Say.text("%s besiegt") % LocalText.count(profile.numbers.defeated), profile.numbers.time_text()], light)
+		&"more":
+			var more: EntryLook = EntryLook.make(Say.text("MEHR"), Lettering.MEDIUM, [Say.text("Los bereit") if _has_lot() else Say.text("%d von %d Aufträgen") % [profile.research().done(), Research.EACH]], light)
+			more.glows = _has_lot()
+			return more
 		&"settings":
-			return EntryLook.make(Say.text("EINSTELLUNGEN"), Lettering.SMALL, [Say.text("Musik %s") % LocalText.percent(profile.settings.music)], light)
+			return EntryLook.make(Say.text("EINSTELLUNGEN"), Lettering.SMALL, [], light)
 		&"leave":
 			return EntryLook.make(Say.text("BEENDEN"), Lettering.SMALL, _trouble(), light)
-		&"research":
-			return EntryLook.make(Say.text("PROFESSOR"), Lettering.SMALL, [Say.text("%d von %d erledigt") % [profile.research().done(), Research.EACH]], light)
-		&"year":
-			return EntryLook.make(Say.text("DEIN JAHR %d") % profile.year_to_show(), Lettering.SMALL, [], light)
 		&"update":
 			var new_version: EntryLook = EntryLook.make(_update_title(), Lettering.SMALL, [], light)
 			new_version.glows = true
@@ -133,9 +140,9 @@ func _update_title() -> String:
 ## What a press does.
 func _update_hint() -> String:
 	match UpdateLoader.current.state if UpdateLoader.current else UpdateLoader.State.FAILED:
-		UpdateLoader.State.WAITING: return Say.text("Lädt und installiert sie")
-		UpdateLoader.State.LOADING: return Say.text("Du kannst weiterspielen")
-		UpdateLoader.State.READY: return Say.text("Startet die neue Version")
+		UpdateLoader.State.WAITING: return Say.text("Herunterladen und installieren")
+		UpdateLoader.State.LOADING: return Say.text("Weiterspielen ist möglich")
+		UpdateLoader.State.READY: return Say.text("Neue Version starten")
 	return Say.text("Öffnet die Download-Seite")
 
 
@@ -145,6 +152,14 @@ func _found() -> int:
 
 func _in_generation() -> int:
 	return SpeciesBook.of_generation(profile.open_generation()).size()
+
+
+## With the trainer of the player in the corner.
+func upper(entry: StringName) -> PageView:
+	var show: Poster = poster(entry)
+	show.trainer = TrainerPicture.hero(profile.trainer)
+	show.trainer_title = profile.title()
+	return PosterUpper.new(show)
 
 
 func poster(entry: StringName) -> Poster:
@@ -158,20 +173,13 @@ func poster(entry: StringName) -> Poster:
 		&"pokemon": _show_partner(show)
 		&"dex": _show_dex(show)
 		&"nest": _show_nest(show)
-		&"statistics": _show_numbers(show)
+		&"more": _show_more(show)
 		&"settings":
 			show.hero = HeroBook.picture(82)
 			show.kicker = Say.text("EINSTELLUNGEN")
 			show.headline = Say.text("MUSIK %s") % LocalText.percent(profile.settings.music)
 			show.lines = [Say.text("Geräusche %s") % LocalText.percent(profile.settings.effects), Say.text("Vibration %s") % (Say.text("an") if profile.settings.vibration else Say.text("aus"))]
 			show.formation = Herd.Formation.GRID
-		&"research": _show_research(show)
-		&"year":
-			show.hero = GoalPosters.picture(profile, maxi(1, profile.numbers.years[profile.year_to_show()].partner()))
-			show.kicker = Say.text("RÜCKBLICK")
-			show.headline = Say.text("DEIN JAHR %d") % profile.year_to_show()
-			show.lines = [Say.text("Liebstes Pokémon"), Say.text("Bester Lauf"), Say.text("Seltenster Fund")]
-			show.formation = Herd.Formation.PARADE
 		&"update":
 			show.hero = HeroBook.picture(137)
 			show.kicker = Say.text("NEUE VERSION")
@@ -202,7 +210,7 @@ func _show_arena(show: Poster) -> void:
 func _show_daily(show: Poster) -> void:
 	show.kicker = Say.text("TAGESRUNDE")
 	show.headline = ArenaTable.find(daily.stage.arena).title.to_upper()
-	show.lines = [Say.text("Jeden Tag eine andere Welt"), Say.text("Rekord heute: %s") % RoundResult.time_text(profile.best_today().seconds) if profile.best_today() else Say.text("Heute noch nicht gespielt")]
+	show.lines = [Say.text("Täglich neue Arena"), Say.text("Rekord heute: %s") % RoundResult.time_text(profile.best_today().seconds) if profile.best_today() else Say.text("Heute noch nicht gespielt")]
 	show.hero = GoalPosters.picture(profile, daily.leader)
 	show.flock = Flock.living_in(daily.stage, ArenaTable.find(daily.stage.arena).types)
 
@@ -251,22 +259,14 @@ func _show_nest(show: Poster) -> void:
 		show.lines = [Say.text("%s.") % _waiting()]
 
 
-func _show_research(show: Poster) -> void:
-	show.hero = HeroBook.picture(133)
-	show.kicker = Say.text("AUFTRÄGE DER WOCHE")
-	show.headline = Say.text("%d VON %d") % [profile.research().done(), Research.EACH]
-	for task: ResearchTask in profile.research().tasks:
-		show.lines.append("%s: %s" % [task.short_text(), task.progress_text()])
-	show.formation = Herd.Formation.GRID
-
-
-func _show_numbers(show: Poster) -> void:
-	var numbers: PlayerNumbers = profile.numbers
-	show.hero = HeroBook.picture(65)
-	show.kicker = Say.text("BESIEGT")
-	show.headline = LocalText.count(numbers.defeated)
-	show.lines = [Say.text("Pokémon in %s") % LocalText.many(numbers.rounds, Say.text("Runde"), Say.text("Runden")),
-			Say.text("Spielzeit %s") % numbers.time_text(), Say.text("Bestes Level %d") % numbers.highest_level.value]
+## What waits on the second page.
+func _show_more(show: Poster) -> void:
+	show.hero = HeroBook.picture(113 if _has_lot() else 133)
+	show.kicker = Say.text("MEHR")
+	show.headline = Say.text("LOS VON HEUTE") if _has_lot() else Say.text("PROFESSOR")
+	show.lines = [Say.text("%d von %d Aufträgen erledigt") % [profile.research().done(), Research.EACH], Say.text("Trainer: %s") % TrainerPage.coins_text(profile)]
+	if profile.year_to_show() > 0:
+		show.lines.append(Say.text("Dein Jahr %d") % profile.year_to_show())
 	show.formation = Herd.Formation.GRID
 
 
@@ -286,10 +286,8 @@ func choose(entry: StringName) -> void:
 		&"pokemon": flow.open(PokemonPage.new())
 		&"dex": flow.open(DexPage.new())
 		&"nest": flow.open(NestPage.new())
-		&"statistics": flow.open(StatisticsPage.new())
+		&"more": flow.open(MorePage.new())
 		&"settings": flow.open(SettingsPage.new())
-		&"research": flow.open(ResearchPage.new())
-		&"year": flow.open(YearPage.new(profile.year_to_show()))
 		&"update":
 			if UpdateLoader.current:
 				if UpdateLoader.current.state == UpdateLoader.State.READY:

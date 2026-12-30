@@ -20,6 +20,17 @@ const _FILE: String = "res://data/growth.tres"
 
 ## Extra levels for each finished task of the professor.
 @export var research_levels: int = 40
+## Levels that the lot of the day gives for no or one right digit, and for two.
+@export var lot_levels: Vector2i = Vector2i(5, 15)
+
+@export_group("Coins")
+## For each level reached in a round, each beaten boss, each new badge and each beaten gang, for example Team Rocket.
+@export var coins_per_level: float = 1.0
+@export var coins_per_boss: int = 25
+@export var coins_per_badge: int = 50
+@export var coins_per_gang: int = 40
+
+@export_group("Nest")
 
 @export_group("Eggs")
 ## Price of an egg in defeated enemies of the family = price_factor / catch rate. Depends on how many enemies a round has.
@@ -128,6 +139,12 @@ func levels_of(result: RoundResult) -> Vector2i:
 			bonus += boss_bonus[mini(boss, boss_bonus.size() - 1)]
 	var factor: float = mode_levels[result.mode] * (1.0 + grade_levels[result.grade])
 	return Vector2i(roundi((maxi(0, result.level) + bonus) * factor), roundi(bonus * factor))
+
+
+## Coins of a round, won or lost. Mode and grade change them as they change the levels.
+func coins_of(result: RoundResult, new_badges: int) -> int:
+	var sum: float = maxi(0, result.level) * coins_per_level + result.bosses.size() * coins_per_boss + new_badges * coins_per_badge + maxi(0, result.gangs) * coins_per_gang
+	return roundi(sum * mode_levels[result.mode] * (1.0 + grade_levels[result.grade]))
 
 
 func hearts_after(rounds: int) -> int:

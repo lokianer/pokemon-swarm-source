@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Rote Karte"
-text = "Wer dich berührt, fliegt weit weg. Alle 10 s."
+text = "Stößt Gegner bei Berührung weit zurück. Alle 10 s."
 icon = ExtResource("icon")
 stat = 34
 amount = 10.0

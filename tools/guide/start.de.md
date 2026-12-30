@@ -66,7 +66,7 @@ Fallen deine KP auf 0, stehst du einmal wieder auf. Beim zweiten Mal endet die R
 
 - Der große Eintrag oben im Hauptmenü startet immer eine Runde für dein nächstes Ziel. Wenn du nicht weiterweißt, drück einfach darauf.
 - Fehlt dir ein bestimmtes Pokémon, such es im Pokédex und wähle „Als Ziel“. Wo es lebt, steht unter [Fundorte](places.html).
-- Der Professor gibt dir jede Woche drei Aufträge. Sie bringen Level für das Nest.
+- Unter „Mehr“ gibt es jeden Tag ein Los, und der Professor gibt dir jede Woche drei Aufträge.
 - Hast du alle Pokémon einer Generation, öffnet sich die [nächste](generations.html).
 - Wie sich dein Pokémon entwickelt, steht unter [Entwicklung](evolving.html).
 - Das Spiel speichert von selbst. Wo die Daten liegen und wie du sie sicherst, steht unter [Spielstand](menus.html#spielstand).
@@ -197,16 +197,27 @@ Die Arenen im Freien richten sich nach dem Datum deines Geräts. In Höhlen, Geb
 |---|---|
 | Großer Eintrag oben | Startet die Runde für dein nächstes Ziel, setzt eine gespeicherte Runde fort oder führt zum Nest, wenn eine Marke bereit ist. |
 | Arenen | Runde selbst einstellen. |
-| Tagesrunde | Jeden Tag eine neue Welt, für alle gleich. Die längste Zeit zählt. |
+| Tagesrunde | Jeden Tag eine andere Arena, für alle gleich. Die längste Zeit zählt. |
 | Pokémon | Deine gefangenen Pokémon. |
 | Pokédex | Alle Pokémon, auch fehlende. |
 | Nest | Marken einlösen: Eier und Gegenstände. |
-| Professor | Drei Aufträge für diese Woche. |
-| Statistik | Rekorde, Orden, Ruhmeshalle. |
+| Mehr | Trainer, Beutel, Glückslos, Professor, Statistik und Jahresrückblick. Leuchtet golden, wenn ein Los bereit ist. |
 | Einstellungen | Ton, Bild, Sprache, Spielstand, Guide. |
 | Beenden | Schließt das Spiel. Gespeichert wird automatisch. |
-| Dein Jahr | Rückblick auf das Jahr. Nur im Dezember und Januar. |
 | Update | Erscheint nur, wenn es eine neue Version gibt. |
+
+Unter „Mehr“ findest du:
+
+| Eintrag | Funktion |
+|---|---|
+| Trainer | Deine Figur, ihre Kleidung und dein Titel. |
+| Beutel | Steine, Andenken und Items, die du noch nicht benutzt hast. |
+| Glückslos | Jeden Tag ein Los. |
+| Professor | Drei Aufträge für diese Woche. |
+| Statistik | Rekorde, Orden, Ruhmeshalle, Münzen, Trainer-ID. |
+| Dein Jahr | Rückblick auf das Jahr. Nur im Dezember und Januar. |
+
+![Die Seite Mehr](more.png)
 
 ## Arenen
 
@@ -245,11 +256,20 @@ Wähle einen der drei Vorschläge oder „Alle Arenen“. „Top Vier“ öffnet
 | Wesen | 10 % mehr auf einen Wert, 10 % weniger auf einen anderen. Neue gibt es nach 1, 3, 6, 10 und 15 Runden als Anführer. |
 | Eintrag | Ein kurzer Text. Drücken spielt den Ruf ab. |
 | Familie | Alle Entwicklungsstufen. |
+| Aufgaben | Drei Aufgaben für dieses Pokémon, siehe unten. |
 | Bilanz | Was es bei dir geschafft hat. |
 | Spitzname | Name ändern. |
 | Farben | Shiny-Farben an oder aus. |
 
 ![Seite eines Pokémon, das noch fehlt](species.png)
+
+**Aufgaben:** Jedes Pokémon hat drei. Wer alle schafft, bekommt einen goldenen Rahmen im Pokédex. Es zählt, was das Pokémon selbst als Anführer tut. Entwickelt es sich in der Runde, zählt ab dann das neue.
+
+- Immer dabei: Besiege einen Boss ohne Treffer. Der Treffer zählt erst, sobald der Boss da ist.
+- Dazu eine von: 5.000 Pokémon besiegen, 5 Runden spielen oder 5 Bosse besiegen.
+- Und eine von: 3 Bosse in einer Runde, ein Boss in 20 Sekunden oder ein Boss auf Schwer oder höher.
+
+![Pokédex mit goldenen Rahmen](mastered.png)
 
 ## Nest
 
@@ -282,9 +302,54 @@ Jeden Montag gibt es drei neue Aufträge. Was am Sonntag nicht fertig ist, verf�
 
 ![Aufträge der Woche](research.png)
 
+## Glückslos
+
+Einmal am Tag kannst du unter „Mehr“ ein Los ziehen. Jedes deiner Pokémon hat eine feste Nummer mit fünf Ziffern, und jeden Tag wird eine gezogen. Es zählt das Pokémon, bei dem die meisten Endziffern passen.
+
+| Richtige Endziffern | Gewinn |
+|---|---|
+| 0 oder 1 | 5 Level für das Nest |
+| 2 | 15 Level für das Nest |
+| 3 | Ein zufälliges Item zum Start der nächsten Runde, nicht in der Tagesrunde |
+| 4 | Ein Entwicklungsitem, das dir noch fehlt, sonst eine Marke |
+| 5 | Ein schillerndes Pokémon |
+
+Je mehr Pokémon du hast, desto besser sind die Chancen. Verpasste Tage verfallen.
+
+## Münzen
+
+Jede Runde bringt am Ende Münzen, auch eine verlorene: 1 je Level, 25 je Boss, 40 je besiegtem Team wie Team Rocket und 50 je neuem Orden. Wie viele du hast, steht unter „Mehr“ beim Trainer. Ausgeben kannst du sie dort für Figuren, Frisuren und Kleidung. Echtes Geld kosten sie nie.
+
+Bei höherer Schwierigkeit gibt es mehr, in Boss-Rausch und Safari weniger.
+
+## Trainer und Titel
+
+Unter „Mehr“, „Trainer“ baust du deine eigene Figur. Sie steht im Hauptmenü, am Lagerfeuer, am Nest und auf dem Rundenbild.
+
+- Figur: 39 zur Auswahl. Die erste einfache Figur ist kostenlos, jede weitere kostet 500 Münzen, Team Rocket 1.500. Bekannte wie Brix, Troy oder Giovanni kosten 10.000 bis 25.000.
+- Frisur: 37, davon 6 kostenlos, die anderen 200 bis 1.000 Münzen.
+- Farben für Haut, Haare und Kleidung: kostenlos, nur Neon (500) und Gold (1.000) kosten.
+- Extras: 87 Sachen für Kopf, Gesicht, Hals, Rücken und Hand, zum Beispiel Kappe (100), Sonnenbrille (250), Umhang (1.000) und Drachenflügel (2.500).
+
+Gekauftes bleibt dir, und du wechselst kostenlos.
+
+Die markierte Auswahl siehst du sofort an deiner Figur. Zum Kaufen drückst du zweimal.
+
+![Die eigene Figur](trainer.png)
+
+Titel gibt es für Leistungen, zum Beispiel „Shiny-Jäger“ für 10 schillernde Pokémon oder „Drachenmeister“ für 20 gefangene Drachen-Pokémon. Unter „Titel“ steht, wie weit du bei jedem bist. Den gewählten siehst du im Hauptmenü und auf dem Rundenbild.
+
+## Beutel
+
+Im Beutel liegen Steine, Andenken und andere Entwicklungsitems aus dem Nest, dazu Items aus dem Glückslos. Bei jedem steht, welches Pokémon es braucht. Drückst du darauf, startest du eine Runde mit diesem Pokémon. Nach der Entwicklung ist das Item weg.
+
+Mega-Steine gelten nur für die Runde, in der du sie findest, und liegen nicht im Beutel.
+
+![Der Beutel](bag.png)
+
 ## Jahresrückblick
 
-Im Dezember und Januar steht im Hauptmenü „Dein Jahr“. Dort siehst du dein liebstes Pokémon, deinen besten Lauf, deinen seltensten Fund und die Summen des Jahres.
+Im Dezember und Januar steht unter „Mehr“ „Dein Jahr“. Dort siehst du dein liebstes Pokémon, deinen besten Lauf, deinen seltensten Fund und die Summen des Jahres.
 
 ![Rückblick auf das Jahr](year.png)
 

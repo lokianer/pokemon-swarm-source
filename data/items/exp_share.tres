@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "EP-Teiler"
-text = "Helfer 25 % stärker."
+text = "+25 % Schaden der Helfer."
 icon = ExtResource("icon")
 stat = 32
 amount = 0.25

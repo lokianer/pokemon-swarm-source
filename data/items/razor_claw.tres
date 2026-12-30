@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Scharfklaue"
-text = "Volltreffer 25 % stärker."
+text = "+25 % Schaden bei Volltreffern."
 icon = ExtResource("icon")
 stat = 26
 amount = 0.25

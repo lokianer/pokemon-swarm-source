@@ -101,6 +101,7 @@ func test_the_page_leads_to_an_arena() -> void:
 		profile.research().tasks[0] = ResearchTask.make(kind, 5, PokeType.Kind.FIRE)
 		var flow: MenuFlow = MenuFlow.new(profile)
 		flow.open_main()
+		flow.choose_entry(&"more")
 		flow.choose_entry(&"research")
 		check(flow.page().poster(&"task_0").lines.size() >= 3, "what, how much and how long")
 		flow.choose_entry(&"task_0")

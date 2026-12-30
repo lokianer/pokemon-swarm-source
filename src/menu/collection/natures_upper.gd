@@ -25,4 +25,4 @@ func draw_section(on: CanvasItem) -> void:
 		Lettering.write(on, Lettering.FINE, Vector2(left + 58.0, at.y - 58.0 * Slant.RISE).round(), nature.text() if nature else Say.text("Keine Änderung"),
 				ramp[Ramp.GLOW] if is_chosen else ramp[Ramp.LIGHT], Color(0, 0, 0, 0), 1, shown)
 	if keys.size() <= GrowthRules.values().heart_rounds.size():
-		Lettering.write(on, Lettering.FINE, Vector2(left, top() + 2.0 + keys.size() * pitch).round(), Say.text("Ein weiteres Wesen je Freundschaftsherz."), ramp[Ramp.LIGHT])
+		Lettering.write(on, Lettering.FINE, Vector2(left, top() + 2.0 + keys.size() * pitch).round(), Say.text("1 Wesen mehr je Freundschaftsherz."), ramp[Ramp.LIGHT])

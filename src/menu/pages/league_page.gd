@@ -59,7 +59,7 @@ func poster(entry: StringName) -> Poster:
 			Lettering.wrap(Lettering.TEXT, ", ".join(names.slice(0, -1)), 200.0), HeroBook.picture(champion.species))
 	show.lines.append(Say.text("Champ: %s") % champion.title)
 	if not _is_free:
-		show.lines.append(Say.text("Dafür brauchst du alle %d Orden.") % GymBook.EACH)
+		show.lines.append(Say.text("Benötigt alle %d Orden.") % GymBook.EACH)
 	return show
 
 

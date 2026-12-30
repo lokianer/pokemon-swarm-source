@@ -14,7 +14,7 @@ Every run also refreshes the table in CREDITS.md.
 import argparse, json, os, re, sys
 sys.dont_write_bytecode = True
 from PIL import Image
-import draw_gangs, places, species_sheets, species_source, type_effects
+import draw_gangs, draw_trainer, places, species_sheets, species_source, type_effects
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 OUT = HERE + "/assets/"
@@ -25,6 +25,12 @@ EFFECTS = {
     "water": ("water_droplet", 32, 32, 4, 4), "shockwave": ("explosion_2", 32, 32, 0, 6), "ring": ("thin_ring", 64, 64, 0, 1), "sparkle": ("sparkle_4", 32, 32, 0, 5), "sleep": ("snore_z", 32, 32, 0, 1),
 }
 # name: (icon, palette or None for the colours in the picture itself)
+# What the bag can hold, by the keys of src/progress/evolution_thing.gd. Some look like another item.
+EVOLUTION_ITEMS = ("auspicious_armor black_augurite cracked_pot dawn_stone deep_sea_scale deep_sea_tooth dragon_scale dubious_disc dusk_stone electirizer galarica_cuff galarica_wreath fire_stone "
+    "ice_stone kings_rock leaf_stone magmarizer malicious_armor metal_alloy metal_coat moon_stone oval_stone peat_block protector razor_claw razor_fang reaper_cloth sachet shiny_stone strawberry_sweet "
+    "sun_stone sweet_apple syrupy_apple tart_apple thunder_stone unremarkable_teacup upgrade water_stone whipped_dream "
+    "rare_candy linking_cord soothe_bell wonder heart_scale compass muscle_band shoes rod poke_ball prism_scale coin_case meltan_candy leaders_crest").split()
+OTHER_ICONS = {"wonder": "strange_souvenir", "compass": "town_map", "shoes": "mach_bike", "rod": "old_rod", "meltan_candy": "dynamax_candy"}
 ITEMS = {
     "fossil_138": ("helix_fossil", "kanto_fossil"),
     "fossil_140": ("dome_fossil", "kanto_fossil"),
@@ -149,6 +155,13 @@ def items():
         im = picture(f"graphics/items/icons/{icon}.png", f"graphics/items/icon_palettes/{pal}.pal" if pal else None, "Items"); save(outlined(im) if name.startswith("exp") or name == "berry" else im, f"items/{name}.png")
 
     save(picture("graphics/object_events/pics/misc/item_ball.png", what="Items"), "items/ground_ball.png")
+    for name in EVOLUTION_ITEMS:
+        icon = OTHER_ICONS.get(name, name); pal = "pot" if icon == "cracked_pot" else "galarica_item" if icon.startswith("galarica") else icon
+        save(picture(f"graphics/items/icons/{icon}.png", f"graphics/items/icon_palettes/{pal}.pal", "Entwicklungsitems"), f"items/evolution/{name}.png")
+    souvenir = picture("graphics/items/icons/strange_souvenir.png", "graphics/items/icon_palettes/strange_souvenir.pal", "Entwicklungsitems")
+    for name, turn in (("alola", 0), ("galar", 90), ("hisui", 170)):      # the same souvenir in three colours
+        h, s, v = souvenir.convert("RGB").convert("HSV").split(); im = Image.merge("HSV", (h.point(lambda x: (x + turn) % 256), s, v)).convert("RGBA")
+        im.putalpha(souvenir.getchannel("A")); save(im, f"items/evolution/{name}.png")
 
 
 def people():
@@ -160,6 +173,8 @@ def people():
     for name, (base, dyes, on_top) in draw_gangs.FIGURES.items():
         rel = f"graphics/object_events/pics/people/{base}.png"; used.append(("Vorlagen für die Figuren der anderen Teams, umgefärbt und ergänzt von `tools/draw_gangs.py`", rel))
         save(draw_gangs.draw(Image.open(src(rel)), dyes, on_top), f"people/{name}.png")
+    def base(rel): used.append(("Vorlagen für die Figur des Spielers, Kleidung gezeichnet von `tools/draw_trainer.py`", rel)); return src(rel)
+    for name, im in draw_trainer.draw(base): save(im, f"people/trainer/{name}.png")
 
 
 def ui():

@@ -58,7 +58,7 @@ func rows() -> Array[Array]:
 	if _is_met():
 		all.append([&"values", &"moves"])
 		all.append([&"nature", &"ability", &"entry"] if _is_owned() and field == null else [&"ability", &"entry"])
-	all.append([&"family", &"past"])
+	all.append([&"family", &"mastery", &"past"] if _is_owned() else [&"family", &"past"])
 	if _goal != null:
 		all.append([&"pin", BACK])
 	else:
@@ -117,6 +117,10 @@ func look(entry: StringName) -> EntryLook:
 			return EntryLook.make(Say.text("FAMILIE"), Lettering.MEDIUM, [Say.text("%d von %d") % [there, _family.size()] if _family.size() > 1 else Say.text("Keine Entwicklung")], light)
 		&"past":
 			return EntryLook.make(Say.text("BILANZ") if _is_owned() else Say.text("GESEHEN"), Lettering.MEDIUM, [PastUpper.short(_known)], light)
+		&"mastery":
+			var tasks: EntryLook = EntryLook.make(Say.text("AUFGABEN"), Lettering.MEDIUM, [Say.text("%d von %d") % [Mastery.finished(_known).size(), Mastery.EACH]], light)
+			tasks.glows = Mastery.is_mastered(_known)
+			return tasks
 		&"star":
 			var star: EntryLook = EntryLook.make(Say.text("STERN"), Lettering.MEDIUM, [Say.text("Liebling") if _known.is_favorite else Say.text("Keiner")], light)
 			star.glows = _known.is_favorite
@@ -133,7 +137,7 @@ func look(entry: StringName) -> EntryLook:
 func upper_key(entry: StringName) -> String:
 	if entry == BACK:
 		return ""
-	var what: String = entry if entry in [&"values", &"moves", &"nature", &"ability", &"family", &"past", &"entry"] else &"portrait"
+	var what: String = entry if entry in [&"values", &"moves", &"nature", &"ability", &"family", &"past", &"entry", &"mastery"] else &"portrait"
 	return "species %d %s %s %d" % [number, what, "shiny" if _is_shiny() else "plain", hash(_known.nature) if entry == &"nature" else _part if entry == &"moves" else profile.pinned]
 
 
@@ -146,6 +150,12 @@ func upper(entry: StringName) -> PageView:
 		&"ability": view = AbilityUpper.new(profile, number, _is_shiny())
 		&"family": view = FamilyUpper.new(profile, number, _is_shiny())
 		&"past": view = PastUpper.new(profile, number, _is_shiny())
+		&"mastery":
+			var lines: Array[String] = []
+			for task: Mastery.Task in Mastery.tasks_of(number):
+				lines.append(Mastery.line(task, _known))
+			view = SpeciesUpper.new(profile, number, lines, _is_shiny())
+			view.badge = Say.text("GEMEISTERT") if Mastery.is_mastered(_known) else ""
 		&"entry": view = SpeciesUpper.new(profile, number, [DexText.of(number)], _is_shiny())
 		_:
 			view = SpeciesUpper.new(profile, number, SpeciesUpper.story(profile, number), _is_shiny())

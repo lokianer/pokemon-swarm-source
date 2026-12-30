@@ -31,7 +31,7 @@ func poster(entry: StringName) -> Poster:
 	var show: Poster = super(entry)
 	show.kicker = Say.text("TAGESRUNDE")
 	show.headline = record_text(profile)
-	show.lines = [LocalText.day(roundi(profile.clock.call() as float)), Say.text("Ohne Rast. Die Zeit zählt.")]
+	show.lines = [LocalText.day(roundi(profile.clock.call() as float)), Say.text("Ohne Rast, auf Zeit.")]
 	return show
 
 

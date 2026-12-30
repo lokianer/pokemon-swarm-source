@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Plateauschuhe"
-text = "Feuer, Gift, Strom, Eis und Wolken am Boden machen dir nichts."
+text = "Kein Schaden durch Flächen am Boden."
 icon = ExtResource("icon")
 stat = 21
 amount = 1.0

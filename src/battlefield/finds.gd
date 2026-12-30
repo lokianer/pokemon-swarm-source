@@ -59,7 +59,7 @@ func collect(kind: Pickups.Kind, value: int) -> void:
 	elif kind == Pickups.Kind.CLOCK:
 		_field.swarm.still = _field.round_data.clock_time
 		_field.marks.spread(_field.player.position, 220.0, Color("9ff0d0"), 0.7, 7.0)
-		_field.say(Say.text("Alle stehen still!"))
+		_field.say(Say.text("Gegner gestoppt!"))
 	elif kind == Pickups.Kind.FOSSIL:
 		_field.setup.fossils.erase(value)
 		_field.log_book.found_fossil(value)

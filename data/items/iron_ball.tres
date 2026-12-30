@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Eisenkugel"
-text = "Doppelte Verteidigung, 35 % langsamer."
+text = "+100 % Verteidigung, -35 % Tempo."
 icon = ExtResource("icon")
 stat = 2
 amount = 1.0

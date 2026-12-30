@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Griffklaue"
-text = "Flächen am Boden halten 25 % länger."
+text = "Flächen am Boden bleiben 25 % länger."
 icon = ExtResource("icon")
 stat = 25
 amount = 0.25

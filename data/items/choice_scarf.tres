@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Wahlschal"
-text = "Attacken 60 % öfter, 40 % weniger Verteidigung."
+text = "+60 % Angriffstempo, -40 % Verteidigung."
 icon = ExtResource("icon")
 stat = 4
 amount = 0.6

@@ -157,6 +157,8 @@ func note_lead(number: int, result: RoundResult) -> void:
 	leader.best_level = maxi(leader.best_level, result.level)
 	leader.defeated_as_leader += maxi(0, result.defeated)
 	leader.bosses += maxi(0, result.stages)
+	if result.deeds.has(number):
+		leader.deeds.add(result.deeds[number])
 	leader.unlock(result.learned.get(number, PackedStringArray()) as PackedStringArray)
 
 

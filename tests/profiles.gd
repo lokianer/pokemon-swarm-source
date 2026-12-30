@@ -57,7 +57,9 @@ static func everything() -> Profile:
 static func _copy(title: StringName, make: Callable) -> Profile:
 	if not _known.has(title):
 		_known[title] = (make.call() as Profile).to_table()
-	return Profile.new(JSON.parse_string(JSON.stringify(_known[title])) as Dictionary)
+	var copy: Profile = Profile.new(JSON.parse_string(JSON.stringify(_known[title])) as Dictionary)
+	copy.lottery.day = copy.today() # the lot is drawn already
+	return copy
 
 
 static func _played(rounds: int, luck: int) -> Profile:

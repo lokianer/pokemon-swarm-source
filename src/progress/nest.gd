@@ -101,7 +101,7 @@ func take(index: int) -> NestResult:
 		NestCard.Kind.LEGEND:
 			result.legend = _track(card.number)
 	if result.shiny and result.number == 0: # the shiny egg comes on top
-		result.number = _shiny_extra()
+		result.number = _shiny_extra(Luck.of(_luck, "extra", _opened))
 		result.shiny = result.number > 0
 	if result.number > 0 and not _collection.add(result.number, result.shiny, DexEntry.Origin.EGG) and result.shiny:
 		_collection.make_shiny(result.number)
@@ -112,6 +112,15 @@ func take(index: int) -> NestResult:
 	refresh()
 	opened.emit(result)
 	return result
+
+
+## A shiny egg from somewhere else, for example the lottery. It hatches at once and takes no mark. Says who it was, 0 if everybody shines.
+func hatch_shiny(rng: RandomNumberGenerator) -> int:
+	var number: int = _shiny_extra(rng)
+	if number > 0 and not _collection.add(number, true, DexEntry.Origin.EGG):
+		_collection.make_shiny(number)
+	refresh()
+	return number
 
 
 ## Call it after everything that changes the collection: what waits for an open mark is always up to date.
@@ -221,13 +230,13 @@ func _dull_ones() -> Array[int]:
 
 
 ## Who comes out of the shiny egg on top: somebody who is missing if there is an egg, else one of the player's own turns shiny. 0 if all are.
-func _shiny_extra() -> int:
+func _shiny_extra(rng: RandomNumberGenerator) -> int:
 	var eggs: Array[int] = _collection.ready_eggs()
 	if eggs.is_empty():
 		eggs = _collection.unpaid_eggs().slice(0, 1)
 	if eggs.is_empty():
 		eggs = _dull_ones()
-	return eggs[Luck.of(_luck, "extra", _opened).randi_range(0, eggs.size() - 1)] if not eggs.is_empty() else 0
+	return eggs[rng.randi_range(0, eggs.size() - 1)] if not eggs.is_empty() else 0
 
 
 ## A legend loses one fight.

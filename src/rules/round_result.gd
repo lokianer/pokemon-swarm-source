@@ -37,8 +37,13 @@ var grade: int = 0
 ## See RoundSetup.
 var day: int = 0
 var league: int = 0
+var gift: String = ""
 ## Partner of the rival, for each time it was beaten.
 var rivals: Array[int] = []
+## What the leader did in each of its stages, by national number.
+var deeds: Dictionary[int, Deeds] = {}
+## Gangs that were beaten, for example Team Rocket.
+var gangs: int = 0
 ## Gym leaders that were beaten, by GymBook number.
 var badges: Array[int] = []
 ## First stages of the fossils that were found, and kinds of the shiny ones that were beaten.

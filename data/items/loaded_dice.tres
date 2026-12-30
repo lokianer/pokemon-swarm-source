@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Gezinkter Würfel"
-text = "Attacken, die mehrfach kommen, kommen einmal mehr."
+text = "Mehrfach-Attacken treffen einmal mehr."
 icon = ExtResource("icon")
 stat = 23
 amount = 1.0

@@ -37,7 +37,7 @@ func poster(entry: StringName) -> Poster:
 		return Poster.make(kind(entry), Say.text("SPIELSTAND"), Say.text("IMPORTIEREN"), [Say.text("Von einem anderen Gerät importieren")], HeroBook.picture(137))
 	var record: SpeciesRecord = SpeciesBook.record(int(entry))
 	var show: Poster = Poster.make(record.types[0], Say.text("ERSTES POKÉMON"), record.title.to_upper(),
-			[Say.text("Für die erste Runde."), Say.text("Die anderen gibt es später.")], HeroBook.picture(record.number))
+			[Say.text("Für die erste Runde."), Say.text("Die anderen gibt es als Ei.")], HeroBook.picture(record.number))
 	show.flock = Flock.of(record.types[0], profile)
 	show.formation = Herd.Formation.STAMPEDE
 	return show

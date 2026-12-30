@@ -1,7 +1,7 @@
 class_name RoundPicture
 extends Control
 ## A finished round in one picture, to keep or to send to somebody: the leader with its level, its attacks, items and helpers, and the
-## bosses it has beaten. take() paints it off the screen. Nothing in it says who has played.
+## bosses it has beaten. take() paints it off the screen. Trainer, title and trainer ID are all it says about who has played.
 
 const SIZE: Vector2i = Vector2i(640, 360)
 const _TIMES: int = 3 # the file is so many times as large, pixel by pixel
@@ -10,11 +10,18 @@ const _TINT: Shader = preload("res://src/menu/look/tint.gdshader")
 const _MOST_BOSSES: int = 10
 
 var result: RoundResult
+var trainer: String
+## The trainer of the player and the title, null and "" for none.
+var figure: HeroPicture
+var trainer_title: String
 var _ramp: PackedColorArray
 
 
-func _init(of: RoundResult) -> void:
+func _init(of: RoundResult, trainer_id: String = "", new_figure: HeroPicture = null, new_title: String = "") -> void:
 	result = of
+	figure = new_figure
+	trainer_title = new_title
+	trainer = trainer_id
 	size = SIZE
 	_ramp = Ramp.of(result.species.types[0])
 	var tint: ShaderMaterial = ShaderMaterial.new()
@@ -29,7 +36,7 @@ static func is_possible(of: RoundResult) -> bool:
 
 
 ## Takes a few frames. Null where nothing is really painted, as without a screen.
-static func take(of: RoundResult) -> Image:
+static func take(of: RoundResult, trainer_id: String = "", new_figure: HeroPicture = null, new_title: String = "") -> Image:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	if DisplayServer.get_name() == "headless":
 		return null
@@ -37,7 +44,7 @@ static func take(of: RoundResult) -> Image:
 	stage.size = SIZE
 	stage.disable_3d = true
 	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	stage.add_child(RoundPicture.new(of))
+	stage.add_child(RoundPicture.new(of, trainer_id, new_figure, new_title))
 	tree.root.add_child(stage)
 	for i: int in 2:
 		await RenderingServer.frame_post_draw
@@ -72,6 +79,14 @@ func _draw() -> void:
 	for slot: AttackSlot in result.attacks:
 		_draw_attack(slot, down)
 		down += 40.0
+	var words: float = 8.0
+	if figure:
+		words = 72.0
+		Slant.picture(self, figure, Rect2(0, 0, 64, 64), Vector2(36.0, 353.0) - Vector2(figure.body.get_center().x, figure.body.end.y) * 2.0, [Vector2.ZERO, Vector2(size.x, 0.0), size, Vector2(0.0, size.y)], Color(0, 0, 0, 0), 2.0)
+	if trainer_title:
+		Lettering.write(self, Lettering.TEXT, Vector2(words, size.y - 20.0), trainer_title, _ramp[Ramp.GLOW], _ramp[Ramp.INK])
+	if trainer:
+		Lettering.write(self, Lettering.FINE, Vector2(words, size.y - 7.0), Say.text("ID %s") % trainer if figure else Say.text("Trainer-ID %s") % trainer, _ramp[Ramp.GLOW], _ramp[Ramp.INK])
 	_draw_items(238.0)
 	_draw_helpers(278.0)
 	_draw_bosses(330.0)

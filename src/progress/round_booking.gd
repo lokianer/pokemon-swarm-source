@@ -18,7 +18,7 @@ func book(result: RoundResult) -> RoundReward:
 	_book_evolutions(result, reward)
 	_book_shinies(result, reward)
 	_book_bosses(result, reward)
-	_book_leader(result)
+	_book_leader(result, reward)
 	for id: int in result.badges:
 		if GymBook.find(id) and not id in _collection.badges:
 			_collection.badges.append(id)
@@ -144,7 +144,12 @@ func _book_bosses(result: RoundResult, reward: RoundReward) -> void:
 		reward.legends.append(step)
 
 
-func _book_leader(result: RoundResult) -> void:
+func _book_leader(result: RoundResult, reward: RoundReward) -> void:
 	for number: int in result.leader_stages:
-		if _collection.owns(number):
-			_collection.note_lead(number, result)
+		if not _collection.owns(number):
+			continue
+		var before: Array[Mastery.Task] = Mastery.finished(_collection.entry(number))
+		_collection.note_lead(number, result)
+		var after: Array[Mastery.Task] = Mastery.finished(_collection.entry(number))
+		if after.size() > before.size():
+			reward.mastery[number] = after.filter(func(task: Mastery.Task) -> bool: return not task in before)

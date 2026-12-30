@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Ewiges Eis"
-text = "Eis-Attacken 20 % stärker."
+text = "+20 % Schaden für Typ Eis."
 icon = ExtResource("icon")
 stat = 19
 amount = 0.2

@@ -61,11 +61,26 @@ figcaption{margin-top:1rem;font-size:.95rem;color:color-mix(in srgb,var(--glow) 
 
 /* Tabs, as in the Pokédex. */
 .tabs{display:flex;flex-wrap:wrap;gap:.5rem .55rem;margin:.25rem 0 1.75rem .5rem;padding:0;list-style:none}
-.tabs a{display:block;padding:.75rem 1rem;color:var(--light);background:var(--shade);border-bottom:3px solid var(--deep);text-decoration:none;font-size:1rem;transform:skewX(var(--lean))}
+.text .tabs{padding:0}.tabs a{display:block;padding:.75rem 1rem;color:var(--light);background:var(--shade);border-bottom:3px solid var(--deep);text-decoration:none;font-size:1rem;transform:skewX(var(--lean))}
 .tabs a>span{display:block;transform:skewX(calc(-1*var(--lean)))}
 .tabs a:hover{background:var(--deep);color:var(--glow)}.tabs a[aria-current]{background:var(--mid);border-color:var(--light);color:var(--glow)}
 .find{display:flex;margin:0 0 1.25rem}.find input{width:min(100%,30rem);padding:.8rem 1rem;font:inherit;color:var(--glow);background:var(--shade);border:0;border-bottom:3px solid var(--light)}
 .find input::placeholder{color:color-mix(in srgb,var(--glow) 65%,var(--shade));opacity:1}
+
+/* The pages of a list. The numbers look like tabs. */
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;margin:0 0 1rem;scroll-margin-top:1rem}.pager p{margin:0;min-width:8.5rem;font-variant-numeric:tabular-nums}
+:is(.evos,.long,section)+.pager{margin:1.25rem 0 0}.pager+.shots,.pager+section{margin-top:1.75rem}
+.pager nav,.pager ol{display:flex;gap:.35rem;margin:0;padding:0;list-style:none}.pager nav{margin-left:.5rem}
+.pager li{display:grid;place-items:center;width:2.75rem;margin:0}
+.pager a{display:grid;grid-auto-flow:column;place-content:center;align-items:center;gap:.5rem;width:100%;min-width:2.75rem;height:2.75rem;color:var(--light);background:var(--shade);border-bottom:3px solid var(--deep);font:1rem/1 var(--head);text-transform:uppercase;text-decoration:none;transform:skewX(var(--lean))}
+.pager .turn{width:auto;padding:0 .9rem}.pager i{font:1.1rem/1 system-ui,sans-serif}
+.pager a:hover{background:var(--deep);color:var(--glow)}.pager a[aria-current]{background:var(--mid);border-color:var(--light);color:var(--glow)}
+.pager a[data-off]{background:none;color:var(--mid);border-color:var(--shade)}
+.pager label{margin-left:auto}.pager select{height:2.75rem;margin-left:.4rem;padding:0 .6rem;font:inherit;color:var(--glow);background:var(--shade);border:0;border-bottom:3px solid var(--light)}
+.evo,.long tr{scroll-margin-top:1rem}.evo:target,.long tr:target{outline:3px solid var(--light)}
+/* The whole list must not flash up before the script has cut it. Should the script not come, all of it shows after a second. */
+@media(scripting:enabled){.text:not(.ready){animation:wait 1s step-end}}@keyframes wait{from{visibility:hidden}}
+@media(scripting:none){.find{display:none}}
 
 .zoom{display:block;cursor:zoom-in}.zoom:hover img{border-color:var(--glow)}
 .large{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--ink);color:var(--glow);cursor:zoom-out}
@@ -77,11 +92,11 @@ figcaption{margin-top:1rem;font-size:.95rem;color:color-mix(in srgb,var(--glow) 
 
 table{border-collapse:separate;border-spacing:0 4px;width:100%;margin:1rem 0 1.5rem}
 th{padding:.75rem 1rem;text-align:left;font-size:.95rem;color:var(--glow);background:var(--deep)}
-td{padding:.65rem 1rem;vertical-align:top;background:var(--shade)}td:first-child{color:var(--glow);font-weight:600;border-left:4px solid var(--mid)}
+.long{table-layout:fixed}td{padding:.65rem 1rem;vertical-align:top;background:var(--shade)}td:first-child{color:var(--glow);font-weight:600;border-left:4px solid var(--mid)}
 .evos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.5rem;margin:0;padding:0!important;list-style:none}
 .evo{max-width:none!important;margin:0!important;padding:.75rem 1rem;background:var(--shade);border-left:4px solid var(--mid)}
 .evo b{display:block;font-size:.98rem;line-height:1.35;color:var(--glow)}.evo b i{font-style:normal;color:var(--light);font-family:system-ui,sans-serif}.evo span{font-size:.95rem}
-.evo small{display:block;margin:.3rem 0;font-size:.88rem;color:var(--light)}.evo details{margin-top:.4rem;font-size:.9rem}.evo summary{cursor:pointer;color:var(--light);padding:.25rem 0}.intro{margin:0 0 1.4rem}
+.evo small{display:block;margin:.3rem 0;font-size:.88rem;color:var(--light)}.evo details{margin-top:.4rem;font-size:.9rem}.evo summary{cursor:pointer;color:var(--light);padding:.25rem 0}.intro{margin:0 0 1.4rem}.intro p{margin:0}.intro summary{cursor:pointer;color:var(--light);padding:.6rem 0}
 .go{display:inline-block;margin:1.6rem 1rem 0 0;padding:1rem 1.4rem;background:var(--mid);color:var(--glow);text-decoration:none;font-size:1.15rem;clip-path:polygon(.9rem 0,100% 0,calc(100% - .9rem) 100%,0 100%)}
 .go:hover{background:var(--deep)}
 .note{font-size:.9rem;color:color-mix(in srgb,var(--glow) 70%,var(--ink))}
@@ -102,6 +117,7 @@ td{padding:.65rem 1rem;vertical-align:top;background:var(--shade)}td:first-child
 }
 @media(max-width:44rem){
  .large img{width:max(100vw,min(42rem,(100dvh - 8rem)*var(--shape)))}
+ .pager{justify-content:space-between}.pager nav{order:1;width:100%;justify-content:center;gap:.2rem;margin:0}.pager ol{gap:.2rem}.pager .turn{padding:0}.pager .turn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  thead{display:none}tr{display:block;margin-bottom:.75rem;border-left:4px solid var(--mid);background:var(--shade)}td{display:block;padding:.35rem 1rem}
  td:first-child{border:0;padding-top:.75rem;font-size:1.08rem}td:last-child{padding-bottom:.75rem}td:empty{display:none}
  td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;font-size:.85rem;color:var(--light)}tbody,table{display:block}

@@ -31,7 +31,7 @@ func how_to_get(found: DexEntry, way: FamilyBook.Way) -> String:
 			if not _collection.is_called(record.number):
 				return call_text(record.number)
 			return Say.text("Boss in Arenen vom Typ %s, noch %s.") % [LocalText.types(record.types), LocalText.many(_collection.fights_left(record.number), Say.text("Kampf"), Say.text("Kämpfe"))]
-	return Say.text("Gehört zu Generation %d. Dafür brauchst du alle bis Nr. %d.") % [record.since, SpeciesBook.last_of(record.since - 1)]
+	return Say.text("Generation %d. Benötigt alle Pokémon bis Nr. %d.") % [record.since, SpeciesBook.last_of(record.since - 1)]
 
 
 ## What has to be done so that a legend shows up.

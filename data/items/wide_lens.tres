@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Großlinse"
-text = "Attacken 10 % größer."
+text = "+10 % Attackengröße."
 icon = ExtResource("icon")
 stat = 24
 amount = 0.1

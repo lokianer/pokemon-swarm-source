@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Heiß-Orb"
-text = "50 % mehr Schaden, du verlierst 15 % der KP pro Minute."
+text = "+50 % Schaden, -15 % KP pro Minute."
 icon = ExtResource("icon")
 stat = 1
 amount = 0.5

@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "King-Stein"
-text = "7 % der Treffer stoßen weit zurück."
+text = "7 % Chance, Gegner weit zurückzustoßen."
 icon = ExtResource("icon")
 stat = 10
 amount = 0.07

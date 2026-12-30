@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Metallmantel"
-text = "Stahl-Attacken 20 % stärker."
+text = "+20 % Schaden für Typ Stahl."
 icon = ExtResource("icon")
 stat = 19
 amount = 0.2

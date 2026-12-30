@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Expertengurt"
-text = "Sehr effektive Treffer 25 % stärker."
+text = "+25 % Schaden bei sehr effektiven Treffern."
 icon = ExtResource("icon")
 stat = 14
 amount = 0.25

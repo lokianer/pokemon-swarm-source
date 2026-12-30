@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("2_uxrbp")
 title = "Kalzium"
-text = "Attacken kommen 10 % schneller."
+text = "+10 % Angriffstempo."
 icon = ExtResource("1_qrac8")
 stat = 4

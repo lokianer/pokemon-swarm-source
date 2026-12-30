@@ -26,7 +26,7 @@ func look(entry: StringName) -> EntryLook:
 func poster(entry: StringName) -> Poster:
 	var record: SpeciesRecord = SpeciesBook.record(int(entry))
 	var show: Poster = Poster.make(record.types[0], Say.text("GENERATION %d") % SpeciesBook.since(record.number), record.title.to_upper(),
-			[Say.text("Wähle einen Starter."), Say.text("Die anderen gibt es später.")], HeroBook.picture(record.number))
+			[Say.text("Wähle einen Starter."), Say.text("Die anderen gibt es als Ei.")], HeroBook.picture(record.number))
 	show.flock = Flock.of(record.types[0], profile)
 	show.formation = Herd.Formation.STAMPEDE
 	return show

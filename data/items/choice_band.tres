@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Wahlband"
-text = "Körperliche Attacken 60 % stärker, spezielle 40 % schwächer."
+text = "+60 % physischer, -40 % spezieller Schaden."
 icon = ExtResource("icon")
 stat = 11
 amount = 0.6

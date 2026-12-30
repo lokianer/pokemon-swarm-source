@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Giftschleim"
-text = "Gift-Pokémon heilen 12 % der KP pro Minute, alle anderen verlieren sie."
+text = "+12 % KP pro Minute für Gift-Pokémon, sonst -12 %."
 icon = ExtResource("icon")
 stat = 35
 amount = 0.002

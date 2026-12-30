@@ -143,6 +143,14 @@ func _draw_cell(on: CanvasItem, area: Rect2, face: SpeciesGrid.Face) -> void:
 	Slant.fill(on, area, ramp[Ramp.INK] if not face.is_tinted else _own(face)[Ramp.SHADE])
 	if face.is_pinned or face.is_lit:
 		Slant.fill(on, area, _gold[Ramp.INK].lerp(_gold[Ramp.DEEP], 0.35 + 0.25 * sin(sheet.herd.pace * 2.4)))
+	if face.is_mastered:
+		_draw_frame(on, area)
+
+
+## Of gold, for those who have done their three tasks.
+func _draw_frame(on: CanvasItem, area: Rect2) -> void:
+	for side: Rect2 in [Rect2(area.position, Vector2(area.size.x, 2)), Rect2(area.position.x, area.end.y - 2.0, area.size.x, 2), Rect2(area.position, Vector2(2, area.size.y)), Rect2(area.end.x - 2.0, area.position.y, 2, area.size.y)] as Array[Rect2]:
+		Slant.fill(on, side, _gold[Ramp.LIGHT])
 
 
 ## The light of its own type.
@@ -222,7 +230,7 @@ func _draw_marked(on: CanvasItem, i: int, area: Rect2, is_roomy: bool) -> void:
 	var light: PackedColorArray = _own(face)
 	var open: float = roundf(3.0 * _come(0.18))
 	Slant.fill(on, area.grow(open + 2.0), light[Ramp.INK])
-	Slant.fill(on, area.grow(open), light[Ramp.GLOW])
+	Slant.fill(on, area.grow(open), light[Ramp.GLOW] if not face.is_mastered else _gold[Ramp.LIGHT])
 	Slant.fill(on, area.grow_individual(open - 1.0, open - 1.0, open - 1.0, open - 3.0), light[Ramp.MID])
 	Slant.fill(on, Rect2(area.position.x + area.size.x * 0.62, area.position.y - open + 1.0, 4.0, area.size.y + open * 2.0 - 4.0), light[Ramp.DEEP])
 	_draw_walker(on, i, area, is_roomy, light)

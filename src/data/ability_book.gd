@@ -34,10 +34,10 @@ const _STATS: Dictionary[StatUpgrade.Stat, String] = {
 	StatUpgrade.Stat.DEFENSE: "+%s Verteidigung.",
 	StatUpgrade.Stat.SPEED: "+%s Tempo.",
 	StatUpgrade.Stat.HASTE: "+%s Angriffstempo.",
-	StatUpgrade.Stat.MAGNET: "Sammelt EP aus %s mehr Abstand ein.",
+	StatUpgrade.Stat.MAGNET: "+%s Abstand beim EP-Sammeln.",
 	StatUpgrade.Stat.REGENERATION: "Heilt %s der KP pro Minute.",
 	StatUpgrade.Stat.CRITICAL: "+%s Volltreffer.",
-	StatUpgrade.Stat.FLINCH: "Stößt Gegner bei %s der Treffer zurück.",
+	StatUpgrade.Stat.FLINCH: "%s Chance, Gegner zurückzustoßen.",
 	StatUpgrade.Stat.PHYSICAL: "+%s Schaden für physische Attacken.",
 	StatUpgrade.Stat.SPECIAL: "+%s Schaden für Spezial-Attacken.",
 	StatUpgrade.Stat.THORNS: "Verletzt Gegner, die dich berühren.",
@@ -65,10 +65,10 @@ const _TEXTS: Dictionary[Effect, String] = {
 	Effect.FRESH: "+%s Schaden über der Hälfte der KP.",
 	Effect.OWN: "+%s Schaden für Attacken vom eigenen Typ.",
 	Effect.WEAK: "+%s Schaden, wenn die Attacke nicht sehr effektiv ist.",
-	Effect.EXTRAS: "Zusatzeffekte treten %s häufiger auf.",
+	Effect.EXTRAS: "+%s Chance auf Zusatzeffekte.",
 	Effect.BOSS: "+%s Schaden gegen Bosse.",
-	Effect.HARM: "%s weniger Schaden durch Gegner.",
-	Effect.BERRY: "Beeren heilen %s mehr.",
+	Effect.HARM: "-%s Schaden durch Gegner.",
+	Effect.BERRY: "+%s Heilung durch Beeren.",
 }
 
 
@@ -120,9 +120,9 @@ class Ability:
 			Effect.TYPE:
 				return Say.text("+%s Schaden für Typ %s.") % [share, _types()]
 			Effect.GUARD:
-				return Say.text("%s weniger Schaden durch Typ %s.") % [share, _types()]
+				return Say.text("-%s Schaden durch Typ %s.") % [share, _types()]
 			Effect.WHOLE:
-				return Say.text("%s weniger Schaden, solange du mindestens %s der KP hast.") % [share, LocalText.percent(WHOLE_FROM)]
+				return Say.text("-%s Schaden durch Gegner ab %s KP.") % [share, LocalText.percent(WHOLE_FROM)]
 			Effect.RAGE:
 				return Say.text("+%s Schaden je %d besiegte Gegner, höchstens %s.") % [share, RAGE_FOR, LocalText.percent(amount * RAGE_STEPS)]
 			Effect.SKY:

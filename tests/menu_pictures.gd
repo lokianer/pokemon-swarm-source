@@ -54,15 +54,94 @@ func _run() -> void:
 	quit(0 if errors.found.is_empty() else 1)
 
 
+## The three tasks of a Pokémon, and the golden frames of some who have done them.
+func _mastery() -> void:
+	await _menu("mastery", [&"dex", _first_owned()], &"mastery")
+	for number: int in _main.profile.owned().slice(0, 9):
+		_master(number)
+	await _menu("mastered", [&"dex", _first_owned()], &"mastery")
+	await _menu("mastered_dex", [&"dex"], &"6")
+	await _menu("mastered_dex_marked", [&"dex"], _first_owned())
+	await _menu("mastered_pokemon", [&"pokemon"])
+
+
+func _master(number: int) -> void:
+	var known: DexEntry = _main.profile.entry(number)
+	known.rounds = 5
+	known.deeds = Deeds.from_list([5000, 5, 3, 10, 1, 1])
+
+
+## One for each region.
+func _souvenirs() -> Array[EvolutionThing]:
+	var found: Dictionary[String, EvolutionThing] = {}
+	for number: int in range(1, SpeciesBook.count() + 1):
+		for way: EvolutionRecord in SpeciesBook.record(number).evolutions:
+			if way.regional:
+				found[SpeciesBook.record(way.into).region] = EvolutionThing.new(number, way.into)
+	return found.values()
+
+
+## The own trainer, dressed up, with a title.
+func _trainer() -> void:
+	var profile: Profile = _main.profile
+	profile.purse.add(5000)
+	for part: Array in [[TrainerBook.Part.HEAD, &"cap_red"], [TrainerBook.Part.FACE, &"sunglasses"], [TrainerBook.Part.BACK, &"backpack"]]:
+		profile.dress(part[0] as TrainerBook.Part, part[1] as StringName)
+	profile.numbers.bosses = 1000
+	profile.numbers.longest_round.value = 3600
+	profile.choose_title(&"long")
+	await _menu("main_trainer", [], &"go")
+	await _menu("more_trainer", [&"more"], &"trainer")
+	await _menu("bag_empty", [&"more", &"bag"])
+	for pair: Array in [[25, 26], [133, 134], [133, 135], [64, 65], [42, 169], [95, 208]]:
+		profile._collection.put_into_bag(EvolutionThing.new(pair[0] as int, pair[1] as int))
+	profile._collection._bag.append_array(_souvenirs())
+	profile.lottery.items = ["leftovers"]
+	await _menu("more_bag", [&"more"], &"bag")
+	await _menu("bag", [&"more", &"bag"])
+	await _menu("bag_item", [&"more", &"bag"], &"item_0")
+	profile.lottery.items.clear()
+	profile._collection._bag.clear()
+	await _menu("trainer", [&"more", &"trainer"], &"head")
+	for part: StringName in [&"figure", &"skin", &"style", &"hair", &"clothes", &"head", &"face", &"neck", &"back", &"hand"]:
+		await _menu("trainer_" + part, [&"more", &"trainer", part])
+	await _menu("trainer_crown", [&"more", &"trainer", &"head"], &"crown")
+	await _menu("titles", [&"more", &"trainer", &"title"], &"long")
+	await _menu("titles_dragon", [&"more", &"trainer", &"title"], &"type_%d" % PokeType.Kind.DRAGON)
+
+
+## The lot of the day before and after, with every sort of prize.
+func _lottery() -> void:
+	var lot: Lottery = _main.profile.lottery
+	var kept: Dictionary = lot.to_table()
+	lot.day = 0
+	await _menu("main_more", [], &"more")
+	await _menu("more_lottery", [&"more"], &"lottery")
+	await _menu("lottery_open", [&"more", &"lottery"], &"draw")
+	await _menu("lottery_prizes", [&"more", &"lottery"], &"prizes")
+	_main.profile.draw_lot()
+	await _menu("lottery_drawn", [&"more", &"lottery"], &"draw")
+	for one: Array in [["shiny", Lottery.Prize.SHINY, 5, 133], ["thing", Lottery.Prize.THING, 4, 26], ["item", Lottery.Prize.ITEM, 3, 0]]:
+		lot.prize = one[1]
+		lot.hits = one[2]
+		lot.amount = one[3]
+		lot.items = ["leftovers"]
+		await _menu("lottery_" + (one[0] as String), [&"more", &"lottery"], &"draw")
+	lot.items.clear()
+	lot.restore(kept)
+
+
 func _walk() -> void:
 	await _save("title")
+	if not _main.profile.needs_first_choice():
+		await _trainer()
 	if _main.profile.needs_first_choice():
 		_main.menus.flow.start()
 		for number: int in _main.profile.first_choices():
 			_main.menus.flow.mark(StringName(str(number)))
 			await _save("first_%d" % number)
 		return
-	for entry: StringName in [&"go", &"arenas", &"daily", &"pokemon", &"dex", &"nest", &"statistics", &"settings", &"leave"]:
+	for entry: StringName in [&"go", &"arenas", &"daily", &"pokemon", &"dex", &"nest", &"more", &"settings", &"leave"]:
 		await _menu("main_" + entry, [], entry)
 	if UpdateCheck.newer:
 		await _menu("main_update", [], &"update")
@@ -73,17 +152,20 @@ func _walk() -> void:
 		await _menu("departure_" + entry, [&"arenas", &"0"], entry)
 	await _menu("daily", [&"daily"])
 	for i: int in Research.EACH:
-		await _menu("research_%d" % i, [&"research"], StringName("task_%d" % i))
-	await _menu("main_research", [], &"research")
+		await _menu("research_%d" % i, [&"more", &"research"], StringName("task_%d" % i))
+	await _menu("more_research", [&"more"], &"research")
+	await _menu("more_statistics", [&"more"], &"statistics")
+	await _lottery()
 	if _main.profile.year_to_show() > 0:
-		await _menu("main_year", [], &"year")
+		await _menu("more_year", [&"more"], &"year")
 		for entry: StringName in [&"partner", &"best", &"find", &"sums"]:
-			await _menu("year_" + entry, [&"year"], entry)
+			await _menu("year_" + entry, [&"more", &"year"], entry)
 	await _menu("arenas_league", [&"arenas"], &"league")
 	await _menu("league_locked", [&"arenas", &"league"])
 	await _menu("nature", [&"pokemon", _first_owned(), &"nature"], &"nature")
 	await _menu("ability", [&"dex", _first_owned()], &"ability")
 	await _menu("entry", [&"dex", _first_owned()], &"entry")
+	await _mastery()
 	await _menu("star", [&"dex", _first_owned(), &"star"], &"star")
 	await _menu("favorite", [&"pokemon"])
 	await _champion()
@@ -100,7 +182,7 @@ func _walk() -> void:
 	await _menu("nest", [&"nest"])
 	await _nest_question()
 	for entry: StringName in [&"foes", &"rounds", &"finds", &"badges", &"runs"]:
-		await _menu("statistics_" + entry, [&"statistics"], entry)
+		await _menu("statistics_" + entry, [&"more", &"statistics"], entry)
 	for entry: StringName in [&"music", &"light", &"stick_size", &"vibration", &"updates"]:
 		await _menu("settings_" + entry, [&"settings"], entry)
 	for entry: StringName in [&"resume", &"values", &"attacks", &"dex", &"settings", &"put_aside", &"give_up"]:
@@ -190,7 +272,7 @@ func _champion() -> void:
 		reward = _main.profile.finish_round(result)
 	await _menu("league", [&"arenas", &"league"])
 	await _menu("league_leader", [&"arenas", &"league"], &"leader")
-	await _menu("hall", [&"statistics"], &"hall")
+	await _menu("hall", [&"more", &"statistics"], &"hall")
 	if _is_wanted("result_hall"):
 		reward.new_species.clear()
 		reward.new_shinies.clear()
@@ -229,7 +311,7 @@ func _result(title: String) -> void:
 		await _wait(20)
 		await _save("round_picture")
 		RenderingServer.render_loop_enabled = true
-		RoundPicture.write_file(_folder.path_join("shared.png"), await RoundPicture.take(result))
+		RoundPicture.write_file(_folder.path_join("shared.png"), await RoundPicture.take(result, _main.profile.trainer_id(), TrainerPicture.hero(_main.profile.trainer), _main.profile.title()))
 
 
 ## A good round with two bosses.

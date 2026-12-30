@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("2_7juif")
 title = "Eisen"
-text = "Verteidigung steigt um 12 %."
+text = "+12 % Verteidigung."
 icon = ExtResource("1_g53nd")
 stat = 2
 amount = 0.12

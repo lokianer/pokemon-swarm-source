@@ -84,6 +84,7 @@ func make_face(entry: StringName) -> Face:
 	var made: Face = Face.new()
 	made.record = known.record()
 	made.is_shiny = known.shiny
+	made.is_mastered = Mastery.is_mastered(known)
 	made.is_lit = known.state == DexEntry.State.EGG_READY
 	made.is_pinned = profile.pinned == known.number and known.state != DexEntry.State.OWNED
 	if known.state == DexEntry.State.UNKNOWN:
@@ -147,7 +148,7 @@ func poster(entry: StringName) -> Poster:
 		var missing: int = _all(generation - 1) - _found(generation - 1)
 		show.kicker = Say.text("GESPERRT")
 		show.headline = Say.text("GENERATION %d") % generation
-		show.lines = Lettering.wrap(Lettering.TEXT, Say.text("Generation %d wird freigeschaltet, wenn du alle bis Nr. %d hast. %s") % [generation, last, _missing(missing)], 190.0)
+		show.lines = Lettering.wrap(Lettering.TEXT, Say.text("Generation %d: benötigt alle Pokémon bis Nr. %d. %s") % [generation, last, _missing(missing)], 190.0)
 		show.share = float(last - missing) / last
 		show.is_secret = true
 	return show

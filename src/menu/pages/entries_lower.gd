@@ -241,9 +241,9 @@ func draw_row(on: CanvasItem, look: EntryLook, area: Rect2, is_marked: bool) -> 
 		right -= 16.0
 	var color: Color = light[Ramp.GLOW] if is_marked else Ramp.pale(ramp) if not look.is_pale else ramp[Ramp.LIGHT].lerp(ramp[Ramp.INK], 0.5)
 	var line: float = area.position.y + (area.size.y - 2.0) * 0.5 + (5.0 if look.facts.is_empty() else -2.0)
-	Lettering.write(on, look.font, Slant.to_screen(area.position.x + 12.0, line).floor(), look.title, color, light[Ramp.MID] if is_marked else Color(0, 0, 0, 0))
+	Lettering.write(on, look.font, Slant.to_screen(area.position.x + 12.0 + look.indent, line).floor(), look.title, color, light[Ramp.MID] if is_marked else Color(0, 0, 0, 0))
 	if not look.facts.is_empty():
-		Lettering.write(on, Lettering.TEXT, Slant.to_screen(area.position.x + 13.0, line + 15.0).floor(), ", ".join(look.facts),
+		Lettering.write(on, Lettering.TEXT, Slant.to_screen(area.position.x + 13.0 + look.indent, line + 15.0).floor(), ", ".join(look.facts),
 				light[Ramp.LIGHT].lerp(light[Ramp.GLOW], 0.5) if is_marked else color.lerp(ramp[Ramp.INK], 0.25))
 	if look.value:
 		Lettering.write_right(on, Lettering.SMALL, Slant.to_screen(right, area.position.y + (area.size.y - 2.0) * 0.5 + 4.0).floor(), look.value, light[Ramp.LIGHT] if is_marked else color)

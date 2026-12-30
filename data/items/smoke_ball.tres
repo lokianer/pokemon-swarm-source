@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Rauchball"
-text = "Wirst du getroffen, stößt er alle in der Nähe zurück. Alle 20 s."
+text = "Stößt nahe Gegner zurück, wenn du getroffen wirst. Alle 20 s."
 icon = ExtResource("icon")
 stat = 33
 amount = 20.0

@@ -11,6 +11,8 @@ const _GLIDE: float = 0.45 # seconds the camera needs to a legend, and back
 var clock: float = 0.0
 ## Full health of the first one of two, once it is beaten.
 var fallen_hp: int = 0
+## Something has hit the leader since the boss came.
+var was_hurt: bool = false
 
 var _known_hp: int = 0 # that everybody knows of
 var _legend: Boss # everybody looks at it in this moment
@@ -25,6 +27,7 @@ func _init(field: Battlefield) -> void:
 func begin() -> void:
 	_known_hp = 0
 	fallen_hp = 0
+	was_hurt = false
 
 
 ## The waves are over.
@@ -59,7 +62,7 @@ func start(seen: Rect2) -> void:
 		var member: LeagueBook.Member = LeagueBook.of(_field.setup.league)[_field.waves.stage]
 		_field.say(Say.text("Champ %s: %s!") % [member.title, kind.title] if member.is_champion else Say.text("%s: %s!") % [member.title, kind.title])
 	else:
-		_field.say(Say.text("Ein legendärer Boss kommt!") if _field.stage.boss_is_legend else Say.text("Boss: %s!") % kind.title)
+		_field.say(Say.text("Legendärer Boss!") if _field.stage.boss_is_legend else Say.text("Boss: %s!") % kind.title)
 	_field.boss_appeared.emit(kind.number, _field.stage.boss_is_legend)
 
 

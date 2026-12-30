@@ -116,7 +116,7 @@ func _ready() -> void:
 	player.lost.connect(_on_player_hurt)
 	swarm.touched.connect(_on_enemy_touched)
 	swarm.defeated.connect(_on_enemy_defeated)
-	swarm.shiny_came.connect(func(enemy: Enemy) -> void: say(Say.text("Ein schillerndes %s ist da!") % enemy.species.title))
+	swarm.shiny_came.connect(func(enemy: Enemy) -> void: say(Say.text("Schillerndes %s!") % enemy.species.title))
 	pickups.collected.connect(finds.collect)
 	attacks.changed.connect(tell_build)
 	player.mended.connect(func(points: int) -> void: numbers.show_text(player.middle() - Vector2(0, 10), "+%d" % points, Finds.HEALED, false))
@@ -136,9 +136,18 @@ func begin(new_setup: RoundSetup) -> void:
 	attacks.learn(AttackBook.first_for(sheet.record))
 	log_book.learned(attacks.slots[0].attack.key)
 	_open_stage(setup.stage)
+	_give_gift()
 	if RoundMode.is_rush(setup.mode):
 		gift_levels(round_data.rush_level - progress.level)
 		_await_boss()
+
+
+## What the lottery has brought for this round.
+func _give_gift() -> void:
+	var item: StatUpgrade = Lottery.item(setup.gift) if setup.gift else null
+	if item:
+		take_item(item)
+		say(Say.text("Aus dem Glückslos: %s") % item.title)
 
 
 ## Everything that is needed to go on later exactly from here, empty if this is no moment for that. See RoundMemory.
@@ -180,6 +189,7 @@ func remember() -> Dictionary:
 		"boss": fight.to_table(boss),
 		"partner": fight.to_table(swarm.partner),
 		"fallen_hp": fight.fallen_hp,
+		"was_hurt": fight.was_hurt,
 	}.merged(hand.to_table())
 
 
@@ -254,6 +264,7 @@ func _restore_stage(data: Dictionary) -> void:
 	if not boss.is_empty():
 		fight.restore(boss, stage.boss)
 		fight.fallen_hp = SaveFile.take_int(data, "fallen_hp")
+		fight.was_hurt = data.get("was_hurt") != false # older versions do not know
 		var partner: Dictionary = SaveFile.take_table(data, "partner")
 		if stage.partner > 0 and not partner.is_empty():
 			fight.restore(partner, stage.partner)
@@ -667,6 +678,7 @@ func carry_on() -> void:
 
 func _on_player_hurt(share: float) -> void:
 	_lost += share
+	fight.was_hurt = fight.was_hurt or swarm.boss != null and share > 0.0
 
 
 func _on_enemy_touched(enemy: Enemy) -> void:
@@ -779,7 +791,7 @@ func _on_enemy_defeated(enemy: Enemy) -> void:
 func finish_stage(was_beaten: bool) -> void:
 	if _is_stage_done or state != State.RUNNING:
 		return
-	log_book.fought_boss(swarm.boss.species.number, fight.lost_share(), fight.clock, was_beaten)
+	log_book.fought_boss(swarm.boss.species.number, fight.lost_share(), fight.clock, was_beaten, fight.was_hurt)
 	if was_beaten and stage.gym:
 		log_book.won_badge(stage.gym)
 		say(Say.text("Orden von %s erhalten!") % GymBook.find(stage.gym).title)

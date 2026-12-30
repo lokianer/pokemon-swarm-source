@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Muskelband"
-text = "Körperliche Attacken 15 % stärker."
+text = "+15 % Schaden für physische Attacken."
 icon = ExtResource("icon")
 stat = 11
 amount = 0.15

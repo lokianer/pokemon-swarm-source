@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Glücks-Ei"
-text = "12 % mehr EP."
+text = "+12 % EP."
 icon = ExtResource("icon")
 stat = 18
 amount = 0.12

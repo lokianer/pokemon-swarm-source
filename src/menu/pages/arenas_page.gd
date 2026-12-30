@@ -78,7 +78,7 @@ func look(entry: StringName) -> EntryLook:
 
 func poster(entry: StringName) -> Poster:
 	if entry == &"all":
-		var all: Poster = Poster.make(kind(entry), Say.text("AUSWAHL"), Say.text("%d ARENEN") % profile.arenas().size(), [Say.text("Pokémon und Boss sind"), Say.text("in jeder Arena anders.")])
+		var all: Poster = Poster.make(kind(entry), Say.text("AUSWAHL"), Say.text("%d ARENEN") % profile.arenas().size(), [Say.text("Pokémon und Boss"), Say.text("je nach Arena.")])
 		all.flock = Flock.everybody(profile)
 		all.formation = Herd.Formation.GRID
 		return all

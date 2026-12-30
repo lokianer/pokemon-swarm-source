@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Luftballon"
-text = "Fängt alle 30 s einen Treffer ab."
+text = "Blockt alle 30 s einen Treffer."
 icon = ExtResource("icon")
 stat = 22
 amount = 30.0

@@ -20,6 +20,7 @@ static func of_setup(setup: RoundSetup) -> Dictionary:
 		"day": setup.day,
 		"date": setup.date,
 		"league": setup.league,
+		"gift": setup.gift,
 		"nature": setup.nature,
 		"rival_wins": setup.rival_wins,
 		"starters_from": setup.starters_from.duplicate(),
@@ -54,6 +55,7 @@ static func setup_from(data: Dictionary, stage: StageSetup) -> RoundSetup:
 	setup.league = clampi(int(_number(data, "league")), 0, SpeciesBook.GENERATIONS)
 	if setup.mode == RoundMode.Kind.LEAGUE and setup.league == 0:
 		return null
+	setup.gift = str(data.get("gift", ""))
 	setup.nature = str(data.get("nature", ""))
 	setup.rival_wins = maxi(0, int(_number(data, "rival_wins")))
 	if data.has("starters_from"): # older ones do not have it
@@ -134,7 +136,10 @@ static func of_result(result: RoundResult) -> Dictionary:
 		"mode": result.mode,
 		"day": result.day,
 		"league": result.league,
+		"gift": result.gift,
 		"rivals": result.rivals.duplicate(),
+		"gangs": result.gangs,
+		"deeds": _deeds_of(result),
 		"grade": result.grade,
 		"badges": result.badges.duplicate(),
 		"fossils": result.fossils.duplicate(),
@@ -157,12 +162,25 @@ static func of_result(result: RoundResult) -> Dictionary:
 	}
 
 
+static func _deeds_of(result: RoundResult) -> Dictionary:
+	var all: Dictionary = {}
+	for number: int in result.deeds:
+		all[number] = result.deeds[number].to_list()
+	return all
+
+
 static func result_from(data: Dictionary) -> RoundResult:
 	var result: RoundResult = RoundResult.new()
 	result.won = data.get("won") == true
 	result.mode = _mode(data)
 	result.day = maxi(0, int(_number(data, "day")))
 	result.league = clampi(int(_number(data, "league")), 0, SpeciesBook.GENERATIONS)
+	result.gift = str(data.get("gift", ""))
+	var deeds: Dictionary = _table(data, "deeds")
+	for number: Variant in deeds:
+		if _exists(int(str(number))) and deeds[number] is Array:
+			result.deeds[int(str(number))] = Deeds.from_list(deeds[number] as Array)
+	result.gangs = maxi(0, int(_number(data, "gangs")))
 	result.rivals = species(_list(data, "rivals"))
 	result.grade = clampi(int(_number(data, "grade")), 0, RoundMode.GRADES.size() - 1)
 	result.badges = _whole(_list(data, "badges"))

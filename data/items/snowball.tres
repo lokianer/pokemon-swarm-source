@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Schneeball"
-text = "30 % mehr Schaden gegen eingefrorene Gegner."
+text = "+30 % Schaden gegen eingefrorene Gegner."
 icon = ExtResource("icon")
 stat = 27
 amount = 0.3

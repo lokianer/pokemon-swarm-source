@@ -95,6 +95,9 @@ func _write() -> void:
 	for number: int in reward.new_shinies.slice(0, 2):
 		if not number in reward.new_species:
 			_acts.append(Act.new(1.7, _note(_title(number), Say.text("Jetzt schillernd"), number), _new.bind(number)))
+	for number: int in reward.mastery.keys().slice(0, 3):
+		var is_mastered: bool = profile.is_mastered(number)
+		_acts.append(Act.new(1.9, _note(_title(number), Say.text("Gemeistert") if is_mastered else Say.text("Aufgabe geschafft"), number), _mastery.bind(number)))
 	for number: int in reward.bright_eggs.slice(0, 2):
 		_acts.append(Act.new(1.7, _note(_title(number), Say.text("Shiny-Chance %s") % _best_chance(), number), _bright_egg.bind(number)))
 	for id: int in reward.badges.slice(0, 2):
@@ -161,6 +164,8 @@ func _levels() -> PageView:
 		show.lines.append(Say.text("%d davon für %s") % [reward.bonus, LocalText.many(result.stages, Say.text("Boss"), Say.text("Bosse")) if result != null else Say.text("Bosse")])
 	if reward.research > 0:
 		show.lines.append(Say.text("%d davon vom Professor") % reward.research)
+	if reward.coins > 0:
+		show.lines.append(Say.text("+%d Münzen") % reward.coins)
 	return LevelsUpper.new(show, reward, _golden)
 
 
@@ -176,6 +181,16 @@ func _new(number: int) -> PageView:
 	var show: Poster = _start(number, Say.text("NEU") if number in reward.new_species else Say.text("SCHILLERND"))
 	show.formation = Herd.Formation.RING
 	show.lines = [LocalText.types(SpeciesBook.record(number).types, Say.text("und")), profile.entry(number).origin_text()]
+	return PosterUpper.new(show)
+
+
+func _mastery(number: int) -> PageView:
+	var show: Poster = _start(number, Say.text("GEMEISTERT") if profile.is_mastered(number) else Say.text("AUFGABE GESCHAFFT"))
+	show.formation = Herd.Formation.RING
+	for task: Mastery.Task in reward.mastery[number]:
+		show.lines.append_array(Lettering.wrap(Lettering.TEXT, Mastery.text(task) + ".", 200.0))
+	if profile.is_mastered(number):
+		show.lines.append_array(Lettering.wrap(Lettering.TEXT, Say.text("Goldener Rahmen im Pokédex."), 200.0))
 	return PosterUpper.new(show)
 
 
@@ -279,7 +294,7 @@ func _paint() -> void:
 	if _picture or _is_painting:
 		return
 	_is_painting = true
-	_picture = await RoundPicture.take(result)
+	_picture = await RoundPicture.take(result, profile.trainer_id(), TrainerPicture.hero(profile.trainer), profile.title())
 	_is_painting = false
 	if _picture:
 		_shown = ImageTexture.create_from_image(_picture)

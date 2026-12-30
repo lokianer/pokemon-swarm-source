@@ -19,6 +19,7 @@ var is_asleep: bool = false
 ## Where it wants to be. It walks there.
 var goal: Vector2
 
+var _is_person: bool = false
 var _times: int = 0 # how large its big picture is, 0: the small one
 var _aside: float = 0.0 # from the middle of the big picture to that of the body
 var _picture: LitSprite = LitSprite.new()
@@ -29,11 +30,18 @@ var _height: float = 0.0
 var _rise: float = 0.0
 
 
-func _init(number: int, is_shiny: bool = false, times: int = 0) -> void:
+func _init(number: int, is_shiny: bool = false, times: int = 0, person: Texture2D = null) -> void:
 	_times = times
+	_is_person = person != null
 	var shadow: Sprite2D = Sprite2D.new()
 	shadow.texture = _SHADOW
-	if times > 0:
+	if _is_person:
+		_picture.texture = person
+		_picture.hframes = TrainerPicture.FRAMES
+		_picture.is_double = true
+		_foot = (2.0 - TrainerPicture.SIDE * 0.5) * 2.0
+		shadow.scale = Vector2(2, 2)
+	elif times > 0:
 		var close: HeroPicture = HeroBook.picture(number, is_shiny)
 		_picture.texture = close
 		_picture.hframes = 2
@@ -52,6 +60,11 @@ func _init(number: int, is_shiny: bool = false, times: int = 0) -> void:
 
 func _ready() -> void:
 	_pose(0.0)
+
+
+## The trainer of the player, see TrainerPicture.sheet().
+static func trainer(sheet: Texture2D) -> CampGuest:
+	return CampGuest.new(0, false, 0, sheet)
 
 
 ## Is there at once, without walking.
@@ -88,7 +101,10 @@ func _pose(delta: float) -> void:
 			hop(5.0)
 	var is_calm: bool = _height <= 0.0 and not is_moving
 	var to_the_right: bool = way.x > 0.0 if is_moving else looks_right
-	if _times > 0:
+	if _is_person:
+		_picture.frame = 3 + View.SIDE + floori(_walked / _STEP) % 2 if is_moving else floori(view * 0.5)
+		_picture.flip_h = to_the_right and (is_moving or view == View.SIDE)
+	elif _times > 0:
 		_picture.frame = 1 if _height > 0.0 and not is_moving else 0
 		_picture.flip_h = to_the_right
 		_picture.offset.x = -_aside if to_the_right else _aside

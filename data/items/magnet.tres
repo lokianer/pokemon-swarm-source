@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("2_7mim6")
 title = "Magnet"
-text = "Zieht EP aus größerer Entfernung an."
+text = "Größerer Abstand beim EP-Sammeln."
 icon = ExtResource("1_jb0qp")
 stat = 5
 amount = 0.4

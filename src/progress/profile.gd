@@ -40,6 +40,10 @@ var _checkpoint: Checkpoint # null without a path
 var _luck: int
 var _collection: Collection = Collection.new()
 var _research: Research = Research.new()
+## The lot of the day, see draw_lot().
+var lottery: Lottery = Lottery.new()
+var purse: Purse = Purse.new()
+var trainer: TrainerLook = TrainerLook.new()
 var _director: float
 var _arenas: Array[StringName] = [] # that were played last
 var _plans: RoundPlanner # until something changes
@@ -68,6 +72,12 @@ func _fill(data: Dictionary) -> void:
 	numbers.shinies = _collection.count_shinies()
 	_research = Research.new()
 	_research.restore(SaveFile.take_table(data, "research"))
+	purse = Purse.new()
+	purse.restore(SaveFile.take_table(data, "purse"))
+	trainer = TrainerLook.new()
+	trainer.restore(SaveFile.take_table(data, "trainer"))
+	lottery = Lottery.new()
+	lottery.restore(SaveFile.take_table(data, "lottery"))
 	_remember_first_year()
 	nest = Nest.new(_collection, _luck)
 	pinned = SaveFile.take_int(data, "pinned")
@@ -110,6 +120,9 @@ func to_table() -> Dictionary:
 	data["nest"] = nest.to_table()
 	data["numbers"] = numbers.to_table()
 	data["research"] = _research.to_table()
+	data["lottery"] = lottery.to_table()
+	data["purse"] = purse.to_table()
+	data["trainer"] = trainer.to_table()
 	data["settings"] = settings.to_table()
 	return data
 
@@ -249,6 +262,8 @@ func setup_for(leader: int, arena: StringName, target: int = 0, mode: RoundMode.
 
 func _dated(setup: RoundSetup) -> RoundSetup:
 	setup.date = today()
+	if setup.mode != RoundMode.Kind.DAILY and not lottery.items.is_empty(): # the round of the day is the same for everybody
+		setup.gift = lottery.items[0]
 	return setup
 
 
@@ -256,6 +271,69 @@ func _dated(setup: RoundSetup) -> RoundSetup:
 func research() -> Research:
 	_research.renew(_now(), _luck, _collection, numbers)
 	return _research
+
+
+## Whether it has done its three tasks.
+func is_mastered(number: int) -> bool:
+	return Mastery.is_mastered(entry(number))
+
+
+## Seven digits that belong to this save, for good. They say nothing about who plays.
+func trainer_id() -> String:
+	return "%07d" % Luck.of(_luck, "trainer id", 0).randi_range(0, 9999999)
+
+
+## Draws the lot of today. False if that has happened already.
+func draw_lot() -> bool:
+	if not lottery.draw(today(), _luck, _collection, nest):
+		return false
+	if lottery.prize == Lottery.Prize.SHINY:
+		numbers.eggs += 1
+		numbers.year_of(_now()).shinies.append(lottery.amount)
+		numbers.shinies = _collection.count_shinies()
+	_tell()
+	return true
+
+
+## Pays for something. False if there are not enough coins, then nothing changes.
+func pay(price: int) -> bool:
+	if not purse.pay(price):
+		return false
+	_tell()
+	return true
+
+
+## Puts something on the trainer, or gives it another colour. What is not there yet is bought. False if there are not enough coins.
+func dress(part: TrainerBook.Part, id: StringName) -> bool:
+	if not TrainerBook.has(part, id) or not trainer.owns(part, id) and not purse.pay(trainer.price(part, id)):
+		return false
+	if not trainer.owns(part, id):
+		trainer.buy(id)
+	trainer.wear(part, id)
+	_tell()
+	return true
+
+
+## The title of the player as text, "" for none.
+func title() -> String:
+	return TitleBook.text(trainer.title) if TitleBook.is_earned(trainer.title, self) else ""
+
+
+## "" for none. One that has not been earned changes nothing.
+func choose_title(id: StringName) -> void:
+	if id == &"" or TitleBook.is_earned(id, self):
+		trainer.title = id
+		_tell()
+
+
+## The number that is drawn today.
+func lot_of_today() -> int:
+	return Lottery.drawn_on(_luck, today())
+
+
+## The number that a Pokémon has in the lottery.
+func lot_number(pokemon: int) -> int:
+	return Lottery.number_of(_luck, pokemon)
 
 
 ## The year to look back at: this one in December, the last one in January. 0 in the other months, or if nothing was played.
@@ -455,6 +533,7 @@ func finish_round(result: RoundResult) -> RoundReward:
 func _book(result: RoundResult) -> RoundReward:
 	_collection.round_number = numbers.rounds + 1
 	var tasks: Array[ResearchTask] = research().count(result)
+	lottery.items.erase(result.gift)
 	var reward: RoundReward = _collection.book(result)
 	for number: int in reward.new_species:
 		if _collection.entry(number).origin == DexEntry.Origin.BOSS:
@@ -471,6 +550,8 @@ func _book(result: RoundResult) -> RoundReward:
 	reward.bonus = levels.y
 	reward.levels_before = nest.levels
 	reward.marks = nest.add_levels(reward.levels)
+	reward.coins = _rules.coins_of(result, reward.badges.size())
+	purse.add(reward.coins)
 	var best_before: BestRun = numbers.daily
 	reward.place = numbers.enter(result, roundi(clock.call() as float))
 	reward.is_best_of_day = numbers.daily != best_before

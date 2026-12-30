@@ -27,6 +27,8 @@ var flock: PackedInt32Array = []
 var number: int = 0
 var shiny: bool = false
 var value: String = ""
+## Room at the left end, for a picture that the page draws there.
+var indent: float = 0.0
 ## Out of reach, or there is nothing yet.
 var is_pale: bool = false
 

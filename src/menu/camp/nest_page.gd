@@ -472,6 +472,7 @@ func _offer(card: NestCard) -> Poster:
 			(card.thing().title() if is_thing else SpeciesBook.record(card.number).title).to_upper(), words, HeroBook.picture(card.number, profile.is_shiny(card.number)))
 	show.shadow_of = HeroBook.picture(card.into) if is_thing else null
 	show.is_secret = not is_thing
+	show.icon = card.thing().icon() if is_thing else null
 	show.flock = Flock.of(show.kind, profile)
 	return show
 

@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Scope-Linse"
-text = "6 % mehr Volltreffer mit doppeltem Schaden."
+text = "+6 % Volltrefferchance."
 icon = ExtResource("icon")
 stat = 9
 amount = 0.06

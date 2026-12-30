@@ -120,7 +120,7 @@ func test_how_to_get_them() -> void:
 	equal(collection.entry(144).how, "Boss in Arenen vom Typ Eis oder Flug, noch 2 Kämpfe.", "Arktos")
 	equal(collection.entry(150).how, "Mewtu erscheint, sobald du Arktos, Zapdos und Lavados hast.", "Mewtu")
 	equal(collection.entry(151).how, "Erscheint als Boss, wenn sonst alle aus Generation 1 vorhanden sind.", "Mew")
-	equal(collection.entry(152).how, "Gehört zu Generation 2. Dafür brauchst du alle bis Nr. 151.", "Endivie")
+	equal(collection.entry(152).how, "Generation 2. Benötigt alle Pokémon bis Nr. 151.", "Endivie")
 
 
 func test_legends_keep_their_wounds() -> void:

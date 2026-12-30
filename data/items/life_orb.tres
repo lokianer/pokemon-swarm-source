@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Leben-Orb"
-text = "Angriff 25 % höher, dafür 10 % weniger KP."
+text = "+25 % Angriff, -10 % KP."
 icon = ExtResource("icon")
 stat = 1
 amount = 0.25

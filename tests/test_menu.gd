@@ -100,13 +100,13 @@ func test_moving_through_the_main_menu() -> void:
 	flow.moved.connect(func(entry: StringName) -> void: way.append(entry))
 	for direction: Vector2i in [Vector2i.DOWN, Vector2i.DOWN, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.DOWN, Vector2i.DOWN, Vector2i.UP]:
 		flow.move(direction)
-	equal(way, [&"arenas", &"pokemon", &"dex", &"research", &"settings", &"leave", &"settings"] as Array[StringName], "the side is kept across wide entries")
+	equal(way, [&"arenas", &"pokemon", &"dex", &"more", &"leave", &"go", &"leave"] as Array[StringName], "the side is kept across wide entries")
 	flow.mark(&"leave")
 	flow.move(Vector2i.DOWN)
 	equal(flow.marked(), &"go", "the end leads to the beginning")
-	flow.mark(&"statistics")
+	flow.mark(&"more")
 	way.clear()
-	flow.mark(&"statistics")
+	flow.mark(&"more")
 	equal(way, [] as Array[StringName], "nothing is told when the mark stays where it is")
 
 
@@ -170,14 +170,14 @@ func test_there_is_no_dead_end() -> void:
 			ways.append(way + [&"START"])
 			continue
 		var rows: Array[Array] = flow.page().all_rows()
-		for row: Array in rows if flow.page().list == null or rows.size() < 12 else rows.slice(0, 2) + rows.slice(-1):
+		for row: Array in rows if flow.page().list == null or rows.size() < 14 else rows.slice(0, 2) + rows.slice(-1):
 			for entry: StringName in row:
 				ways.append(way + [entry])
 		for i: int in 8:
 			if not (flow.page() is MainPage or flow.page() is RoundPage):
 				flow.back()
 		check(flow.page() is MainPage or flow.page() is RoundPage or flow.page() is TitlePage, "the way back from %s ends on %s" % [name, _name(flow.page())])
-	for name: String in ["ArenasPage", "AllArenasPage", "DeparturePage", "PokemonPage", "SpeciesPage", "DexPage", "NestPage", "StatisticsPage", "SettingsPage", "StartPage in a round", "ValuesPage in a round", "AttacksPage in a round", "GiveUpPage in a round", "DexPage in a round", "SettingsPage in a round"]:
+	for name: String in ["ArenasPage", "AllArenasPage", "DeparturePage", "PokemonPage", "SpeciesPage", "DexPage", "MorePage", "TrainerPage", "TrainerPartPage", "TitlesPage", "BagPage", "LotteryPage", "NestPage", "StatisticsPage", "SettingsPage", "StartPage in a round", "ValuesPage in a round", "AttacksPage in a round", "GiveUpPage in a round", "DexPage in a round", "SettingsPage in a round"]:
 		check(seen.has(name), "%s can be reached, only %s" % [name, seen.keys()])
 	Say.is_english = false # it has pressed the language as well
 
@@ -194,7 +194,7 @@ func _walk(way: Array) -> MenuFlow:
 
 
 func test_back_closes_one_page_and_keeps_the_mark() -> void:
-	for entry: StringName in [&"arenas", &"pokemon", &"dex", &"nest", &"statistics", &"settings"]:
+	for entry: StringName in [&"arenas", &"pokemon", &"dex", &"nest", &"more", &"settings"]:
 		var flow: MenuFlow = _at([&"start", entry])
 		check(not flow.page() is MainPage, "%s opens a page" % entry)
 		var told: Array[int] = [0]
@@ -284,7 +284,7 @@ func test_the_side_of_the_marked_entry_counts() -> void:
 	flow.choose()
 	flow.back()
 	flow.move(Vector2i.DOWN)
-	equal(flow.marked(), &"research", "below the one that is marked again")
+	equal(flow.marked(), &"more", "below the one that is marked again")
 	flow.mark(&"pokemon")
 	flow.move(Vector2i.DOWN)
 	equal(flow.marked(), &"nest", "a finger changes the side as well")
@@ -306,7 +306,7 @@ func test_the_signals_for_sound() -> void:
 	flow.choose()
 	flow.back()
 	flow.choose_entry(&"go")
-	equal(heard, ["chosen start", "moved leave", "chosen leave", "leave", "moved nest", "chosen nest", "back", "moved go", "chosen go", "round"] as Array[String], "one for each step")
+	equal(heard, ["chosen start", "moved settings", "moved leave", "chosen leave", "leave", "moved nest", "chosen nest", "back", "moved go", "chosen go", "round"] as Array[String], "one for each step")
 
 
 # --- What can be read and touched
@@ -532,7 +532,7 @@ func test_a_finger_leads_through_all_pages() -> void:
 	await _touch(main, &"nest", false)
 	equal(_name(flow.page()), "NestPage", "lifting it does")
 	await _tap(main, MenuPage.BACK)
-	for entry: StringName in [&"arenas", &"dex", &"statistics", &"settings"]:
+	for entry: StringName in [&"arenas", &"dex", &"more", &"settings"]:
 		await _tap(main, entry)
 		check(not flow.page() is MainPage, "%s opens" % entry)
 		await _tap(main, MenuPage.BACK)
@@ -607,7 +607,7 @@ func test_the_cut_is_short_and_can_be_interrupted() -> void:
 	var main: Main = await _started()
 	check(CutScreen.CUT_TIME <= 0.35, "a change of the page takes at most 0.35 seconds")
 	main.menus.flow.start()
-	for entry: StringName in [&"dex", &"nest", &"statistics", &"settings", &"leave", &"go", &"statistics"]:
+	for entry: StringName in [&"dex", &"nest", &"more", &"settings", &"leave", &"go", &"more"]:
 		main.menus.flow.mark(entry)
 		check(main.menus.lower.is_cutting(), "the next cut starts")
 		equal((main.menus.lower.view as EntriesLower).marked, entry, "without waiting for the last one")

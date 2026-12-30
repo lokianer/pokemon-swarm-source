@@ -55,6 +55,9 @@ var icon: Texture2D
 var over_field: bool = false
 ## A picture that moves on its own instead of the light, see MenuPage.keep(). It says itself who stands there.
 var living: Control
+## The trainer of the player stands in the lower left corner, with the title beside it.
+var trainer: HeroPicture
+var trainer_title: String = ""
 ## Asleep: it does not move, and the light is low.
 var asleep: bool = false
 

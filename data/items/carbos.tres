@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("2_6yj4x")
 title = "Carbon"
-text = "Läuft 7 % schneller."
+text = "+7 % Tempo."
 icon = ExtResource("1_xk1it")
 stat = 3
 amount = 0.07

@@ -52,7 +52,7 @@ func test_every_message_fits() -> void:
 			longest = SpeciesBook.record(number).title
 	var messages: Array[String] = [
 		Say.text("Schwarm: %s!") % longest, Say.text("%s entwickelt sich!") % longest, Say.text("%s wurde zu %s!") % [longest, longest],
-		Say.text("Ein legendärer Boss kommt!"), Say.text("Boss: %s!") % longest, Say.text("Legendär: %s!") % longest,
+		Say.text("Legendärer Boss!"), Say.text("Boss: %s!") % longest, Say.text("Legendär: %s!") % longest,
 		Say.text("%s flieht!") % longest, Say.text("%s ist besiegt!") % longest, Say.text("Wiederbelebt!")]
 	for wide: float in _WIDTHS:
 		for text: String in messages:

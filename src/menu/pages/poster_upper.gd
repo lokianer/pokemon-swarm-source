@@ -5,6 +5,8 @@ extends PageView
 
 const _ECHOES: Array[Vector2] = [Vector2(5, 8), Vector2(18, 4), Vector2(27, 2)] # distance and width of the edges around it
 
+const _TRAINER: float = 22.0 # height of the surface the trainer stands on
+
 var poster: Poster
 ## Its numbers move on their own instead of arriving once.
 var is_running: bool = false
@@ -116,6 +118,10 @@ func draw_surfaces(on: CanvasItem) -> void:
 		Slant.fill(on, Rect2(inner.x, -FAR, echo.y, inner.y + echo.y + FAR), ramp[Ramp.INK])
 		Slant.fill(on, Rect2(-FAR, inner.y, inner.x + FAR, echo.y), ramp[Ramp.INK])
 
+	if poster.trainer:
+		var long: float = 46.0 + (Lettering.width(Lettering.SMALL, poster.trainer_title) + 14.0 if poster.trainer_title else 0.0)
+		Slant.fill(on, Rect2(-FAR, size.y - _TRAINER, FAR + size.y * Slant.LEAN + long, FAR), ramp[Ramp.INK])
+
 
 func draw_words(on: CanvasItem) -> void:
 	var at: Vector2 = _title_at()
@@ -127,6 +133,10 @@ func draw_words(on: CanvasItem) -> void:
 		var font: FontFile = _headline_font()
 		var base: Vector2 = Vector2(at.x - 8.0 * (1.0 - arrival(0.04, 0.25)), _headline_line())
 		Lettering.write(on, font, base, poster.headline, ramp[Ramp.GLOW], ramp[Ramp.MID], 3 if font == Lettering.HUGE else 2, arrival(0.02, 0.25))
+	if poster.trainer:
+		var body: Rect2 = poster.trainer.body
+		on.draw_texture_rect_region(poster.trainer, Rect2((Vector2(26.0, size.y - 5.0) - Vector2(body.get_center().x, body.end.y)).round(), Vector2(64, 64)), Rect2(0, 0, 64, 64), Color(0, 0, 0, 0))
+		Lettering.write(on, Lettering.SMALL, Vector2(48.0, size.y - 8.0), poster.trainer_title, ramp[Ramp.LIGHT])
 	at = _first_line()
 	for line: String in poster.lines:
 		Lettering.write(on, Lettering.TEXT, at, line, Ramp.pale(ramp), Color(0, 0, 0, 0), 1, arrival(0.08, 0.3))

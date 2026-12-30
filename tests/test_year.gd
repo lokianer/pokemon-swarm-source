@@ -51,11 +51,11 @@ func test_when_it_can_be_seen() -> void:
 	for pair: Array in [["2026-06-21", 0], ["2026-11-30", 0], ["2026-12-01", 2026], ["2026-12-31", 2026], ["2027-01-31", 2026], ["2027-02-01", 0], ["2027-12-05", 0]]:
 		_at(pair[0] as String)
 		equal(profile.year_to_show(), pair[1], "on %s" % pair[0])
-		var page: MainPage = MainPage.new()
+		var page: MorePage = MorePage.new()
 		page.profile = profile
 		page.read()
 		equal(page.has(&"year"), pair[1] != 0, "in the menu on %s" % pair[0])
-		check(page.has(&"leave"), "and the way out is always there")
+		check(page.has(MenuPage.BACK), "and the way out is always there")
 
 
 func test_a_shiny_one_is_the_rarest() -> void:
@@ -95,5 +95,6 @@ func test_the_page() -> void:
 	_play(profile, 30, [4, 5])
 	var flow: MenuFlow = MenuFlow.new(profile)
 	flow.open_main()
+	flow.choose_entry(&"more")
 	flow.choose_entry(&"year")
 	equal(["partner", "best", "find"].map(func(entry: String) -> String: return flow.page().poster(StringName(entry)).headline), ["GLUTEXO", "LEVEL 30", "GLUTEXO"], "the three most important facts")

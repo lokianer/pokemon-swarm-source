@@ -62,6 +62,8 @@ var rounds: int = 0
 var best_level: int = 0
 var defeated_as_leader: int = 0
 var bosses: int = 0
+## What it has done as this kind, for its Mastery.
+var deeds: Deeds = Deeds.new()
 ## Unix time, 0 if it is not owned.
 var came_at: int = 0
 var origin: Origin = Origin.NONE
@@ -109,7 +111,7 @@ func origin_text() -> String:
 	if origin == Origin.NONE:
 		return ""
 	if origin == Origin.FIRST:
-		return Say.text("Dein erstes Pokémon")
+		return Say.text("Erstes Pokémon")
 	var text: String = Say.text(_ORIGIN_TEXTS[origin]) % LocalText.count(origin_round)
 	var arena: ArenaTable.Arena = ArenaTable.find(origin_arena)
 	return "%s, %s" % [text, arena.title] if arena != null else text
@@ -150,6 +152,7 @@ func to_table(is_shiny: bool) -> Dictionary:
 	data["defeated"] = defeated_as_leader
 	data["bosses"] = bosses
 	data["came_at"] = came_at
+	data["deeds"] = deeds.to_list()
 	data["origin"] = _ORIGINS[origin]
 	data["origin_round"] = origin_round
 	data["origin_arena"] = String(origin_arena)
@@ -175,6 +178,7 @@ func restore(data: Dictionary) -> void:
 	best_level = maxi(0, SaveFile.take_int(data, "best_level"))
 	defeated_as_leader = maxi(0, SaveFile.take_int(data, "defeated"))
 	bosses = maxi(0, SaveFile.take_int(data, "bosses"))
+	deeds = Deeds.from_list(SaveFile.take_list(data, "deeds"))
 	came_at = maxi(0, SaveFile.take_int(data, "came_at"))
 	var from: Variant = _ORIGINS.find_key(SaveFile.take_text(data, "origin"))
 	origin = from if from != null else Origin.NONE

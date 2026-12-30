@@ -66,7 +66,7 @@ If your HP drops to 0, you get up again once. The second time the run ends. That
 
 - The large entry at the top of the main menu always starts a run for your next goal. If you are not sure what to do, just press it.
 - If you want a certain Pokémon, find it in the Pokédex and set it as your goal. Its arenas are listed under [Where to find](places.html).
-- The professor gives you three tasks every week. They bring levels for the nest.
+- Under "More" there is a lot every day, and the professor gives you three tasks every week.
 - Once you have all Pokémon of a generation, the [next one](generations.html) opens.
 - How your Pokémon evolves is explained under [Evolving](evolving.html).
 - The game saves by itself. Where the data is and how to back it up is explained under [Save data](menus.html#save-data).
@@ -197,16 +197,27 @@ Outdoor arenas follow the date of your device. Nothing changes in caves, buildin
 |---|---|
 | Large entry at the top | Starts the run for your next goal, continues a saved run, or leads to the nest when a mark is ready. |
 | Arenas | Set up a run yourself. |
-| Daily round | A new world every day, the same for everybody. The longest time counts. |
+| Daily round | A different arena every day, the same for everybody. The longest time counts. |
 | Pokémon | The Pokémon you have caught. |
 | Pokédex | All Pokémon, including missing ones. |
 | Nest | Use marks for eggs and items. |
-| Professor | Three tasks for this week. |
-| Statistics | Records, badges, hall of fame. |
+| More | Trainer, bag, daily lot, professor, statistics and year in review. Glows gold when a lot is ready. |
 | Settings | Sound, picture, language, save data, guide. |
 | Quit | Closes the game. Saving is automatic. |
-| Your year | A look back at the year. Only in December and January. |
 | Update | Only appears when there is a new version. |
+
+Under "More" you find:
+
+| Entry | What it does |
+|---|---|
+| Trainer | Your figure, its clothes and your title. |
+| Bag | Stones, souvenirs and items you have not used yet. |
+| Daily lot | One lot every day. |
+| Professor | Three tasks for this week. |
+| Statistics | Records, badges, hall of fame, coins, trainer ID. |
+| Your year | A look back at the year. Only in December and January. |
+
+![The page More](more.png)
 
 ## Arenas
 
@@ -245,11 +256,20 @@ Choose one of the three suggestions or "All arenas". "Elite Four" opens once you
 | Nature | 10 % more on one stat, 10 % less on another. New ones come after 1, 3, 6, 10 and 15 runs as leader. |
 | Entry | A short text. Press it to hear the cry. |
 | Family | All stages of evolution. |
+| Tasks | Three tasks for this Pokémon, see below. |
 | Record | What it has done for you. |
 | Nickname | Changes its name. |
 | Colors | Turns shiny colors on or off. |
 
 ![Page of a missing Pokémon](species.png)
+
+**Tasks:** Every Pokémon has three. Finish all of them to get a golden frame in the Pokédex. What counts is what the Pokémon itself does as the leader. If it evolves during a run, the new one counts from then on.
+
+- Always there: defeat a boss without being hit. Hits only count once the boss has appeared.
+- Plus one of: defeat 5,000 Pokémon, play 5 runs or defeat 5 bosses.
+- And one of: 3 bosses in one run, a boss within 20 seconds, or a boss on Hard or above.
+
+![Pokédex with golden frames](mastered.png)
 
 ## Nest
 
@@ -282,9 +302,54 @@ There are three new tasks every Monday. Whatever is not done by Sunday is gone.
 
 ![Tasks of the week](research.png)
 
+## Daily lot
+
+You can draw one lot a day under "More". Each of your Pokémon has a fixed number with five digits, and one number is drawn every day. What counts is the Pokémon with the most matching last digits.
+
+| Matching last digits | Prize |
+|---|---|
+| 0 or 1 | 5 levels for the nest |
+| 2 | 15 levels for the nest |
+| 3 | A random item at the start of your next run, not in the daily round |
+| 4 | An evolution item you still need, otherwise a mark |
+| 5 | A shiny Pokémon |
+
+The more Pokémon you have, the better your chances. Missed days are gone.
+
+## Coins
+
+Every run gives coins at the end, lost ones too: 1 per level, 25 per boss, 40 per beaten team such as Team Rocket, and 50 per new badge. "Trainer" under "More" shows how many you have. You can spend them there on figures, hairstyles and clothes. They never cost real money.
+
+Higher difficulties give more, boss rush and safari less.
+
+## Trainer and titles
+
+Under "More", "Trainer" you build your own figure. It stands in the main menu, at the campfire, at the nest and on the picture of a run.
+
+- Figure: 39 to choose from. The first plain figure is free, every other one costs 500 coins, Team Rocket 1,500. Known ones such as Brendan, Steven or Giovanni cost 10,000 to 25,000.
+- Hairstyle: 37, 6 of them free, the others 200 to 1,000 coins.
+- Colors of skin, hair and clothes: free, only neon (500) and gold (1,000) cost coins.
+- Extras: 87 things for head, face, neck, back and hand, such as a cap (100), sunglasses (250), a cape (1,000) and dragon wings (2,500).
+
+You keep what you buy and can switch for free.
+
+Your figure tries on whatever is marked. Press twice to buy.
+
+![Your own figure](trainer.png)
+
+Titles are for achievements, such as "Shiny Hunter" for 10 shiny Pokémon or "Dragon Master" for 20 caught Dragon types. "Title" shows how far you are with each. The one you choose is shown in the main menu and on the picture of a run.
+
+## Bag
+
+The bag holds stones, souvenirs and other evolution items from the nest, and items from the daily lot. Each one says which Pokémon needs it. Press it to start a run with that Pokémon. The item is gone after the evolution.
+
+Mega stones only count for the run you find them in and are not in the bag.
+
+![The bag](bag.png)
+
 ## Year in review
 
-In December and January the main menu has the entry "Your year". It shows your favorite Pokémon, your best run, your rarest find and the sums of the year.
+In December and January "More" has the entry "Your year". It shows your favorite Pokémon, your best run, your rarest find and the sums of the year.
 
 ![A look back at the year](year.png)
 

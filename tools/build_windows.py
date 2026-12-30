@@ -35,8 +35,8 @@ def join(program: str, data: str, target: str) -> None:
 
 def main() -> int:
     version = re.search(r'version/name="(.+?)"', open(os.path.join(HERE, "export_presets.cfg"), encoding="utf-8").read()).group(1)
-    target = f"{OUT}/pokemon-swarm-{version}.exe"
-    os.makedirs(OUT, exist_ok=True)
+    target = f"{OUT}/{version}/pokemon-swarm-{version}.exe"
+    os.makedirs(os.path.dirname(target), exist_ok=True)
     if os.path.exists(target):
         os.remove(target)
     # See build_android.py: what a changed script would convert differently must not come from there.

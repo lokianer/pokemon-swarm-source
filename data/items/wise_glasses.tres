@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Schlauglas"
-text = "Spezialattacken 15 % stärker."
+text = "+15 % Schaden für Spezial-Attacken."
 icon = ExtResource("icon")
 stat = 12
 amount = 0.15

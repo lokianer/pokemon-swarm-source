@@ -12,6 +12,7 @@ func _init(setup: RoundSetup) -> void:
 	_notes.mode = setup.mode
 	_notes.day = setup.day
 	_notes.league = setup.league
+	_notes.gift = setup.gift
 	_notes.grade = setup.grade
 
 
@@ -21,6 +22,7 @@ func take_over(notes: RoundResult) -> void:
 	notes.mode = _notes.mode
 	notes.day = _notes.day
 	notes.league = _notes.league
+	notes.gift = _notes.gift
 	notes.grade = _notes.grade
 	_notes = notes
 
@@ -45,7 +47,13 @@ func learned(key: String) -> void:
 		_notes.learned[number] = known
 
 
+## What the leader has done as what it is now.
+func _deeds() -> Deeds:
+	return _notes.deeds.get_or_add(_notes.leader_stages[-1], Deeds.new())
+
+
 func defeated(number: int) -> void:
+	_deeds().defeated += 1
 	_notes.defeated += 1
 	_notes.defeated_by_species[number] = _notes.defeated_by_species.get(number, 0) + 1
 
@@ -106,14 +114,20 @@ func shares_of(slots: Array[AttackSlot]) -> PackedFloat32Array:
 	return shares
 
 
+## `was_hurt`: something has hit the leader in it.
 ## The fight at the end of a stage is over. `lost` is the share of its full health that it took.
-func fought_boss(number: int, lost: float, seconds: float, was_beaten: bool) -> void:
+func fought_boss(number: int, lost: float, seconds: float, was_beaten: bool, was_hurt: bool = true) -> void:
 	_notes.stages += 1
 	wounded(_notes, number, lost)
 	if was_beaten:
 		_notes.bosses.append(number)
+		_deeds().beat_boss(seconds, was_hurt, _notes.grade > 0)
 		var whole: int = maxi(1, roundi(seconds))
 		_notes.fastest_boss = whole if _notes.fastest_boss == 0 else mini(_notes.fastest_boss, whole)
+
+
+func beat_gang() -> void:
+	_notes.gangs += 1
 
 
 func won_badge(id: int) -> void:
@@ -133,6 +147,10 @@ func copy() -> RoundResult:
 	result.mode = _notes.mode
 	result.day = _notes.day
 	result.league = _notes.league
+	result.gift = _notes.gift
+	result.gangs = _notes.gangs
+	for number: int in _notes.deeds:
+		result.deeds[number] = _notes.deeds[number].copy()
 	result.rivals = _notes.rivals.duplicate()
 	result.grade = _notes.grade
 	result.badges = _notes.badges.duplicate()

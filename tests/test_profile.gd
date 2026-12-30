@@ -24,7 +24,7 @@ func test_the_first_choice() -> void:
 	check(profile.needs_first_choice(), "Mewtu is not one of them")
 	profile.choose_first(4)
 	equal([profile.owned(), profile.is_owned(4), profile.needs_first_choice()], [[4] as Array[int], true, false], "Glumanda")
-	equal(profile.entry(4).origin_text(), "Dein erstes Pokémon", "where it comes from")
+	equal(profile.entry(4).origin_text(), "Erstes Pokémon", "where it comes from")
 	profile.choose_first(1)
 	check(not profile.is_owned(1), "there is only one first choice")
 	equal(profile.partner(), 4, "it stands on the title picture")

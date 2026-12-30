@@ -126,6 +126,7 @@ func make_face(entry: StringName) -> Face:
 	made.is_shiny = profile.is_shiny(number)
 	made.is_tinted = true
 	made.is_favorite = profile.entry(number).is_favorite
+	made.is_mastered = profile.is_mastered(number)
 	made.word = str(_levels[number]) if _levels[number] > 0 else Say.text("NEU")
 	if arena != &"":
 		made.fits = 0

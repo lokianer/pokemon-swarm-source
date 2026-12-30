@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Toxik-Orb"
-text = "Doppelter Schaden, halbe KP."
+text = "+100 % Schaden, -50 % KP."
 icon = ExtResource("icon")
 stat = 1
 amount = 1.0

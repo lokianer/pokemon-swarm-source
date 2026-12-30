@@ -12,7 +12,7 @@ enum Kind {
 }
 
 const TITLES: Array[String] = ["REISE", "ENDLOS", "BOSS-RAUSCH", "SAFARI", "TAGESRUNDE", "TOP VIER"]
-const TEXTS: Array[String] = ["Etappen mit Rast", "Ohne Rast", "5 Bosse auf Zeit", "Kein Schaden, halbe Level", "Jeden Tag eine andere Welt", "Vier Kämpfe und der Champ"]
+const TEXTS: Array[String] = ["Etappen mit Rast", "Ohne Rast", "5 Bosse auf Zeit", "Kein Schaden, halbe Level", "Täglich neue Arena", "Vier Kämpfe und der Champ"]
 ## Those that can be played in any arena.
 const FREE: Array[Kind] = [Kind.JOURNEY, Kind.ENDLESS, Kind.BOSSES, Kind.SAFARI]
 const GRADES: Array[String] = ["NORMAL", "SCHWER", "EXPERTE", "MEISTER"]

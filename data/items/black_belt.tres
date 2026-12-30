@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Schwarzgurt"
-text = "Kampf-Attacken 20 % stärker."
+text = "+20 % Schaden für Typ Kampf."
 icon = ExtResource("icon")
 stat = 19
 amount = 0.2

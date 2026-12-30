@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Flinkklaue"
-text = "8 % Chance, dass eine Attacke doppelt kommt."
+text = "8 % Chance auf eine doppelte Attacke."
 icon = ExtResource("icon")
 stat = 17
 amount = 0.08

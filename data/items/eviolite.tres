@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Evolith"
-text = "25 % mehr Verteidigung, solange es sich entwickeln kann."
+text = "+25 % Verteidigung vor der letzten Entwicklung."
 icon = ExtResource("icon")
 stat = 16
 amount = 0.25

@@ -28,6 +28,8 @@ var grade: int = 0
 var day: int = 0
 ## The day on which it began, as LocalText.day_number(): it decides about the Season. 0 for none.
 var date: int = 0
+## An item from the lottery that the leader has from the beginning, by the name of its file. "" for none.
+var gift: String = ""
 ## Generation of the Elite Four in RoundMode.LEAGUE, else 0.
 var league: int = 0
 ## Generations of which the player has a starter. The gangs of these can come.

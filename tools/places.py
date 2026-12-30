@@ -4,7 +4,7 @@
      "signing": "C:/Users/me/.pokemon-swarm-signing"}
 
 source    the sources the pictures and sounds are taken from, only read
-builds    where finished programs go
+builds    where finished programs go, a folder for each version
 android   a folder with jdk-17, android-sdk and gradle. Without it JAVA_HOME and the usual folders of the system count
 signing   a folder with the own key for Android, see sign_android.py. Without it the debug key of Godot counts
 """

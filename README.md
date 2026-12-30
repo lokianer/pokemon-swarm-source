@@ -6,7 +6,7 @@
 
 A fan game in the style of Vampire Survivors, with Pokémon. You walk, your Pokémon attacks on its own, and after each level you pick one of
 three cards. It is made with Godot 4.8 and runs on Windows and Android, including handhelds with two screens like the AYN Thor.
-Current version: 1.1.5. The game is in English and German. At the start it asks GitHub for a newer version, which can be turned off
+Current version: 1.1.6. The game is in English and German. At the start it asks GitHub for a newer version, which can be turned off
 in the settings.
 
 **The graphics, music and data of the Pokémon games are not in this repository, apart from the screenshots and lists in the guide, and the game does not start without them.** A script
@@ -20,6 +20,7 @@ takes them from the public decompilation, see [Setup](#setup).
 - eggs in the nest, paid for by defeating Pokémon and gaining levels
 - six modes (journey, endless, daily round, boss rush, safari, Elite Four) and four grades of difficulty
 - 60 items for a round, and the result can be saved as a picture
+- an own trainer with 39 figures, 37 hairstyles and 87 things to wear, paid for with coins from the rounds, and 34 titles
 - a round can be stopped and continued later, and the save can be exported and imported
 
 [Guide](https://lokianer.github.io/pokemon-swarm-source/): controls, menus, all items and attacks, what every Pokémon needs to evolve, and how to unlock the next generation.

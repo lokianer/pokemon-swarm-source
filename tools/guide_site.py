@@ -11,8 +11,11 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\",
 DOCS = os.environ.get("GUIDE_DOCS", HERE + "/docs")
 REPOSITORY = "https://github.com/lokianer/pokemon-swarm-source"
 PAGES = [("start", "bug"), ("controls", "electric"), ("run", "fire"), ("items", "steel"), ("attacks", "fighting"), ("fusions", "fairy"), ("menus", "dragon"), ("evolving", "grass"), ("places", "ground"), ("generations", "psychic"), ("ranged", "poison"), ("forms", "water")]
+SIZES = [12, 24, 48]                                                        # entries on one page of a list
+SHORT = ("evolving", "fusions")                                             # their entries have two lines, so a page holds more
 WORDS = {
-    "en": dict(other="de", other_name="Deutsch", guide="Guide", larger="Show larger", close="Close", back="Back", home="Home", download="Download", find=dict(evolving="Search for a Pokémon or item", fusions="Search for a type or name", items="Search for an item or effect", attacks="Search for an attack or Pokémon", places="Search for a Pokémon or arena"),
+    "en": dict(other="de", other_name="Deutsch", guide="Guide", larger="Show larger", close="Close", back="Back", home="Home", download="Download", find=dict(evolving="Search for a Pokémon or item", fusions="Search for a type or name", items="Search for an item or effect", attacks="Search for an attack or Pokémon", places="Search for a Pokémon or arena", forms="Search for a Pokémon or form"),
+        more="More about this", pager=dict(label="Pages of the list", back="Back", next="Next", page="Page", count="{some} of {all}", size="Per page"),
         intro=dict(items="You get items in a run, from cards, Poké Balls and chests, and can carry 5 different ones. Taking one again raises its level. Cursed items also have a drawback and only come as cards. Items for evolving are on the page <a href=\"evolving.html\">Evolving</a>.",
             attacks="Search for a Pokémon to see everything it can learn. The number is the level from which the attack can come as a card. Ditto and Smeargle can learn nearly all attacks. TM means that some Pokémon can also learn it from a TM found on the ground.",
             places="Search for a Pokémon to see its arenas, or for an arena to see who lives there. The arenas at the front have the most ground that suits it. Each run brings only some of those who live in an arena, and the ones you are missing come first. To be sure, open the Pokémon in the Pokédex and choose \"Set as goal\". Pokémon of later generations only appear once that generation is open. Evolved Pokémon come at higher enemy levels, but you get them by <a href=\"evolving.html\">evolving</a>. Legendary Pokémon are bosses in the mode \"Journey\", see <a href=\"generations.html\">how to get them</a>."),
@@ -22,10 +25,11 @@ WORDS = {
         note="Pokémon Swarm is a fan game. Pokémon and all names belong to Nintendo, Game Freak and The Pokémon Company.",
         pages=dict(start=("First start", "Step by step"), controls=("Controls", "Keyboard, controller, touch"), run=("A run", "Waves, cards, boss, rest"), items=("Items", "What each one does"), attacks=("Attacks", "Patterns and who learns them"), fusions=("Fusions", "Two attacks become one"), menus=("Menus", "What every entry does"), evolving=("Evolving", "What each Pokémon needs"),
             places=("Where to find", "Arenas of every Pokémon"), generations=("Next generation", "How to unlock it"), ranged=("Ranged attacks", "Who hurts from afar"), forms=("Mega and forms", "Changing during a run")),
-        next="Next", arenas="Arenas", heads=dict(start=["Installing", "Your first Pokémon", "Walking", "Choosing cards", "The first boss", "The first egg", "What comes next"], controls=["Controls"], run=["Stages", "Bosses", "After a run", "Cards", "Events", "Seasons"], items=["Items: "], attacks=["Attacks: "], fusions=["Fusing", "All fusions"], menus=["Main menu", "Arenas", "Pokédex", "Nest", "Professor", "Year in review", "Settings", "Save data", "Pause"], evolving=["Evolving Pokémon", "Getting items", "Evolutions: "], places=["Places: "], generations=["Unlocking", "Getting legendary"], ranged=["Pokémon that attack"], forms=["Mega", "Other forms"]),
+        next="Next", arenas="Arenas", heads=dict(start=["Installing", "Your first Pokémon", "Walking", "Choosing cards", "The first boss", "The first egg", "What comes next"], controls=["Controls"], run=["Stages", "Bosses", "After a run", "Cards", "Events", "Seasons"], items=["Items: "], attacks=["Attacks: "], fusions=["Fusing", "All fusions"], menus=["Main menu", "Arenas", "Pokédex", "Nest", "Professor", "Daily lot", "Coins", "Trainer and titles", "Bag", "Year in review", "Settings", "Save data", "Pause"], evolving=["Evolving Pokémon", "Getting items", "Evolutions: "], places=["Places: "], generations=["Unlocking", "Getting legendary"], ranged=["Pokémon that attack"], forms=["Mega", "Other forms"]),
         first="How it works", pictures=dict(evolving=[("evolution", "The question during a run: evolve or stay")], generations=[("legend", "Zapdos shows where it is going to strike"), ("dex", "The main menu shows how many you have")],
             ranged=[("shooter", "Shooters keep their distance"), ("thrower", "The circle shows where the throw lands"), ("cloud", "Clouds stay for a moment")], forms=[("mega", "Mega Charizard X")])),
-    "de": dict(other="en", other_name="English", guide="Guide", larger="Größer anzeigen", close="Schließen", back="Zurück", home="Start", download="Herunterladen", find=dict(evolving="Pokémon oder Gegenstand suchen", fusions="Typ oder Namen suchen", items="Item oder Wirkung suchen", attacks="Attacke oder Pokémon suchen", places="Pokémon oder Arena suchen"),
+    "de": dict(other="en", other_name="English", guide="Guide", larger="Größer anzeigen", close="Schließen", back="Zurück", home="Start", download="Herunterladen", find=dict(evolving="Pokémon oder Gegenstand suchen", fusions="Typ oder Namen suchen", items="Item oder Wirkung suchen", attacks="Attacke oder Pokémon suchen", places="Pokémon oder Arena suchen", forms="Pokémon oder Form suchen"),
+        more="Mehr dazu", pager=dict(label="Seiten der Liste", back="Zurück", next="Weiter", page="Seite", count="{some} von {all}", size="Pro Seite"),
         intro=dict(items="Items bekommst du in der Runde, aus Karten, Pokébällen und Kisten. Du kannst 5 verschiedene tragen. Nimmst du eins noch einmal, steigt seine Stufe. Verfluchte Items haben auch einen Nachteil und kommen nur als Karte. Gegenstände zum Entwickeln stehen auf der Seite <a href=\"evolving.html\">Entwicklung</a>.",
             attacks="Such nach einem Pokémon, um alles zu sehen, was es lernen kann. Die Zahl ist das Level, ab dem die Attacke als Karte kommen kann. Ditto und Farbeagle können fast alle Attacken lernen. TM heißt: Manche Pokémon lernen sie auch durch eine TM, die am Boden liegt.",
             places="Such nach einem Pokémon, um seine Arenen zu sehen, oder nach einer Arena, um zu sehen, wer dort lebt. Die vorderen Arenen haben am meisten passenden Boden. In jeder Runde kommt nur ein Teil der Pokémon einer Arena, und die, die dir fehlen, kommen zuerst. Sicher ist es, wenn du das Pokémon im Pokédex öffnest und „Als Ziel“ wählst. Pokémon späterer Generationen erscheinen erst, wenn die Generation offen ist. Entwickelte Pokémon kommen bei höheren Gegnerleveln, du bekommst sie aber durch <a href=\"evolving.html\">Entwicklung</a>. Legendäre sind Bosse in der Spielart „Reise“, siehe <a href=\"generations.html\">so bekommst du sie</a>."),
@@ -35,7 +39,7 @@ WORDS = {
         note="Pokémon Swarm ist ein Fanspiel. Pokémon und alle Namen gehören Nintendo, Game Freak und The Pokémon Company.",
         pages=dict(start=("Erster Start", "Schritt für Schritt"), controls=("Steuerung", "Tastatur, Controller, Touch"), run=("Eine Runde", "Wellen, Karten, Boss, Rast"), items=("Items", "Was jedes bewirkt"), attacks=("Attacken", "Muster und wer sie lernt"), fusions=("Verschmelzen", "Aus zwei Attacken wird eine"), menus=("Menüs", "Was jeder Eintrag macht"), evolving=("Entwicklung", "Was jedes Pokémon braucht"),
             places=("Fundorte", "Arenen jedes Pokémon"), generations=("Nächste Generation", "So schaltest du sie frei"), ranged=("Fernkampf", "Wer aus der Ferne angreift"), forms=("Mega und Formen", "Verwandlung in der Runde")),
-        next="Weiter", arenas="Arenen", heads=dict(start=["Installieren", "Dein erstes Pokémon", "Laufen", "Eine Karte wählen", "Der erste Boss", "Das erste Ei", "Wie es weitergeht"], controls=["Steuerung"], run=["Ablauf", "Bosse", "Nach der Runde", "Karten", "Ereignisse", "Jahreszeiten"], items=["Items: "], attacks=["Attacken: "], fusions=["Attacken verschmelzen", "Alle Verschmelzungen"], menus=["Hauptmenü", "Arenen", "Pokédex", "Nest", "Professor", "Jahresrückblick", "Einstellungen", "Spielstand", "Pause"], evolving=["Pokémon entwickeln", "Gegenstände", "Entwicklungen: "], places=["Fundorte: "], generations=["Die nächste Generation", "Legendäre bekommen"], ranged=["Pokémon, die aus der Ferne"], forms=["Mega", "Andere Formen"]),
+        next="Weiter", arenas="Arenen", heads=dict(start=["Installieren", "Dein erstes Pokémon", "Laufen", "Eine Karte wählen", "Der erste Boss", "Das erste Ei", "Wie es weitergeht"], controls=["Steuerung"], run=["Ablauf", "Bosse", "Nach der Runde", "Karten", "Ereignisse", "Jahreszeiten"], items=["Items: "], attacks=["Attacken: "], fusions=["Attacken verschmelzen", "Alle Verschmelzungen"], menus=["Hauptmenü", "Arenen", "Pokédex", "Nest", "Professor", "Glückslos", "Münzen", "Trainer und Titel", "Beutel", "Jahresrückblick", "Einstellungen", "Spielstand", "Pause"], evolving=["Pokémon entwickeln", "Gegenstände", "Entwicklungen: "], places=["Fundorte: "], generations=["Die nächste Generation", "Legendäre bekommen"], ranged=["Pokémon, die aus der Ferne"], forms=["Mega", "Andere Formen"]),
         first="So geht es", pictures=dict(evolving=[("evolution", "Die Frage in der Runde: entwickeln oder bleiben")], generations=[("legend", "Zapdos zeigt, wo es gleich zuschlägt"), ("dex", "Im Hauptmenü steht, wie viele du hast")],
             ranged=[("shooter", "Schützen bleiben auf Abstand"), ("thrower", "Der Kreis zeigt, wo der Wurf landet"), ("cloud", "Wolken bleiben kurz liegen")], forms=[("mega", "Mega-Glurak X")])),
 }
@@ -61,13 +65,16 @@ def figure(name, text, folder):
     return f'<figure><a class="zoom" href="{{root}}guide/{folder}/{name}.png" title="{WORDS[folder]["larger"]}"><img src="{{root}}guide/{folder}/{name}.png" alt="{html.escape(text)}" width="{wide}" height="{high}" loading="lazy"></a><figcaption>{html.escape(text)}</figcaption></figure>'
 
 
+def card(light, key, inside): return f'<li class="{f"evo {light}".strip()}" id="{slug(key)}">{inside}</li>'
+
+
 def table(lines, as_cards):
-    head, rows = split(lines[0]), [split(line) for line in lines[2:]]
-    if as_cards and len(head) == 2: return '<ul class="evos">' + "".join(f'<li class="evo"><b>{html.escape(r[0])}</b><span>{html.escape(r[1])}</span></li>' for r in rows) + "</ul>"
+    head, rows = split(lines[0]), [split(line) for line in lines[2:]]; is_long = len(rows) > 15
+    if as_cards and len(head) == 2: return '<ul class="evos">' + "".join(card("", r[0], f'<b>{html.escape(r[0])}</b><span>{html.escape(r[1])}</span>') for r in rows) + "</ul>"
     if as_cards:                                                            # an evolution is one card instead of a row
-        return '<ul class="evos">' + "".join(f'<li class="evo"><b>{html.escape(r[0])} <i aria-hidden="true">→</i> {html.escape(r[1])}</b><span>{html.escape(r[2])}</span></li>' for r in rows) + "</ul>"
-    body = "".join("<tr>" + "".join(f'<td data-label="{html.escape(head[i])}">{inline(c)}</td>' for i, c in enumerate(row)) + "</tr>" for row in rows)
-    return "<table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + f"</tr></thead><tbody>{body}</tbody></table>"
+        return '<ul class="evos">' + "".join(card("", f"{r[0]} {r[1]}", f'<b>{html.escape(r[0])} <i aria-hidden="true">→</i> {html.escape(r[1])}</b><span>{html.escape(r[2])}</span>') for r in rows) + "</ul>"
+    body = "".join((f'<tr id="{slug(" ".join(row[:2] if len(head) > 2 else row[:1]))}">' if is_long else "<tr>") + "".join(f'<td data-label="{html.escape(head[i])}">{inline(c)}</td>' for i, c in enumerate(row)) + "</tr>" for row in rows)
+    return f"<table{' class=long' if is_long else ''}><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + f"</tr></thead><tbody>{body}</tbody></table>"
 
 
 def chapters(text, language):
@@ -94,20 +101,28 @@ def lists(language):
     with open(f"{HERE}/tools/guide/lists.{language}.json", encoding="utf-8") as f: data = json.load(f)
     text = lambda t: html.escape(t, quote=False)
     for group, items in data["items"]:
-        cards = "".join(f'<li class="evo {light}"><b>{text(name)}</b><span>{text(does)}</span><small>{often}</small></li>' for name, does, often, light in items)
+        cards = "".join(card(light, name, f'<b>{text(name)}</b><span>{text(does)}</span><small>{often}</small>') for name, does, often, light in items)
         found.append((2, f"{words['heads']['items'][0]}{group}", [f'<ul class="evos">{cards}</ul>']))
     for kind, light, moves in data["attacks"]:
         cards = ""
         for name, category, pattern, does, has_machine, who in moves:
             names = f"<details><summary>{words['learners'](len(who))}</summary>{text(', '.join(who))}</details>" if who else f"<small>{words['only_machine']}</small>"
-            cards += f'<li class="evo {light}"><b>{text(name)}</b><small>{category} · {pattern}{" · TM" if has_machine else ""}</small><span>{text(does)}</span>{names}</li>'
+            cards += card(light, name, f'<b>{text(name)}</b><small>{category} · {pattern}{" · TM" if has_machine else ""}</small><span>{text(does)}</span>{names}')
         found.append((2, f"{words['heads']['attacks'][0]}{kind}", [f'<ul class="evos">{cards}</ul>']))
     for group, homes in data["places"]:
-        cards = "".join(f'<li class="evo {light}"><b>{text(names)}</b><span>{text(", ".join(arenas))}</span></li>' for names, light, arenas in homes)
+        cards = "".join(card(light, names.split(",")[0], f'<b>{text(names)}</b><span>{text(", ".join(arenas))}</span>') for names, light, arenas in homes)
         found.append((2, f"{words['heads']['places'][0]}{group}", [f'<ul class="evos">{cards}</ul>']))
-    cards = "".join(f'<li class="evo {light}"><b>{text(name)}</b><span>{text(types)}</span><small>{opens}</small></li>' for name, light, types, opens in data["arenas"])
+    cards = "".join(card(light, name, f'<b>{text(name)}</b><span>{text(types)}</span><small>{opens}</small>') for name, light, types, opens in data["arenas"])
     found.append((2, f"{words['heads']['places'][0]}{words['arenas']}", [f'<ul class="evos">{cards}</ul>']))
     return found
+
+
+def pager(language, key):
+    """What script.js puts above and below a list. Without the script the list is there as a whole."""
+    words = WORDS[language]["pager"]; size = 24 if key in SHORT else 12
+    choice = "".join(f"<option{' selected' if n == size else ''}>{n}</option>" for n in SIZES)
+    return (f'<template id="pager" data-count="{words["count"]}" data-page="{words["page"]}"><div class="pager"><p></p><nav aria-label="{words["label"]}"><a class="turn" rel="prev"><i aria-hidden="true">←</i><span>{words["back"]}</span></a>'
+        f'<ol></ol><a class="turn" rel="next"><span>{words["next"]}</span><i aria-hidden="true">→</i></a></nav><label>{words["size"]} <select autocomplete="off">{choice}</select></label></div></template>')
 
 
 def menu(language, here):
@@ -131,6 +146,7 @@ def page(language, key, light, title, content, is_home=False):
 <meta name="description" content="{html.escape(words['lead'])}">
 <link rel="alternate" hreflang="{words['other']}" href="{('de/' if language == 'en' else '../') + name}">
 <link rel="preload" href="{root}guide/menu.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{root}guide/script.js" as="script">
 <link rel="stylesheet" href="{root}guide/style.css">
 </head>
 <body class="{light}{' home' if is_home else ''}">
@@ -160,16 +176,24 @@ def build(language):
         for level, head, content in all_of_it:
             if level == 2: taking = any(head.startswith(h) for h in words["heads"][key])
             if taking: parts.append((head, content)); used += 1
-        title, text = words["pages"][key]; sections, tabs = [], []
+        title, text = words["pages"][key]; sections, tabs = [], []; ids = {slug(head): 1 for head, _ in parts}
+
+        def single(found):                                                  # two entries of the same name get different anchors
+            ids[found[1]] = ids.get(found[1], 0) + 1
+            return f' id="{found[1]}{"" if ids[found[1]] == 1 else f"-{ids[found[1]]}"}"'
+
         shots = "".join(figure(name, caption, language) for name, caption in words["pictures"].get(key, []))
         for i, (head, content) in enumerate(parts):
             short = words["first"] if key == "evolving" and i == 0 else re.sub(r"^Generation (\d)$", r"Gen \1", re.sub(r"^\w+: (g)?", lambda m: "G" if m[1] else "", head)) if key in ("evolving", "items", "attacks", "places") else head
             short = short[0].upper() + short[1:]
             short = re.sub(r"^Generation (\d)$", r"Gen \1", short)
             tabs.append(f'<li><a href="#{slug(head)}"><span>{html.escape(short)}</span></a></li>')
-            sections.append(f'<section id="{slug(head)}">' + (f"<h2>{inline(head)}</h2>" if len(parts) > 1 else "") + "\n".join(content) + (f'<p><a class="go" href="#{slug(parts[i + 1][0])}">{words["next"]}: {html.escape(parts[i + 1][0])}</a></p>' if key == "start" and i + 1 < len(parts) else "") + (f'<div class="shots">{shots}</div>' if i == 0 and shots else "") + "</section>")
-        find = f'<div class="find"><input type="search" aria-label="{words["find"][key]}" placeholder="{words["find"][key]}"></div><p id="none" role="status" hidden>{words["none"]}</p>' if key in words["find"] else ""
-        find = (f'<p class="intro">{words["intro"][key]}</p>' if key in words["intro"] else "") + find
+            sections.append(f'<section id="{slug(head)}">' + (f"<h2>{inline(head)}</h2>" if len(parts) > 1 else "") + re.sub(r' id="([^"]*)"', single, "\n".join(content)) + (f'<p><a class="go" href="#{slug(parts[i + 1][0])}">{words["next"]}: {html.escape(parts[i + 1][0])}</a></p>' if key == "start" and i + 1 < len(parts) else "") + (f'<div class="shots">{shots}</div>' if i == 0 and shots else "") + "</section>")
+        find = f'<div class="find"><input type="search" autocomplete="off" aria-label="{words["find"][key]}" placeholder="{words["find"][key]}"></div><p id="none" role="status" hidden>{words["none"]}</p>' if key in words["find"] else ""
+        if key in words["intro"]:
+            first, rest = words["intro"][key].split(". ", 1)
+            find = f'<div class="intro"><p>{first}.</p><details><summary>{words["more"]}</summary><p>{rest}</p></details></div>' + find
+        if any('class="evos"' in c or "class=long" in c for _, content in parts for c in content): find += pager(language, key)
         write(key, page(language, key, light, title, f'<main><header class="poster"><a class="back" href="./">{words["back"]}</a><p class="kicker">{words["guide"]}</p><h1>{title}</h1></header><div class="text">{find}'
             + (f'<ul class="tabs">{"".join(tabs)}</ul>' if len(parts) > 1 else "") + "\n".join(sections) + "</div></main>"))
     if used != len(all_of_it): raise SystemExit(f"{len(all_of_it) - used} chapters are on no page: {[h for _, h, _ in all_of_it]}")

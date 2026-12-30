@@ -26,7 +26,7 @@ func kind(entry: StringName) -> PokeType.Kind:
 func look(entry: StringName) -> EntryLook:
 	match entry:
 		NOTE:
-			return EntryLook.make(Say.text("ALLES LÖSCHEN?"), Lettering.LARGE, [Say.text("Endgültig.")])
+			return EntryLook.make(Say.text("ALLES LÖSCHEN?"), Lettering.LARGE, [Say.text("Kann nicht rückgängig gemacht werden.")])
 		&"keep":
 			return EntryLook.make(Say.text("BEHALTEN"), Lettering.LARGE, [Say.text("Zurück zu den Einstellungen")], kind(entry))
 	return EntryLook.make(Say.text("LÖSCHEN"), Lettering.LARGE, [Say.text("Pokémon, Statistik und Einstellungen")], kind(entry))

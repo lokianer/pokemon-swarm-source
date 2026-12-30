@@ -48,7 +48,7 @@ func _stay() -> float:
 
 
 func _greeting() -> String:
-	return Say.text("Dein Rivale fordert dich heraus!")
+	return Say.text("Dein Rivale greift an!")
 
 
 func _farewell() -> String:

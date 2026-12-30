@@ -63,6 +63,25 @@ const _BY_KIND: Dictionary[EvolutionRecord.Kind, String] = {
 	EvolutionRecord.Kind.CANDY: "Meltan-Bonbon",
 	EvolutionRecord.Kind.OTHER: "Anführersymbol",
 }
+## Their icons, in the folder of those for the things.
+const _ICONS: Dictionary[EvolutionRecord.Kind, String] = {
+	EvolutionRecord.Kind.LEVEL: "rare_candy",
+	EvolutionRecord.Kind.STONE: "moon_stone",
+	EvolutionRecord.Kind.TRADE: "linking_cord",
+	EvolutionRecord.Kind.FRIENDSHIP: "soothe_bell",
+	EvolutionRecord.Kind.ITEM: "wonder",
+	EvolutionRecord.Kind.MOVE: "heart_scale",
+	EvolutionRecord.Kind.PLACE: "compass",
+	EvolutionRecord.Kind.BATTLE: "muscle_band",
+	EvolutionRecord.Kind.STEPS: "shoes",
+	EvolutionRecord.Kind.PARTY: "rod",
+	EvolutionRecord.Kind.SPLIT: "poke_ball",
+	EvolutionRecord.Kind.BEAUTY: "prism_scale",
+	EvolutionRecord.Kind.COLLECT: "coin_case",
+	EvolutionRecord.Kind.CANDY: "meltan_candy",
+	EvolutionRecord.Kind.OTHER: "leaders_crest",
+}
+const _PICTURE: String = "res://assets/items/evolution/%s.png"
 
 ## Souvenirs, for becoming a regional form.
 const _REGIONS: Dictionary[String, String] = {
@@ -97,6 +116,16 @@ func title() -> String:
 	if way.regional:
 		return Say.text(_REGIONS[SpeciesBook.record(into).region])
 	return Say.text(_ITEMS.get(way.item, _BY_KIND[way.kind]) as String)
+
+
+## Null if there is no way between these two.
+func icon() -> Texture2D:
+	var way: EvolutionRecord = evolution()
+	if way == null:
+		return null
+	if way.regional:
+		return load(_PICTURE % SpeciesBook.record(into).region)
+	return load(_PICTURE % (way.item if _ITEMS.has(way.item) else _ICONS[way.kind]))
 
 
 ## "Donnerstein für Pikachu"

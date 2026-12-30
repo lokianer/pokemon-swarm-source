@@ -104,7 +104,7 @@ func test_the_rival_comes_every_few_stages() -> void:
 func test_beating_the_rival() -> void:
 	var visit: RivalVisit = _visit(2)
 	equal([visit.team.size(), visit.team[0].level], [3, 30], "as many as the own team, on the level of the leader")
-	check("Dein Rivale fordert dich heraus!" in _news, "everybody hears it")
+	check("Dein Rivale greift an!" in _news, "everybody hears it")
 	equal(_test.field.swarm.to_list().size(), 0, "the team is not kept for later")
 	var fallen: Array[Enemy] = visit.team.duplicate()
 	for i: int in fallen.size():

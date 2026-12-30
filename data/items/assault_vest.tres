@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Offensivweste"
-text = "Schüsse und Boss-Attacken schaden 25 % weniger."
+text = "-25 % Schaden durch Geschosse und Boss-Attacken."
 icon = ExtResource("icon")
 stat = 20
 amount = 0.25

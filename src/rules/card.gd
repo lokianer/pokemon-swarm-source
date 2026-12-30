@@ -177,7 +177,7 @@ func text() -> String:
 		Kind.BACK:
 			return Say.text("Zurück zu den Karten.")
 		Kind.SKIP:
-			return Say.text("Du bekommst für dieses Level nichts.")
+			return Say.text("Kein Bonus für dieses Level.")
 		Kind.FORGET:
 			return Say.text("Stufe %d. Mit %s: %s") % [level, machine.title, Figures.stronger(sheet.force_of(machine, 1), sheet.force_of(attack, level)) if sheet else ""]
 	var figures: String = Figures.item(sheet, slots, item) if sheet else ""

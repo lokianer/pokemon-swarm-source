@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("2_itht7")
 title = "KP-Plus"
-text = "15 % mehr KP."
+text = "+15 % KP."
 icon = ExtResource("1_qad3l")
 stat = 0
 amount = 0.15

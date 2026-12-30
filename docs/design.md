@@ -239,6 +239,23 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
 
 - **Professor:** jeden Montag drei Aufträge (`research.gd`): verschiedene Pokémon eines Typs, viele eines Typs oder drei Runden mit einem Typ, dazu
   Arenen, Bosse oder ein Level. Jeder bringt 40 Level für das Nest. Nur Typen mit mindestens 8 Pokémon, die es schon gibt.
+- **Glückslos:** einmal am Tag (`lottery.gd`). Die Nummern kommen aus der Glückszahl des Spielstands, ein Neustart ändert also nichts. Ein neues Los
+  gibt es nur an einem späteren Tag. Das Item für die nächste Runde ist nie verflucht, nie nur für einen Typ und keine Beere zum Heilen, die am
+  Anfang verpuffen würde. In der Tagesrunde gilt es nicht, weil sie für alle gleich ist.
+- **Münzen:** am Ende jeder Runde (`purse.gd`, `GrowthRules.coins_of()`): 1 je Level, 25 je Boss, 50 je neuem Orden, 40 je besiegtem Team. Spielart
+  und Schwierigkeit ändern sie wie die Level für das Nest. Bezahlt wird mit `Profile.pay()`. Ausgegeben werden sie beim Trainer. Nie für echtes Geld.
+- **Meisterschaft:** drei Aufgaben je Art (`mastery.gd`), aus der Nummer berechnet und für alle gleich: ein Boss ohne Treffer, eine für Geduld, eine für
+  Können. Gezählt wird je Stufe (`deeds.gd`). Wer alle hat, bekommt einen goldenen Rahmen im Pokédex.
+- **Trainer:** Die erste von 30 einfachen Figuren ist kostenlos, jede weitere kostet 500 Münzen, Team Rocket 1.500. Figuren mit Namen (Brix, Troy …)
+  kosten 10.000 bis 25.000, auch als erste. Dazu 37 Frisuren (6 kostenlos), Farben und 87 Sachen für
+  Kopf, Gesicht, Hals, Rücken und Hand für 100 bis 3.000. Bezahlt wird jedes nur einmal, danach wechselt man kostenlos (`trainer_book.gd`,
+  Auswahl und Käufe in `trainer_look.gd`, Kauf über `Profile.dress()`). `trainer_picture.gd` setzt das Bild aus der Figur und den Sachen zusammen, gezeichnet
+  von `tools/draw_trainer.py`. Eine Frisur ist der Kopf einer anderen Figur (`trainer_hair.py`). Zu sehen im Hauptmenü, am Lagerfeuer, am Nest und auf dem Rundenbild.
+- **Titel:** 16 für Leistungen und einer je Typ für 20 gefangene Pokémon (`title_book.gd`). Sie folgen aus den Zahlen des Spielstands, gespeichert wird nur der gewählte.
+- **Beutel:** alles, was noch nicht benutzt ist: Steine, Andenken und andere Entwicklungsitems, dazu Items aus dem Glückslos (`bag_page.gd`). Mega-Steine gelten
+  nur für die Runde, in der sie gefunden wurden, und liegen deshalb nicht darin.
+- **Seite „Mehr“:** alles, was man für die nächste Runde nicht braucht. Der Eintrag leuchtet, solange ein Los bereit ist.
+- **Trainer-ID:** sieben Ziffern aus der Glückszahl, in der Statistik und auf dem Rundenbild. Sie sagt nichts über die Person.
 - **Jahresrückblick:** im Dezember für dieses, im Januar für das letzte Jahr. Alte Spielstände, deren Pokémon alle aus einem Jahr stammen, zählen ganz dafür.
 - **Jahreszeiten:** nur in Arenen unter freiem Himmel, nur Farben und Luft. Vom 25. bis 31. Oktober sind überall 20 % mehr Geister dabei.
   Das Datum gehört zur Runde, eine fortgesetzte Runde sieht also gleich aus.

@@ -73,7 +73,7 @@ func test_the_sums() -> void:
 	var numbers: PlayerNumbers = Profiles.evenings().numbers
 	var view: SumsUpper = SumsUpper.new(Profiles.evenings())
 	equal(view.poster.headline, LocalText.count(numbers.defeated), "the largest number is the largest")
-	equal(view.facts.map(func(fact: SectionUpper.Fact) -> int: return fact.value), [numbers.rounds, numbers.seconds, numbers.bosses, numbers.levels], "and the others")
+	equal(view.facts.map(func(fact: SectionUpper.Fact) -> int: return fact.value), [numbers.rounds, numbers.seconds, numbers.bosses, numbers.levels, Profiles.evenings().purse.coins, Profiles.evenings().trainer_id().to_int()], "and the others")
 	equal([SumsUpper.hours(0), SumsUpper.hours(59), SumsUpper.hours(3661), SumsUpper.hours(360000)], ["0:00", "0:00", "1:01", "100:00"], "hours and minutes")
 
 

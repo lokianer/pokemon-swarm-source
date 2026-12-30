@@ -24,10 +24,12 @@ const _FLIES: Vector2i = Vector2i(34, 90) # at the beginning and when it is quie
 const _ROWS: Array[int] = [5, 4] # who stands at the shore: close to the viewer, and behind them
 const _GAP: float = 90.0 # between two of them
 ## Beside the nest and beside the fire of a rest: how large, where, and whether they look to the right. The first ones come first.
-const _AT_THE_NEST: Array[Vector4] = [Vector4(1, -146, -8, 1), Vector4(1, -98, -58, 0), Vector4(1, -198, -12, 1), Vector4(1, -156, -52, 1),
+const _AT_THE_NEST: Array[Vector4] = [Vector4(1, -146, -8, 1), Vector4(1, -98, -58, 0), Vector4(1, -240, -20, 1), Vector4(1, -156, -52, 1),
 		Vector4(0, 88, -36, 0), Vector4(0, -246, -26, 1), Vector4(0, -206, -58, 1), Vector4(0, -286, -12, 1), Vector4(0, 104, -10, 0)]
-const _AT_THE_FIRE: Array[Vector4] = [Vector4(2, 106, -4, 0), Vector4(1, -66, -10, 1), Vector4(1, -46, -48, 1), Vector4(1, 34, -58, 0),
+const _AT_THE_FIRE: Array[Vector4] = [Vector4(2, 106, -4, 0), Vector4(1, -98, -14, 1), Vector4(1, -46, -48, 1), Vector4(1, 34, -58, 0),
 		Vector4(1, 184, -46, 0), Vector4(0, -112, -28, 1), Vector4(0, -4, -78, 0), Vector4(0, -94, -66, 1), Vector4(0, 206, -20, 0), Vector4(0, -150, -56, 1)]
+const _TRAINER_AT_THE_NEST: Vector2 = Vector2(-186, -4)
+const _TRAINER_AT_THE_FIRE: Vector2 = Vector2(-46, -2)
 const _FIRE_AT_THE_NEST: Vector2 = Vector2(-106, -14)
 const _EGG: Vector2 = Vector2(0, -12)
 const _PLANTS: Dictionary[Scene, Array] = {
@@ -46,6 +48,7 @@ var _stay: float = 0.0 # seconds since everybody has come
 var _darker: float = 0.0
 var _where: Vector2 = Vector2.ZERO # the place of the scene, on the screen
 var _guests: Array[CampGuest] = []
+var _trainer: CampGuest # of the player, awake as long as it is there
 var _egg_light: Lamp = Lamp.new()
 var _nest: EggNest = EggNest.new(false)
 var _is_ready: bool = false
@@ -137,6 +140,7 @@ func stay_at_the_nest(numbers: Array[int], profile: Profile, where: Vector2) -> 
 	if scene != Scene.NEST or _guests.is_empty():
 		_go_to(Scene.NEST)
 		_fill(numbers, profile, _AT_THE_NEST)
+		_bring_trainer(profile, _TRAINER_AT_THE_NEST)
 	_look()
 
 
@@ -159,7 +163,8 @@ func gather(numbers: Array[int], profile: Profile, where: Vector2) -> void:
 	if scene != Scene.REST or _guests.is_empty():
 		_go_to(Scene.REST)
 		_fill(numbers, profile, _AT_THE_FIRE)
-		for guest: CampGuest in _guests: # they arrive one after the other
+		_bring_trainer(profile, _TRAINER_AT_THE_FIRE)
+		for guest: CampGuest in _guests + ([_trainer] as Array[CampGuest]): # they arrive one after the other
 			guest.position = guest.goal + Vector2(signf(guest.goal.x) * (70.0 + 50.0 * randf()), -6.0)
 	_look()
 
@@ -195,6 +200,9 @@ func _go_to(place: Scene) -> void:
 	for guest: CampGuest in _guests:
 		guest.queue_free()
 	_guests.clear()
+	if _trainer:
+		_trainer.queue_free()
+		_trainer = null
 	for other: Scene in _grounds: # nobody computes what nobody sees
 		_grounds[other].visible = other == place
 		_grounds[other].process_mode = PROCESS_MODE_INHERIT if other == place else PROCESS_MODE_DISABLED
@@ -207,6 +215,12 @@ func _fill(numbers: Array[int], profile: Profile, seats: Array[Vector4]) -> void
 		guest.stand_at(Vector2(seats[i].y, seats[i].z))
 		_guests.append(guest)
 		_grounds[scene].add_child(guest)
+
+
+func _bring_trainer(profile: Profile, where: Vector2) -> void:
+	_trainer = CampGuest.trainer(TrainerPicture.sheet(profile.trainer))
+	_trainer.stand_at(where)
+	_grounds[scene].add_child(_trainer)
 
 
 ## At the shore, from the middle to both sides. Those behind stand in the gaps.

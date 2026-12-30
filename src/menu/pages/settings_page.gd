@@ -38,7 +38,7 @@ const _TEXTS: Dictionary[StringName, String] = {
 	&"damage_numbers": "Zeigt den Schaden über Gegnern.",
 	&"frame_rate": "120 braucht mehr Akku.",
 	&"language": "Auch für Namen und Attacken.",
-	&"updates": "Fragt beim Start auf GitHub nach einer neuen Version.",
+	&"updates": "Sucht beim Start auf GitHub nach Updates.",
 	&"upright": "Gilt bei einem Bildschirm.",
 }
 ## Somebody who can do that: sings, booms, calls, glows, grabs, shakes the ground, hits, runs, talks, lives in the net, turns.

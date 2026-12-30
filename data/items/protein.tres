@@ -6,5 +6,5 @@
 [resource]
 script = ExtResource("2_bbbm1")
 title = "Protein"
-text = "Angriff steigt um 10 %."
+text = "+10 % Angriff."
 icon = ExtResource("1_3ybvt")
