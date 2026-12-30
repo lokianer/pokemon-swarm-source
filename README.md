@@ -1,31 +1,117 @@
+<div align="center">
+
+<img src="docs/banner.png" alt="Pokémon Swarm" width="100%">
+
 # Pokémon Swarm
 
-[Deutsch](README.de.md)
+**A Pokémon fan game in the style of Vampire Survivors.**
 
-![Pokémon Swarm, with the eggs of all 18 types](docs/banner.png)
+<a href="https://github.com/lokianer/pokemon-swarm-source/releases/latest"><img src="https://img.shields.io/github/v/release/lokianer/pokemon-swarm-source?style=for-the-badge&label=version&color=e8602c" alt="Version"></a> <a href="https://github.com/lokianer/pokemon-swarm-source/releases/latest"><img src="https://img.shields.io/badge/Windows%20%7C%20Android%20%7C%20Mac%20%7C%20iOS-1c2030?style=for-the-badge" alt="Platforms"></a> <a href="https://godotengine.org"><img src="https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine&logoColor=white" alt="Godot 4.8"></a>
 
-A fan game in the style of Vampire Survivors, with Pokémon. You walk, your Pokémon attacks on its own, and after each level you pick one of
-three cards. It is made with Godot 4.8 and runs on Windows and Android, including handhelds with two screens like the AYN Thor.
-Current version: 1.1.6. The game is in English and German. At the start it asks GitHub for a newer version, which can be turned off
-in the settings.
+**[Download](https://github.com/lokianer/pokemon-swarm-source/releases/latest)** · **[Guide](https://lokianer.github.io/pokemon-swarm-source/)** · [Setup](#setup) · [Deutsch](README.de.md)
 
-**The graphics, music and data of the Pokémon games are not in this repository, apart from the screenshots and lists in the guide, and the game does not start without them.** A script
-takes them from the public decompilation, see [Setup](#setup).
+</div>
+
+<img src="docs/play.webp" alt="Pikachu against a swarm and against Raichu" width="100%">
+
+## Download
+
+| Device | File | Note |
+|---|---|---|
+| **Windows** | [`.exe`](https://github.com/lokianer/pokemon-swarm-source/releases/latest) | Start it, no installation |
+| **Android** | [`.apk`](https://github.com/lokianer/pokemon-swarm-source/releases/latest) | Phones, tablets and handhelds, also with two screens like the AYN Thor |
+| **Mac** | [`.dmg`](https://github.com/lokianer/pokemon-swarm-source/releases/latest) | Not notarized: allow the first start in System Settings, Privacy & Security |
+| **iPhone, iPad** | [`.ipa`](https://github.com/lokianer/pokemon-swarm-source/releases/latest) | Experimental, install with Sideloadly or AltStore |
+
+The game is in English and German. At the start it asks GitHub for a newer version, which can be turned off in the settings.
 
 ## What is in the game
 
-- 1025 Pokémon and 57 regional forms with their types, values, attacks and evolutions, some also with a Mega Evolution
-- 54 arenas, three for each type, with night, rain, sun, sandstorm and hail
-- bosses at the end of each stage: gym leaders, legendary Pokémon, and the Elite Four for each generation
-- eggs in the nest, paid for by defeating Pokémon and gaining levels
-- six modes (journey, endless, daily round, boss rush, safari, Elite Four) and four grades of difficulty
-- 60 items for a round, and the result can be saved as a picture
-- an own trainer with 39 figures, 37 hairstyles and 87 things to wear, paid for with coins from the rounds, and 34 titles
-- a round can be stopped and continued later, and the save can be exported and imported
+<table>
+<tr>
+<td width="50%" valign="top">
 
-[Guide](https://lokianer.github.io/pokemon-swarm-source/): controls, menus, all items and attacks, what every Pokémon needs to evolve, and how to unlock the next generation.
+### A round
+
+<img src="docs/guide/en/cards.png" alt="A round" width="100%">
+
+You walk, your Pokémon attacks on its own. After each level you pick one of three cards: a new attack, an upgrade or an item. Two attacks at their highest level can be fused.
+
+</td>
+<td width="50%" valign="top">
+
+### Bosses
+
+<img src="docs/guide/en/legend.png" alt="Bosses" width="100%">
+
+Each stage ends with a boss: gym leaders, legendary Pokémon and the Elite Four of each generation. Team Rocket and a rival turn up in between.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### Pokémon
+
+<img src="docs/guide/en/species.png" alt="Pokémon" width="100%">
+
+1025 Pokémon and 57 regional forms with their types, values, attacks and evolutions. Some have a Mega Evolution.
+
+</td>
+<td width="50%" valign="top">
+
+### Nest
+
+<img src="docs/guide/en/nest.png" alt="Nest" width="100%">
+
+Defeated Pokémon and gained levels pay for eggs. That is how you get new Pokémon, sometimes a shiny one.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### Arenas
+
+<img src="docs/guide/en/winter.png" alt="Arenas" width="100%">
+
+54 arenas, three for each type, with night, rain, sun, sandstorm, hail and seasons.
+
+</td>
+<td width="50%" valign="top">
+
+### Trainer
+
+<img src="docs/guide/en/trainer.png" alt="Trainer" width="100%">
+
+39 figures, 37 hairstyles and 87 things to wear, paid for with coins from the rounds. No real money.
+
+</td>
+</tr>
+</table>
+
+**Also in it**
+
+- six modes: journey, endless, daily round, boss rush, safari and Elite Four, with four grades of difficulty
+- 60 items for a round, 34 titles, weekly tasks and one free lot a day
+- a round can be stopped and continued later, and its result can be saved as a picture
+- the save can be exported and imported on another device
+
+## Controls
+
+| | Keyboard | Gamepad | Touch |
+|---|---|---|---|
+| Walk | WASD or arrow keys | left stick or d-pad | drag anywhere |
+| Choose a card | `1` `2` `3` or arrows and Enter | d-pad and bottom button | tap |
+| Menu | `Esc` | Start | button at the top right |
+| Arrangement of the screens | `Tab` | Select | |
+
+Everything else is in the guide: [first start](https://lokianer.github.io/pokemon-swarm-source/start.html) · [evolutions](https://lokianer.github.io/pokemon-swarm-source/evolving.html) · [items](https://lokianer.github.io/pokemon-swarm-source/items.html) · [attacks](https://lokianer.github.io/pokemon-swarm-source/attacks.html) · [fusions](https://lokianer.github.io/pokemon-swarm-source/fusions.html) · [next generation](https://lokianer.github.io/pokemon-swarm-source/generations.html)
 
 ## Setup
+
+> [!IMPORTANT]
+> The graphics, music and data of the Pokémon games are not in this repository, apart from the screenshots and lists in the guide. The source code does not start without them. A script takes them from the public decompilation. To play, take the download above.
 
 You need [Godot 4.8](https://godotengine.org) as `godot`, [Python](https://www.python.org) 3.10 or newer,
 [ffmpeg](https://ffmpeg.org) and git in your `PATH`.
@@ -44,18 +130,10 @@ godot --path .
 The setup script takes a few minutes. If something is missing, or if you want to use the files of your own ROM hack, read
 [docs/assets.md](docs/assets.md).
 
-## Controls
-
-| | Keyboard | Gamepad | Touch |
-|---|---|---|---|
-| Walk | WASD or arrow keys | left stick or d-pad | drag anywhere |
-| Choose a card | `1` `2` `3` or arrows and Enter | d-pad and bottom button | tap |
-| Menu | `Esc` | Start | button at the top right |
-| Arrangement of the screens | `Tab` | Select | |
-
 `godot --path . -- --view=two` opens two windows, as on a handheld with two screens.
 
-## Building
+<details>
+<summary><b>Building</b></summary>
 
 ```bash
 python tools/build_windows.py      # one EXE
@@ -65,11 +143,17 @@ python tools/build_android.py      # one APK
 Godot needs its export templates. For Android you also need JDK 17 and the Android SDK, both entered in the editor settings of Godot, and
 the debug key that Godot creates. To sign with your own key, see `tools/sign_android.py`. The files go to `../pokemon-swarm-builds`. To change that, see `tools/places.py`.
 
-## Tests
+</details>
+
+<details>
+<summary><b>Tests</b></summary>
 
 `python tools/test.py` runs all tests, `python tools/test.py rules swarm` only those two parts. Run the setup first.
 
-## Folders
+</details>
+
+<details>
+<summary><b>Folders</b></summary>
 
 ```
 src/      code of the game
@@ -79,6 +163,8 @@ tools/    setup, drawing scripts, builds
 tests/    tests
 docs/     asset guide, rules and map of the code (the last two in German)
 ```
+
+</details>
 
 ## Credits and legal
 
