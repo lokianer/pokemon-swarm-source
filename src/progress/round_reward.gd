@@ -6,6 +6,9 @@ extends RefCounted
 var levels: int = 0
 var bonus: int = 0
 var levels_before: int = 0
+## How many of them are for tasks of the professor, and which ones this round has finished.
+var research: int = 0
+var tasks: Array[ResearchTask] = []
 ## Marks that were filled. They wait in Profile.nest.
 var marks: int = 0
 ## National numbers that joined in this round, by evolution or as a beaten legend.

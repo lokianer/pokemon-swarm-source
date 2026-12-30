@@ -481,6 +481,8 @@ func test_a_broken_file() -> void:
 func test_an_interrupted_round_counts() -> void:
 	var profile: Profile = Profile.load_or_new(_path)
 	profile.choose_first(4)
+	Profiles.without_tasks(profile)
+	profile.save()
 	var so_far: RoundResult = _result(33, { 16: 800, 144: 1 }, [4, 5])
 	so_far.arenas = [_arena(FIRE), _arena(WATER)]
 	so_far.boss_damage = { 144: 0.25 }
@@ -681,4 +683,4 @@ func _profile(owned: Array[int], more: Dictionary = {}, shiny: Array[int] = []) 
 	data.merge(more.duplicate(true))
 	var collection: Dictionary = data.get_or_add("collection", {})
 	collection["pokemon"] = owned.map(func(number: int) -> Dictionary: return { "number": number, "origin": "egg", "shiny": number in shiny })
-	return Profile.new(data)
+	return Profiles.without_tasks(Profile.new(data))

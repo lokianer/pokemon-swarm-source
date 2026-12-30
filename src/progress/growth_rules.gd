@@ -18,6 +18,9 @@ const _FILE: String = "res://data/growth.tres"
 @export_range(0.0, 1.0) var shiny_chance: float = 0.02
 @export_range(0.0, 1.0) var shiny_step: float = 0.01
 
+## Extra levels for each finished task of the professor.
+@export var research_levels: int = 40
+
 @export_group("Eggs")
 ## Price of an egg in defeated enemies of the family = price_factor / catch rate. Depends on how many enemies a round has.
 @export var price_factor: float = 200000.0

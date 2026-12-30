@@ -34,10 +34,11 @@ var _time: float = 0.0
 var _chunks: int = -1
 
 
-func _init(stage: StageSetup, generation: int, world_seed: int) -> void:
+## `day` as LocalText.day_number() gives it.
+func _init(stage: StageSetup, generation: int, world_seed: int, day: int = 0) -> void:
 	_arena = ArenaBook.find(stage.arena)
 	_seed = world_seed
-	_sky = ArenaSky.over(_arena, load("res://data/round.tres") as RoundData, world_seed, 0)
+	_sky = ArenaSky.over(_arena, load("res://data/round.tres") as RoundData, world_seed, 0, day)
 	_wildlife = Wildlife.new(stage, generation, load("res://data/round.tres") as RoundData, _rng)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_camera.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT

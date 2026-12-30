@@ -37,6 +37,9 @@ func _run() -> void:
 	RenderingServer.render_loop_enabled = false # drawn only when a picture is taken
 	_main = (load("res://src/main/main.tscn") as PackedScene).instantiate()
 	_main.profile = Callable(Profiles, _save_title).call()
+	if _option("--day"): # 2026-12-24
+		var now: float = Time.get_unix_time_from_datetime_string(_option("--day") + "T12:00:00")
+		_main.profile.clock = func() -> float: return now
 	root.add_child(_main)
 	await _wait(20)
 	_show_large(maxi(1, int(_option("--scale"))))
@@ -69,6 +72,13 @@ func _walk() -> void:
 	for entry: StringName in [&"go", &"leader", &"mode"]:
 		await _menu("departure_" + entry, [&"arenas", &"0"], entry)
 	await _menu("daily", [&"daily"])
+	for i: int in Research.EACH:
+		await _menu("research_%d" % i, [&"research"], StringName("task_%d" % i))
+	await _menu("main_research", [], &"research")
+	if _main.profile.year_to_show() > 0:
+		await _menu("main_year", [], &"year")
+		for entry: StringName in [&"partner", &"best", &"find", &"sums"]:
+			await _menu("year_" + entry, [&"year"], entry)
 	await _menu("arenas_league", [&"arenas"], &"league")
 	await _menu("league_locked", [&"arenas", &"league"])
 	await _menu("nature", [&"pokemon", _first_owned(), &"nature"], &"nature")

@@ -10,6 +10,9 @@ signal changed
 const PATH: String = "user://profile.json"
 const VERSION: int = 1
 
+## What every new profile looks at for the time. The tests put a fixed one here, because the day decides about a lot.
+static var usual_clock: Callable = Time.get_unix_time_from_system
+
 ## Species the player wants next, 0 for none.
 var pinned: int = 0:
 	set(value):
@@ -26,7 +29,7 @@ var run: Dictionary = {}
 ## Why the last attempt to save has failed, so that the menu can say it. OK if it worked.
 var save_error: Error = OK
 ## Gives the Unix time, a test can put its own in here.
-var clock: Callable = Time.get_unix_time_from_system:
+var clock: Callable = usual_clock:
 	set(value):
 		clock = value
 		_collection.clock = value
@@ -36,6 +39,7 @@ var _path: String = ""
 var _checkpoint: Checkpoint # null without a path
 var _luck: int
 var _collection: Collection = Collection.new()
+var _research: Research = Research.new()
 var _director: float
 var _arenas: Array[StringName] = [] # that were played last
 var _plans: RoundPlanner # until something changes
@@ -50,6 +54,7 @@ func _init(data: Dictionary = {}) -> void:
 
 
 func _fill(data: Dictionary) -> void:
+	_collection.clock = clock
 	_luck = SaveFile.take_int(data, "luck", randi_range(1, 1 << 30))
 	_director = SaveFile.take_float(data, "director", _rules.first_director)
 	for id: Variant in SaveFile.take_list(data, "arenas"):
@@ -61,6 +66,9 @@ func _fill(data: Dictionary) -> void:
 	_collection.round_number = numbers.rounds
 	_collection.round_arena = _arenas[-1] if not _arenas.is_empty() else &""
 	numbers.shinies = _collection.count_shinies()
+	_research = Research.new()
+	_research.restore(SaveFile.take_table(data, "research"))
+	_remember_first_year()
 	nest = Nest.new(_collection, _luck)
 	pinned = SaveFile.take_int(data, "pinned")
 	nest.restore(SaveFile.take_table(data, "nest"))
@@ -101,6 +109,7 @@ func to_table() -> Dictionary:
 	data["collection"] = _collection.to_table()
 	data["nest"] = nest.to_table()
 	data["numbers"] = numbers.to_table()
+	data["research"] = _research.to_table()
 	data["settings"] = settings.to_table()
 	return data
 
@@ -235,7 +244,80 @@ func best_leader(arena: StringName) -> int:
 ## A whole round with its first stage. Leader 0 means the best one, an empty arena any one.
 ## The target is a species that the round is about, for example Goal.number. Without it, that is the pinned one or the nearest egg.
 func setup_for(leader: int, arena: StringName, target: int = 0, mode: RoundMode.Kind = RoundMode.Kind.JOURNEY, grade: int = 0) -> RoundSetup:
-	return _planner().setup_for(leader, arena, _director, target, mode, mini(grade, open_grades() - 1))
+	return _dated(_planner().setup_for(leader, arena, _director, target, mode, mini(grade, open_grades() - 1)))
+
+
+func _dated(setup: RoundSetup) -> RoundSetup:
+	setup.date = today()
+	return setup
+
+
+## The tasks of this week. New ones are there as soon as somebody looks at them.
+func research() -> Research:
+	_research.renew(_now(), _luck, _collection, numbers)
+	return _research
+
+
+## The year to look back at: this one in December, the last one in January. 0 in the other months, or if nothing was played.
+func year_to_show() -> int:
+	var month: int = floori(today() / 100.0) % 100
+	var year: int = floori(today() / 10000.0) - int(month == 1)
+	return year if month in [1, 12] and numbers.years.has(year) and numbers.years[year].rounds > 0 else 0
+
+
+## Everybody who joined in a year, in the order they came.
+func caught_in(year: int) -> Array[int]:
+	return owned().filter(func(number: int) -> bool: return floori(LocalText.day_number(entry(number).came_at) / 10000.0) == year)
+
+
+## The most special one that a year has brought: a shiny one, else a legend, else the one with the dearest egg. 0 if nobody came.
+func rarest_of(year: int) -> int:
+	var found: Array[int] = caught_in(year)
+	for number: int in numbers.years[year].shinies if numbers.years.has(year) else ([] as Array[int]):
+		if is_owned(number) and not number in found:
+			found.append(number)
+	var best: int = 0
+	var most: float = 0.0
+	for number: int in found:
+		var worth: float = (1000.0 if is_shiny(number) else 0.0) + (500.0 if FamilyBook.is_legend(number) else 0.0) + 256.0 - SpeciesBook.record(number).catch_rate
+		if worth >= most: # among equals the last one, it is often the later stage
+			most = worth
+			best = number
+	return best
+
+
+## A Pokémon against the grounds of an arena, 1 is even.
+func matchup(number: int, arena: StringName) -> float:
+	return _planner().matchup(SpeciesBook.record(number).types, ArenaTable.find(arena))
+
+
+func _now() -> int:
+	return roundi(clock.call() as float)
+
+
+## Saves from before 1.1.5 have no years. If everybody came in the same one, all numbers belong to it.
+func _remember_first_year() -> void:
+	if not numbers.years.is_empty() or numbers.rounds == 0:
+		return
+	var first: int = 0
+	for number: int in owned():
+		var year: int = floori(LocalText.day_number(entry(number).came_at) / 10000.0) if entry(number).came_at > 0 else 0
+		if year == 0 or first not in [0, year]:
+			return
+		first = year
+	if first == 0:
+		return
+	var past: PlayedYear = PlayedYear.new(first)
+	past.rounds = numbers.rounds
+	past.seconds = numbers.seconds
+	past.defeated = numbers.defeated
+	past.bosses = numbers.bosses
+	past.best_level = numbers.highest_level.value
+	past.best_leader = numbers.highest_level.leader if FamilyBook.exists(numbers.highest_level.leader) else 0
+	for number: int in owned():
+		if entry(number).rounds > 0:
+			past.leaders[number] = entry(number).rounds
+	numbers.years[first] = past
 
 
 ## The day on this device, see LocalText.day_number().
@@ -245,7 +327,7 @@ func today() -> int:
 
 ## The round of today. Leader 0 means the best one.
 func daily_setup(leader: int = 0) -> RoundSetup:
-	return _planner().daily_for(leader, today())
+	return _dated(_planner().daily_for(leader, today()))
 
 
 ## The longest one of today, null if there was none.
@@ -260,7 +342,7 @@ func open_leagues() -> Array[int]:
 
 ## Leader 0 means the best one.
 func league_setup(league: int, leader: int = 0, grade: int = 0) -> RoundSetup:
-	return _planner().league_for(leader, league, _director, mini(grade, open_grades() - 1))
+	return _dated(_planner().league_for(leader, league, _director, mini(grade, open_grades() - 1)))
 
 
 ## How many grades can be chosen. The first win opens the second one, a win there the third one.
@@ -372,6 +454,7 @@ func finish_round(result: RoundResult) -> RoundReward:
 
 func _book(result: RoundResult) -> RoundReward:
 	_collection.round_number = numbers.rounds + 1
+	var tasks: Array[ResearchTask] = research().count(result)
 	var reward: RoundReward = _collection.book(result)
 	for number: int in reward.new_species:
 		if _collection.entry(number).origin == DexEntry.Origin.BOSS:
@@ -382,7 +465,9 @@ func _book(result: RoundResult) -> RoundReward:
 		reward.hall = _hall_entry(result)
 		numbers.hall.append(reward.hall)
 	var levels: Vector2i = _rules.levels_of(result)
-	reward.levels = levels.x
+	reward.tasks = tasks
+	reward.research = tasks.size() * _rules.research_levels
+	reward.levels = levels.x + reward.research
 	reward.bonus = levels.y
 	reward.levels_before = nest.levels
 	reward.marks = nest.add_levels(reward.levels)
@@ -390,6 +475,7 @@ func _book(result: RoundResult) -> RoundReward:
 	reward.place = numbers.enter(result, roundi(clock.call() as float))
 	reward.is_best_of_day = numbers.daily != best_before
 	reward.records = numbers.count(result, reward.levels, roundi(clock.call() as float))
+	numbers.year_of(_now()).shinies.append_array(reward.new_shinies)
 	numbers.shinies = _collection.count_shinies()
 	_arenas = (_arenas + result.arenas).slice(-_rules.arenas_to_skip)
 	if is_finite(result.director) and result.director > 0.0 and result.grade == 0 and result.mode == RoundMode.Kind.JOURNEY:
@@ -418,6 +504,8 @@ func _planner(so_far: RoundResult = null) -> RoundPlanner:
 
 func _on_nest_opened(result: NestResult) -> void:
 	numbers.eggs += 1 if result.number > 0 else 0
+	if result.shiny:
+		numbers.year_of(_now()).shinies.append(result.number)
 	numbers.legends += 1 if result.legend != null and result.legend.has_joined() else 0
 	numbers.shinies = _collection.count_shinies()
 	_tell()

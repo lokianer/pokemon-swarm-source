@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeatherData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/world/weather_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/snow.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Schneefall"
+picture = ExtResource("2")
+frames = 3
+frame_speed = 1.0
+amount = 34
+speed = Vector2(-8, 24)
+sway = 8.0
+sway_speed = 0.25
+alpha = 0.9

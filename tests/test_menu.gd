@@ -100,7 +100,10 @@ func test_moving_through_the_main_menu() -> void:
 	flow.moved.connect(func(entry: StringName) -> void: way.append(entry))
 	for direction: Vector2i in [Vector2i.DOWN, Vector2i.DOWN, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.DOWN, Vector2i.DOWN, Vector2i.UP]:
 		flow.move(direction)
-	equal(way, [&"arenas", &"pokemon", &"dex", &"statistics", &"leave", &"go", &"leave"] as Array[StringName], "the side is kept across wide entries, and the end leads to the beginning")
+	equal(way, [&"arenas", &"pokemon", &"dex", &"research", &"settings", &"leave", &"settings"] as Array[StringName], "the side is kept across wide entries")
+	flow.mark(&"leave")
+	flow.move(Vector2i.DOWN)
+	equal(flow.marked(), &"go", "the end leads to the beginning")
 	flow.mark(&"statistics")
 	way.clear()
 	flow.mark(&"statistics")
@@ -281,7 +284,7 @@ func test_the_side_of_the_marked_entry_counts() -> void:
 	flow.choose()
 	flow.back()
 	flow.move(Vector2i.DOWN)
-	equal(flow.marked(), &"statistics", "below the one that is marked again")
+	equal(flow.marked(), &"research", "below the one that is marked again")
 	flow.mark(&"pokemon")
 	flow.move(Vector2i.DOWN)
 	equal(flow.marked(), &"nest", "a finger changes the side as well")
@@ -303,7 +306,7 @@ func test_the_signals_for_sound() -> void:
 	flow.choose()
 	flow.back()
 	flow.choose_entry(&"go")
-	equal(heard, ["chosen start", "moved settings", "moved leave", "chosen leave", "leave", "moved nest", "chosen nest", "back", "moved go", "chosen go", "round"] as Array[String], "one for each step")
+	equal(heard, ["chosen start", "moved leave", "chosen leave", "leave", "moved nest", "chosen nest", "back", "moved go", "chosen go", "round"] as Array[String], "one for each step")
 
 
 # --- What can be read and touched

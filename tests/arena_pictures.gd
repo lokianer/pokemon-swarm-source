@@ -1,7 +1,8 @@
 extends SceneTree
 ## Saves pictures of arenas with a crowd of Pokémon on them, several worlds side by side:
 ##   godot --path . --script res://tests/arena_pictures.gd -- --arenas=volcano,village_green --worlds=1,2 --to=FOLDER [--size=480x270] [--scale=2] [--at=0,60] [--count=70]
-## --pieces=0 makes an arena without its ChunkBook, --count=0 leaves them empty, --sky=night,rain (or sun, sandstorm, hail) gives them another sky.
+## --pieces=0 makes an arena without its ChunkBook, --count=0 leaves them empty, --sky=night,rain (or sun, sandstorm, hail) gives them another sky,
+## --day=20261224 another season.
 ## Needs real rendering, so not with --headless.
 
 const _ENEMY: PackedScene = preload("res://src/battlefield/enemy.tscn")
@@ -59,6 +60,7 @@ func _run() -> void:
 
 func _sky() -> ArenaSky:
 	var sky: ArenaSky = ArenaSky.new()
+	sky.season = Season.of_day(int(_option("--day", "0")))
 	sky.is_night = "night" in _option("--sky", "")
 	for kind: String in WeatherData.Kind:
 		if kind.to_lower() in _option("--sky", ""):

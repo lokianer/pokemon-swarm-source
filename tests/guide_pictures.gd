@@ -7,6 +7,7 @@ const _TICK: float = 1.0 / 60.0
 
 var _screen: SubViewport
 var _field: Battlefield
+var _date: int = 0 # of the round, for its season
 
 
 func _initialize() -> void:
@@ -15,10 +16,32 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Say.is_english = _option("--language") == "en"
-	for title: String in ["shooter", "thrower", "cloud", "rocket", "legend", "mega", "blast", "fire", "poison", "ice", "sparks"]:
+	for title: String in ["walk", "winter", "shooter", "thrower", "cloud", "rocket", "legend", "mega", "blast", "fire", "poison", "ice", "sparks"]:
 		if _option("--only") in ["", title]:
 			await call("_take_" + title)
 	quit()
+
+
+## The first minutes: weak enemies around the leader.
+func _take_walk() -> void:
+	_date = 20260615
+	_begin(4, &"village_green", 20.0)
+	for i: int in 9:
+		_put([16, 19, 10][i % 3] as int, Vector2.from_angle(i * 2.3) * (60.0 + 12.0 * i))
+	for i: int in 3:
+		_field.swarm.hurt(_field.swarm.enemies[i], 9999999, Vector2.ZERO)
+	_steps(24)
+	await _save("walk")
+
+
+func _take_winter() -> void:
+	_date = 20261224
+	_begin(25, &"country_road", 60.0)
+	_date = 0
+	for i: int in 8:
+		_put([16, 43, 86][i % 3] as int, Vector2.from_angle(i * 2.3) * (70.0 + 12.0 * i))
+	_steps(40)
+	await _save("winter", 90)
 
 
 func _take_shooter() -> void:
@@ -152,6 +175,7 @@ func _begin(leader: int, arena: StringName, seconds: float, boss: int = 0) -> vo
 	_screen.add_child(_field)
 	_field.set_physics_process(false)
 	var setup: RoundSetup = Setups.round_of(101, leader, arena if ArenaTable.find(arena) else &"village_green")
+	setup.date = _date
 	if boss:
 		setup.stage.boss = boss
 		setup.stage.boss_is_legend = true

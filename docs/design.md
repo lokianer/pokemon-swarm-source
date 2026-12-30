@@ -235,6 +235,14 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
   Durchschnitte und Tage am Stück.
 - **Gespeichert** wird auf dem Gerät, ohne Netz und ohne Konto, alle zehn Sekunden auch in der Runde.
 
+### Professor, Jahr und Jahreszeiten
+
+- **Professor:** jeden Montag drei Aufträge (`research.gd`): verschiedene Pokémon eines Typs, viele eines Typs oder drei Runden mit einem Typ, dazu
+  Arenen, Bosse oder ein Level. Jeder bringt 40 Level für das Nest. Nur Typen mit mindestens 8 Pokémon, die es schon gibt.
+- **Jahresrückblick:** im Dezember für dieses, im Januar für das letzte Jahr. Alte Spielstände, deren Pokémon alle aus einem Jahr stammen, zählen ganz dafür.
+- **Jahreszeiten:** nur in Arenen unter freiem Himmel, nur Farben und Luft. Vom 25. bis 31. Oktober sind überall 20 % mehr Geister dabei.
+  Das Datum gehört zur Runde, eine fortgesetzte Runde sieht also gleich aus.
+
 ## 6. Unterer Bildschirm in der Runde
 
 Dort steht nur, was mindestens zehn Sekunden wahr bleibt: Pokémon mit KP und EP, Attacken und Items, die Familien auf dem

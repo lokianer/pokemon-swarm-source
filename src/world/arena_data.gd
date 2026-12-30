@@ -21,6 +21,8 @@ enum Climate {
 @export var light: LightData
 @export var weather: WeatherData
 @export var climate: Climate = Climate.OPEN
+## Whether snow lies there in winter and leaves fall in autumn, see Season.
+@export var has_seasons: bool = true
 ## Weather that can come besides that of the climate.
 @export var more_weather: Array[WeatherData.Kind] = []
 

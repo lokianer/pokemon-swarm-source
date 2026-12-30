@@ -88,6 +88,8 @@ func back() -> bool:
 
 func _write() -> void:
 	_acts.append(Act.new(LevelsUpper.time_for(reward.levels) + 0.9, _note(Say.text("+%d LEVEL") % reward.levels, Say.text("für das Nest"), _leader()), _levels))
+	for task: ResearchTask in reward.tasks:
+		_acts.append(Act.new(1.9, _note(Say.text("AUFTRAG ERLEDIGT"), Say.text("+%d Level") % GrowthRules.values().research_levels, _leader()), _task.bind(task)))
 	for number: int in reward.new_species.slice(0, _MOST_NEW):
 		_acts.append(Act.new(1.7, _note(_title(number), Say.text("Neu"), number), _new.bind(number)))
 	for number: int in reward.new_shinies.slice(0, 2):
@@ -157,7 +159,17 @@ func _levels() -> PageView:
 	show.lines = [Say.text("Level für das Nest")]
 	if reward.bonus > 0:
 		show.lines.append(Say.text("%d davon für %s") % [reward.bonus, LocalText.many(result.stages, Say.text("Boss"), Say.text("Bosse")) if result != null else Say.text("Bosse")])
+	if reward.research > 0:
+		show.lines.append(Say.text("%d davon vom Professor") % reward.research)
 	return LevelsUpper.new(show, reward, _golden)
+
+
+func _task(task: ResearchTask) -> PageView:
+	var show: Poster = _start(_leader(), Say.text("PROFESSOR"))
+	show.headline = Say.text("ERLEDIGT")
+	show.lines = Lettering.wrap(Lettering.TEXT, task.text() + ".", 200.0)
+	show.formation = Herd.Formation.RING
+	return PosterUpper.new(show)
 
 
 func _new(number: int) -> PageView:

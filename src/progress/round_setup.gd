@@ -26,6 +26,8 @@ var mode: RoundMode.Kind = RoundMode.Kind.JOURNEY
 var grade: int = 0
 ## Of a daily round, as LocalText.day_number(), else 0.
 var day: int = 0
+## The day on which it began, as LocalText.day_number(): it decides about the Season. 0 for none.
+var date: int = 0
 ## Generation of the Elite Four in RoundMode.LEAGUE, else 0.
 var league: int = 0
 ## Generations of which the player has a starter. The gangs of these can come.

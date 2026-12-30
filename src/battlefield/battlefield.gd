@@ -534,8 +534,8 @@ func _step(delta: float) -> void:
 
 
 func _choose_sky() -> void:
-	_sky = ArenaSky.over(ArenaBook.find(stage.arena) if ArenaBook.find(stage.arena) else ArenaBook.pick(setup.world_seed), round_data, setup.world_seed, waves.stage)
-	swarm.wildlife.ghosts = round_data.night_ghosts if _sky.is_night else 0.0
+	_sky = ArenaSky.over(ArenaBook.find(stage.arena) if ArenaBook.find(stage.arena) else ArenaBook.pick(setup.world_seed), round_data, setup.world_seed, waves.stage, setup.date)
+	swarm.wildlife.ghosts = _sky.ghosts(round_data)
 	sheet.sky = _sky.weather
 	sheet.sky_power = round_data.weather_power
 	if not attacks.slots.is_empty():

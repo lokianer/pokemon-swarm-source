@@ -3,7 +3,7 @@ extends RefCounted
 ## Who lives in an arena. The ground decides the type, the type the family, the wild level how far it has evolved.
 
 var stage: StageSetup
-## Share of all who come that are ghosts, whatever the ground says. Above 0 at night.
+## Share of all who come that are ghosts, whatever the ground says. Above 0 at night and at Halloween.
 var ghosts: float = 0.0
 
 var _generation: int

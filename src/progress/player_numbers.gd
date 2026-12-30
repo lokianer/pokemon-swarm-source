@@ -33,6 +33,9 @@ var daily: BestRun
 ## Every win against an Elite Four, the newest one at the end.
 var hall: Array[HallEntry] = []
 
+## One for each year that has been played in.
+var years: Dictionary[int, PlayedYear] = {}
+
 var highest_level: PlayerRecord = PlayerRecord.new(PlayerRecord.Kind.HIGHEST_LEVEL)
 var most_defeated: PlayerRecord = PlayerRecord.new(PlayerRecord.Kind.MOST_DEFEATED)
 ## Bosses beaten in one round.
@@ -109,9 +112,18 @@ func best_runs(mode: RoundMode.Kind) -> Array[BestRun]:
 	return list
 
 
+## The year of a moment, made if it is not there yet.
+func year_of(now: int) -> PlayedYear:
+	var year: int = floori(LocalText.day_number(now) / 10000.0)
+	if not years.has(year):
+		years[year] = PlayedYear.new(year)
+	return years[year]
+
+
 ## Books a round with the levels it brought. Says which records fell.
 func count(result: RoundResult, new_levels: int, now: int) -> Array[PlayerRecord]:
 	rounds += 1
+	year_of(now).count(result)
 	wins += 1 if result.won and result.mode == RoundMode.Kind.JOURNEY else 0
 	if result.stages > 0 and result.mode == RoundMode.Kind.JOURNEY:
 		best_grade = maxi(best_grade, result.grade)
@@ -165,6 +177,7 @@ func to_table() -> Dictionary:
 	}, true)
 	data["best_grade"] = best_grade
 	data["hall"] = hall.map(func(entry: HallEntry) -> Dictionary: return entry.to_table())
+	data["years"] = years.values().map(func(past: PlayedYear) -> Dictionary: return past.to_table())
 	if daily:
 		data["daily"] = daily.to_table()
 	for mode: int in runs:
@@ -199,6 +212,10 @@ func restore(data: Dictionary) -> void:
 		var entry: HallEntry = HallEntry.from_table(saved as Dictionary) if saved is Dictionary else null
 		if entry:
 			hall.append(entry)
+	for saved: Variant in SaveFile.take_list(data, "years"):
+		var past: PlayedYear = PlayedYear.from_table(saved as Dictionary) if saved is Dictionary else null
+		if past and past.year > 0:
+			years[past.year] = past
 	for mode: RoundMode.Kind in RoundMode.Kind.values() as Array[RoundMode.Kind]:
 		var list: Array[BestRun] = []
 		for saved: Variant in SaveFile.take_list(data, "runs_%d" % mode):

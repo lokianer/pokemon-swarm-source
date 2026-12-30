@@ -7,7 +7,6 @@ extends RefCounted
 ## around stays inside its square of 8 x 8 or 16 x 16 cells, so no chunk has to know the things of its neighbours.
 ## An arena with a ChunkBook is put together from drawn pieces instead, see ChunkLayout.
 
-enum Season { SPRING, SUMMER, AUTUMN, WINTER }
 
 ## Cells per side of a chunk.
 const CHUNK: int = 16
@@ -129,9 +128,9 @@ func _init(new_seed: int, new_arena: ArenaData, book: TileBook) -> void:
 			walls.append(painter)
 
 
-## Season that belongs to a seed, so that a seed always gives the same world.
-static func season_of(new_seed: int) -> Season:
-	return absi(hash(Vector2i(new_seed, 77))) % 4 as Season
+## Season that belongs to a seed, 0 to 3 from spring on, so that a seed always gives the same world.
+static func season_of(new_seed: int) -> int:
+	return absi(hash(Vector2i(new_seed, 77))) % 4
 
 
 ## The piece the player starts on, empty without a ChunkBook.

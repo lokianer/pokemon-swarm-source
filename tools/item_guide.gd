@@ -1,5 +1,5 @@
 extends SceneTree
-## Writes the lists of items and attacks for the web guide, tools/guide/lists.<language>.json, with the names and rules of the game.
+## Writes the lists of items, attacks and homes for the web guide, tools/guide/lists.<language>.json, with the names and rules of the game.
 ## tools/guide_site.py makes the pages of them.
 ##   godot --headless --path . --script res://tools/item_guide.gd
 
@@ -8,6 +8,7 @@ const _STATS: Array[StatUpgrade.Stat] = [StatUpgrade.Stat.MAX_HP, StatUpgrade.St
 const _ATTACKS: Array[StatUpgrade.Stat] = [StatUpgrade.Stat.CRITICAL, StatUpgrade.Stat.SHARP, StatUpgrade.Stat.EXPERT, StatUpgrade.Stat.AGAIN, StatUpgrade.Stat.FLINCH,
 	StatUpgrade.Stat.COUNT, StatUpgrade.Stat.SIZE, StatUpgrade.Stat.STAY, StatUpgrade.Stat.FROZEN, StatUpgrade.Stat.PINCH]
 const _SUPPORT: Array[StatUpgrade.Stat] = [StatUpgrade.Stat.MAGNET, StatUpgrade.Stat.EXPERIENCE, StatUpgrade.Stat.TREASURES, StatUpgrade.Stat.HELPERS]
+const _GENERATIONS: int = 9
 const _GROUPS_DE: Array[String] = ["Werte", "Attacken", "Schutz und Heilung", "Unterstützung", "Typen", "Verflucht"]
 const _GROUPS_EN: Array[String] = ["Stats", "Attacks", "Protection and healing", "Support", "Types", "Cursed"]
 
@@ -16,7 +17,7 @@ func _initialize() -> void:
 	for english: bool in [false, true]:
 		Say.is_english = english
 		var file: FileAccess = FileAccess.open("res://tools/guide/lists.%s.json" % ("en" if english else "de"), FileAccess.WRITE)
-		file.store_string(JSON.stringify({"items": _items(english), "attacks": _attacks(english)}, "", false) + "\n")
+		file.store_string(JSON.stringify({"items": _items(english), "attacks": _attacks(english), "arenas": _arenas(english), "places": _places(english)}, "", false) + "\n")
 	quit()
 
 
@@ -75,3 +76,71 @@ func _attacks(english: bool) -> Array:
 
 func _light(type: PokeType.Kind) -> String:
 	return (PokeType.Kind.find_key(type) as String).to_lower()
+
+
+## Arenas: title, light, types and from which generation it is open.
+func _arenas(english: bool) -> Array:
+	var all: Array = []
+	for arena: ArenaTable.Arena in ArenaTable.all():
+		var names: PackedStringArray = []
+		for type: PokeType.Kind in arena.types:
+			names.append(PokeType.title(type))
+		all.append([arena.title, _light(arena.types[0]), ", ".join(names), ("From generation %d" if english else "Ab Generation %d") % _opens(arena)])
+	all.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as String).naturalnocasecmp_to(b[0] as String) < 0)
+	return all
+
+
+func _opens(arena: ArenaTable.Arena) -> int:
+	for generation: int in range(1, _GENERATIONS + 1):
+		if arena in ArenaTable.open_in(generation):
+			return generation
+	return _GENERATIONS + 1
+
+
+## Where everybody lives: one group per generation, then regional forms and legends. In them [names, light, arenas, the most frequent
+## first]. Those of a family who live in the same arenas share a line.
+func _places(english: bool) -> Array:
+	var groups: Array = []
+	for generation: int in range(1, _GENERATIONS + 1):
+		groups.append(["Generation %d" % generation, []])
+	groups.append(["Regional forms" if english else "Regionalformen", []])
+	groups.append(["Legendary" if english else "Legendäre", []])
+	var lines: Dictionary[String, Array] = {}
+	for number: int in range(1, SpeciesBook.count() + 1):
+		var record: SpeciesRecord = SpeciesBook.record(number)
+		var group: int = _GENERATIONS + 1 if FamilyBook.is_legend(number) else _GENERATIONS if SpeciesBook.is_regional(number) else SpeciesBook.generation_of(number) - 1
+		var arenas: PackedStringArray = []
+		for arena: ArenaTable.Arena in _homes(number):
+			var opens: int = _opens(arena)
+			arenas.append(arena.title if opens <= SpeciesBook.since(number) else "%s (Gen %d)" % [arena.title, opens])
+		var first: int = FamilyBook.of(_GENERATIONS).first_stage(number)
+		var key: String = "%d %d %s" % [group, number if group > _GENERATIONS else first, ",".join(arenas)]
+		if lines.has(key):
+			lines[key][0] += ", " + record.title
+			continue
+		lines[key] = [record.title, _light(record.types[0]), Array(arenas)]
+		(groups[group][1] as Array).append(lines[key])
+	return groups
+
+
+## Arenas where somebody is at home from its own generation on, whatever opens later.
+func _homes(number: int) -> Array[ArenaTable.Arena]:
+	var from: int = SpeciesBook.since(number)
+	var share: Dictionary[ArenaTable.Arena, float] = {}
+	var missing: Dictionary[ArenaTable.Arena, bool] = {}
+	for generation: int in range(from, _GENERATIONS + 1):
+		var book: FamilyBook = FamilyBook.of(generation)
+		var home: int = book.first_stage(number)
+		var here: Array[ArenaTable.Arena] = ArenaTable.homes_of(home, generation)
+		for arena: ArenaTable.Arena in ArenaTable.open_in(generation):
+			if arena in here:
+				share[arena] = maxf(share.get(arena, 0.0), arena.share_of(book.grounds_of(home)))
+			else:
+				missing[arena] = true
+	var always: Array[ArenaTable.Arena] = share.keys()
+	always = always.filter(func(arena: ArenaTable.Arena) -> bool: return not missing.has(arena))
+	if always.is_empty():
+		print("no lasting home: ", SpeciesBook.record(number).title)
+		always = share.keys()
+	always.sort_custom(func(a: ArenaTable.Arena, b: ArenaTable.Arena) -> bool: return share[a] > share[b] if share[a] != share[b] else a.title < b.title)
+	return always

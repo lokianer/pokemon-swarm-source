@@ -4,7 +4,11 @@ extends SceneTree
 ## All of them in a third of the time, several at once:  python tools/test.py [rules swarm ...]
 ## Ends with 1 if a test fails or the engine reports an error or a warning.
 
+const _NOW: float = 1781000000.0 # in June 2026: the tasks and the menu depend on the day, the result of a test does not
+
+
 func _initialize() -> void:
+	Profile.usual_clock = func() -> float: return _NOW
 	_run.call_deferred()
 
 

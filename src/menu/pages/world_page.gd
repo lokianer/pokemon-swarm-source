@@ -41,7 +41,7 @@ func _is_open(entry: StringName) -> bool:
 func world(arena: StringName) -> ArenaPicture:
 	var picture: ArenaPicture = _worlds.get(arena)
 	if picture == null:
-		picture = ArenaPicture.new(stage_of(arena), profile.open_generation(), _seed)
+		picture = ArenaPicture.new(stage_of(arena), profile.open_generation(), _seed, profile.today())
 		keep(picture)
 	_worlds.erase(arena)
 	_worlds[arena] = picture

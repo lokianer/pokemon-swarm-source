@@ -51,7 +51,7 @@ func test_the_entry_says_how_far_it_is() -> void:
 		UpdateLoader.current.share = 0.45
 		titles.append(page.look(&"update").title)
 		check(page.poster(&"update").lines.size() == 2, "and what a press does")
-	equal(titles, ["VERSION 1.0.9 IST DA", "LÄDT 45 %", "NEU STARTEN", "DOWNLOAD FEHLGESCHLAGEN"] as Array[String], "one after the other")
+	equal(titles, ["UPDATE 1.0.9", "LÄDT 45 %", "NEU STARTEN", "FEHLGESCHLAGEN"] as Array[String], "one after the other")
 	UpdateLoader.current.free()
 	UpdateLoader.current = null
 	UpdateCheck.newer = ""

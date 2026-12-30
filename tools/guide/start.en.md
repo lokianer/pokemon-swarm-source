@@ -1,3 +1,78 @@
+## Installing
+
+**Windows:** Download the EXE from the [download page](https://github.com/lokianer/pokemon-swarm-source/releases/latest) and start it. There is nothing to install. If Windows warns about an
+unknown app, click "More info" and then "Run anyway".
+
+**Android:** Download the APK from the same page and open it. If Android asks, allow your browser or file manager to install apps.
+
+Only download the game from there. The language follows your device and can be changed in the settings.
+
+## Your first Pokémon
+
+1. Press "Start" on the title screen.
+2. Choose Bulbasaur, Charmander or Squirtle. All three are fine for a start. You can get the other two later as eggs.
+3. Your first run begins at once.
+
+If you already have save data on another device, choose "Save data" here and import it.
+
+![The first choice](first.png)
+
+## Walking
+
+1. Start walking and the run begins. Use WASD on a PC or the left stick on a controller. On a touchscreen, put your finger down and drag.
+2. Your Pokémon attacks by itself. All you do is walk.
+3. Avoid enemies. Every touch costs HP.
+4. Pick up the experience that defeated enemies drop. It gives you levels.
+
+**Tip:** Walk in large circles around the enemies. They will follow you in a group, and you hit several at once.
+
+![The first minutes](walk.png)
+
+## Choosing cards
+
+At a new level the game stops and shows you three cards. Take one of them. There is no time limit.
+
+1. First take a second and a third **attack**. There are 4 slots.
+2. Then take **upgrades** for the attack that does the most damage.
+3. Take **items** that go with them, for example more HP or faster attacks.
+
+All cards are explained under [A run](run.html#cards).
+
+![Three cards to choose from](cards.png)
+
+## The first boss
+
+The boss comes after about 4 minutes.
+
+1. Watch the areas on the ground. They show where it is about to attack. Get out of them.
+2. After 3 attacks it is exhausted for a moment. Move in close now.
+3. Once it is defeated, you rest and get back half of your HP.
+4. Choose "Continue" for the next stage or "Done" to stop.
+
+If your HP drops to 0, you get up again once. The second time the run ends. That is not a problem: your levels and defeated enemies still count.
+
+![Leave the marked area](blast.png)
+
+## The first egg
+
+1. After the run your levels go into the nest. At 100 levels you get a mark. That takes about two runs.
+2. Defeated enemies count towards the egg of their family. Once there are enough, the egg is ready.
+3. Press "To the nest" in the main menu and choose an egg.
+4. It hatches, and you can play that Pokémon from now on.
+
+![A mark in the nest](nest.png)
+
+## What comes next
+
+- The large entry at the top of the main menu always starts a run for your next goal. If you are not sure what to do, just press it.
+- If you want a certain Pokémon, find it in the Pokédex and set it as your goal. Its arenas are listed under [Where to find](places.html).
+- The professor gives you three tasks every week. They bring levels for the nest.
+- Once you have all Pokémon of a generation, the [next one](generations.html) opens.
+- How your Pokémon evolves is explained under [Evolving](evolving.html).
+- The game saves by itself. Where the data is and how to back it up is explained under [Save data](menus.html#save-data).
+
+![Main menu](main.png)
+
 ## Controls
 
 You only walk during a run. Attacks happen by themselves.
@@ -100,6 +175,20 @@ Up to level 20 you get three cards at every second level, after that at every fo
 
 ![Team Rocket: counter at the top, arrows at the edge](rocket.png)
 
+## Seasons
+
+Outdoor arenas follow the date of your device. Nothing changes in caves, buildings, the desert, the volcano, the jungle and the safari.
+
+| Time | What changes |
+|---|---|
+| March to May | Trees are in blossom, petals drift by. |
+| June to August | Everything as usual. |
+| September to November | Autumn leaves. |
+| December to February | There is snow. |
+| 25 to 31 October | Halloween: more ghosts in all arenas, also by day. |
+
+![A country road in winter](winter.png)
+
 ## Main menu
 
 ![Main menu](main.png)
@@ -112,9 +201,11 @@ Up to level 20 you get three cards at every second level, after that at every fo
 | Pokémon | The Pokémon you have caught. |
 | Pokédex | All Pokémon, including missing ones. |
 | Nest | Use marks for eggs and items. |
+| Professor | Three tasks for this week. |
 | Statistics | Records, badges, hall of fame. |
 | Settings | Sound, picture, language, save data, guide. |
 | Quit | Closes the game. Saving is automatic. |
+| Your year | A look back at the year. Only in December and January. |
 | Update | Only appears when there is a new version. |
 
 ## Arenas
@@ -172,6 +263,31 @@ Choose one of the three suggestions or "All arenas". "Elite Four" opens once you
 
 ![A mark in the nest](nest.png)
 
+## Professor
+
+There are three new tasks every Monday. Whatever is not done by Sunday is gone.
+
+- Each finished task gives 40 levels for the nest at the end of the run.
+- Every run counts, lost ones and all modes too.
+- Choose a task to get to an arena that suits it.
+
+| Task | Example |
+|---|---|
+| Different Pokémon | Defeat 7 different Grass Pokémon |
+| Many Pokémon | Defeat 2,000 Water Pokémon |
+| Leader | Play 3 runs with a Fire Pokémon |
+| Arenas | Play in 4 different arenas |
+| Bosses | Defeat 4 bosses |
+| Level | Reach level 75 in one run |
+
+![Tasks of the week](research.png)
+
+## Year in review
+
+In December and January the main menu has the entry "Your year". It shows your favorite Pokémon, your best run, your rarest find and the sums of the year.
+
+![A look back at the year](year.png)
+
 ## Settings
 
 | Entry | What it does |
@@ -186,6 +302,29 @@ Choose one of the three suggestions or "All arenas". "Elite Four" opens once you
 | Save data | Export to a file or import one, for example on another device. |
 | Delete | Deletes all data. The game asks first. |
 | Guide | Opens this page. |
+
+## Save data
+
+The game saves by itself, only on your device. None of it is uploaded.
+
+| Device | Where the data is |
+|---|---|
+| Windows | In the folder `%APPDATA%\Godot\app_userdata\Pokémon Swarm`. Paste the path into the address bar of the Explorer to open it. |
+| Mac | In the folder `~/Library/Application Support/Godot/app_userdata/Pokémon Swarm`. Open it in the Finder with Go, Go to Folder. |
+| iPhone, iPad | In the storage of the app. Export the save data before you delete the app. |
+| Android | In the protected storage of the app. File managers do not show it. To get a copy, use Settings, Save data, Export. |
+
+| File | Content |
+|---|---|
+| `profile.json` | Your save data: Pokémon, nest, statistics, settings. |
+| `profile.json.old` | The state before that, in case the first file breaks. |
+| `profile_round.json` | A run that was interrupted. |
+| `profile_before_import.json` | Your old save data from before you imported another one. |
+
+- **Update:** Your save data stays.
+- **Windows:** You can delete or move the EXE, the save data stays.
+- **Android:** Uninstalling the app deletes the save data. Export it first.
+- **Changing devices:** Export on the old device and import the file on the new one. This also works between Windows and Android.
 
 ## Pause
 

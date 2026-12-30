@@ -26,6 +26,13 @@ static func evenings() -> Profile:
 	return _copy(&"evenings", func() -> Profile: return _played(26, 11))
 
 
+## The tasks of this week are done already, so a round brings nothing but its own levels.
+static func without_tasks(profile: Profile) -> Profile:
+	for task: ResearchTask in profile.research().tasks:
+		task.done = task.goal
+	return profile
+
+
 ## The same with a mark that waits to be opened.
 static func with_a_mark() -> Profile:
 	return _copy(&"mark", func() -> Profile:

@@ -44,7 +44,8 @@ func begin(new_seed: int, new_arena: ArenaData, sky: ArenaSky = null) -> void:
 	for coords: Vector2i in _chunks.keys():
 		_forget(coords)
 	for material_: ShaderMaterial in [_below, _over]:
-		material_.set_shader_parameter("sheet", book.sheets[WorldGenerator.season_of(new_seed) if book.sheets.size() > 1 else 0])
+		material_.set_shader_parameter("sheet", book.sheets[_sheet_of(new_seed) if book.sheets.size() > 1 else 0])
+		material_.set_shader_parameter("season", _sky.season if book.sheets.size() == 1 and Season.reaches(arena) else Season.Kind.NONE)
 		material_.set_shader_parameter("still", book.still)
 		material_.set_shader_parameter("moving", book.moving)
 	_shine()
@@ -212,7 +213,15 @@ func _target_tint() -> Vector3:
 ## What falls or drifts there. Weather that comes takes the place of everything else.
 func _air() -> WeatherData:
 	var coming: WeatherData = _sky.coming_over(arena)
-	return coming if coming else arena.weather
+	if coming:
+		return coming
+	var seasonal: WeatherData = Season.air(_sky.season, arena)
+	return seasonal if seasonal else arena.weather
+
+
+## Of those for the four seasons. Without a date the world decides.
+func _sheet_of(new_seed: int) -> int:
+	return _sky.season - Season.Kind.SPRING if _sky.season != Season.Kind.NONE else WorldGenerator.season_of(new_seed)
 
 
 func _shine() -> void:

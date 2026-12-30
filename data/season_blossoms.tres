@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeatherData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/world/weather_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/petal.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Blütenblätter"
+picture = ExtResource("2")
+frames = 4
+frame_speed = 4.0
+amount = 12
+speed = Vector2(-14, 16)
+sway = 12.0
+sway_speed = 0.25
+alpha = 0.95

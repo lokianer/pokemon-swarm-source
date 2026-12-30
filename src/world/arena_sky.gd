@@ -11,11 +11,16 @@ const _COMING: Dictionary[WeatherData.Kind, WeatherData] = {
 
 var is_night: bool = false
 var weather: WeatherData.Kind = WeatherData.Kind.PLAIN
+var season: Season.Kind = Season.Kind.NONE
+## It is Halloween, so more ghosts come everywhere and at every time of the day.
+var is_haunted: bool = false
 
 
-## World and stage alone decide, so a round that goes on later has the same sky.
-static func over(arena: ArenaData, data: RoundData, world_seed: int, stage: int) -> ArenaSky:
+## World, stage and the day of the round alone decide, so one that goes on later has the same sky.
+static func over(arena: ArenaData, data: RoundData, world_seed: int, stage: int, day: int = 0) -> ArenaSky:
 	var sky: ArenaSky = ArenaSky.new()
+	sky.season = Season.of_day(day)
+	sky.is_haunted = Season.is_halloween(day)
 	var luck: RandomNumberGenerator = Luck.in_stage(world_seed, stage, "sky")
 	var may_be_dark: bool = luck.randf() < data.night_chance
 	var may_change: bool = luck.randf() < data.weather_chance
@@ -33,11 +38,20 @@ func coming_over(arena: ArenaData) -> WeatherData:
 	return null if arena.weather and arena.weather.kind == weather else _COMING.get(weather)
 
 
+## Share of all who come that are ghosts, whatever the ground says.
+func ghosts(data: RoundData) -> float:
+	return (data.night_ghosts if is_night else 0.0) + (data.halloween_ghosts if is_haunted else 0.0)
+
+
 ## What it changes, "" for nothing.
 func text() -> String:
 	if weather == WeatherData.Kind.PLAIN:
+		if is_haunted:
+			return Say.text("Halloween: mehr Geister")
 		return Say.text("Nacht: mehr Geister") if is_night else ""
 	var words: Array[String] = [Say.text(WeatherData.TITLES[weather]), PokeType.title(WeatherData.STRONGER[weather])]
+	if is_haunted:
+		return Say.text("Halloween und %s: mehr Geister, %s stärker") % words
 	return (Say.text("Nacht und %s: mehr Geister, %s stärker") if is_night else Say.text("%s: %s-Attacken stärker")) % words
 
 

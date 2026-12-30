@@ -261,6 +261,7 @@ alpha = 0.6
 script = ExtResource("7_on8dx")
 id = &"safari_meadow"
 title = "Safarisavanne"
+has_seasons = false
 music = &"savanna"
 more_weather = Array[int]([3])
 tiles = "res://assets/arenas/safari_meadow.tres"

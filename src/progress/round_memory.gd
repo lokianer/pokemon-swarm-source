@@ -18,6 +18,7 @@ static func of_setup(setup: RoundSetup) -> Dictionary:
 		"director": setup.director,
 		"mode": setup.mode,
 		"day": setup.day,
+		"date": setup.date,
 		"league": setup.league,
 		"nature": setup.nature,
 		"rival_wins": setup.rival_wins,
@@ -49,6 +50,7 @@ static func setup_from(data: Dictionary, stage: StageSetup) -> RoundSetup:
 	setup.director = _number(data, "director", setup.director)
 	setup.mode = _mode(data)
 	setup.day = maxi(0, int(_number(data, "day")))
+	setup.date = maxi(0, int(_number(data, "date")))
 	setup.league = clampi(int(_number(data, "league")), 0, SpeciesBook.GENERATIONS)
 	if setup.mode == RoundMode.Kind.LEAGUE and setup.league == 0:
 		return null

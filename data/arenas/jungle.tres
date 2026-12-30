@@ -211,6 +211,7 @@ script = ExtResource("7_i7bdj")
 id = &"jungle"
 title = "Dschungel"
 main_type = 4
+has_seasons = false
 music = &"jungle"
 tiles = "res://assets/arenas/jungle.tres"
 light = SubResource("Resource_aitl1")

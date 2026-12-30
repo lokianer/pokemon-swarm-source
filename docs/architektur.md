@@ -1,7 +1,7 @@
 # Architektur
 
 Die Spielregeln stehen in `design.md`, das Einrichten in [assets.de.md](assets.de.md).
-Stand: 2026-12-29, Version 1.1.4.
+Stand: 2026-12-30, Version 1.1.5.
 
 ## Überblick
 
@@ -20,7 +20,7 @@ Main ─┬─ Battlefield        Kampffeld, 480 × 270 Spielpixel   ┐ kennen 
 | `src/battlefield/` | die Runde: `battlefield` (Zustände und Takt) mit seinen Teilen `card_hand` (Karten), `boss_fight`, `finds` (Fundsachen), `visits` (Schwarm, Seltene, Team Rocket, Rivale) und `leader_form` (Mega und andere Formen), `walker` → `player` und `enemy` → `boss`, `swarm` (alle Gegner: erscheinen, laufen, Abstand halten, suchen), `attacks` + `forms/` (zehn Formen von Attacken), `bosses/` (sieben Arten anzugreifen), `enemy_fire` (Schüsse, Würfe und Wolken wilder Pokémon; wer es kann, steht in `data/ranged_book`), `helpers`, `effects`, `damage_numbers`, `pickups`, `field_hud` + `field_letters` (Schrift über dem Feld) und `way_arrows` (Pfeile zu Team Rocket), `palette` (Farben), `white.tres` (malt eine Figur weiß) |
 | `src/rules/` | Regeln ohne Szenen, gut testbar: `poke_type`, `damage_rules`, `progress` (EP und Level), `stat_sheet` (Werte aus Art, Level und Items), `attack_slot`, `card`, `card_deck`, `wave_director` |
 | `src/data/`, `data/` | Klassen für Daten und die Werte der heutigen Runde (`round.tres`, `species/`, `attacks/`, `items/`), dazu die beiden Bücher, siehe unten |
-| `src/world/` | endlose Welt: `world_generator` (rechnet ein Stück nur aus Startzahl und Ort aus), `world` (lädt Stücke um die Kamera, `is_blocked`, `slide`), `flow_field` (Wege um Hindernisse), `landmarks`, `world_tiles` |
+| `src/world/` | `season` (Jahreszeit und Halloween nach dem Datum der Runde), endlose Welt: `world_generator` (rechnet ein Stück nur aus Startzahl und Ort aus), `world` (lädt Stücke um die Kamera, `is_blocked`, `slide`), `flow_field` (Wege um Hindernisse), `landmarks`, `world_tiles` |
 | `src/menu/` | alles außerhalb der Runde und das Startmenü, siehe „So laufen die Menüs“ |
 | `src/panel/` | Bedienfeld der Runde, siehe „So ist das Bedienfeld gebaut“ |
 | `src/sound/`, `data/sounds.json` | `soundtrack` (wann was zu hören ist) und `jukebox` (Musik, Fanfaren, Effekte, Rufe), siehe „Ton“ |

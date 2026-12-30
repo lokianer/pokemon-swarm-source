@@ -230,6 +230,8 @@ extends Resource
 @export var weather_chance: float = 0.4
 ## At night so many of all who come are ghosts. Attacks of the type of the weather are so many times as strong, those of everybody.
 @export var night_ghosts: float = 0.25
+## So many more in the week of Halloween, also by day.
+@export var halloween_ghosts: float = 0.2
 @export var weather_power: float = 1.3
 
 @export_group("Rival")

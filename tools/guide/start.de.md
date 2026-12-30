@@ -1,3 +1,78 @@
+## Installieren
+
+**Windows:** Lade die EXE von der [Download-Seite](https://github.com/lokianer/pokemon-swarm-source/releases/latest) und starte sie. Eine Installation gibt es nicht. Warnt Windows vor einer
+unbekannten App, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.
+
+**Android:** Lade die APK von derselben Seite und öffne sie. Fragt Android nach, erlaube deinem Browser oder Dateimanager, Apps zu installieren.
+
+Lade das Spiel nur von dort. Die Sprache richtet sich nach deinem Gerät und lässt sich in den Einstellungen ändern.
+
+## Dein erstes Pokémon
+
+1. Drücke auf dem Titelbild auf „Start“.
+2. Wähle Bisasam, Glumanda oder Schiggy. Für den Anfang passen alle drei. Die anderen beiden bekommst du später als Eier.
+3. Deine erste Runde beginnt sofort.
+
+Hast du schon einen Spielstand auf einem anderen Gerät, wähle hier „Spielstand“ und importiere ihn.
+
+![Die erste Wahl](first.png)
+
+## Laufen
+
+1. Lauf los, dann beginnt die Runde. Am PC mit WASD, am Controller mit dem linken Stick, am Touchscreen setzt du den Finger auf und ziehst.
+2. Dein Pokémon greift von selbst an. Du musst nur laufen.
+3. Weiche Gegnern aus. Jede Berührung kostet KP.
+4. Sammle die EP ein, die besiegte Gegner fallen lassen. Sie bringen dir Level.
+
+**Tipp:** Lauf in großen Kreisen um die Gegner herum. So kommen sie dir in einer Gruppe hinterher und du triffst mehrere auf einmal.
+
+![Die ersten Minuten](walk.png)
+
+## Eine Karte wählen
+
+Bei einem neuen Level hält das Spiel an und zeigt dir drei Karten. Nimm eine davon. Du hast so viel Zeit, wie du willst.
+
+1. Nimm zuerst eine zweite und dritte **Attacke**. Es gibt 4 Plätze.
+2. Nimm danach **Aufwertungen** für die Attacke, die am meisten Schaden macht.
+3. Nimm **Items**, die dazu passen, zum Beispiel mehr KP oder schnellere Attacken.
+
+Alle Karten sind unter [Eine Runde](run.html#karten) erklärt.
+
+![Drei Karten zur Wahl](cards.png)
+
+## Der erste Boss
+
+Nach etwa 4 Minuten kommt der Boss.
+
+1. Achte auf die Flächen am Boden. Sie zeigen, wo er gleich angreift. Geh heraus.
+2. Nach 3 Angriffen ist er kurz erschöpft. Geh jetzt nah heran.
+3. Ist er besiegt, kommt die Rast. Du heilst die Hälfte deiner KP.
+4. Wähle „Weiter“ für die nächste Etappe oder „Fertig“, um aufzuhören.
+
+Fallen deine KP auf 0, stehst du einmal wieder auf. Beim zweiten Mal endet die Runde. Das ist nicht schlimm: Deine Level und besiegten Gegner zählen trotzdem.
+
+![Geh aus der markierten Fläche](blast.png)
+
+## Das erste Ei
+
+1. Nach der Runde kommen deine Level ins Nest. Bei 100 Leveln bekommst du eine Marke. Das dauert ungefähr zwei Runden.
+2. Besiegte Gegner zählen für das Ei ihrer Familie. Sind es genug, ist das Ei bereit.
+3. Drücke im Hauptmenü auf „Zum Nest“ und wähle ein Ei.
+4. Es schlüpft, und du kannst das Pokémon ab jetzt spielen.
+
+![Marke im Nest](nest.png)
+
+## Wie es weitergeht
+
+- Der große Eintrag oben im Hauptmenü startet immer eine Runde für dein nächstes Ziel. Wenn du nicht weiterweißt, drück einfach darauf.
+- Fehlt dir ein bestimmtes Pokémon, such es im Pokédex und wähle „Als Ziel“. Wo es lebt, steht unter [Fundorte](places.html).
+- Der Professor gibt dir jede Woche drei Aufträge. Sie bringen Level für das Nest.
+- Hast du alle Pokémon einer Generation, öffnet sich die [nächste](generations.html).
+- Wie sich dein Pokémon entwickelt, steht unter [Entwicklung](evolving.html).
+- Das Spiel speichert von selbst. Wo die Daten liegen und wie du sie sicherst, steht unter [Spielstand](menus.html#spielstand).
+
+![Hauptmenü](main.png)
+
 ## Steuerung
 
 In der Runde läufst du nur. Angriffe passieren von selbst.
@@ -100,6 +175,20 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 
 ![Team Rocket: oben der Zähler, am Rand die Pfeile](rocket.png)
 
+## Jahreszeiten
+
+Die Arenen im Freien richten sich nach dem Datum deines Geräts. In Höhlen, Gebäuden, Wüste, Vulkan, Dschungel und Safari ändert sich nichts.
+
+| Zeit | Was sich ändert |
+|---|---|
+| März bis Mai | Bäume blühen, Blütenblätter fliegen. |
+| Juni bis August | Alles wie gewohnt. |
+| September bis November | Buntes Laub. |
+| Dezember bis Februar | Es liegt Schnee. |
+| 25. bis 31. Oktober | Halloween: In allen Arenen kommen mehr Geister, auch am Tag. |
+
+![Feldweg im Winter](winter.png)
+
 ## Hauptmenü
 
 ![Hauptmenü](main.png)
@@ -112,9 +201,11 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 | Pokémon | Deine gefangenen Pokémon. |
 | Pokédex | Alle Pokémon, auch fehlende. |
 | Nest | Marken einlösen: Eier und Gegenstände. |
+| Professor | Drei Aufträge für diese Woche. |
 | Statistik | Rekorde, Orden, Ruhmeshalle. |
 | Einstellungen | Ton, Bild, Sprache, Spielstand, Guide. |
 | Beenden | Schließt das Spiel. Gespeichert wird automatisch. |
+| Dein Jahr | Rückblick auf das Jahr. Nur im Dezember und Januar. |
 | Update | Erscheint nur, wenn es eine neue Version gibt. |
 
 ## Arenen
@@ -172,6 +263,31 @@ Wähle einen der drei Vorschläge oder „Alle Arenen“. „Top Vier“ öffnet
 
 ![Marke im Nest](nest.png)
 
+## Professor
+
+Jeden Montag gibt es drei neue Aufträge. Was am Sonntag nicht fertig ist, verfällt.
+
+- Jeder erledigte Auftrag bringt 40 Level für das Nest, am Ende der Runde.
+- Es zählt jede Runde, auch eine verlorene und jede Spielart.
+- Wähle einen Auftrag aus, um zu einer passenden Arena zu kommen.
+
+| Auftrag | Beispiel |
+|---|---|
+| Verschiedene Pokémon | Besiege 7 verschiedene Pflanze-Pokémon |
+| Viele Pokémon | Besiege 2.000 Wasser-Pokémon |
+| Anführer | Spiele 3 Runden mit einem Feuer-Pokémon |
+| Arenen | Spiele in 4 verschiedenen Arenen |
+| Bosse | Besiege 4 Bosse |
+| Level | Erreiche Level 75 in einer Runde |
+
+![Aufträge der Woche](research.png)
+
+## Jahresrückblick
+
+Im Dezember und Januar steht im Hauptmenü „Dein Jahr“. Dort siehst du dein liebstes Pokémon, deinen besten Lauf, deinen seltensten Fund und die Summen des Jahres.
+
+![Rückblick auf das Jahr](year.png)
+
 ## Einstellungen
 
 | Eintrag | Funktion |
@@ -186,6 +302,29 @@ Wähle einen der drei Vorschläge oder „Alle Arenen“. „Top Vier“ öffnet
 | Spielstand | Als Datei exportieren oder importieren, zum Beispiel für ein anderes Gerät. |
 | Löschen | Löscht alle Daten. Das Spiel fragt vorher nach. |
 | Guide | Öffnet diese Seite. |
+
+## Spielstand
+
+Das Spiel speichert von selbst, nur auf deinem Gerät. Es lädt nichts davon hoch.
+
+| Gerät | Wo die Daten liegen |
+|---|---|
+| Windows | Im Ordner `%APPDATA%\Godot\app_userdata\Pokémon Swarm`. Kopiere den Pfad in die Adresszeile des Explorers, um ihn zu öffnen. |
+| Mac | Im Ordner `~/Library/Application Support/Godot/app_userdata/Pokémon Swarm`. Im Finder mit „Gehe zu“, „Gehe zum Ordner“ öffnen. |
+| iPhone, iPad | Im Speicher der App. Exportiere den Spielstand, bevor du die App löschst. |
+| Android | Im geschützten Speicher der App. Dateimanager zeigen ihn nicht an. Eine Kopie bekommst du mit Einstellungen, Spielstand, Exportieren. |
+
+| Datei | Inhalt |
+|---|---|
+| `profile.json` | Dein Spielstand: Pokémon, Nest, Statistik, Einstellungen. |
+| `profile.json.old` | Der Stand davor, falls die erste Datei kaputtgeht. |
+| `profile_round.json` | Eine unterbrochene Runde. |
+| `profile_before_import.json` | Dein alter Spielstand, bevor du einen anderen importiert hast. |
+
+- **Update:** Dein Spielstand bleibt erhalten.
+- **Windows:** Du kannst die EXE löschen oder verschieben, der Spielstand bleibt.
+- **Android:** Beim Deinstallieren der App wird der Spielstand gelöscht. Exportiere ihn vorher.
+- **Gerät wechseln:** Exportiere auf dem alten Gerät und importiere die Datei auf dem neuen. Das geht auch zwischen Windows und Android.
 
 ## Pause
 
