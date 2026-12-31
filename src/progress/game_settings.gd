@@ -36,6 +36,11 @@ var damage_numbers: bool = true:
 	set(value):
 		damage_numbers = value
 		changed.emit()
+## The map in the corner of the field, a MiniMap.Mode.
+var map: int = MiniMap.Mode.OFF:
+	set(value):
+		map = clampi(value, 0, MiniMap.Mode.size() - 1)
+		changed.emit()
 ## Factor for the size of the stick on the glass.
 var stick_size: float = 1.0:
 	set(value):
@@ -82,7 +87,7 @@ var _rest: Dictionary = {}
 func to_table() -> Dictionary:
 	var data: Dictionary = _rest.duplicate()
 	data.merge({
-		"music": music, "effects": effects, "cries": cries, "light": light, "vibration": vibration, "damage_numbers": damage_numbers,
+		"music": music, "effects": effects, "cries": cries, "light": light, "vibration": vibration, "damage_numbers": damage_numbers, "map": map,
 		"stick_size": stick_size, "frame_rate": frame_rate, "language": language, "upright": upright, "updates": updates, "discord": discord, "trainer": trainer,
 	}, true)
 	return data
@@ -95,6 +100,7 @@ func restore(data: Dictionary) -> void:
 	light = SaveFile.take_float(data, "light", light)
 	vibration = SaveFile.take_bool(data, "vibration", vibration)
 	damage_numbers = SaveFile.take_bool(data, "damage_numbers", damage_numbers)
+	map = SaveFile.take_int(data, "map", map)
 	stick_size = SaveFile.take_float(data, "stick_size", stick_size)
 	frame_rate = SaveFile.take_int(data, "frame_rate", frame_rate)
 	language = SaveFile.take_text(data, "language")

@@ -85,6 +85,7 @@ func make_face(entry: StringName) -> Face:
 	made.record = known.record()
 	made.is_shiny = known.shiny
 	made.is_mastered = Mastery.is_mastered(known)
+	made.stars = known.stars
 	made.is_lit = known.state == DexEntry.State.EGG_READY
 	made.is_pinned = profile.pinned == known.number and known.state != DexEntry.State.OWNED
 	if known.state == DexEntry.State.UNKNOWN:

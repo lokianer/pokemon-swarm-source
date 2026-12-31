@@ -10,6 +10,8 @@ var learned: float = 0.0
 var has_blast: bool = false
 ## Key of the attack of a TM that was just picked up, for the end of this moment.
 var machine: String = ""
+## Balls that were just picked up and have to be opened.
+var balls: int = 0
 
 var _field: Battlefield
 
@@ -64,8 +66,9 @@ func collect(kind: Pickups.Kind, value: int) -> void:
 		_field.setup.fossils.erase(value)
 		_field.log_book.found_fossil(value)
 		_field.say(Say.text("Fossil von %s gefunden!") % SpeciesBook.record(value).title)
-	elif kind == Pickups.Kind.BALL or kind == Pickups.Kind.CHEST:
-		_open(kind == Pickups.Kind.CHEST)
+	elif kind == Pickups.Kind.BALL:
+		_field.marks.spread(_field.player.position, 40.0, Palette.GOLD, 0.5, 5.0)
+		balls += 1
 	elif kind == Pickups.Kind.MACHINE:
 		machine = MachineBook.moves()[value]
 		var is_known: bool = _field.attacks.slots.any(func(slot: AttackSlot) -> bool: return machine in slot.attack.keys())
@@ -80,18 +83,19 @@ func collect(kind: Pickups.Kind, value: int) -> void:
 		_field.tell_experience()
 
 
-## What lies in a ball or a chest. Who has everything gets a level.
-func _open(is_chest: bool) -> void:
-	_field.marks.spread(_field.player.position, 40.0, Palette.GOLD, 0.5, 5.0)
-	var found: StatUpgrade = CardDeck.found_item(_field.hand.situation(), _field.dice)
-	if found:
-		_field.take_item(found)
-		_field.say(Say.text("Gefunden: %s") % found.title)
-	if is_chest or found == null:
+## Asks which of the items in a ball to take. Who has everything gets a level. Says whether there is a question.
+func open_ball() -> bool:
+	if balls <= 0:
+		return false
+	balls -= 1
+	var found: Array[Card] = CardDeck.found_items(_field.hand.situation(), _field.dice, _field.round_data.ball_items)
+	if found.is_empty():
 		_field.gift_levels(1)
 		_field.tell_experience()
-		if found == null:
-			_field.say(Say.text("Gefunden: EP für ein Level"))
+		_field.say(Say.text("Gefunden: EP für ein Level"))
+		return false
+	_field.hand.offer_find(found)
+	return true
 
 
 ## Asks about a TM that was picked up. Says whether there was one.

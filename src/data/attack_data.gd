@@ -46,11 +46,6 @@ var show: FusionShow
 var factor: float = 1.0
 
 
-## "Strahl": the name of the way in which it reaches the enemies.
-func form_title() -> String:
-	return title if show else AttackBook.rules().forms[form].title
-
-
 ## Keys of the moves in it.
 func keys() -> PackedStringArray:
 	return PackedStringArray([key]) if parts.is_empty() else PackedStringArray([parts[0].key, parts[1].key])

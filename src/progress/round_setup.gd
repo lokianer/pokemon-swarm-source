@@ -40,6 +40,11 @@ var rival_wins: int = 0
 var badges: int = 0
 ## Hearts of the leader, 0 to 5. Each gives it a little more health.
 var hearts: int = 0
+## Stars of its Prestige, 0 to 5.
+var stars: int = 0
+## Attacks that are shown in their second colour, and the small bonuses of golden ones: MoveMastery.Perk by the key of the move.
+var second_colours: PackedStringArray = []
+var perks: Dictionary[String, int] = {}
 ## Key of the leader's nature, "" for neutral. See NatureBook.
 var nature: String = ""
 ## What the player calls the leader, "" for its usual name.

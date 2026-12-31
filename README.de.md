@@ -93,7 +93,8 @@ Besiegte Pokémon und Level bezahlen die Eier. So bekommst du neue Pokémon, man
 **Außerdem**
 
 - sechs Spielarten: Reise, Endlos, Tagesrunde, Boss-Rausch, Safari und Top Vier, mit vier Schwierigkeitsstufen
-- 60 Items für eine Runde, 34 Titel, Wochenaufgaben und jeden Tag ein kostenloses Los
+- eine Karte, die Gelände und Pokébälle zeigt
+- 60 Items für eine Runde, 92 Titel, Wochenaufgaben und jeden Tag ein kostenloses Los
 - eine Runde lässt sich unterbrechen und später fortsetzen
 - der Spielstand lässt sich exportieren und auf einem anderen Gerät importieren
 

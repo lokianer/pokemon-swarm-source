@@ -93,7 +93,8 @@ Defeated Pokémon and gained levels pay for eggs. That is how you get new Pokém
 **Also in it**
 
 - six modes: journey, endless, daily round, boss rush, safari and Elite Four, with four grades of difficulty
-- 60 items for a round, 34 titles, weekly tasks and one free lot a day
+- a map that shows the ground and Poké Balls
+- 60 items for a round, 92 titles, weekly tasks and one free lot a day
 - a round can be stopped and continued later
 - the save can be exported and imported on another device
 

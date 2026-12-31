@@ -15,7 +15,7 @@ var apart: Vector2 = Vector2.ZERO
 var alive: bool = false
 ## Moments it has been standing behind an obstacle out of sight.
 var stuck: int = 0
-## Shiny and strong. It keeps its health when it is left behind, and leaves a chest.
+## Shiny and strong. It keeps its health when it is left behind, and leaves a ball.
 var is_rare: bool = false
 ## One of the team of the rival. It keeps its health too.
 var has_trainer: bool = false

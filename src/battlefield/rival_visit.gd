@@ -1,7 +1,7 @@
 class_name RivalVisit
 extends TeamVisit
 ## The rival comes once in every few stages with a team that is as high as the own one and as large, with one more
-## for each time it was beaten. Whoever beats all of it gets a chest. The first of the families is its partner.
+## for each time it was beaten. Whoever beats all of it gets a ball. The first of the families is its partner.
 
 ## How often it was beaten, in all rounds.
 var wins: int = 0

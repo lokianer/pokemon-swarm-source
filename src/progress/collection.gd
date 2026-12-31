@@ -154,7 +154,7 @@ func note_lead(number: int, result: RoundResult) -> void:
 	var leader: DexEntry = _entry(number)
 	leader.rounds += 1
 	_rounds[number] = leader.rounds
-	leader.best_level = maxi(leader.best_level, result.level)
+	leader.note_level(result.level)
 	leader.defeated_as_leader += maxi(0, result.defeated)
 	leader.bosses += maxi(0, result.stages)
 	if result.deeds.has(number):
@@ -356,6 +356,11 @@ func nickname(number: int) -> String:
 func rename(number: int, name_: String) -> void:
 	if owns(number):
 		_entry(number).nickname = DexEntry.clean_name(name_)
+
+
+## Gives its golden frame away. Whether it can: Prestige.is_ready().
+func take_star(number: int) -> void:
+	_entry(number).take_star()
 
 
 func set_favorite(number: int, is_one: bool) -> void:

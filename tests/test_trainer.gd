@@ -79,6 +79,20 @@ func test_titles() -> void:
 	check(not TitleBook.has(&"type_99") and not TitleBook.has(&"type_"), "but no more")
 
 
+## A region has as many Pokémon as its title asks for, and only its own count.
+func test_titles_of_the_regions() -> void:
+	var there: Array[int] = []
+	for generation: int in range(1, SpeciesBook.GENERATIONS + 1):
+		there.append(range(1, SpeciesBook.count() + 1).filter(func(number: int) -> bool: return SpeciesBook.generation_of(number) == generation).size())
+	equal(range(1, 10).map(func(i: int) -> int: return TitleBook.goal(StringName("region_%d" % i))), there, "all of them")
+	var profile: Profile = Profiles.fresh()
+	profile.numbers.damage_by_move = { "ember": 60_000_000.0, "tackle": 50_000_000.0 }
+	profile.numbers.most_defeated.value = 5000
+	equal([TitleBook.count(&"region_1", profile), TitleBook.count(&"region_2", profile)], [profile.owned_in(1), profile.owned_in(2)], "caught ones")
+	for id: StringName in [&"damage", &"one_move", &"one_round"]:
+		check(TitleBook.is_earned(id, profile), "%s is earned" % id)
+
+
 ## Every type has enough Pokémon for its title.
 func test_type_titles_can_be_reached() -> void:
 	for type: PokeType.Kind in PokeType.TITLES:

@@ -27,6 +27,9 @@ static func of_setup(setup: RoundSetup) -> Dictionary:
 		"grade": setup.grade,
 		"badges": setup.badges,
 		"hearts": setup.hearts,
+		"stars": setup.stars,
+		"second_colours": Array(setup.second_colours),
+		"perks": setup.perks.duplicate(),
 		"nickname": setup.nickname,
 		"fossils": setup.fossils.duplicate(),
 		"helpers": setup.helpers.duplicate(),
@@ -63,6 +66,11 @@ static func setup_from(data: Dictionary, stage: StageSetup) -> RoundSetup:
 	setup.grade = clampi(int(_number(data, "grade")), 0, RoundMode.GRADES.size() - 1)
 	setup.badges = maxi(0, int(_number(data, "badges")))
 	setup.hearts = maxi(0, int(_number(data, "hearts")))
+	setup.stars = clampi(int(_number(data, "stars")), 0, Prestige.MOST)
+	setup.second_colours = moves(_list(data, "second_colours"))
+	var perks: Dictionary = _table(data, "perks")
+	for key: String in moves(perks.keys()):
+		setup.perks[key] = clampi(int(_number(perks, key)), 0, MoveMastery.Perk.size() - 1)
 	setup.nickname = DexEntry.clean_name(str(data.get("nickname", "")))
 	setup.fossils = species(_list(data, "fossils")).filter(func(number: int) -> bool: return number in FossilBook.all())
 	setup.helpers = species(_list(data, "helpers"))

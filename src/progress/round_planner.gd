@@ -58,6 +58,7 @@ func setup_for(leader: int, arena: StringName, director: float, target: int = 0,
 	setup.starters_from.assign(range(1, setup.generation + 1).filter(func(generation: int) -> bool: return RivalBook.starters(generation).any(_collection.owns)))
 	setup.badges = _collection.badges.size()
 	setup.hearts = _rules.hearts_after(_collection.rounds_led(setup.leader))
+	setup.stars = _collection.entry(setup.leader).stars
 	setup.nickname = _collection.entry(setup.leader).nickname
 	setup.nature = _collection.entry(setup.leader).nature if _collection.entry(setup.leader).nature in NatureBook.of(_luck, setup.leader, setup.hearts) else ""
 	setup.fossils = FossilBook.all().filter(func(number: int) -> bool: return number in _collection.missing() and _collection.way_to(number) == FamilyBook.Way.EGG and not _collection.is_ready(number))

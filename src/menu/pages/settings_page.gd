@@ -6,7 +6,7 @@ extends MenuPage
 ## The same text as docs/evolutions.md, for the browser.
 const _GUIDE: String = "https://lokianer.github.io/pokemon-swarm-source/"
 const _STEP: float = 0.1 # of a slider
-const _ORDER: Array[StringName] = [&"music", &"effects", &"cries", &"light", &"stick_size", &"vibration", &"damage_numbers", &"trainer", &"frame_rate", &"language", &"updates"]
+const _ORDER: Array[StringName] = [&"music", &"effects", &"cries", &"light", &"stick_size", &"vibration", &"damage_numbers", &"map", &"trainer", &"frame_rate", &"language", &"updates"]
 ## Least and most of those with a slider. The others only have two sides.
 const _SLIDERS: Dictionary[StringName, Vector2] = {
 	&"music": Vector2(0.0, 1.0),
@@ -23,6 +23,7 @@ const _TITLES: Dictionary[StringName, String] = {
 	&"stick_size": "STICK",
 	&"vibration": "VIBRATION",
 	&"damage_numbers": "SCHADENSZAHLEN",
+	&"map": "KARTE",
 	&"trainer": "TRAINER",
 	&"frame_rate": "BILDRATE",
 	&"language": "SPRACHE",
@@ -38,6 +39,7 @@ const _TEXTS: Dictionary[StringName, String] = {
 	&"stick_size": "Größe des Touch-Sticks.",
 	&"vibration": "Vibriert bei Treffern und Bossen.",
 	&"damage_numbers": "Zeigt den Schaden über Gegnern.",
+	&"map": "Zeigt Gelände und Pokébälle.",
 	&"trainer": "Zeigt deine Figur im Menü und im Lager.",
 	&"frame_rate": "120 braucht mehr Akku.",
 	&"language": "Auch für Namen und Attacken.",
@@ -45,7 +47,7 @@ const _TEXTS: Dictionary[StringName, String] = {
 	&"discord": "Zeigt in Discord, was du spielst.",
 	&"upright": "Gilt bei einem Bildschirm.",
 }
-## Somebody who can do that: sings, booms, calls, glows, grabs, shakes the ground, hits, plays a part, runs, talks, lives in the net, sits in devices, turns.
+## Somebody who can do that: sings, booms, calls, glows, grabs, shakes the ground, hits, sees everything from above, plays a part, runs, talks, lives in the net, sits in devices, turns.
 const _FACES: Dictionary[StringName, int] = {
 	&"music": 39,
 	&"effects": 101,
@@ -54,6 +56,7 @@ const _FACES: Dictionary[StringName, int] = {
 	&"stick_size": 66,
 	&"vibration": 50,
 	&"damage_numbers": 57,
+	&"map": 16,
 	&"trainer": 122,
 	&"frame_rate": 135,
 	&"language": 441,
@@ -61,6 +64,8 @@ const _FACES: Dictionary[StringName, int] = {
 	&"discord": 479,
 	&"upright": 327,
 }
+
+const _MAPS: Array[String] = ["AUS", "KLEIN", "GROSS"]
 
 ## Only with one screen it can be wide or upright.
 static var can_turn: bool = false
@@ -131,6 +136,8 @@ func value_text(entry: StringName) -> String:
 		return Say.text("HOCHFORMAT") if profile.settings.upright else Say.text("QUERFORMAT")
 	if entry == &"language":
 		return "ENGLISH" if Say.is_english else "DEUTSCH"
+	if entry == &"map":
+		return Say.text(_MAPS[profile.settings.map])
 	var value: Variant = profile.settings.get(entry)
 	if _SLIDERS.has(entry):
 		return LocalText.percent(value as float)
@@ -147,11 +154,20 @@ func _share(entry: StringName) -> float:
 		return 1.0 if profile.settings.frame_rate == GameSettings.FRAME_RATES[1] else 0.0
 	if entry == &"language":
 		return float(Say.is_english)
+	if entry == &"map":
+		return profile.settings.map / float(_MAPS.size() - 1)
 	return 1.0 if (profile.settings.get(entry) as bool) else 0.0
 
 
-## One step of a slider as a part of its way.
+## How many there are to choose from without a slider.
+func _sides(entry: StringName) -> int:
+	return _MAPS.size() if entry == &"map" else 2
+
+
+## One step as a part of the whole way.
 func _stride(entry: StringName) -> float:
+	if not _SLIDERS.has(entry):
+		return 1.0 / (_sides(entry) - 1)
 	return _STEP / (_SLIDERS[entry].y - _SLIDERS[entry].x)
 
 
@@ -162,6 +178,8 @@ func _set_share(entry: StringName, share: float) -> void:
 		if is_equal_approx(value, profile.settings.get(entry) as float):
 			return
 		profile.settings.set(entry, value)
+	elif entry == &"map":
+		profile.settings.map = roundi(next * (_MAPS.size() - 1))
 	elif is_equal_approx(roundf(next), _share(entry)):
 		return
 	elif entry == &"language":
@@ -181,7 +199,7 @@ func _set_share(entry: StringName, share: float) -> void:
 func turn(entry: StringName, direction: int) -> bool:
 	if not list.has(entry):
 		return false
-	_set_share(entry, _share(entry) + direction * _stride(entry) if _SLIDERS.has(entry) else float(direction > 0))
+	_set_share(entry, _share(entry) + direction * _stride(entry))
 	return true
 
 
@@ -196,7 +214,7 @@ func choose(entry: StringName) -> void:
 	if entry == &"transfer":
 		flow.open(TransferPage.new())
 		return
-	var next: float = _share(entry) + (_stride(entry) if _SLIDERS.has(entry) else 1.0)
+	var next: float = _share(entry) + _stride(entry)
 	_set_share(entry, next if next < 1.01 else 0.0)
 
 
@@ -235,9 +253,11 @@ func draw_cell(on: CanvasItem, entry: StringName, area: Rect2, view: EntriesLowe
 		Slant.fill(on, Rect2(bar.position, Vector2(long, bar.size.y)), full)
 		Slant.fill(on, Rect2(bar.position + Vector2(long - 4.0, -3.0), Vector2(8.0, bar.size.y + 6.0)), word)
 		return
-	for side: int in 2: # the one that counts is lit
-		var half: Rect2 = Rect2(bar.position + Vector2(side * (bar.size.x * 0.5 + 2.0), 0), Vector2(bar.size.x * 0.5 - 2.0, bar.size.y))
-		Slant.fill(on, half, full if side == roundi(_share(entry)) else light[Ramp.INK] if here else light[Ramp.SHADE])
+	var sides: int = _sides(entry)
+	var wide: float = (bar.size.x + 4.0) / sides
+	for side: int in sides: # the one that counts is lit
+		var part: Rect2 = Rect2(bar.position + Vector2(side * wide, 0), Vector2(wide - 4.0, bar.size.y))
+		Slant.fill(on, part, full if side == roundi(_share(entry) * (sides - 1)) else light[Ramp.INK] if here else light[Ramp.SHADE])
 
 
 func poster(entry: StringName) -> Poster:

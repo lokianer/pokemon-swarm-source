@@ -169,11 +169,11 @@ const _FUSION_DE: String = """
 | Was | Regel |
 |---|---|
 | Kraft | %s-mal so stark wie die stärkere der beiden. |
-| Muster | Kommt von der stärkeren, zum Beispiel Strahl oder Kette. Auf der Karte steht, von welcher Attacke es kommt. |
+| Muster | Jede Fusion hat ein eigenes. Auf der Karte steht, aus welchen Attacken sie wird. |
 | Typen | Sie hat beide. Bei jedem Gegner zählt der bessere. |
 | Zustände | Sie behält die von beiden, zum Beispiel Brand und Paralyse. |
 | Plätze | Ein Platz wird frei. Dort kannst du eine neue Attacke lernen. |
-| Noch einmal verschmelzen | Geht nicht. Du kannst aber zwei andere Attacken verschmelzen. |
+| Noch einmal verschmelzen | Geht nicht. Du kannst aber zwei andere Attacken verschmelzen, wenn daraus eine andere Fusion wird. |
 | Dauer | Gilt nur für die laufende Runde. |
 
 **Beispiel:** Eine Feuer- und eine Elektro-Attacke werden zu „%s“. Der Name hängt nur von den beiden Typen ab, nicht von den Attacken.
@@ -195,11 +195,11 @@ const _FUSION_EN: String = """
 | What | Rule |
 |---|---|
 | Power | %s times as strong as the stronger of the two. |
-| Pattern | Comes from the stronger one, such as a beam or a chain. The card names the attack it comes from. |
+| Pattern | Every fusion has its own. The card says which attacks it is made of. |
 | Types | It has both. Against each enemy the better one counts. |
 | Status effects | It keeps those of both, such as burn and paralysis. |
 | Places | One place becomes free. You can learn a new attack there. |
-| Fusing again | Not possible. You can still fuse two other attacks. |
+| Fusing again | Not possible. You can still fuse two other attacks if they become a different fusion. |
 | Duration | Only lasts for the current run. |
 
 **Example:** A Fire and an Electric attack become "%s". The name only depends on the two types, not on the attacks.

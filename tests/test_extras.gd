@@ -178,38 +178,68 @@ func test_the_history_of_a_round() -> void:
 
 func test_balls_lie_in_the_world() -> void:
 	_begin()
-	var found: int = 0
-	var places: Array[Vector2] = []
-	for i: int in 60:
-		_field._treasures.step(Rect2(Vector2(i * 400.0, 0), Vector2(480, 270)), _field.world, _field.pickups)
-	for drop: Pickups.Drop in _field.pickups.drops:
-		if drop.kind in [Pickups.Kind.BALL, Pickups.Kind.CHEST]:
-			found += 1
-			places.append(drop.at)
-	check(found >= 1 and found <= _field.round_data.treasures, "%d on a long way" % found)
-	equal(_field._treasures.left, _field.round_data.treasures - found, "so many are left")
+	var balls: Treasures = _field._treasures
+	equal(balls.hidden.size(), _field.round_data.treasures, "all of them from the beginning")
+	for at: Vector2 in balls.hidden:
+		check(at.length() >= _field.round_data.treasure_near - 1.0 and at.length() <= _field.round_data.treasure_far + 1.0, "%s: a walk, but not a journey" % at)
+	var known: Array[Vector2] = balls.hidden.duplicate()
+	var last: Vector2 = balls.hidden[-1]
+	_field.world.keep_around(Rect2(last - Vector2(240, 135), Vector2(480, 270)), true)
+	balls.step(Rect2(last - Vector2(240, 135), Vector2(480, 270)), _field.world, _field.pickups)
+	check(_field.pickups.balls().size() >= 1 and balls.hidden.size() + _field.pickups.balls().size() == known.size(), "whoever comes close sees it")
+	check(not _field.world.is_blocked(_field.pickups.balls()[0], WorldGenerator.SOLID | WorldGenerator.WET), "on free ground")
 	_field.pickups.pull_all()
 	check(_field.pickups.drops.all(func(drop: Pickups.Drop) -> bool: return drop.speed == 0.0), "they do not come by themselves")
 	var again: Battlefield = _again()
-	again._treasures.step(Rect2(places[0] - Vector2(200, 100), Vector2(480, 270)), again.world, again.pickups)
-	equal(again.pickups.drops.size(), _field.pickups.drops.size(), "nobody finds one twice by putting the round aside")
+	equal([again._treasures.hidden, again.pickups.balls()], [balls.hidden, _field.pickups.balls()], "nobody finds one twice by putting the round aside")
 	_end()
 
 
-func test_a_ball_brings_an_item() -> void:
+func test_a_ball_offers_three_items() -> void:
 	_begin()
 	_field.pickups.leave(_field.player.position, Pickups.Kind.BALL, 0)
-	_steps(0.5)
-	equal(_field.sheet.items.size(), 1, "an item")
-	check(not _field.sheet.items.keys()[0].is_cursed, "never a cursed one")
-	var level: int = _field.progress.level
-	_field.pickups.leave(_field.player.position, Pickups.Kind.CHEST, 0)
-	_steps(0.5)
-	check(_field.progress.level > level, "a chest brings a level as well")
+	_until_cards()
+	equal([_field.state, _field.hand.cards.size()], [Battlefield.State.CHOOSING, 4], "three and the way out")
+	var hand: Array[String] = []
+	for card: Card in _field.hand.cards.slice(0, 3):
+		check(card.kind == Card.Kind.ITEM and not card.item.is_cursed and not card.subject() in hand, "%s: useful and only once" % card.title())
+		hand.append(card.subject())
+	check(not _field.hand.can_change() and not _field.hand.step_back(), "no other ones")
+	var again: Battlefield = _again()
+	equal(again.hand.cards.slice(0, 3).map(func(card: Card) -> String: return card.subject()), hand, "the same after a break")
+	equal([again.hand.cards.size(), again.hand.can_change()], [4, false], "and still out of a ball")
+	_field.hand.choose(3)
+	equal([_field.state, _field.sheet.items.size()], [Battlefield.State.RUNNING, 0], "nobody has to take one")
+	_field.pickups.leave(_field.player.position, Pickups.Kind.BALL, 0)
+	_until_cards()
+	var wanted: StatUpgrade = _field.hand.cards[1].item
+	_field.hand.choose(1)
+	equal([_field.state, _field.sheet.level_of(wanted), _field.sheet.items.size()], [Battlefield.State.RUNNING, 1, 1], "or this one")
 	_end()
 
 
-func test_a_rare_one_leaves_a_chest() -> void:
+func test_a_chest_of_an_old_round_is_a_ball() -> void:
+	_begin()
+	_field.pickups.restore([[8, 0, 10, 20], [77, 0, 1, 1]])
+	equal([_field.pickups.drops.size(), _field.pickups.balls().size()], [1, 1], "and what nobody knows is left out")
+	_end()
+
+
+func test_the_map() -> void:
+	_begin()
+	var map: MiniMap = _field.hud.map
+	map.mode = MiniMap.Mode.SMALL
+	map.size = Vector2(84, 60)
+	map.look_around()
+	check(map.knows(Vector2i.ZERO) and not map.knows(Vector2i(40, 0)), "what has been seen")
+	equal(map.balls.size(), _field.round_data.treasures, "every ball")
+	equal(map.place_for(map.middle), Vector2(42, 30), "the leader in the middle")
+	equal(map.place_for(map.middle + Vector2(160, 0)), Vector2(52, 30), "ten cells beside it")
+	equal(map.place_for(map.middle - Vector2(9000, 0)).x, 5.0, "far away: at the edge")
+	_end()
+
+
+func test_a_rare_one_leaves_a_ball() -> void:
 	_begin()
 	_field.attacks.slots.clear()
 	_field.visits.rare_from = 5.0
@@ -233,7 +263,7 @@ func test_a_rare_one_leaves_a_chest() -> void:
 	_field.swarm._replace(rare, _field.player, _field.view())
 	check(rare.is_rare and rare.hp < rare.max_hp, "it follows with its wounds")
 	_field.swarm.hurt(rare, 9999999, Vector2.ZERO)
-	check(_field.pickups.has(Pickups.Kind.CHEST), "the chest")
+	check(_field.pickups.has(Pickups.Kind.BALL), "the ball")
 	equal(_field.so_far().shinies.size(), 1, "it counts as a shiny one")
 	_end()
 
@@ -334,6 +364,12 @@ func _steps(seconds: float) -> void:
 			_field.hand.choose(0)
 		_field.player.hp = _field.player.max_hp
 		_field._physics_process(_TICK)
+
+
+func _until_cards() -> void:
+	for i: int in 60:
+		if _field.state == Battlefield.State.RUNNING:
+			_field._physics_process(_TICK)
 
 
 func _end() -> void:

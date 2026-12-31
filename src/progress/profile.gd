@@ -37,6 +37,8 @@ var clock: Callable = usual_clock:
 var _rules: GrowthRules = GrowthRules.values()
 var _path: String = ""
 var _checkpoint: Checkpoint # null without a path
+## What the player has chosen for attacks with a rank.
+var mastery: MoveMastery = MoveMastery.new()
 var _luck: int
 var _collection: Collection = Collection.new()
 var _research: Research = Research.new()
@@ -78,6 +80,8 @@ func _fill(data: Dictionary) -> void:
 	purse.restore(SaveFile.take_table(data, "purse"))
 	trainer = TrainerLook.new()
 	trainer.restore(SaveFile.take_table(data, "trainer"))
+	mastery = MoveMastery.new()
+	mastery.restore(SaveFile.take_table(data, "mastery"))
 	lottery = Lottery.new()
 	lottery.restore(SaveFile.take_table(data, "lottery"))
 	_remember_first_year()
@@ -125,6 +129,7 @@ func to_table() -> Dictionary:
 	data["numbers"] = numbers.to_table()
 	data["research"] = _research.to_table()
 	data["lottery"] = lottery.to_table()
+	data["mastery"] = mastery.to_table()
 	data["purse"] = purse.to_table()
 	data["trainer"] = trainer.to_table()
 	data["settings"] = settings.to_table()
@@ -266,6 +271,7 @@ func setup_for(leader: int, arena: StringName, target: int = 0, mode: RoundMode.
 
 func _dated(setup: RoundSetup) -> RoundSetup:
 	setup.date = today()
+	mastery.prepare(setup, numbers.damage_by_move)
 	if setup.mode != RoundMode.Kind.DAILY and not lottery.items.is_empty(): # the round of the day is the same for everybody
 		setup.gift = lottery.items[0]
 	return setup
@@ -280,6 +286,43 @@ func research() -> Research:
 ## Whether it has done its three tasks.
 func is_mastered(number: int) -> bool:
 	return Mastery.is_mastered(entry(number))
+
+
+## Gives its golden frame away for a star. False if it is not ready for that.
+func take_star(number: int) -> bool:
+	if not is_owned(number) or not Prestige.is_ready(entry(number)):
+		return false
+	_collection.take_star(number)
+	_tell()
+	return true
+
+
+## Stars of all own ones together.
+func stars() -> int:
+	return owned().reduce(func(sum: int, number: int) -> int: return sum + entry(number).stars, 0)
+
+
+func move_rank(key: String) -> MoveMastery.Rank:
+	return MoveMastery.rank_of(numbers.damage_by_move.get(key, 0.0) as float)
+
+
+## How many attacks have this rank or a higher one.
+func moves_with(rank: MoveMastery.Rank) -> int:
+	return numbers.damage_by_move.keys().filter(func(key: String) -> bool: return SpeciesBook.has_move(key) and move_rank(key) >= rank).size()
+
+
+func switch_move_colour(key: String) -> void:
+	mastery.switch_colour(key)
+	_tell()
+
+
+func switch_move_perk(key: String) -> void:
+	mastery.switch_perk(key)
+	_tell()
+
+
+func rival_wins() -> int:
+	return _collection.rival_wins
 
 
 ## Seven digits that belong to this save, for good. They say nothing about who plays.
@@ -559,7 +602,11 @@ func _book(result: RoundResult) -> RoundReward:
 	var best_before: BestRun = numbers.daily
 	reward.place = numbers.enter(result, roundi(clock.call() as float))
 	reward.is_best_of_day = numbers.daily != best_before
+	var before: Dictionary[String, float] = numbers.damage_by_move.duplicate()
 	reward.records = numbers.count(result, reward.levels, roundi(clock.call() as float))
+	for key: String in result.damage_by_move:
+		if SpeciesBook.has_move(key) and move_rank(key) > MoveMastery.rank_of(before.get(key, 0.0) as float):
+			reward.ranks[key] = move_rank(key)
 	numbers.year_of(_now()).shinies.append_array(reward.new_shinies)
 	numbers.shinies = _collection.count_shinies()
 	_arenas = (_arenas + result.arenas).slice(-_rules.arenas_to_skip)

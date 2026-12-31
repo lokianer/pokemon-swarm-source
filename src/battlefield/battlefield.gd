@@ -303,8 +303,11 @@ func _prepare(new_setup: RoundSetup) -> void:
 	progress = Progress.new(round_data)
 	sheet = StatSheet.new(SpeciesData.leader(setup.leader, setup.shiny), round_data.start_level)
 	_usual = StatSheet.new(SpeciesData.leader(round_data.usual_species), round_data.start_level)
-	sheet.trained = 1.0 + round_data.badge_attack * setup.badges
-	sheet.sturdy = 1.0 + round_data.heart_health * setup.hearts
+	sheet.trained = 1.0 + round_data.badge_attack * setup.badges + Prestige.BONUS * setup.stars
+	sheet.sturdy = 1.0 + round_data.heart_health * setup.hearts + Prestige.BONUS * setup.stars
+	sheet.perks = setup.perks
+	attacks.second_colours = setup.second_colours
+	player.is_radiant = setup.stars >= Prestige.RADIANT
 	sheet.ability = AbilityBook.of(setup.leader)
 	sheet.nature = NatureBook.find(setup.nature)
 	waves = WaveDirector.new(round_data, dice)
@@ -416,7 +419,7 @@ func _physics_process(delta: float) -> void:
 			_wait -= delta
 			pickups.leaves_berries = player.hp >= player.max_hp
 			pickups.step(delta, player.position, 0.0, view())
-			if finds.ask_about_machine():
+			if finds.ask_about_machine() or finds.open_ball():
 				return
 			if _wait <= 0.0:
 				_leave_fight()
@@ -448,13 +451,14 @@ func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = _START)
 	traces.clear()
 	marks.clear()
 	pickups.clear()
+	finds.balls = 0
 	swarm.clear()
 	swarm.wildlife = Wildlife.new(stage, setup.generation, round_data, dice)
 	var beaten: Dictionary[int, int] = log_book.defeated_kinds()
 	for number: int in beaten:
 		swarm.wildlife.note_beaten(number, beaten[number])
 	visits.plan()
-	_treasures.begin(round_data, setup.world_seed, waves.stage, not RoundMode.is_rush(setup.mode))
+	_treasures.begin(round_data, setup.world_seed, waves.stage, not RoundMode.is_rush(setup.mode), place)
 	visits.plan_rare()
 	if stage.boss == 0 and setup.mode != RoundMode.Kind.SAFARI:
 		stage.boss = swarm.wildlife.boss()
@@ -471,6 +475,7 @@ func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = _START)
 	player.reset_physics_interpolation()
 	helpers.gather(player)
 	world.keep_around(view(), true)
+	hud.show_map(world, place, _treasures.hidden, {})
 	hud.show_title(arena.title, Say.text("Bewegen zum Weiterspielen") if not is_new else Say.text("Bewegen zum Starten") if waves.stage == 0 else Say.text("Etappe %d") % (waves.stage + 1), arena.main_type)
 	stage_started.emit(waves.stage + 1, stage, arena)
 	_watch_time()
@@ -506,6 +511,7 @@ func _step(delta: float) -> void:
 		fight.start(seen)
 	visits.step(delta, seen)
 	_treasures.step(seen, world, pickups)
+	hud.show_map(world, player.position, _treasures.hidden + pickups.balls(), pickups.shining())
 	swarm.step(delta, player, seen)
 	if state != State.RUNNING:
 		return
@@ -525,7 +531,7 @@ func _step(delta: float) -> void:
 	pickups.step(delta, player.position, sheet.pickup_radius(), seen)
 	if finds.has_blast:
 		finds.blast(seen)
-	if finds.ask_about_machine():
+	if finds.ask_about_machine() or finds.open_ball():
 		return
 	if progress.can_rise():
 		_level_up()
@@ -758,7 +764,7 @@ func _on_enemy_defeated(enemy: Enemy) -> void:
 	if enemy.has_trainer:
 		visits.lose(enemy)
 	if enemy.is_rare:
-		pickups.leave(enemy.position + Vector2(0, 12), Pickups.Kind.CHEST, 0)
+		pickups.leave(enemy.position + Vector2(0, 12), Pickups.Kind.BALL, 0)
 	score_changed.emit(log_book.count())
 	effects.play(_PUFF, 5, enemy.middle(), 22.0, false, enemy.species.picture_scale)
 	pickups.leave(enemy.position, Pickups.Kind.EXPERIENCE, enemy.species.experience)
@@ -816,7 +822,7 @@ func _go_on_at_once(was_beaten: bool) -> void:
 	_lost = 0.0
 	RoundMode.put_boss(stage, RoundMode.boss_at(setup, waves.stage, dice))
 	boss_changed.emit(stage.boss)
-	_treasures.left = round_data.treasures if not RoundMode.is_rush(setup.mode) else 0
+	_treasures.begin(round_data, setup.world_seed, waves.stage, not RoundMode.is_rush(setup.mode), player.position)
 	visits.plan_rare()
 	if RoundMode.is_rush(setup.mode):
 		gift_levels(round_data.rush_step)

@@ -154,10 +154,9 @@ func _count_gang() -> void:
 
 func _on_rival_beaten(at: Vector2) -> void:
 	_field.log_book.beat_rival(rival.families[0])
-	_field.pickups.leave(at + Vector2(0, 12), Pickups.Kind.CHEST, 0)
+	_field.pickups.leave(at + Vector2(0, 12), Pickups.Kind.BALL, 0)
 
 
-## A ball with an item, from the head a chest.
 func _on_gang_beaten(at: Vector2) -> void:
 	_field.log_book.beat_gang()
-	_field.pickups.leave(at + Vector2(0, 12), Pickups.Kind.CHEST if gang.has_head else Pickups.Kind.BALL, 0)
+	_field.pickups.leave(at + Vector2(0, 12), Pickups.Kind.BALL, 0)

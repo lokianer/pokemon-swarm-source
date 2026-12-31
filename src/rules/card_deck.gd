@@ -26,7 +26,7 @@ class Situation:
 	var health: float = 1.0
 	## It has taken another form already.
 	var has_form: bool = false
-	## Balls and chests lie around in this round.
+	## Balls lie around in this round.
 	var has_treasures: bool = true
 	## Subjects of the cards that do not come any more.
 	var locked: Array[String] = []
@@ -96,11 +96,15 @@ static func find(at: Situation, subjects: Array) -> Array[Card]:
 	return hand
 
 
-## An item for somebody who has found one: a new one or a higher level. Null if none is of use.
-static func found_item(at: Situation, rng: RandomNumberGenerator) -> StatUpgrade:
+## Items to choose from for somebody who has found a ball: new ones or a higher level. Fewer if there are not so many of use.
+static func found_items(at: Situation, rng: RandomNumberGenerator, count: int) -> Array[Card]:
 	var pool: Array[Card] = _items(at, false) + _items(at, true)
 	pool = pool.filter(func(card: Card) -> bool: return not card.item.is_cursed and not card.subject() in at.locked)
-	return _take(pool, rng).item if not pool.is_empty() else null
+	var hand: Array[Card] = []
+	while hand.size() < count and not pool.is_empty():
+		hand.append(_take(pool, rng))
+		hand[-1].is_found = true
+	return hand
 
 
 static func _pools(at: Situation) -> Array[Array]:
@@ -221,14 +225,22 @@ static func _forms(at: Situation) -> Array[Card]:
 	return found
 
 
-## Any two attacks that are complete and were not fused before.
+## Any two attacks that are complete and were not fused before. Each fused attack is there only once: none that is known already,
+## and of several pairs that would become the same one only the strongest.
 static func _fusions(at: Situation) -> Array[Card]:
 	var found: Array[Card] = []
 	var ready: Array[AttackSlot] = at.slots.filter(func(slot: AttackSlot) -> bool: return slot.is_complete() and slot.attack.parts.is_empty() and slot.attack.move != null)
+	ready.sort_custom(func(a: AttackSlot, b: AttackSlot) -> bool: return worth(a.attack, at.sheet) > worth(b.attack, at.sheet))
+	var known: Dictionary[String, bool] = {}
+	for slot: AttackSlot in at.slots:
+		if not slot.attack.parts.is_empty():
+			known[FusionBook.pair(slot.attack.parts[0].type, slot.attack.parts[1].type)] = true
 	for i: int in ready.size():
 		for k: int in range(i + 1, ready.size()):
-			var is_first: bool = worth(ready[i].attack, at.sheet) >= worth(ready[k].attack, at.sheet)
-			found.append(Card.for_fusion(ready[i] if is_first else ready[k], ready[k] if is_first else ready[i]))
+			var pair: String = FusionBook.pair(ready[i].attack.type, ready[k].attack.type)
+			if not known.has(pair):
+				known[pair] = true
+				found.append(Card.for_fusion(ready[i], ready[k]))
 	return found
 
 

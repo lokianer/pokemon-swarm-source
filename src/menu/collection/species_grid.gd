@@ -32,6 +32,8 @@ class Face:
 	var is_favorite: bool = false
 	## It has done its three tasks: a golden frame.
 	var is_mastered: bool = false
+	## Of its Prestige.
+	var stars: int = 0
 	## How well it suits, 0 to 3 lamps. Negative for none.
 	var fits: int = -1
 	## Its cell has the colour of its type.

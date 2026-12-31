@@ -128,3 +128,4 @@ th{padding:.75rem 1rem;text-align:left;font-size:.95rem;color:var(--glow);backgr
  ::view-transition-old(root){animation:none}::view-transition-new(root){animation:cut .26s ease-out;mix-blend-mode:normal}
 }
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.cell::after{transition:none}}
+.moving .zoom{display:block;margin:-.75rem -1rem .6rem}.moving img{display:block;width:100%;height:auto;image-rendering:pixelated}

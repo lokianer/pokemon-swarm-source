@@ -70,7 +70,7 @@ func paint_air(canvas: CanvasItem) -> void:
 				_paint_ray(canvas, body, ray, eye)
 				burst.paint(canvas, _end(body, ray, body.time), floori(body.time * burst.speed) % 3)
 		_paint_hits(canvas, body, burst)
-		_net(canvas, _eye, eye, body.time, _OPENS + _looks, 4, 4, body.large)
+		_net(canvas, _eye, eye, body.time, _OPENS + _looks, 4, 4, 1.0, 1.0)
 
 
 func _paint_ray(canvas: CanvasItem, body: Body, ray: int, eye: Vector2) -> void:

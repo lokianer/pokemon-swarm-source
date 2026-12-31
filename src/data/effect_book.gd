@@ -12,9 +12,11 @@ enum Part { FLY, HIT, AREA, TRAIL, FAN, ORBIT, FALL, BURST, STREAM, LIE, WAVE, M
 
 const _DATA: String = "res://assets/effects/types.json"
 const _SHEET: String = "res://assets/effects/types.png"
+const _SECOND_SHEET: String = "res://assets/effects/types_second.png"
 const _FUSION_DATA: String = "res://assets/effects/fusions/pictures.json"
 const _FUSION_SHEET: String = "res://assets/effects/fusions/%s.png"
 const _SHARED: String = "shared"
+const _SECOND: String = "second"
 const _ICONS: String = "icons"
 const _MOVES: String = "moves"
 const _COLOUR: String = "colour"
@@ -37,6 +39,9 @@ static var _fusions: Dictionary[String, EffectPicture] = {}
 static var _fusion_values: Dictionary[String, Dictionary] = {}
 static var _fusion_sheets: Dictionary[String, String] = {}
 static var _falling: Array[String] = []
+## The same pictures in the second colour of their attack, and how far each type turns its colours, as a share of the whole circle.
+static var _seconds: Dictionary[EffectPicture, EffectPicture] = {}
+static var _turns: Dictionary[PokeType.Kind, float] = {}
 
 
 static func picture(type: PokeType.Kind, use: MoveRecord.Use) -> EffectPicture:
@@ -130,6 +135,25 @@ static func _read_fusions() -> void:
 			_fusion_sheets[title] = sheet
 
 
+## The same picture in the second colour. The sheet with them is loaded when the first one is wanted. See tools/second_colours.py.
+static func second(picture_: EffectPicture) -> EffectPicture:
+	if not _seconds.has(picture_):
+		_seconds[picture_] = picture_.on_sheet(load(_SECOND_SHEET) as Texture2D)
+	return _seconds[picture_]
+
+
+static func second_icon(icon_: Texture2D) -> Texture2D:
+	var made: AtlasTexture = AtlasTexture.new()
+	made.atlas = load(_SECOND_SHEET)
+	made.region = (icon_ as AtlasTexture).region
+	return made
+
+
+static func second_tint(color: Color, type: PokeType.Kind) -> Color:
+	_read()
+	return Color.from_hsv(fposmod(color.h + _turns[type], 1.0), maxf(color.s, 0.3), color.v, color.a)
+
+
 static func fusion_icon(pair: String) -> Texture2D:
 	return fusion("icon " + pair).texture
 
@@ -141,6 +165,10 @@ static func _read() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_DATA))
 	for type_key: String in data:
 		var pictures: Dictionary = data[type_key]
+		if type_key == _SECOND:
+			for name_: String in pictures:
+				_turns[PokeType.Kind[name_.to_upper()]] = (pictures[name_] as float) / 360.0
+			continue
 		if type_key == _ICONS:
 			_read_icons(sheet, pictures)
 			continue

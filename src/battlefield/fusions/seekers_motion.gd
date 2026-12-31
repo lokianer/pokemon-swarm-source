@@ -25,8 +25,6 @@ var _crown: String = ""
 var _crown_high: float = 30.0
 var _crown_grows: int = 4
 var _crown_beats: int = 6
-var _targets: Array[Enemy] = []
-var _numbers: PackedInt32Array = []
 
 
 func _init(field: Attacks, show: FusionShow) -> void:
@@ -38,8 +36,6 @@ func use(slot: AttackSlot) -> bool:
 	var from: Vector2 = _field.user(slot).middle()
 	if _field.swarm.nearest(from, slot.attack.reach).is_empty():
 		return false
-	_targets.clear()
-	_numbers.clear()
 	_add(slot, from, Vector2.RIGHT, _begins(_count - 1) + _flies + maxf(0.4, EffectBook.fusion(_splash).duration())).left = 0
 	return true
 
@@ -56,12 +52,12 @@ func _hits_after() -> float:
 ## `points` are in pairs: where one has begun, and where it goes. `left` is the number of the next one that arrives.
 func _move(body: Body, _delta: float) -> void:
 	body.at = _field.user(body.slot).middle()
-	while _targets.size() < _count and body.time >= _begins(_targets.size()):
-		_send(body, _targets.size())
-	for i: int in range(body.left, _targets.size()): # they follow whoever they have chosen
-		if _targets[i] and _targets[i].alive and _targets[i].number == _numbers[i]:
-			body.points[i * 2 + 1] = _targets[i].middle()
-	while body.left < _targets.size() and body.time >= _begins(body.left) + _hits_after():
+	while body.targets.size() < _count and body.time >= _begins(body.targets.size()):
+		_send(body, body.targets.size())
+	for i: int in range(body.left, body.targets.size()): # they follow whoever they have chosen
+		if body.targets[i] and body.targets[i].alive and body.targets[i].number == body.numbers[i]:
+			body.points[i * 2 + 1] = body.targets[i].middle()
+	while body.left < body.targets.size() and body.time >= _begins(body.left) + _hits_after():
 		body.hit.clear()
 		_hit_all(body, _field.swarm.near(body.points[body.left * 2 + 1], body.size), body.points[body.left * 2 + 1])
 		body.left += 1
@@ -70,8 +66,8 @@ func _move(body: Body, _delta: float) -> void:
 func _send(body: Body, i: int) -> void:
 	var around: Array[Enemy] = _field.swarm.near(body.at, body.slot.attack.reach)
 	var target: Enemy = around[floori(fposmod(i * 0.618 + 0.2, 1.0) * around.size())] if not around.is_empty() else null
-	_targets.append(target)
-	_numbers.append(target.number if target else 0)
+	body.targets.append(target)
+	body.numbers.append(target.number if target else 0)
 	body.points.append(body.at)
 	body.points.append(target.middle() if target else body.at + Vector2.from_angle(i * 2.4) * body.slot.attack.reach * 0.7)
 
@@ -89,16 +85,17 @@ func _place(body: Body, i: int, share: float) -> Vector2:
 
 func paint_ground(canvas: CanvasItem) -> void:
 	for body: Body in bodies:
-		_net(canvas, _web, body.at + Vector2(0, 7), body.time, _begins(_count), _web_grows, _web_beats, body.large)
+		if _web and _crown.is_empty(): # one of them is enough
+			_net(canvas, _web, body.at + Vector2(0, 7), body.time, _begins(_count), _web_grows, _web_beats, body.large)
 		if _crown:
-			_net(canvas, _crown, body.at - Vector2(0, _crown_high), body.time, _begins(_count) + (_flies if _pulls else 0.0), _crown_grows, _crown_beats, body.large)
+			_net(canvas, _crown, body.at - Vector2(0, _crown_high), body.time, _begins(_count) + (_flies if _pulls else 0.0), _crown_grows, _crown_beats, 1.0, 1.0)
 
 
 func paint_air(canvas: CanvasItem) -> void:
 	var thing: EffectPicture = EffectBook.fusion(_thing)
 	var splash: EffectPicture = EffectBook.fusion(_splash)
 	for body: Body in bodies:
-		for i: int in _targets.size():
+		for i: int in body.targets.size():
 			var age: float = body.time - _begins(i)
 			if age < _flies:
 				var share: float = pow(age / _flies, 1.3)

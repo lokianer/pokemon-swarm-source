@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 title = "Münzamulett"
-text = "+2 Kisten oder Bälle je Arena."
+text = "+2 Pokébälle je Arena."
 icon = ExtResource("icon")
 stat = 31
 amount = 2.0

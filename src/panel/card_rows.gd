@@ -104,7 +104,7 @@ func button_at(at: Vector2) -> int:
 
 ## Whether these are the cards of a level and not a question.
 func _can_change() -> bool:
-	return not cards.is_empty() and cards[0].subject() != ""
+	return not cards.is_empty() and cards[0].can_change()
 
 
 ## What the third button says, empty if there is none.

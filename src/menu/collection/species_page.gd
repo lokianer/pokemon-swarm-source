@@ -120,6 +120,9 @@ func look(entry: StringName) -> EntryLook:
 		&"mastery":
 			var tasks: EntryLook = EntryLook.make(Say.text("AUFGABEN"), Lettering.MEDIUM, [Say.text("%d von %d") % [Mastery.finished(_known).size(), Mastery.EACH]], light)
 			tasks.glows = Mastery.is_mastered(_known)
+			if _can_take_star():
+				tasks.title = Say.text("PRESTIGE")
+				tasks.facts = [Say.text("Bereit")]
 			return tasks
 		&"star":
 			var star: EntryLook = EntryLook.make(Say.text("STERN"), Lettering.MEDIUM, [Say.text("Liebling") if _known.is_favorite else Say.text("Keiner")], light)
@@ -132,6 +135,10 @@ func look(entry: StringName) -> EntryLook:
 		&"shine":
 			return EntryLook.make(Say.text("FARBEN"), Lettering.MEDIUM, [Say.text("Schillernd") if _is_shiny() else Say.text("Normal")], light)
 	return super(entry)
+
+
+func _can_take_star() -> bool:
+	return field == null and Prestige.is_ready(_known)
 
 
 func upper_key(entry: StringName) -> String:
@@ -154,6 +161,9 @@ func upper(entry: StringName) -> PageView:
 			var lines: Array[String] = []
 			for task: Mastery.Task in Mastery.tasks_of(number):
 				lines.append(Mastery.line(task, _known))
+			lines.append(Prestige.sentence(_known))
+			if _known.stars > 0:
+				lines.append(Say.text("Sterne: %d von %d") % [_known.stars, Prestige.MOST])
 			view = SpeciesUpper.new(profile, number, lines, _is_shiny())
 			view.badge = Say.text("GEMEISTERT") if Mastery.is_mastered(_known) else ""
 		&"entry": view = SpeciesUpper.new(profile, number, [DexText.of(number)], _is_shiny())
@@ -189,6 +199,9 @@ func choose(entry: StringName) -> void:
 		&"moves": # the next ones
 			_part = (_part + 1) % MovesUpper.parts(_known, room.upper.y)
 			flow.change_picture()
+		&"mastery":
+			if _can_take_star():
+				flow.open(PrestigePage.new(number))
 		&"family":
 			_go_on_in_the_family()
 

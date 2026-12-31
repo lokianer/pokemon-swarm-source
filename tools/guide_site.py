@@ -25,7 +25,7 @@ WORDS = {
         note="Pokémon Swarm is a fan game. Pokémon and all names belong to Nintendo, Game Freak and The Pokémon Company.",
         pages=dict(start=("First start", "Step by step"), controls=("Controls", "Keyboard, controller, touch"), run=("A run", "Waves, cards, boss, rest"), items=("Items", "What each one does"), attacks=("Attacks", "Patterns and who learns them"), fusions=("Fusions", "Two attacks become one"), menus=("Menus", "What every entry does"), evolving=("Evolving", "What each Pokémon needs"),
             places=("Where to find", "Arenas of every Pokémon"), generations=("Next generation", "How to unlock it"), ranged=("Ranged attacks", "Who hurts from afar"), forms=("Mega and forms", "Changing during a run")),
-        next="Next", arenas="Arenas", heads=dict(start=["Installing", "Your first Pokémon", "Walking", "Choosing cards", "The first boss", "The first egg", "What comes next"], controls=["Controls"], run=["Stages", "Bosses", "After a run", "Cards", "Events", "Seasons"], items=["Items: "], attacks=["Attacks: "], fusions=["Fusing", "All fusions"], menus=["Main menu", "Arenas", "Pokédex", "Nest", "Professor", "Daily lot", "Coins", "Trainer and titles", "Bag", "Year in review", "Settings", "Save data", "Pause"], evolving=["Evolving Pokémon", "Getting items", "Evolutions: "], places=["Places: "], generations=["Unlocking", "Getting legendary"], ranged=["Pokémon that attack"], forms=["Mega", "Other forms"]),
+        next="Next", arenas="Arenas", heads=dict(start=["Installing", "Your first Pokémon", "Walking", "Choosing cards", "The first boss", "The first egg", "What comes next"], controls=["Controls"], run=["Stages", "Bosses", "After a run", "Cards", "Events", "Seasons"], items=["Items: "], attacks=["Attacks: "], fusions=["Fusing", "All fusions"], menus=["Main menu", "Arenas", "Pokédex", "Nest", "Professor", "Daily lot", "Coins", "Trainer and titles", "Bag", "Year in review", "Settings", "Save data", "Pause"], evolving=["Evolving Pokémon", "Getting items", "Evolutions: "], places=["Places: "], generations=["Unlocking", "Getting legendary"], ranged=["Pokémon that shoot"], forms=["Mega", "Other forms"]),
         first="How it works", pictures=dict(evolving=[("evolution", "The question during a run: evolve or stay")], generations=[("legend", "Zapdos shows where it is going to strike"), ("dex", "The main menu shows how many you have")],
             ranged=[("shooter", "Shooters keep their distance"), ("thrower", "The circle shows where the throw lands"), ("cloud", "Clouds stay for a moment"), ("charger", "The lane shows where they run")], forms=[("mega", "Mega Charizard X")])),
     "de": dict(other="en", other_name="English", guide="Guide", larger="Größer anzeigen", close="Schließen", back="Zurück", home="Start", download="Herunterladen", find=dict(evolving="Pokémon oder Gegenstand suchen", fusions="Typ oder Namen suchen", items="Item oder Wirkung suchen", attacks="Attacke oder Pokémon suchen", places="Pokémon oder Arena suchen", forms="Pokémon oder Form suchen"),
@@ -39,7 +39,7 @@ WORDS = {
         note="Pokémon Swarm ist ein Fanspiel. Pokémon und alle Namen gehören Nintendo, Game Freak und The Pokémon Company.",
         pages=dict(start=("Erster Start", "Schritt für Schritt"), controls=("Steuerung", "Tastatur, Controller, Touch"), run=("Eine Runde", "Wellen, Karten, Boss, Rast"), items=("Items", "Was jedes bewirkt"), attacks=("Attacken", "Muster und wer sie lernt"), fusions=("Verschmelzen", "Aus zwei Attacken wird eine"), menus=("Menüs", "Was jeder Eintrag macht"), evolving=("Entwicklung", "Was jedes Pokémon braucht"),
             places=("Fundorte", "Arenen jedes Pokémon"), generations=("Nächste Generation", "So schaltest du sie frei"), ranged=("Fernkampf", "Wer aus der Ferne angreift"), forms=("Mega und Formen", "Verwandlung in der Runde")),
-        next="Weiter", arenas="Arenen", heads=dict(start=["Installieren", "Dein erstes Pokémon", "Laufen", "Eine Karte wählen", "Der erste Boss", "Das erste Ei", "Wie es weitergeht"], controls=["Steuerung"], run=["Ablauf", "Bosse", "Nach der Runde", "Karten", "Ereignisse", "Jahreszeiten"], items=["Items: "], attacks=["Attacken: "], fusions=["Attacken verschmelzen", "Alle Verschmelzungen"], menus=["Hauptmenü", "Arenen", "Pokédex", "Nest", "Professor", "Glückslos", "Münzen", "Trainer und Titel", "Beutel", "Jahresrückblick", "Einstellungen", "Spielstand", "Pause"], evolving=["Pokémon entwickeln", "Gegenstände", "Entwicklungen: "], places=["Fundorte: "], generations=["Die nächste Generation", "Legendäre bekommen"], ranged=["Pokémon, die aus der Ferne"], forms=["Mega", "Andere Formen"]),
+        next="Weiter", arenas="Arenen", heads=dict(start=["Installieren", "Dein erstes Pokémon", "Laufen", "Eine Karte wählen", "Der erste Boss", "Das erste Ei", "Wie es weitergeht"], controls=["Steuerung"], run=["Ablauf", "Bosse", "Nach der Runde", "Karten", "Ereignisse", "Jahreszeiten"], items=["Items: "], attacks=["Attacken: "], fusions=["Attacken verschmelzen", "Alle Verschmelzungen"], menus=["Hauptmenü", "Arenen", "Pokédex", "Nest", "Professor", "Glückslos", "Münzen", "Trainer und Titel", "Beutel", "Jahresrückblick", "Einstellungen", "Spielstand", "Pause"], evolving=["Pokémon entwickeln", "Gegenstände", "Entwicklungen: "], places=["Fundorte: "], generations=["Die nächste Generation", "Legendäre bekommen"], ranged=["Pokémon, die schießen"], forms=["Mega", "Andere Formen"]),
         first="So geht es", pictures=dict(evolving=[("evolution", "Die Frage in der Runde: entwickeln oder bleiben")], generations=[("legend", "Zapdos zeigt, wo es gleich zuschlägt"), ("dex", "Im Hauptmenü steht, wie viele du hast")],
             ranged=[("shooter", "Schützen bleiben auf Abstand"), ("thrower", "Der Kreis zeigt, wo der Wurf landet"), ("cloud", "Wolken bleiben kurz liegen"), ("charger", "Die Bahn zeigt, wo sie rennen")], forms=[("mega", "Mega-Glurak X")])),
 }
@@ -65,12 +65,23 @@ def figure(name, text, folder):
     return f'<figure><a class="zoom" href="{{root}}guide/{folder}/{name}.png" title="{WORDS[folder]["larger"]}"><img src="{{root}}guide/{folder}/{name}.png" alt="{html.escape(text)}" width="{wide}" height="{high}" loading="lazy"></a><figcaption>{html.escape(text)}</figcaption></figure>'
 
 
+TYPES = {"Normal": "NORMAL", "Feuer": "FIRE", "Wasser": "WATER", "Elektro": "ELECTRIC", "Pflanze": "GRASS", "Eis": "ICE", "Kampf": "FIGHTING", "Gift": "POISON", "Boden": "GROUND", "Flug": "FLYING",
+         "Psycho": "PSYCHIC", "Käfer": "BUG", "Gestein": "ROCK", "Geist": "GHOST", "Drache": "DRAGON", "Unlicht": "DARK", "Stahl": "STEEL", "Fee": "FAIRY"}
+
+
+def moving(name, types, folder):
+    """The fused attack in the game, see fusion_gifs.py."""
+    file = "guide/fusions/" + "-".join(sorted(TYPES.get(one, one.upper()) for one in types.split(" + "))) + ".gif"
+    if not os.path.exists(f"{DOCS}/{file}"): raise SystemExit(f"GIF is missing: {file}")
+    return f'<a class="zoom" href="{{root}}{file}" title="{WORDS[folder]["larger"]}"><img src="{{root}}{file}" alt="{html.escape(name)}" width="230" height="170" loading="lazy"></a>'
+
+
 def card(light, key, inside): return f'<li class="{f"evo {light}".strip()}" id="{slug(key)}">{inside}</li>'
 
 
-def table(lines, as_cards):
+def table(lines, as_cards, language):
     head, rows = split(lines[0]), [split(line) for line in lines[2:]]; is_long = len(rows) > 15
-    if as_cards and len(head) == 2: return '<ul class="evos">' + "".join(card("", r[0], f'<b>{html.escape(r[0])}</b><span>{html.escape(r[1])}</span>') for r in rows) + "</ul>"
+    if as_cards and len(head) == 2: return '<ul class="evos">' + "".join(card("moving", r[0], moving(r[0], r[1], language) + f'<b>{html.escape(r[0])}</b><span>{html.escape(r[1])}</span>') for r in rows) + "</ul>"
     if as_cards:                                                            # an evolution is one card instead of a row
         return '<ul class="evos">' + "".join(card("", f"{r[0]} {r[1]}", f'<b>{html.escape(r[0])} <i aria-hidden="true">→</i> {html.escape(r[1])}</b><span>{html.escape(r[2])}</span>') for r in rows) + "</ul>"
     body = "".join((f'<tr id="{slug(" ".join(row[:2] if len(head) > 2 else row[:1]))}">' if is_long else "<tr>") + "".join(f'<td data-label="{html.escape(head[i])}">{inline(c)}</td>' for i, c in enumerate(row)) + "</tr>" for row in rows)
@@ -86,7 +97,7 @@ def chapters(text, language):
         if lines[0].startswith("# ") or re.fullmatch(r"\[[^\]]+\]\(evolutions[^)]*\)", block.strip()): continue
         if lines[0].startswith("#"): raise SystemExit(f"text right below a heading: {lines[0]}")
         out = found[-1][2]
-        if lines[0].startswith("|"): out.append(table(lines, split(lines[0])[1:] in (["becomes", "needs"], ["wird zu", "braucht"], ["Types"], ["Typen"])))
+        if lines[0].startswith("|"): out.append(table(lines, split(lines[0])[1:] in (["becomes", "needs"], ["wird zu", "braucht"], ["Types"], ["Typen"]), language))
         elif shot := re.fullmatch(r"!\[([^\]]+)\]\((?:[\w/]+/)?(\w+)\.png\)", block.strip()): out.append(figure(shot[2], shot[1], language))
         elif re.match(r"- |1\. ", lines[0]):
             kind = "ul" if lines[0].startswith("-") else "ol"

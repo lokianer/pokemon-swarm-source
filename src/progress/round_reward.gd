@@ -13,6 +13,8 @@ var tasks: Array[ResearchTask] = []
 var coins: int = 0
 ## Tasks of the Mastery that this round has finished, by national number: Array[Mastery.Task].
 var mastery: Dictionary[int, Array] = {}
+## Attacks that have reached a new rank: MoveMastery.Rank by the key of the move.
+var ranks: Dictionary[String, int] = {}
 ## Marks that were filled. They wait in Profile.nest.
 var marks: int = 0
 ## National numbers that joined in this round, by evolution or as a beaten legend.

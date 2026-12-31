@@ -108,11 +108,11 @@ func test_beating_the_rival() -> void:
 	equal(_test.field.swarm.to_list().size(), 0, "the team is not kept for later")
 	var fallen: Array[Enemy] = visit.team.duplicate()
 	for i: int in fallen.size():
-		equal(_test.field.pickups.has(Pickups.Kind.CHEST), false, "no chest before the last one")
+		equal(_test.field.pickups.has(Pickups.Kind.BALL), false, "no ball before the last one")
 		_test.field.swarm.hurt(fallen[i], 99999999, Vector2.ZERO)
 	check("Rivale besiegt! Siege bis zum Ei: 4" in _news, "won")
 	equal(_test.field.so_far().rivals, [7] as Array[int], "it is written down with its partner")
-	check(_test.field.pickups.has(Pickups.Kind.CHEST), "the last one leaves a chest")
+	check(_test.field.pickups.has(Pickups.Kind.BALL), "the last one leaves a ball")
 	for i: int in 60 * 8:
 		_test.field.visits.step_rival(_TICK, _test.field.view())
 	check(visit.trainers.is_empty(), "and the rival goes")
@@ -125,7 +125,7 @@ func test_the_rival_does_not_wait_for_ever() -> void:
 	for i: int in ceili(_test.field.round_data.rival_time * 60.0) + 2:
 		_test.field.visits.step_rival(_TICK, _test.field.view())
 	check("Dein Rivale geht." in _news and visit.team.is_empty(), "time is over")
-	check(not _test.field.pickups.has(Pickups.Kind.CHEST), "nothing for that")
+	check(not _test.field.pickups.has(Pickups.Kind.BALL), "nothing for that")
 	equal(_test.field.swarm.enemies.size(), 0, "the team is gone too")
 	_test.close()
 

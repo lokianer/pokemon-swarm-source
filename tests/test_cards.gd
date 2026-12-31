@@ -132,6 +132,44 @@ func test_when_there_is_nothing_left() -> void:
 	equal(_draw(at, 1).size(), 1, "a berry otherwise")
 
 
+func test_each_fused_attack_is_there_only_once() -> void:
+	var at: CardDeck.Situation = _situation(1, 40)
+	at.slots.clear()
+	for move: String in ["razor_leaf", "energy_ball", "ember"]:
+		at.slots.append(_complete(AttackBook.for_move(SpeciesBook.move(move))))
+	equal(_fused(at), ["Urwald", "Waldbrand"], "one card for each name, although fire goes with both")
+	at.slots.append(_complete(AttackBook.fuse(AttackBook.for_move(SpeciesBook.move("vine_whip")), AttackBook.for_move(SpeciesBook.move("solar_beam")))))
+	equal(_fused(at), ["Waldbrand"], "and none that is known already")
+
+
+func test_a_card_for_fusing_tells_what_becomes_one() -> void:
+	var both: Array[AttackSlot] = []
+	for move: String in ["razor_leaf", "energy_ball"]:
+		both.append(_complete(AttackBook.for_move(SpeciesBook.move(move))))
+	var card: Card = Card.for_fusion(both[0], both[1])
+	for slot: AttackSlot in both:
+		check(slot.attack.title in card.text(), "%s: %s" % [slot.attack.title, card.text()])
+
+
+func _complete(attack: AttackData) -> AttackSlot:
+	var slot: AttackSlot = AttackSlot.new(attack)
+	slot.level = attack.levels.size()
+	return slot
+
+
+## The names on all cards for fusing that can come.
+func _fused(at: CardDeck.Situation) -> Array[String]:
+	var titles: Array[String] = []
+	for luck: int in 200:
+		for card: Card in _draw(at, luck):
+			if card.kind == Card.Kind.FUSION and not card.title() in titles:
+				titles.append(card.title())
+			if card.kind == Card.Kind.FUSION:
+				equal(_draw(at, luck).filter(func(other: Card) -> bool: return other.title() == card.title() and other.kind == Card.Kind.FUSION).size(), 1, "once in a hand")
+	titles.sort()
+	return titles
+
+
 func _situation(number: int, level: int) -> CardDeck.Situation:
 	var at: CardDeck.Situation = CardDeck.Situation.new(_data, StatSheet.new(SpeciesData.leader(number), level))
 	at.slots.append(AttackSlot.new(AttackBook.first_for(at.sheet.record)))

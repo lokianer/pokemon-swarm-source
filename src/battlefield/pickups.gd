@@ -6,8 +6,9 @@ extends Node2D
 
 signal collected(kind: Kind, value: int)
 
-enum Kind { EXPERIENCE, BERRY, STONE, CHARM, CLOCK, BLAST, FOSSIL, BALL, CHEST, MACHINE }
+enum Kind { EXPERIENCE, BERRY, STONE, CHARM, CLOCK, BLAST, FOSSIL, BALL, MACHINE = 9 }
 
+const _CHEST: int = 8 # in rounds that were saved when there still were some
 const _MOST: int = 260
 const _TOUCH: float = 9.0
 const _JOIN: float = 12.0 # pixels, on an empty field
@@ -16,8 +17,10 @@ const _GEMS: Array[Texture2D] = [preload("res://assets/items/gem_1.png"), preloa
 		preload("res://assets/items/gem_3.png"), preload("res://assets/items/gem_4.png")]
 const _GEM_FROM: Array[int] = [0, 4, 15, 60] # points a bundle needs to look like this
 const _RARE: Dictionary[Kind, Color] = {Kind.STONE: Palette.GOLD, Kind.CHARM: Color("6fb8ff"), Kind.CLOCK: Color("9ff0d0"), Kind.BLAST: Color("ff8a5c"), Kind.FOSSIL: Color("d9b98a"),
-	Kind.BALL: Color("ff7a6e"), Kind.CHEST: Palette.GOLD, Kind.MACHINE: Color("d0b4ff")} # they shine and never have to go
+	Kind.BALL: Color("ff7a6e"), Kind.MACHINE: Color("d0b4ff")} # they shine and never have to go
 const _RARE_SIZE: float = 16.0 # pixels on the ground
+const _BALL_SIZE: float = 28.0 # its whole picture, the ball itself is 17
+const _BALL_UP: Vector2 = Vector2(0, 3) # it lies in the lower half of its picture
 const _PICTURES: Dictionary[Kind, Texture2D] = {
 	Kind.CHARM: preload("res://assets/items/exp_charm.png"), Kind.CLOCK: preload("res://assets/items/metronome.png"), Kind.BLAST: preload("res://assets/items/adrenaline_orb.png"),
 	Kind.BALL: preload("res://assets/items/ground_ball.png"),
@@ -104,6 +107,23 @@ func has(kind: Kind) -> bool:
 	return drops.any(func(drop: Drop) -> bool: return drop.kind == kind)
 
 
+## Where balls lie, and everything else that shines with its colour, for the map.
+func balls() -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for drop: Drop in drops:
+		if drop.kind == Kind.BALL:
+			found.append(drop.at)
+	return found
+
+
+func shining() -> Dictionary[Vector2, Color]:
+	var found: Dictionary[Vector2, Color] = {}
+	for drop: Drop in drops:
+		if _RARE.has(drop.kind) and drop.kind != Kind.BALL:
+			found[drop.at] = _RARE[drop.kind]
+	return found
+
+
 func pull_experience() -> void:
 	for drop: Drop in drops:
 		if drop.kind == Kind.EXPERIENCE:
@@ -113,7 +133,7 @@ func pull_experience() -> void:
 ## Everything flies to the player at once, but for what has to be found.
 func pull_all() -> void:
 	for drop: Drop in drops:
-		if drop.kind != Kind.BALL and drop.kind != Kind.CHEST:
+		if drop.kind != Kind.BALL:
 			drop.speed = maxf(drop.speed, 160.0)
 
 
@@ -127,7 +147,10 @@ func restore(list: Array) -> void:
 	for one: Variant in list:
 		var values: Array = one if one is Array else []
 		if values.size() == 4 and values.all(RoundMemory.is_number):
-			var kind: Kind = clampi(int(values[0] as float), 0, Kind.size() - 1) as Kind
+			var number: int = int(values[0] as float)
+			var kind: Kind = (Kind.BALL if number == _CHEST else number) as Kind
+			if not kind in Kind.values():
+				continue
 			var value: int = maxi(0, int(values[1] as float))
 			if kind == Kind.FOSSIL and not value in FossilBook.all() or kind == Kind.MACHINE and MachineBook.at(value) == null:
 				continue
@@ -162,22 +185,9 @@ func _fill(drop: Drop, points: int) -> void:
 func _draw() -> void:
 	for drop: Drop in drops:
 		if _RARE.has(drop.kind) and _view.has_point(drop.at):
-			draw_arc(drop.at, 9.0 + 2.0 * sin(_time * 5.0), 0.0, TAU, 24, Color(_RARE[drop.kind], 0.8), 1.0)
-			if drop.kind == Kind.CHEST:
-				_draw_chest(drop.at.round())
-				continue
-			draw_texture_rect(drop.picture, Rect2((drop.at - Vector2.ONE * _RARE_SIZE * 0.5).floor(), Vector2.ONE * _RARE_SIZE), false)
+			var is_ball: bool = drop.kind == Kind.BALL
+			var side: float = _BALL_SIZE if is_ball else _RARE_SIZE
+			draw_arc(drop.at, (12.5 if is_ball else 9.0) + 2.0 * sin(_time * 5.0), 0.0, TAU, 24, Color(_RARE[drop.kind], 0.8), 1.0)
+			draw_texture_rect(drop.picture, Rect2((drop.at - Vector2.ONE * side * 0.5 - (_BALL_UP if is_ball else Vector2.ZERO)).floor(), Vector2.ONE * side), false)
 		elif _view.has_point(drop.at):
 			draw_texture(drop.picture, drop.at - (drop.picture.get_size() * Vector2(0.5, 0.6)).floor())
-
-
-## The sources have no picture of one.
-func _draw_chest(at: Vector2) -> void:
-	draw_rect(Rect2(at + Vector2(-8, -7), Vector2(16, 14)), Color("2a1710"))
-	draw_rect(Rect2(at + Vector2(-7, -6), Vector2(14, 5)), Color("b8713a"))
-	draw_rect(Rect2(at + Vector2(-7, -6), Vector2(14, 1)), Color("e0a060"))
-	draw_rect(Rect2(at + Vector2(-7, 0), Vector2(14, 6)), Color("8f5228"))
-	for x: float in [-6.0, 4.0]:
-		draw_rect(Rect2(at + Vector2(x, -6), Vector2(2, 12)), Palette.GOLD)
-	draw_rect(Rect2(at + Vector2(-2, -2), Vector2(4, 4)), Palette.GOLD)
-	draw_rect(Rect2(at + Vector2(-1, -1), Vector2(2, 2)), Color("2a1710"))

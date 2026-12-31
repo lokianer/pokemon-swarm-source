@@ -251,13 +251,13 @@ func test_items_for_others() -> void:
 	field.helpers.add(25, field.player, 5)
 	var slot: AttackSlot = field.attacks.guests[0]
 	var before: float = slot.sheet.force_of(slot.attack, 1)
-	var left: int = field._treasures.left
+	var left: int = field._treasures.hidden.size()
 	field.take_item(_item("EP-Teiler"))
 	field.take_item(_item("Münzamulett"))
 	near(slot.sheet.force_of(slot.attack, 1), before * 1.25, "the helper is stronger", before * 0.02)
 	field.helpers.add(1, field.player, 5)
 	near(field.attacks.guests[1].sheet.power, 1.25, "and so is the next one")
-	equal(field._treasures.left, left + 2, "two more treasures")
+	equal(field._treasures.hidden.size(), left + 2, "two more treasures")
 	test.close()
 
 

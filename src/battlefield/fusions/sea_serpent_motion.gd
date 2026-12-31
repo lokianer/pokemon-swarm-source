@@ -14,20 +14,16 @@ func use(slot: AttackSlot) -> bool:
 	if _field.swarm.nearest(from, slot.attack.reach).is_empty():
 		return false
 	var body: Body = _add(slot, from, Vector2.RIGHT, 0.0)
-	_dives.clear()
 	_lay(body, _places(slot, slot.attack.reach, _LEAPS))
 	body.left = 0
 	body.until = (body.points.size() * _POINT + (_PIECES + 1) * _APART) / slot.attack.shot_speed + 0.3
 	return true
 
 
-## Pixels of its way until it dives, with the place: x and y, and the pixels as z.
-var _dives: PackedVector3Array = []
-
-
+## `places` are where it dives, with the pixels of its way until then as z.
 func _lay(body: Body, places: PackedVector2Array) -> void:
 	var from: Vector2 = body.at + Vector2(0, 8)
-	_dives.append(Vector3(from.x, from.y, 0.0))
+	body.places.append(Vector3(from.x, from.y, 0.0))
 	var last: Vector2 = from
 	body.points.append(last)
 	for place: Vector2 in places:
@@ -40,17 +36,17 @@ func _lay(body: Body, places: PackedVector2Array) -> void:
 				last = last.move_toward(at, _POINT)
 				body.points.append(last)
 		from = place
-		_dives.append(Vector3(place.x, place.y, body.points.size() * _POINT))
+		body.places.append(Vector3(place.x, place.y, body.points.size() * _POINT))
 
 
 ## Everybody around the place where it comes down is hit, once by the head and once by the tail.
 func _move(body: Body, delta: float) -> void:
-	for i: int in range(1, _dives.size()):
+	for i: int in range(1, body.places.size()):
 		for late: float in [0.0, _PIECES * _APART]:
-			var when: float = (_dives[i].z + late) / body.slot.attack.shot_speed
+			var when: float = (body.places[i].z + late) / body.slot.attack.shot_speed
 			if body.time >= when and body.time - delta < when:
 				body.hit.clear()
-				_hit_all(body, _field.swarm.near(Vector2(_dives[i].x, _dives[i].y), body.size), Vector2(_dives[i].x, _dives[i].y))
+				_hit_all(body, _field.swarm.near(Vector2(body.places[i].x, body.places[i].y), body.size), Vector2(body.places[i].x, body.places[i].y))
 
 
 func _on_the_way(body: Body, along: float) -> Vector2:
@@ -61,7 +57,7 @@ func _on_the_way(body: Body, along: float) -> Vector2:
 func paint_ground(canvas: CanvasItem) -> void:
 	var web: EffectPicture = EffectBook.fusion("whirl_web")
 	for body: Body in bodies:
-		for dive: Vector3 in _dives:
+		for dive: Vector3 in body.places:
 			_play(canvas, web, Vector2(dive.x, dive.y + 4.0), body.time - dive.z / body.slot.attack.shot_speed + 0.16, Color.WHITE, false, body.large)
 
 
@@ -77,7 +73,7 @@ func paint_air(canvas: CanvasItem) -> void:
 			var ahead: Vector2 = _on_the_way(body, along + 5.0) - _on_the_way(body, along - 5.0)
 			var part: EffectPicture = EffectBook.fusion("serpent" if i == 0 else "serpent_tail" if i == _PIECES + 1 else "serpent_body")
 			part.paint(canvas, _on_the_way(body, along), part.frame_at(body.time, ahead), Color.WHITE, false, false, body.large)
-		for dive: Vector3 in _dives:
+		for dive: Vector3 in body.places:
 			var age: float = body.time - dive.z / body.slot.attack.shot_speed
 			if age >= 0.0 and age < crown.duration():
 				crown.stand(canvas, Vector2(dive.x, dive.y + 12.0), crown.frame_at(age), Color.WHITE, false, body.large)

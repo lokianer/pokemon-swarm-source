@@ -104,10 +104,10 @@ func _place(body: Body, i: int) -> Vector2:
 
 func paint_ground(canvas: CanvasItem) -> void:
 	for body: Body in bodies:
-		if _web:
+		if _web and _crown.is_empty(): # one of them is enough
 			_net(canvas, _web, body.at + Vector2(0, 7), body.time, _begins(_count), _web_grows, _web_beats, body.large)
 		if _crown:
-			_net(canvas, _crown, body.at - Vector2(0, _crown_high), body.time, _begins(_count), _crown_grows, _crown_beats, body.large)
+			_net(canvas, _crown, body.at - Vector2(0, _crown_high), body.time, _begins(_count), _crown_grows, _crown_beats, 1.0, 1.0)
 		for i: int in body.points.size():
 			var gone: float = _gone(body, i)
 			var way: Vector2 = _way(body, i)

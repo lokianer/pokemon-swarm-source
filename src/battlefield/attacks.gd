@@ -9,11 +9,14 @@ signal used(slot: AttackSlot)
 signal struck(enemy: Enemy, slot: AttackSlot, amount: int)
 
 const _PUSH: float = 95.0
+const _CLEARING: Shader = preload("res://src/battlefield/fusions/clearing.gdshader")
 
 var slots: Array[AttackSlot] = []
 ## Attacks of the helpers. They are used in the same way.
 var guests: Array[AttackSlot] = []
 var swarm: Swarm
+## Keys of the moves that the leader uses in their second colour.
+var second_colours: PackedStringArray = []
 var ailments: Ailments
 
 var _motions: Array[AttackMotion] = []
@@ -22,6 +25,12 @@ var _player: Player
 var _sheet: StatSheet
 var _numbers: DamageNumbers
 var _ground: Node2D
+## Fused attacks and the marks of all hits have layers of their own, which leave out the place of the leader.
+var _show_ground: Node2D
+var _show_air: Node2D
+var _clearing: ShaderMaterial = ShaderMaterial.new()
+## All other attacks are smaller and begin closer to the leader, so they leave out less.
+var _narrow: ShaderMaterial = ShaderMaterial.new()
 var _idle: bool = true
 var _drain_left: float = 0.0 # health that damage may still give back, never more than for one second
 var _rng: RandomNumberGenerator
@@ -37,6 +46,15 @@ func _ready() -> void:
 	_ground.z_index = -1 - z_index # below all Pokémon, like everything that lies there
 	_ground.draw.connect(_paint_ground)
 	add_child(_ground)
+	_clearing.shader = _CLEARING
+	_narrow.shader = _CLEARING
+	_narrow.set_shader_parameter("near", 8.0)
+	_narrow.set_shader_parameter("far", 18.0)
+	_narrow.set_shader_parameter("faintest", 0.25)
+	material = _narrow
+	_ground.material = _narrow
+	_show_ground = _show_layer(-1 - z_index, _paint_shows_ground)
+	_show_air = _show_layer(0, _paint_shows_air)
 	_motions = [
 		QuakeMotion.new(self, AttackData.Form.QUAKE), ChainMotion.new(self, AttackData.Form.CHAIN), PoolMotion.new(self, AttackData.Form.POOL), OrbitMotion.new(self, AttackData.Form.ORBIT),
 		RushMotion.new(self, AttackData.Form.RUSH), SlashMotion.new(self, AttackData.Form.SLASH), FanMotion.new(self, AttackData.Form.FAN), ImpactMotion.new(self, AttackData.Form.IMPACT),
@@ -105,14 +123,14 @@ func step(delta: float, sheet: StatSheet) -> void:
 	var haste: float = sheet.haste()
 	var again: float = sheet.bonus(StatUpgrade.Stat.AGAIN)
 	for slot: AttackSlot in slots:
-		slot.change(sheet.bonus(StatUpgrade.Stat.SIZE), sheet.bonus(StatUpgrade.Stat.STAY), roundi(sheet.bonus(StatUpgrade.Stat.COUNT)))
+		slot.change(sheet.bonus(StatUpgrade.Stat.SIZE) + sheet.perk_for(slot.attack, MoveMastery.Perk.LARGER), sheet.bonus(StatUpgrade.Stat.STAY), roundi(sheet.bonus(StatUpgrade.Stat.COUNT)))
 	_everybody.assign(slots)
 	_everybody.append_array(guests)
 	for slot: AttackSlot in _everybody:
 		slot.wait -= delta * (haste if slot.user == null else 1.0)
 		if slot.wait <= 0.0 and _motion_of(slot).use(slot):
 			var is_lucky: bool = again > 0.0 and slot.user == null and _rng.randf() < again
-			slot.wait = AttackBook.rules().again_after if is_lucky else slot.values().cooldown
+			slot.wait = AttackBook.rules().again_after if is_lucky else slot.values().cooldown * (1.0 - (sheet.perk_for(slot.attack, MoveMastery.Perk.SOONER) if slot.user == null else 0.0))
 			used.emit(slot)
 	ailments.step(delta)
 	for motion: AttackMotion in _motions:
@@ -134,6 +152,13 @@ func _motion_of(slot: AttackSlot) -> AttackMotion:
 		_shows[own.pair] = FusionMotion.make(own, self)
 		_motions.append(_shows[own.pair])
 	return _shows[own.pair]
+
+
+## The pictures of an attack, in its second colour if the leader has earned that.
+func look_of(slot: AttackSlot) -> TypeLook:
+	if slot.user == null and slot.attack.show == null and slot.attack.move and slot.attack.key in second_colours:
+		return TypeLook.second_of(slot.attack)
+	return TypeLook.of_attack(slot.attack)
 
 
 ## Who uses an attack: the leader or a helper.
@@ -165,7 +190,7 @@ func strike(enemy: Enemy, slot: AttackSlot, way: Vector2, later: float = 0.0) ->
 	_hit.amount = slot.whole(exact)
 	_hit.effectiveness = effectiveness
 	_numbers.show_hit(enemy.middle() - Vector2(0, 6.0 * enemy.species.picture_scale), _hit)
-	_marks.add(enemy.middle(), TypeLook.of_attack(attack) if type == attack.type else TypeLook.of(type), way, later, attack.form == AttackData.Form.POOL)
+	_marks.add(enemy.middle(), look_of(slot) if type == attack.type else TypeLook.of(type), way, later, attack.form == AttackData.Form.POOL)
 	struck.emit(enemy, slot, _hit.amount)
 	var push: float = _PUSH
 	if _happens(_sheet.bonus(StatUpgrade.Stat.FLINCH) if slot.user == null else 0.0):
@@ -206,16 +231,41 @@ func _defense_of(enemy: Enemy, category: MoveRecord.Category) -> float:
 
 
 func _redraw() -> void:
+	for layer: ShaderMaterial in [_clearing, _narrow]:
+		layer.set_shader_parameter("middle", _player.middle())
 	queue_redraw()
 	_ground.queue_redraw()
+	_show_ground.queue_redraw()
+	_show_air.queue_redraw()
+
+
+func _show_layer(height: int, painter: Callable) -> Node2D:
+	var layer: Node2D = Node2D.new()
+	layer.z_index = height
+	layer.material = _clearing
+	layer.draw.connect(painter)
+	add_child(layer)
+	return layer
 
 
 func _paint_ground() -> void:
 	for motion: AttackMotion in _motions:
-		motion.paint_ground(_ground)
+		if not motion is FusionMotion:
+			motion.paint_ground(_ground)
+
+
+func _paint_shows_ground() -> void:
+	for motion: AttackMotion in _shows.values():
+		motion.paint_ground(_show_ground)
+
+
+func _paint_shows_air() -> void:
+	for motion: AttackMotion in _shows.values():
+		motion.paint_air(_show_air)
+	_marks.paint(_show_air)
 
 
 func _draw() -> void:
 	for motion: AttackMotion in _motions:
-		motion.paint_air(self)
-	_marks.paint(self)
+		if not motion is FusionMotion:
+			motion.paint_air(self)

@@ -82,7 +82,7 @@ func paint_ground(canvas: CanvasItem) -> void:
 	for body: Body in bodies:
 		if _web and _web_loops:
 			var web: EffectPicture = EffectBook.fusion(_web)
-			web.paint(canvas, body.at + Vector2(0, 7), web.frame_at(body.time), _clear(_shown(body)), false, false, body.large)
+			web.paint(canvas, body.at + Vector2(0, 7), web.frame_at(body.time), _clear(_FAINT * _shown(body)), false, false, body.large)
 		elif _web:
 			_net(canvas, _web, body.at + Vector2(0, 7), body.time * _web_pace, (_lasts - 0.1) * _web_pace, _web_grows, _web_beats, body.large)
 		if not _stands and body.time < _lasts:

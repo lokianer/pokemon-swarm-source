@@ -61,6 +61,10 @@ var how: String = ""
 var rounds: int = 0
 var best_level: int = 0
 var defeated_as_leader: int = 0
+## Stars of its Prestige. Rounds and level count anew after each: how many rounds it had then, and the best level since.
+var stars: int = 0
+var rounds_before: int = 0
+var _level_since: int = 0
 var bosses: int = 0
 ## What it has done as this kind, for its Mastery.
 var deeds: Deeds = Deeds.new()
@@ -122,6 +126,23 @@ func title() -> String:
 	return nickname if nickname else record().title
 
 
+func level_since_star() -> int:
+	return best_level if stars == 0 else _level_since
+
+
+func note_level(level: int) -> void:
+	best_level = maxi(best_level, level)
+	_level_since = maxi(_level_since, level)
+
+
+## One star more, and everything for the next one begins anew.
+func take_star() -> void:
+	stars += 1
+	rounds_before = rounds
+	_level_since = 0
+	deeds = Deeds.new()
+
+
 ## Only signs that can be written here, and not too many of them.
 static func clean_name(text: String) -> String:
 	var found: String = ""
@@ -157,6 +178,10 @@ func to_table(is_shiny: bool) -> Dictionary:
 	data["origin_round"] = origin_round
 	data["origin_arena"] = String(origin_arena)
 	data["moves"] = Array(moves)
+	if stars > 0:
+		data["stars"] = [stars, rounds_before, _level_since]
+	else:
+		data.erase("stars")
 	if is_favorite:
 		data["favorite"] = true
 	else:
@@ -186,6 +211,11 @@ func restore(data: Dictionary) -> void:
 	origin_arena = StringName(SaveFile.take_text(data, "origin_arena"))
 	nickname = clean_name(SaveFile.take_text(data, "nickname"))
 	nature = SaveFile.take_text(data, "nature")
+	var saved: Array = SaveFile.take_list(data, "stars")
+	if saved.size() == 3 and saved.all(RoundMemory.is_number):
+		stars = clampi(int(saved[0] as float), 0, Prestige.MOST)
+		rounds_before = clampi(int(saved[1] as float), 0, rounds)
+		_level_since = maxi(0, int(saved[2] as float))
 	is_favorite = SaveFile.take_bool(data, "favorite")
 	moves = RoundMemory.moves(SaveFile.take_list(data, "moves"))
 	_rest = data

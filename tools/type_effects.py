@@ -6,7 +6,7 @@ picture for is drawn at the end of this file. A new picture needs one more line 
 that already have the style of the fused attacks, its pictures take the place of those in the tables.
 """
 import json, math
-import attack_art, move_looks
+import attack_art, move_looks, second_colours
 from PIL import Image
 
 WIDTH = 1024
@@ -496,6 +496,7 @@ def build(picture, save, out):
     save(sheet, "effects/types.png")
     with open(out + "effects/types.json", "w", encoding="utf-8", newline="\n") as f:
         f.write("{\n" + ",\n".join(f'"{kind}":{json.dumps(uses, separators=(",", ":"))}' for kind, uses in {**data, "icons": icons, "moves": own}.items()) + "\n}\n")
+    second_colours.main()
     print(f"{len(made)} attack pictures, {len(strips)} different ones, sheet {sheet.width}x{sheet.height}")
 
 

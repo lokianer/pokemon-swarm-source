@@ -32,6 +32,8 @@ var points: Dictionary[Point, int] = {}
 ## Factors from badges on its attacks and from friendship on its health.
 var trained: float = 1.0
 var sturdy: float = 1.0
+## Small bonuses of golden attacks, by the key of the move: MoveMastery.Perk.
+var perks: Dictionary[String, int] = {}
 ## The weather and its factor on the attacks of its type.
 var sky: WeatherData.Kind = WeatherData.Kind.PLAIN
 var sky_power: float = 1.0
@@ -208,7 +210,7 @@ func force_of(attack_data: AttackData, at_level: int) -> float:
 	var rules: AttackRules = AttackBook.rules()
 	var power_now: float = rules.crowd_damage * attack_data.growth(at_level) * rules.overall * AttackBook.strength_of(attack_data.move)
 	var exact: float = DamageRules.exact(power_now, attack_data.type, attack(attack_data.category()), record.types, _formula.value(_formula.usual_defense), [])
-	return exact * boost(attack_data, 1.0) * weather(attack_data.type) * haste() * (1.0 + bonus(StatUpgrade.Stat.CRITICAL) * (critical() - 1.0))
+	return exact * boost(attack_data, 1.0) * weather(attack_data.type) * haste() / (1.0 - perk_for(attack_data, MoveMastery.Perk.SOONER)) * (1.0 + bonus(StatUpgrade.Stat.CRITICAL) * (critical() - 1.0))
 
 
 ## All attacks together.
@@ -221,7 +223,18 @@ func force_with(slots: Array[AttackSlot]) -> float:
 
 ## Seconds from one use to the next.
 func pause_of(attack_data: AttackData, at_level: int) -> float:
-	return attack_data.levels[at_level - 1].cooldown / haste()
+	return attack_data.levels[at_level - 1].cooldown * (1.0 - perk_for(attack_data, MoveMastery.Perk.SOONER)) / haste()
+
+
+## Share by which a golden attack is larger or sooner. A fused one has half of each of its two moves.
+func perk_for(attack_data: AttackData, which: MoveMastery.Perk) -> float:
+	if perks.is_empty():
+		return 0.0
+	var sum: float = 0.0
+	var keys: PackedStringArray = attack_data.keys()
+	for key: String in keys:
+		sum += MoveMastery.PERK if perks.get(key, -1) == which else 0.0
+	return sum / keys.size()
 
 
 ## Health that comes back by itself in a minute.
@@ -248,6 +261,7 @@ func with(item: StatUpgrade) -> StatSheet:
 	other.power = power
 	other.trained = trained
 	other.sturdy = sturdy
+	other.perks = perks
 	other.sky = sky
 	other.sky_power = sky_power
 	other.ability = ability

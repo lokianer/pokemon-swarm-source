@@ -136,6 +136,8 @@ func _pick(cards: Array[Card]) -> int:
 		var order: Array = range(cards.size())
 		order.sort_custom(func(a: int, b: int) -> bool: return CardDeck.worth(cards[a].attack, field.sheet) * cards[a].level < CardDeck.worth(cards[b].attack, field.sheet) * cards[b].level)
 		return order[0]
+	if cards[0].is_found:
+		return _rng.randi() % (cards.size() - 1)
 	for i: int in cards.size():
 		if cards[i].needs_a_place() and field.attacks.slots.all(func(slot: AttackSlot) -> bool: return slot.level >= 3): # it would begin at the first rank
 			continue

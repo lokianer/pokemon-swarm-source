@@ -43,6 +43,7 @@ func _draw_attack(on: CanvasItem, move: MoveRecord, at: Vector2, room: float, pl
 	if attack.icon:
 		var middle: Vector2 = Slant.to_screen(window.get_center().x, window.get_center().y)
 		Slant.picture(on, attack.icon, Rect2(Vector2.ZERO, attack.icon.get_size()), (middle - Sheet.body(attack.icon).get_center()).round(), Slant.quad(window))
+	RankMark.paint(on, window, MoveMastery.rank_of(damage[move.key]))
 	var share: float = arrival(0.05 + PACE * place, 0.6)
 	var beside: Vector2 = at + Vector2(36, -3)
 	Lettering.write(on, Lettering.TEXT, beside, move.title, Ramp.pale(ramp))

@@ -20,6 +20,8 @@ var _white: float = 0.0
 var _middle: Vector2 = Vector2.ZERO
 var _usual: ShaderMaterial # what the picture wears between two hits
 var _glow: ShinyGlow
+## It has many stars of the Prestige and glitters like a shiny one, but golden and more.
+var is_radiant: bool = false
 
 @onready var _picture: Sprite2D = $Picture
 
@@ -76,13 +78,14 @@ func _is_wild() -> bool:
 
 
 func _light_up(kind: SpeciesData) -> void:
-	if not kind.shiny:
+	if not kind.shiny and not is_radiant:
 		if _glow:
 			_glow.go_out()
 		return
 	if _glow == null:
 		_glow = ShinyGlow.new()
 		_glow.is_wild = _is_wild()
+		_glow.is_radiant = is_radiant
 		_glow.put_on(self)
 	_glow.shine(kind)
 

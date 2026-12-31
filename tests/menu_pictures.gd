@@ -56,6 +56,38 @@ func _run() -> void:
 	quit(0 if errors.found.is_empty() else 1)
 
 
+## Attacks with every rank, and a Pokémon that can take a star.
+func _ranks() -> void:
+	var damage: Dictionary[String, float] = { "flamethrower": 12_340_000.0, "ember": 6_200_000.0, "scratch": 1_480_000.0, "thunder_shock": 310_000.0, "tackle": 88_000.0, "bite": 5400.0 }
+	var kept: Dictionary[String, float] = _main.profile.numbers.damage_by_move
+	_main.profile.numbers.damage_by_move = damage
+	for entry: DexEntry in [_main.profile.entry(4)]:
+		entry.unlock(PackedStringArray(["ember", "scratch", "flamethrower"]))
+	await _menu("more_moves", [&"more"], &"moves")
+	for key: StringName in [&"flamethrower", &"ember", &"tackle"]:
+		await _menu("ranks_" + key, [&"more", &"moves"], key)
+		await _menu("rank_" + key, [&"more", &"moves", key])
+	await _menu("ranks_statistics", [&"more", &"statistics"], &"moves")
+	await _menu("ranks_species", [&"dex", &"4"], &"moves")
+	var entry: DexEntry = _main.profile.entry(4)
+	entry.deeds = Deeds.from_list([90000, 90, 9, 5, 9, 9])
+	entry.rounds += 40
+	entry.note_level(100)
+	await _menu("prestige_ready", [&"dex", &"4"], &"mastery")
+	await _menu("prestige", [&"dex", &"4", &"mastery"], &"take")
+	_main.profile.take_star(4)
+	await _menu("prestige_taken", [&"dex", &"4"], &"mastery")
+	entry.stars = 42
+	await _menu("prestige_many", [&"dex", &"4"], &"mastery")
+	var others: Array[int] = [5, 6, 10, 13]
+	for i: int in others.size():
+		_main.profile.entry(others[i]).stars = [3, 100, 5, 12][i]
+	await _menu("prestige_grid", [&"dex"], &"7")
+	for number: int in others:
+		_main.profile.entry(number).stars = 0
+	_main.profile.numbers.damage_by_move = kept
+
+
 ## The three tasks of a Pokémon, and the golden frames of some who have done them.
 func _mastery() -> void:
 	await _menu("mastery", [&"dex", _first_owned()], &"mastery")
@@ -109,6 +141,8 @@ func _trainer() -> void:
 		await _menu("trainer_" + part, [&"more", &"trainer", part])
 	await _menu("trainer_crown", [&"more", &"trainer", &"head"], &"crown")
 	await _menu("titles", [&"more", &"trainer", &"title"], &"long")
+	await _menu("titles_stars", [&"more", &"trainer", &"title"], &"many_stars")
+	await _menu("titles_region", [&"more", &"trainer", &"title"], &"region_5")
 	await _menu("titles_dragon", [&"more", &"trainer", &"title"], &"type_%d" % PokeType.Kind.DRAGON)
 
 
@@ -168,6 +202,7 @@ func _walk() -> void:
 	await _menu("ability", [&"dex", _first_owned()], &"ability")
 	await _menu("entry", [&"dex", _first_owned()], &"entry")
 	await _mastery()
+	await _ranks()
 	await _menu("star", [&"dex", _first_owned(), &"star"], &"star")
 	await _menu("favorite", [&"pokemon"])
 	await _champion()
@@ -181,6 +216,7 @@ func _walk() -> void:
 	_main.menus.flow.open_main(NewsPage.new())
 	await _save("news")
 	await _menu("transfer", [&"settings", &"transfer"])
+	await _menu("settings_map", [&"settings"], &"map")
 	await _menu("settings_erase", [&"settings"], &"erase")
 	await _menu("erase", [&"settings", &"erase"])
 	await _menu("nest", [&"nest"])

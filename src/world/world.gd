@@ -77,6 +77,11 @@ func keep_around(view: Rect2, at_once: bool = false) -> void:
 			return
 
 
+## All that are loaded.
+func chunks() -> Array[Vector2i]:
+	return _chunks.keys()
+
+
 func chunk_count() -> int:
 	return _chunks.size()
 
@@ -103,6 +108,11 @@ func flags_at(cell: Vector2i) -> int:
 func chunk_flags(coords: Vector2i) -> PackedByteArray:
 	var chunk: WorldGenerator.Chunk = _chunks.get(coords)
 	return chunk.flags if chunk else PackedByteArray()
+
+
+## Its grounds, as places in ArenaData.grounds: 8 x 8 plots of 2 x 2 cells.
+func chunk_plots(coords: Vector2i) -> PackedByteArray:
+	return _chunks[coords].plots
 
 
 func is_blocked(point: Vector2, blocked_by: int) -> bool:

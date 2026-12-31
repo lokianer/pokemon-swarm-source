@@ -5,9 +5,8 @@ extends AttackMotion
 
 
 const _MOST_HITS: int = 40 # that are shown at the same time
-
-## The latest hits: where, and when as z.
-var _hits_shown: PackedVector3Array = []
+## How much there is to see of a net: it is only the ground for everything else.
+const _FAINT: float = 0.5
 
 
 static func make(show: FusionShow, field: Attacks) -> FusionMotion:
@@ -59,17 +58,17 @@ func _hit_all(body: Body, enemies: Array[Enemy], from: Vector2, again: float = -
 
 ## Remembers a hit for _paint_hits. Going through all enemies for that would take too long.
 func _show_hit(body: Body, at: Vector2) -> void:
-	while not _hits_shown.is_empty() and (_hits_shown.size() >= _MOST_HITS or _hits_shown[0].z > body.time or body.time - _hits_shown[0].z > 0.5):
-		_hits_shown.remove_at(0)
-	_hits_shown.append(Vector3(at.x, at.y, body.time))
+	while not body.places.is_empty() and (body.places.size() >= _MOST_HITS or body.time - body.places[0].z > 0.5):
+		body.places.remove_at(0)
+	body.places.append(Vector3(at.x, at.y, body.time))
 
 
 ## `picture` has one direction, or several: then each hit gets another one.
 func _paint_hits(canvas: CanvasItem, body: Body, picture: EffectPicture) -> void:
-	for i: int in _hits_shown.size():
-		var age: float = body.time - _hits_shown[i].z
+	for i: int in body.places.size():
+		var age: float = body.time - body.places[i].z
 		if age >= 0.0 and age < picture.duration():
-			var at: Vector2 = Vector2(_hits_shown[i].x, _hits_shown[i].y)
+			var at: Vector2 = Vector2(body.places[i].x, body.places[i].y)
 			picture.paint(canvas, at, picture.frame_at(age, Vector2.from_angle(at.x * 1.7 + at.y)), Color.WHITE, picture.directions == 1 and roundi(at.x) % 2 == 0)
 
 
@@ -79,8 +78,9 @@ static func _play(canvas: CanvasItem, picture: EffectPicture, at: Vector2, age: 
 		picture.paint(canvas, at, picture.frame_at(age), tint, mirrored, false, large)
 
 
-## A net that lies on the ground: it grows with the first `grows` pictures, the next `beats` pulse until `ends`, the rest fade it out.
-static func _net(canvas: CanvasItem, picture: String, at: Vector2, age: float, ends: float, grows: int, beats: int, large: float = 1.0) -> void:
+## A net that lies on the ground: it grows with the first `grows` pictures, the next `beats` pulse until `ends`, the rest fade it out. Large figures play
+## in the same way. They are only there to be seen, so no item makes them larger.
+static func _net(canvas: CanvasItem, picture: String, at: Vector2, age: float, ends: float, grows: int, beats: int, large: float = 1.0, shown: float = _FAINT) -> void:
 	var net: EffectPicture = EffectBook.fusion(picture)
 	if age < 0.0:
 		return
@@ -90,7 +90,7 @@ static func _net(canvas: CanvasItem, picture: String, at: Vector2, age: float, e
 	elif frame >= grows:
 		frame = grows + (frame - grows) % beats
 	if frame < net.frames:
-		net.paint(canvas, at, frame, Color.WHITE, false, false, large)
+		net.paint(canvas, at, frame, _clear(shown), false, false, large)
 
 
 ## A small flame that burns on the ground for `lasts` seconds. `number` keeps neighbours from moving alike.

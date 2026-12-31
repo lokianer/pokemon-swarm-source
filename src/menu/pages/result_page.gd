@@ -94,6 +94,8 @@ func _write() -> void:
 	for number: int in reward.mastery.keys().slice(0, 3):
 		var is_mastered: bool = profile.is_mastered(number)
 		_acts.append(Act.new(1.9, _note(_title(number), Say.text("Gemeistert") if is_mastered else Say.text("Aufgabe geschafft"), number), _mastery.bind(number)))
+	for key: String in reward.ranks.keys().slice(0, 3):
+		_acts.append(Act.new(1.9, _note(SpeciesBook.move(key).title.to_upper(), MoveMastery.title(reward.ranks[key] as MoveMastery.Rank), _leader()), _rank.bind(key)))
 	for number: int in reward.bright_eggs.slice(0, 2):
 		_acts.append(Act.new(1.7, _note(_title(number), Say.text("Shiny-Chance %s") % _best_chance(), number), _bright_egg.bind(number)))
 	for id: int in reward.badges.slice(0, 2):
@@ -184,9 +186,18 @@ func _mastery(number: int) -> PageView:
 	var show: Poster = _start(number, Say.text("GEMEISTERT") if profile.is_mastered(number) else Say.text("AUFGABE GESCHAFFT"))
 	show.formation = Herd.Formation.RING
 	for task: Mastery.Task in reward.mastery[number]:
-		show.lines.append_array(Lettering.wrap(Lettering.TEXT, Mastery.text(task) + ".", 200.0))
+		show.lines.append_array(Lettering.wrap(Lettering.TEXT, Mastery.text(task, profile.entry(number).stars) + ".", 200.0))
 	if profile.is_mastered(number):
 		show.lines.append_array(Lettering.wrap(Lettering.TEXT, Say.text("Goldener Rahmen im Pokédex."), 200.0))
+	return PosterUpper.new(show)
+
+
+func _rank(key: String) -> PageView:
+	var rank: MoveMastery.Rank = reward.ranks[key] as MoveMastery.Rank
+	var show: Poster = MoveRankPage.portrait(profile, key)
+	show.formation = Herd.Formation.RING
+	if rank == MoveMastery.Rank.SILVER:
+		show.lines.append(Say.text("Zweite Farbe freigeschaltet"))
 	return PosterUpper.new(show)
 
 

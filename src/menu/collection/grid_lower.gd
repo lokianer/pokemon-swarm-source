@@ -208,20 +208,27 @@ func _draw_word(on: CanvasItem, area: Rect2, face: SpeciesGrid.Face, is_roomy: b
 func _draw_signs(on: CanvasItem, i: int, area: Rect2, face: SpeciesGrid.Face) -> void:
 	if face.is_shiny:
 		Sparkle.paint(on, Rect2(Slant.to_screen(area.position.x + 14.0, area.position.y + 8.0), Vector2(20, 20)), 2, age + i * 0.73, 3.0, _gold[Ramp.GLOW])
+	_draw_prestige(on, area, face)
 	if face.is_lit or face.is_pinned:
 		Slant.fill(on, Rect2(area.end.x - 10.0, area.position.y + 3.0, 7.0, 4.0), _gold[Ramp.LIGHT])
 	if face.is_favorite:
-		_draw_star(on, Slant.to_screen(area.position.x + 8.0, area.position.y + 9.0).round())
+		RankMark.star(on, Slant.to_screen(area.position.x + 8.0, area.position.y + 9.0).round(), _gold[Ramp.LIGHT], _gold[Ramp.INK])
 	for k: int in face.fits if face.fits > 0 else 0:
 		Slant.fill(on, Rect2(area.end.x - 11.0 - k * 7.0, area.position.y + 5.0, 5.0, 4.0), _own(face)[Ramp.LIGHT])
 
 
-## A small golden star of whole pixels.
-func _draw_star(on: CanvasItem, middle: Vector2) -> void:
-	for row: Rect2 in [Rect2(0, -4, 1, 2), Rect2(-1, -2, 3, 1), Rect2(-4, -1, 9, 1), Rect2(-3, 0, 7, 1), Rect2(-2, 1, 5, 1), Rect2(-3, 2, 3, 1), Rect2(1, 2, 3, 1), Rect2(-3, 3, 1, 1), Rect2(3, 3, 1, 1)] as Array[Rect2]:
-		on.draw_rect(Rect2(middle + row.position + Vector2(1, 1), row.size), _gold[Ramp.INK])
-	for row: Rect2 in [Rect2(0, -4, 1, 2), Rect2(-1, -2, 3, 1), Rect2(-4, -1, 9, 1), Rect2(-3, 0, 7, 1), Rect2(-2, 1, 5, 1), Rect2(-3, 2, 3, 1), Rect2(1, 2, 3, 1), Rect2(-3, 3, 1, 1), Rect2(3, 3, 1, 1)] as Array[Rect2]:
-		on.draw_rect(Rect2(middle + row.position, row.size), _gold[Ramp.LIGHT])
+## Its stars down the right edge, below the mark in that corner. When they are too many for that, one and their number.
+func _draw_prestige(on: CanvasItem, area: Rect2, face: SpeciesGrid.Face) -> void:
+	var top: float = area.position.y + (13.0 if face.is_lit or face.is_pinned or face.fits > 0 else 7.0)
+	var is_counted: bool = face.stars > (4 if top > area.position.y + 7.0 else 5)
+	if not is_counted:
+		for k: int in face.stars:
+			RankMark.small_star(on, Slant.to_screen(area.end.x - 6.0, top + k * 6.0).round(), _gold[Ramp.LIGHT], _gold[Ramp.INK])
+		return
+	var end: Vector2 = Slant.to_screen(area.end.x - 3.0, top + 3.0).round()
+	Lettering.write_right(on, Lettering.FINE, end + Vector2.ONE, str(face.stars), _gold[Ramp.INK])
+	Lettering.write_right(on, Lettering.FINE, end, str(face.stars), _gold[Ramp.LIGHT])
+	RankMark.small_star(on, Slant.to_screen(area.end.x - 7.0 - Lettering.width(Lettering.FINE, str(face.stars)), top).round(), _gold[Ramp.LIGHT], _gold[Ramp.INK])
 
 
 ## The marked one comes forward: its cell opens in the light of its type.

@@ -8,16 +8,11 @@ func title() -> String:
 
 
 func rows() -> Array[Array]:
-	var all: Array[Array] = [[&"trainer"], [&"bag", &"lottery"], [&"research", &"statistics"], [BACK]]
-	if profile.year_to_show() > 0:
-		all.insert(3, [&"year"])
-	return all
+	return [[&"trainer"], [&"bag", &"lottery"], [&"research", &"statistics"], [&"moves", &"year"] if profile.year_to_show() > 0 else [&"moves"], [BACK]]
 
 
 func heights() -> Array[float]:
-	if profile.year_to_show() > 0:
-		return [66.0, 56.0, 56.0, 48.0, 50.0]
-	return [72.0, 62.0, 62.0, 56.0]
+	return [66.0, 56.0, 56.0, 52.0, 50.0]
 
 
 func _has_lot() -> bool:
@@ -32,6 +27,7 @@ func kind(entry: StringName) -> PokeType.Kind:
 		&"research": return PokeType.Kind.GRASS
 		&"statistics": return PokeType.Kind.PSYCHIC
 		&"year": return PokeType.Kind.ICE
+		&"moves": return PokeType.Kind.FIRE
 	return PokeType.Kind.NORMAL
 
 
@@ -49,6 +45,8 @@ func look(entry: StringName) -> EntryLook:
 			return EntryLook.make(Say.text("PROFESSOR"), Lettering.SMALL, [Say.text("%d von %d erledigt") % [profile.research().done(), Research.EACH]], kind(entry), HeroBook.picture(_hero(entry)))
 		&"statistics":
 			return EntryLook.make(Say.text("STATISTIK"), Lettering.SMALL, [Say.text("%s besiegt") % LocalText.count(profile.numbers.defeated)], kind(entry), HeroBook.picture(_hero(entry)))
+		&"moves":
+			return EntryLook.make(Say.text("ATTACKEN"), Lettering.SMALL, [MoveRanksPage.short(profile)], kind(entry))
 		&"year":
 			return EntryLook.make(Say.text("DEIN JAHR %d") % profile.year_to_show(), Lettering.SMALL, [Say.text("Rückblick")], kind(entry), GoalPosters.picture(profile, _hero(entry)))
 	return super(entry)
@@ -67,6 +65,10 @@ func poster(entry: StringName) -> Poster:
 		return TrainerPage.portrait(profile)
 	if entry == &"bag":
 		return BagPage.overview(profile)
+	if entry == &"moves":
+		var ranks: MoveRanksPage = MoveRanksPage.new()
+		ranks.profile = profile
+		return ranks.poster(NOTE)
 	var show: Poster = Poster.make(kind(entry), "", "", [], HeroBook.picture(_hero(entry)))
 	show.formation = Herd.Formation.GRID
 	match entry:
@@ -108,4 +110,5 @@ func choose(entry: StringName) -> void:
 		&"lottery": flow.open(LotteryPage.new())
 		&"research": flow.open(ResearchPage.new())
 		&"statistics": flow.open(StatisticsPage.new())
+		&"moves": flow.open(MoveRanksPage.new())
 		&"year": flow.open(YearPage.new(profile.year_to_show()))

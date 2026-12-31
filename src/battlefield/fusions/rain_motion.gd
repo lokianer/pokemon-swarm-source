@@ -33,7 +33,6 @@ var _web_beats: int = 4
 ## Small things around each place that was hit.
 var _mote: String = ""
 var _motes: int = 3
-var _goals: PackedVector2Array = []
 
 
 func _init(field: Attacks, show: FusionShow) -> void:
@@ -45,8 +44,11 @@ func use(slot: AttackSlot) -> bool:
 	var from: Vector2 = _field.user(slot).middle()
 	if _field.swarm.nearest(from, slot.attack.reach).is_empty():
 		return false
-	_goals = _places(slot, slot.attack.reach, _count) if _crowds else PackedVector2Array()
-	_add(slot, from, Vector2.RIGHT, _hits(_count - 1) + EffectBook.fusion(_mark if _mark else _thing).duration() + 0.05).left = 0
+	var body: Body = _add(slot, from, Vector2.RIGHT, _hits(_count - 1) + EffectBook.fusion(_mark if _mark else _thing).duration() + 0.05)
+	body.left = 0
+	if _crowds:
+		for goal: Vector2 in _places(slot, slot.attack.reach, _count):
+			body.places.append(Vector3(goal.x, goal.y, 0.0))
 	return true
 
 
@@ -67,8 +69,8 @@ func _hits(i: int) -> float:
 
 ## Onto somebody else each time, all over the place. Next to the user if nobody is left.
 func _aim(body: Body, i: int) -> Vector2:
-	if _crowds and i < _goals.size():
-		return _goals[i]
+	if i < body.places.size():
+		return Vector2(body.places[i].x, body.places[i].y)
 	var reach: float = body.slot.attack.reach
 	var around: Array[Enemy] = _field.swarm.near(body.at, reach)
 	if around.is_empty():
@@ -79,7 +81,7 @@ func _aim(body: Body, i: int) -> Vector2:
 func paint_ground(canvas: CanvasItem) -> void:
 	var mark: EffectPicture = EffectBook.fusion(_mark) if _mark else null
 	for body: Body in bodies:
-		if _web:
+		if _web and _crown.is_empty(): # one of them is enough
 			_net(canvas, _web, body.at + Vector2(0, 8), body.time, _hits(_count - 1), _web_grows, _web_beats, body.large)
 		if mark == null:
 			continue
@@ -105,10 +107,10 @@ func paint_air(canvas: CanvasItem) -> void:
 			if _mote and age >= 0.0 and age < 0.7:
 				_paint_motes(canvas, body.points[i], age, i)
 		if _crown and _crown_beats > 0:
-			_net(canvas, _crown, body.at - Vector2(0, _crown_high), body.time, _hits(_count - 1), _crown_grows, _crown_beats, body.large)
+			_net(canvas, _crown, body.at - Vector2(0, _crown_high), body.time, _hits(_count - 1), _crown_grows, _crown_beats, 1.0, 1.0)
 		elif _crown:
 			var crown: EffectPicture = EffectBook.fusion(_crown)
-			crown.paint(canvas, body.at - Vector2(0, _crown_high), crown.frame_at(body.time), _clear(minf(body.time, _hits(_count - 1) + _FADE - body.time) / _FADE), false, false, body.large)
+			crown.paint(canvas, body.at - Vector2(0, _crown_high), crown.frame_at(body.time), _clear(minf(body.time, _hits(_count - 1) + _FADE - body.time) / _FADE))
 
 
 func _paint_motes(canvas: CanvasItem, at: Vector2, age: float, i: int) -> void:

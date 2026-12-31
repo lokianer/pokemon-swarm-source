@@ -9,11 +9,15 @@ const _MOST_DOTS: int = 6 # beyond that the part is written as a number
 var moves: Array[LearnedMove] = []
 var part: int = 0
 
+var _ranks: Dictionary[String, MoveMastery.Rank] = {}
+
 
 func _init(profile: Profile, number: int, shiny: bool, which_part: int = 0) -> void:
 	super(profile, number, shiny, Say.text("ATTACKEN"))
 	moves = list_of(known)
 	part = which_part
+	for learned: LearnedMove in moves:
+		_ranks[learned.move.key] = profile.move_rank(learned.move.key)
 
 
 static func list_of(entry: DexEntry) -> Array[LearnedMove]:
@@ -71,6 +75,8 @@ func _draw_move(on: CanvasItem, learned: LearnedMove, at: Vector2, shown: float)
 		Slant.picture(on, attack.icon, Rect2(Vector2.ZERO, attack.icon.get_size()), (middle - Sheet.body(attack.icon).get_center()).round(),
 				Slant.quad(window), Color(0, 0, 0, 0) if is_open else Color(light[Ramp.INK], 1.0))
 	Slant.fill(on, Rect2(window.position.x, window.end.y, window.size.x, 2.0), light[Ramp.LIGHT if is_open else Ramp.MID])
+	if is_open:
+		RankMark.paint(on, window, _ranks[learned.move.key])
 	at += Vector2(40.0, -3.0)
 	if not is_open:
 		Lettering.write(on, Lettering.SMALL, at, "???", ramp[Ramp.LIGHT].lerp(ramp[Ramp.INK], 0.3), Color(0, 0, 0, 0), 1, shown)

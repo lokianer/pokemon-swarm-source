@@ -4,8 +4,8 @@ extends AttackMotion
 
 const _AFTER: float = 0.3 # seconds until the last pictures have played
 const _FIRST: float = 25.0 # pixels to the first ring of pictures: the user stays visible
-const _RING: float = 21.0 # pixels from one ring to the next
-const _BESIDE: float = 33.0 # pixels between two pictures of a ring
+const _RING: float = 21.0 # pixels from one ring to the next, more for large pictures
+const _BESIDE: float = 33.0 # pixels between two pictures of a ring, more for large ones
 const _ONE_ROW: int = 16 # more pictures than this run in two rows
 const _SECOND: float = 17.0 # pixels from the first row to the second one
 const _CRACKS: int = 7
@@ -76,12 +76,13 @@ func paint_air(canvas: CanvasItem) -> void:
 func _erupt(canvas: CanvasItem, body: Body) -> void:
 	var picture: EffectPicture = body.look.wave
 	var tint: Color = Color(1.0, 1.0, 1.0, 0.85 if picture.size.x > 24 else 1.0)
-	for ring: int in 1 + ceili((body.size - _FIRST) / _RING):
-		var out: float = minf(_FIRST + ring * _RING, body.size)
+	var apart: float = maxf(_RING, picture.size.x * 0.85)
+	for ring: int in 1 + ceili((body.size - _FIRST) / apart):
+		var out: float = minf(_FIRST + ring * apart, body.size)
 		var age: float = body.time - out / body.slot.attack.shot_speed
 		if age < 0.0 or age >= picture.duration():
 			continue
-		var count: int = maxi(4, floori(TAU * out / _BESIDE))
+		var count: int = maxi(4, floori(TAU * out / maxf(_BESIDE, picture.size.x * 1.4)))
 		for i: int in count:
 			var way: Vector2 = body.way.rotated(TAU * (i + 0.5 * (ring % 2)) / count)
 			picture.paint(canvas, body.at + way * out, picture.frame_at(age), tint, way.x < 0.0)

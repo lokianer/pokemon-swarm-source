@@ -14,6 +14,7 @@ var _curtain_goal: float = 0.0
 @onready var _curtain: ColorRect = $Root/Curtain
 @onready var _letters: FieldLetters = $Root/Letters
 @onready var _arrows: WayArrows = $Root/Arrows
+@onready var map: MiniMap = $Root/Map
 
 
 func show_leader(species: SpeciesData) -> void:
@@ -51,6 +52,14 @@ func point_to(targets: Array[Enemy], view: Rect2, letter: String, is_urgent: boo
 	_arrows.view = view
 	_arrows.letter = letter
 	_arrows.is_urgent = is_urgent
+
+
+## The leader is in the middle. Balls and other things by their places in the world.
+func show_map(world: World, middle: Vector2, balls: Array[Vector2], others: Dictionary[Vector2, Color]) -> void:
+	map.world = world
+	map.middle = middle
+	map.balls = balls
+	map.others = others
 
 
 ## Stays at the upper edge until it is empty.

@@ -22,6 +22,8 @@ var _web_beats: int = 3
 var _thing: String = ""
 var _stands: bool = true
 var _count: int = 10
+## Only one of so many is painted, where they are so large that they would cover everything. All of them hit.
+var _seen_each: int = 1
 ## Pixels around a thing that are hit when it breaks out.
 var _blast: float = 22.0
 ## How often one thing hits, and seconds between.
@@ -143,13 +145,13 @@ func paint_air(canvas: CanvasItem) -> void:
 
 
 func _paint_crown(canvas: CanvasItem, body: Body) -> void:
-	_net(canvas, _crown, body.at - Vector2(0, _crown_high), body.time, _crown_ends if _crown_ends > 0.0 else _stays - 0.1, _crown_grows, _crown_beats, body.large)
+	_net(canvas, _crown, body.at - Vector2(0, _crown_high), body.time, _crown_ends if _crown_ends > 0.0 else _stays - 0.1, _crown_grows, _crown_beats, 1.0, 1.0)
 
 
 func _paint_things(canvas: CanvasItem, body: Body) -> void:
 	var thing: EffectPicture = EffectBook.fusion(_thing)
 	var there: Array[int] = []
-	for i: int in _count * _rounds:
+	for i: int in range(0, _count * _rounds, _seen_each):
 		var age: float = body.time - _breaks_out(body, i)
 		if age >= 0.0 and age < thing.duration():
 			there.append(i)

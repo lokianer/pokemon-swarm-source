@@ -86,11 +86,11 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
   Treffers, Funken springen alle 1,6 s zwischen den Stellen, Eis ist nur rutschig.
 - Nichts davon in der allerersten Runde.
 - **Erscheinen:** Niemand erscheint in Wasser, Lava oder Bäumen, auch Bosse, Team Rocket und der Rivale mit seinem Team nicht. Wer doch dort steht, läuft heraus.
-  Kisten, TMs und andere Funde liegen immer an Land.
+  Pokébälle, TMs und andere Funde liegen immer an Land.
 - **Team Rocket und die anderen Teams:** In 35 % der Etappen kommen einmal zwei Rüpel für 45 s. Sie haben drei Pokémon dabei, alle zwei Etappen eins mehr,
   höchstens sechs, auf dem Level des Anführers und mit 6-facher KP. Jedes Team hat seine eigenen Pokémon (`Gang`). Oben steht, wie viele noch übrig sind,
   Pfeile am Rand zeigen auf die außer Sicht. Wer alle besiegt, bekommt einen Pokéball. Ab der dritten Etappe kommt in jedem vierten Fall der Boss
-  selbst: allein, mit eigenem Team aus lauter letzten Entwicklungsstufen, 10-facher KP und einer Kiste als Lohn.
+  selbst: allein, mit eigenem Team aus lauter letzten Entwicklungsstufen, 10-facher KP und auch mit einem Pokéball als Lohn.
 - **Welches Team kommt:** nur die von Generationen, aus denen man einen Starter hat, jedes gleich oft. Gen 1 Team Rocket (Giovanni), Gen 2 Team Rocket (Apollo),
   Gen 3 Team Magma (Marc) und Team Aqua (Adrian), Gen 4 Team Galaktik (Zyrus), Gen 5 Team Plasma (G-Cis), Gen 6 Team Flare (Flordelis), Gen 7 Team Skull (Bromley),
   Gen 8 Team Yell (Nezz), Gen 9 Team Star (Cosima). In der Tagesrunde kommen für alle dieselben: die aller offenen Generationen.
@@ -110,20 +110,22 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
   das Ei seiner Familie.
 - **Schillernde Jagd:** 1 von 12000 Gegnern schillert. Je 400 Besiegte derselben Familie in der Runde kommt die Grundchance noch einmal dazu. Er hat
   10-fache KP und lässt sich nicht abhängen. Ein besiegter hebt die Shiny-Chance des nächsten Eis dieser Familie auf 10 %.
-- **Pokébälle und Kisten:** liegen verstreut in der Welt, höchstens drei je Etappe. Ein Ball bringt ein Item, eine Kiste (jede vierte) dazu EP für
-  ein Level. Sie fliegen nie von selbst her. Welt und Etappe legen die Plätze fest (`Treasures`).
+- **Pokébälle:** Sechs je Etappe, 300 bis 1100 Pixel um ihren Anfang verteilt, die Plätze legen Welt und Etappe fest (`Treasures`). Ein Ball bietet drei Items
+  zur Wahl, nie verfluchte, und man darf ablehnen (`CardHand.offer_find()`). Wer schon alles hat, bekommt EP für ein Level. Kisten gibt es seit 1.1.8 nicht mehr.
+- **Karte:** aus (Standard), klein oder groß in der Ecke des Spielfelds (`MiniMap`), auch mit M oder Y. Sie zeigt das Gelände, sobald es einmal geladen war,
+  alle Bälle der Etappe und andere seltene Funde. Was weiter weg liegt, steht am Rand.
 - **Nacht:** Unter freiem Himmel sind 30 % der Etappen Nacht, sieben Arenen sind immer dunkel. Jeder vierte Gegner ist dann ein Geist.
 - **Wetter:** In 40 % der Etappen kommt Wetter dazu. Es macht die Attacken eines Typs 1,3-mal so stark, auch die der Gegner: Regen Wasser, Sonne Feuer,
   Sandsturm Gestein, Hagel Eis. Regen und Sonne gibt es fast überall unter freiem Himmel, Sonne nur am Tag, Sandsturm in Canyon, Steinbruch und Savanne
   und immer in der Wüste, Hagel in Tundra, Gefrorenem See und Gebirgspass. In Höhlen und Häusern gibt es weder Nacht noch Wetter.
 - **Rivale:** In jeder dritten Etappe von Reise, Endlos und Tagesrunde kommt er für 50 s. Sein Team ist so groß wie das eigene, dazu ein Pokémon mehr für jeden
   Sieg über ihn, höchstens sechs. Es ist auf dem Level des Anführers, jedes hat 10-fache KP. Sein erstes Pokémon ist ein Starter, der gegen den Anführer stark
-  ist. Wer alle besiegt, bekommt eine Kiste. Jeder fünfte Sieg bezahlt das Ei dieses Starters. Ist er schon da, dann das eines anderen, und fehlt keiner mehr,
+  ist. Wer alle besiegt, bekommt einen Pokéball. Jeder fünfte Sieg bezahlt das Ei dieses Starters. Ist er schon da, dann das eines anderen, und fehlt keiner mehr,
   hat das nächste Ei von einem 10 % Shiny-Chance. Die anderen Teams kommen in diesen Etappen nicht.
 - **Shiny-Jagd:** Wer eine Familie schon hat, aber nicht schillernd, bezahlt mit weiteren Besiegten das nächste Ei zum selben Preis, so oft, bis ein Shiny schlüpft. Es liegt unter „SHINY“
   im Nest und schillert mit 2 %, nach jedem Fehlschlag 2 Punkte mehr. Unten im Lauf glitzern diese Familien.
 - **Schillernde im Lauf:** Wilde haben einen ruhigen goldenen Rand, alle 3 s funkeln kurz ein paar Sterne, bei eigenen nur die Sterne.
-- **Seltene Gegner:** In 5 % der Etappen kommt einmal ein schillerndes Pokémon mit 25-fachen KP. Es lässt immer eine Kiste fallen und zählt als
+- **Seltene Gegner:** In 5 % der Etappen kommt einmal ein schillerndes Pokémon mit 25-fachen KP. Es lässt immer einen Pokéball fallen und zählt als
   schillernder Fund.
 - **Arenaleiter:** acht je Generation (`GymBook`). In einer Arena ihres Typs warten sie als Boss, sobald vier Arten gefangen sind, die früheste Generation
   zuerst, Legendäre gehen vor. Sie haben 40 % mehr KP. Jeder Orden bringt 1 % Schaden.
@@ -192,7 +194,7 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
   noch entwickeln kann. Eine fünfte Attacke kommt nur, wenn sie klar besser ist als die schwächste. Welche für sie geht, wählt man selbst, und sie
   beginnt auf Stufe 1, wie bei einer TM.
 - **Verschmelzen:** Der Name hängt am Typenpaar, 171 feste Namen in `data/attacks/fusions.json`. Zwei voll ausgebaute Attacken werden auf einer Karte zu einer neuen auf Level 1. Sie hat dort die 1,6-fache Kraft der stärkeren und wächst mit weiteren Karten bis Level 5 auf die 2,8-fache. Sie hat beide Typen (es zählt der
-  bessere) und die Zustände beider, und ein Platz wird frei. Das Muster (Strahl, Kette …) kommt von der stärkeren, die Karte nennt beide. Typenpaare in `data/attacks/fusion_shows.json` haben eine eigene Animation und Trefferart, passend zum Namen (`src/battlefield/fusions`, Bilder aus `tools/fusion_art.py`), dazu einen eigenen Zusatzeffekt, der zu denen der beiden Attacken kommt, und sind gegen eine Menge so stark wie die anderen (`tests/attack_yardstick.gd -- shows`). Verschmolzene verschmelzen nicht noch einmal.
+  bessere) und die Zustände beider, und ein Platz wird frei. Die Karte nennt beide. Jede verschmolzene Attacke gibt es pro Runde nur einmal. Alle Typenpaare in `data/attacks/fusion_shows.json` haben eine eigene Animation und Trefferart, passend zum Namen (`src/battlefield/fusions`, Bilder aus `tools/fusion_art.py`), dazu einen eigenen Zusatzeffekt, der zu denen der beiden Attacken kommt, und sind gegen eine Menge so stark wie die anderen (`tests/attack_yardstick.gd -- shows`). Rund um das eigene Pokémon werden sie durchscheinend (`clearing.gdshader`), Bodennetze sind blass und fehlen, wo eine große Figur steht, und Items vergrößern diese Figuren nicht. Verschmolzene verschmelzen nicht noch einmal.
 - **Neu ziehen und sperren:** je zweimal pro Runde. Neu ziehen (Taste R oder X) bringt drei andere Karten. Sperren (Taste Q oder Y, dann die Karte wählen)
   nimmt eine Karte für den Rest der Runde heraus, eine andere rückt nach. Die Knöpfe liegen über dem Bild des Pokémon.
 - **Zurück und keine Karte:** Bei der Frage, welche Attacke gehen soll, führt „Zurück“ (Knopf, Esc oder B) wieder zu denselben Karten. Derselbe Knopf heißt
@@ -255,7 +257,12 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
   Kopf, Gesicht, Hals, Rücken und Hand für 100 bis 3.000. Bezahlt wird jedes nur einmal, danach wechselt man kostenlos (`trainer_book.gd`,
   Auswahl und Käufe in `trainer_look.gd`, Kauf über `Profile.dress()`). `trainer_picture.gd` setzt das Bild aus der Figur und den Sachen zusammen, gezeichnet
   von `tools/draw_trainer.py`. Eine Frisur ist der Kopf einer anderen Figur (`trainer_hair.py`). Zu sehen im Hauptmenü, am Lagerfeuer und am Nest.
-- **Titel:** 16 für Leistungen und einer je Typ für 20 gefangene Pokémon (`title_book.gd`). Sie folgen aus den Zahlen des Spielstands, gespeichert wird nur der gewählte.
+- **Rang einer Attacke:** folgt aus ihrem Schaden in allen Runden (`move_mastery.gd`): Bronze 1, Silber 5, Gold 10 Millionen. Silber bringt eine zweite Farbe
+  (`types_second.png`, gemacht von `tools/second_colours.py`), Gold wahlweise 5 % Größe oder 5 % kürzere Pause. Eine Fusion zählt je zur Hälfte für beide
+  Attacken und hat von jedem Bonus die Hälfte. Beides gilt nur für den Anführer.
+- **Prestige:** goldener Rahmen und Level 100 gegen einen Stern (`prestige.gd`), höchstens 100, je 1 % KP und Angriff. Danach zählen Aufgaben, Runden und Level neu,
+  und die Ziele wachsen bis zum 4. Stern (`Mastery.goal()`). Der Stern gehört der Art, mit der die Runde beginnt. Ab 10 Sternen funkelt sie golden.
+- **Titel:** 74 für Leistungen und einer je Typ für 20 gefangene Pokémon (`title_book.gd`). Sie folgen aus den Zahlen des Spielstands, gespeichert wird nur der gewählte.
 - **Beutel:** alles, was noch nicht benutzt ist: Steine, Andenken und andere Entwicklungsitems, dazu Items aus dem Glückslos (`bag_page.gd`). Mega-Steine gelten
   nur für die Runde, in der sie gefunden wurden, und liegen deshalb nicht darin.
 - **Seite „Mehr“:** alles, was man für die nächste Runde nicht braucht. Der Eintrag leuchtet, solange ein Los bereit ist.

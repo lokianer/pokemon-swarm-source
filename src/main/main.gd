@@ -216,6 +216,8 @@ func _play(delta: float) -> void:
 	for i: int in 3:
 		if Input.is_action_just_pressed("card_%d" % (i + 1)):
 			panel.choose(i)
+	if Input.is_action_just_pressed("switch_map") and not panel.is_choosing():
+		profile.settings.map = (profile.settings.map + 1) % MiniMap.Mode.size()
 	if Input.is_action_just_pressed("confirm"):
 		panel.confirm()
 	if Input.is_action_just_pressed("card_redraw"):
@@ -271,6 +273,7 @@ func _apply_settings() -> void:
 	panel.set_stick_size(profile.settings.stick_size)
 	if field:
 		field.numbers.visible = profile.settings.damage_numbers
+		field.hud.map.mode = profile.settings.map as MiniMap.Mode
 	if get_tree().current_scene == self: # tests and tools go as fast as they can
 		Engine.max_fps = profile.settings.frame_rate
 

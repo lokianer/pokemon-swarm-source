@@ -21,6 +21,11 @@ class Body:
 	## Who has been hit, by number, and when.
 	var hit: Dictionary[int, float] = {}
 	var points: PackedVector2Array = []
+	## Whom it has chosen, and their numbers, because somebody else can take the place of who is beaten.
+	var targets: Array[Enemy] = []
+	var numbers: PackedInt32Array = []
+	## Places with a number of their own as z, such as when somebody was hit there.
+	var places: PackedVector3Array = []
 
 
 var bodies: Array[Body] = []
@@ -91,7 +96,7 @@ func _way_to_crowd(slot: AttackSlot, from: Vector2) -> Vector2:
 func _add(slot: AttackSlot, at: Vector2, way: Vector2, until: float, wait: float = 0.0) -> Body:
 	var body: Body = _spare.pop_back() if not _spare.is_empty() else Body.new()
 	body.slot = slot
-	body.look = TypeLook.of_attack(slot.attack)
+	body.look = _field.look_of(slot)
 	body.at = at
 	body.way = way
 	body.time = -wait
@@ -101,6 +106,9 @@ func _add(slot: AttackSlot, at: Vector2, way: Vector2, until: float, wait: float
 	body.left = slot.values().pierce
 	body.hit.clear()
 	body.points.clear()
+	body.targets.clear()
+	body.numbers.clear()
+	body.places.clear()
 	bodies.append(body)
 	return body
 

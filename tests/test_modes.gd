@@ -228,7 +228,7 @@ func test_giovanni_comes_himself() -> void:
 	check("Giovanni greift an!" in _news, "everybody hears it")
 	for enemy: Enemy in visit.team.duplicate() as Array[Enemy]:
 		_field.swarm.hurt(enemy, 9999999, Vector2.ZERO)
-	check("Giovanni besiegt!" in _news and _field.pickups.has(Pickups.Kind.CHEST), "he leaves a chest")
+	check("Giovanni besiegt!" in _news and _field.pickups.has(Pickups.Kind.BALL), "he leaves a ball")
 	_end()
 
 

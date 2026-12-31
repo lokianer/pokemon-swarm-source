@@ -109,11 +109,11 @@ These are the families, with all their evolutions:
 | What | Rule |
 |---|---|
 | Power | [1.60000002384186, 1.89999997615814, 2.20000004768372, 2.5, 2.79999995231628] times as strong as the stronger of the two. |
-| Pattern | Comes from the stronger one, such as a beam or a chain. The card names the attack it comes from. |
+| Pattern | Every fusion has its own. The card says which attacks it is made of. |
 | Types | It has both. Against each enemy the better one counts. |
 | Status effects | It keeps those of both, such as burn and paralysis. |
 | Places | One place becomes free. You can learn a new attack there. |
-| Fusing again | Not possible. You can still fuse two other attacks. |
+| Fusing again | Not possible. You can still fuse two other attacks if they become a different fusion. |
 | Duration | Only lasts for the current run. |
 
 **Example:** A Fire and an Electric attack become "Plasma Storm". The name only depends on the two types, not on the attacks.

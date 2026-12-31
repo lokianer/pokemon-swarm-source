@@ -88,6 +88,7 @@ In der Runde läufst du nur. Angriffe passieren von selbst.
 | Karte sperren | Q, dann die Karte | Y (Dreieck), dann die Karte | Knopf über den Karten, dann die Karte |
 | Keine Karte nehmen | Esc, Rücktaste | B (Kreis) | Knopf über den Karten |
 | Pokédex: Generation wechseln | Bild auf, Bild ab | L1, R1 | Reiter antippen |
+| Karte: aus, klein, groß | M | Y (Dreieck) | in den Einstellungen |
 | Ein oder zwei Bildschirme | Tab, F1 | Select | |
 
 - Die Knöpfe sind wie beim Xbox-Controller benannt. Bei Nintendo sind A und B sowie X und Y vertauscht.
@@ -161,16 +162,19 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 
 | Was kommt | Was du tun solltest |
 |---|---|
-| Team Rocket | Zwei Rüpel mit mindestens 3 Pokémon, für 45 Sekunden. Folge den roten Pfeilen. Besiege alle für einen Pokéball. Später kommt manchmal der Boss selbst. Seine Pokémon sind voll entwickelt, dafür lässt er eine Kiste da. |
+| Team Rocket | Zwei Rüpel mit mindestens 3 Pokémon, für 45 Sekunden. Folge den roten Pfeilen. Besiege alle für einen Pokéball. Später kommt manchmal der Boss selbst. Seine Pokémon sind voll entwickelt, auch er lässt einen Pokéball da. |
 | Andere Teams | Wie Team Rocket. Sie kommen, sobald du einen Starter aus ihrer Generation hast: Magma, Aqua, Galaktik, Plasma, Flare, Skull, Yell und Star. |
-| Rivale | Bleibt 50 Sekunden. Besiege sein ganzes Team für eine Kiste. |
-| Shiny | Goldener Rand, 25-mal so viele KP. Lässt immer eine Kiste fallen. |
+| Rivale | Bleibt 50 Sekunden. Besiege sein ganzes Team für einen Pokéball. |
+| Shiny | Goldener Rand, 25-mal so viele KP. Lässt immer einen Pokéball fallen. |
 | Schwarm | Eine Minute lang kommt nur eine Familie. Gut, um ihr Ei zu bekommen. |
 | Beere am Boden | Heilt 10 % der KP. Lass sie liegen, solange deine KP voll sind. |
-| Pokéball am Boden | Enthält ein Item. |
-| Kiste | Enthält ein Item und EP für ein Level. |
+| Pokéball am Boden | 6 je Etappe. Du wählst eins von 3 Items oder nimmst nichts. Hast du schon alles, gibt er EP für ein Level. Die Karte zeigt, wo sie liegen. |
 
 ![Team Rocket: oben der Zähler, am Rand die Pfeile](rocket.png)
+
+![Pokéball und große Karte](map.png)
+
+![Drei Items zur Wahl](ball.png)
 
 ## Jahreszeiten
 
@@ -198,7 +202,7 @@ Die Arenen im Freien richten sich nach dem Datum deines Geräts. In Höhlen, Geb
 | Pokémon | Deine gefangenen Pokémon. |
 | Pokédex | Alle Pokémon, auch fehlende. |
 | Nest | Marken einlösen: Eier und Gegenstände. |
-| Mehr | Trainer, Beutel, Glückslos, Professor, Statistik und Jahresrückblick. Leuchtet golden, wenn ein Los bereit ist. |
+| Mehr | Trainer, Beutel, Glückslos, Professor, Attacken, Statistik und Jahresrückblick. Leuchtet golden, wenn ein Los bereit ist. |
 | Einstellungen | Ton, Bild, Sprache, Spielstand, Guide. |
 | Beenden | Schließt das Spiel. Gespeichert wird automatisch. |
 | Update | Erscheint nur, wenn es eine neue Version gibt. |
@@ -208,6 +212,7 @@ Unter „Mehr“ findest du:
 | Eintrag | Funktion |
 |---|---|
 | Trainer | Deine Figur, ihre Kleidung und dein Titel. |
+| Attacken | Der Schaden jeder Attacke aus allen Runden und ihr Rang. Bronze ab 1 Million, Silber ab 5 Millionen mit einer zweiten Farbe, Gold ab 10 Millionen mit einem Bonus: 5 % größer oder 5 % schneller bereit. Eine Fusion zählt je zur Hälfte für beide Attacken. |
 | Beutel | Steine, Andenken und Items, die du noch nicht benutzt hast. |
 | Glückslos | Jeden Tag ein Los. |
 | Professor | Drei Aufträge für diese Woche. |
@@ -215,6 +220,8 @@ Unter „Mehr“ findest du:
 | Dein Jahr | Rückblick auf das Jahr. Nur im Dezember und Januar. |
 
 ![Die Seite Mehr](more.png)
+
+![Attacken mit ihrem Rang](ranks.png)
 
 ## Arenen
 
@@ -261,6 +268,10 @@ Wähle einen der drei Vorschläge oder „Alle Arenen“. „Top Vier“ öffnet
 ![Seite eines Pokémon, das noch fehlt](species.png)
 
 **Aufgaben:** Jedes Pokémon hat drei. Wer alle schafft, bekommt einen goldenen Rahmen im Pokédex. Es zählt, was das Pokémon selbst als Anführer tut. Entwickelt es sich in der Runde, zählt ab dann das neue.
+
+**Prestige:** Hat ein Pokémon den goldenen Rahmen und Level 100 erreicht, kannst du den Rahmen auf seiner Seite gegen einen Stern tauschen. Jeder Stern gibt dauerhaft 1 % mehr KP und Angriff. Danach beginnen die drei Aufgaben neu und Level 100 zählt neu. Bis zum 4. Stern werden die Aufgaben schwerer. Es gibt höchstens 100 Sterne. Ab 10 funkelt das Pokémon im Lauf golden.
+
+![Ein Stern ist bereit](prestige.png)
 
 - Immer dabei: Besiege einen Boss ohne Treffer. Der Treffer zählt erst, sobald der Boss da ist.
 - Dazu eine von: 5.000 Pokémon besiegen, 5 Runden spielen oder 5 Bosse besiegen.
@@ -358,6 +369,7 @@ Im Dezember und Januar steht unter „Mehr“ „Dein Jahr“. Dort siehst du de
 | Helligkeit | Bildhelligkeit. |
 | Stick | Größe des Touch-Sticks. |
 | Vibration, Schadenszahlen | An oder aus. |
+| Karte | Aus, klein in der Ecke oder groß. Zeigt das Gelände, das du schon gesehen hast, und alle Pokébälle der Etappe. Liegt einer weiter weg, steht er am Rand in seiner Richtung. |
 | Bildrate, Sprache | Schaltet um. |
 | Online-Check | Sucht beim Start nach einer neuen Version. |
 | Ausrichtung | Hoch- oder Querformat, nur mit einem Bildschirm. |

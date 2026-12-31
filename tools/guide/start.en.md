@@ -88,6 +88,7 @@ You only walk during a run. Attacks happen by themselves.
 | Lock a card | Q, then the card | Y (Triangle), then the card | button above the cards, then the card |
 | Take no card | Esc, Backspace | B (Circle) | button above the cards |
 | Pokédex: change generation | Page Up, Page Down | L1, R1 | tap a tab |
+| Map: off, small, large | M | Y (Triangle) | in the settings |
 | One or two screens | Tab, F1 | Select | |
 
 - Buttons are named as on an Xbox controller. On Nintendo controllers A and B, and X and Y, are swapped.
@@ -161,16 +162,19 @@ Up to level 20 you get three cards at every second level, after that at every fo
 
 | What comes | What to do |
 |---|---|
-| Team Rocket | Two grunts with 3 or more Pokémon, for 45 seconds. Follow the red arrows. Defeat them all to get a Poké Ball. Later on the boss sometimes comes in person. All of their Pokémon are fully evolved, and they leave a chest. |
+| Team Rocket | Two grunts with 3 or more Pokémon, for 45 seconds. Follow the red arrows. Defeat them all to get a Poké Ball. Later on the boss sometimes comes in person. All of their Pokémon are fully evolved, and they leave a Poké Ball too. |
 | Other teams | Like Team Rocket. They come once you have a starter of their generation: Magma, Aqua, Galactic, Plasma, Flare, Skull, Yell and Star. |
-| Rival | Stays for 50 seconds. Defeat the whole team to get a chest. |
-| Shiny Pokémon | Golden outline, 25 times the HP. Always drops a chest. |
+| Rival | Stays for 50 seconds. Defeat the whole team to get a Poké Ball. |
+| Shiny Pokémon | Golden outline, 25 times the HP. Always drops a Poké Ball. |
 | Swarm | Only one family comes for a minute. Good for getting its egg. |
 | Berry on the ground | Heals 10 % of your HP. Leave it there while your HP is full. |
-| Poké Ball on the ground | Contains an item. |
-| Chest | Contains an item and experience for one level. |
+| Poké Ball on the ground | 6 in each stage. You choose one of 3 items or take nothing. If you have everything, it gives experience for one level. The map shows where they are. |
 
 ![Team Rocket: counter at the top, arrows at the edge](rocket.png)
+
+![Poké Ball and large map](map.png)
+
+![Three items to choose from](ball.png)
 
 ## Seasons
 
@@ -198,7 +202,7 @@ Outdoor arenas follow the date of your device. Nothing changes in caves, buildin
 | Pokémon | The Pokémon you have caught. |
 | Pokédex | All Pokémon, including missing ones. |
 | Nest | Use marks for eggs and items. |
-| More | Trainer, bag, daily lot, professor, statistics and year in review. Glows gold when a lot is ready. |
+| More | Trainer, bag, daily lot, professor, moves, statistics and year in review. Glows gold when a lot is ready. |
 | Settings | Sound, picture, language, save data, guide. |
 | Quit | Closes the game. Saving is automatic. |
 | Update | Only appears when there is a new version. |
@@ -208,6 +212,7 @@ Under "More" you find:
 | Entry | What it does |
 |---|---|
 | Trainer | Your figure, its clothes and your title. |
+| Moves | The damage of every move in all runs and its rank. Bronze from 1 million, silver from 5 million with a second color, gold from 10 million with a bonus: 5 % larger or ready 5 % sooner. A fusion counts half for each of its two moves. |
 | Bag | Stones, souvenirs and items you have not used yet. |
 | Daily lot | One lot every day. |
 | Professor | Three tasks for this week. |
@@ -215,6 +220,8 @@ Under "More" you find:
 | Your year | A look back at the year. Only in December and January. |
 
 ![The page More](more.png)
+
+![Moves with their rank](ranks.png)
 
 ## Arenas
 
@@ -261,6 +268,10 @@ Choose one of the three suggestions or "All arenas". "Elite Four" opens once you
 ![Page of a missing Pokémon](species.png)
 
 **Tasks:** Every Pokémon has three. Finish all of them to get a golden frame in the Pokédex. What counts is what the Pokémon itself does as the leader. If it evolves during a run, the new one counts from then on.
+
+**Prestige:** Once a Pokémon has its golden frame and has reached level 100, you can trade the frame for a star on its page. Every star gives 1 % more HP and attack for good. The three tasks then start over and level 100 counts anew. The tasks get harder up to the 4th star. There are 100 stars at most. From 10 on the Pokémon glitters gold during a run.
+
+![A star is ready](prestige.png)
 
 - Always there: defeat a boss without being hit. Hits only count once the boss has appeared.
 - Plus one of: defeat 5,000 Pokémon, play 5 runs or defeat 5 bosses.
@@ -358,6 +369,7 @@ In December and January "More" has the entry "Your year". It shows your favorite
 | Brightness | Brightness of the picture. |
 | Stick | Size of the touch stick. |
 | Vibration, damage numbers | On or off. |
+| Map | Off, small in the corner or large. Shows the ground you have already seen and all Poké Balls of the stage. One that is farther away is at the edge, in its direction. |
 | Frame rate, language | Switches between the options. |
 | Online check | Looks for a new version when the game starts. |
 | Orientation | Portrait or landscape, only with one screen. |

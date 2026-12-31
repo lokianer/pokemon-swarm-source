@@ -6,6 +6,7 @@ extends SceneTree
 ## the use; without it every form is shown at its best moment. Every combination gets a cell of its own. Further options: --columns=6 --cell=230x170 --scale=2 --crowd=90 --world=101 --place=8,60
 ## --fusion=ELECTRIC+STEEL (or several, or all) shows fused attacks instead of forms and types.
 ## --moves=ember,fire_blast shows these moves of the games.
+## --second shows them in their second colour.
 ## --lenses=3 gives the leader that many levels of the item that makes attacks larger.
 ## --gather=190 (ticks the crowd walks up before) --plain takes the names away.
 
@@ -58,6 +59,8 @@ func _run() -> void:
 			_bench = FormBench.new(root, FormBench.LEADERS[attack.type], int(_option("--crowd", "90")), scale, int(_option("--world", "101")), place)
 			_bench.gather(int(_option("--gather", "190")))
 			_bench.learn(attack, int(level))
+			if "--second" in OS.get_cmdline_user_args():
+				_bench.field.attacks.second_colours = attack.keys()
 			for lens: int in int(_option("--lenses", "0")):
 				_bench.field.take_item(load("res://data/items/wide_lens.tres") as StatUpgrade)
 			var after: float = 0.0

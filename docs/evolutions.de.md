@@ -109,11 +109,11 @@ Diese Familien gehören dazu, mit allen Entwicklungen:
 | Was | Regel |
 |---|---|
 | Kraft | [1,60000002384186, 1,89999997615814, 2,20000004768372, 2,5, 2,79999995231628]-mal so stark wie die stärkere der beiden. |
-| Muster | Kommt von der stärkeren, zum Beispiel Strahl oder Kette. Auf der Karte steht, von welcher Attacke es kommt. |
+| Muster | Jede Fusion hat ein eigenes. Auf der Karte steht, aus welchen Attacken sie wird. |
 | Typen | Sie hat beide. Bei jedem Gegner zählt der bessere. |
 | Zustände | Sie behält die von beiden, zum Beispiel Brand und Paralyse. |
 | Plätze | Ein Platz wird frei. Dort kannst du eine neue Attacke lernen. |
-| Noch einmal verschmelzen | Geht nicht. Du kannst aber zwei andere Attacken verschmelzen. |
+| Noch einmal verschmelzen | Geht nicht. Du kannst aber zwei andere Attacken verschmelzen, wenn daraus eine andere Fusion wird. |
 | Dauer | Gilt nur für die laufende Runde. |
 
 **Beispiel:** Eine Feuer- und eine Elektro-Attacke werden zu „Plasmasturm“. Der Name hängt nur von den beiden Typen ab, nicht von den Attacken.

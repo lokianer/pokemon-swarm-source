@@ -5,6 +5,7 @@ extends RefCounted
 
 static var _all: Dictionary[PokeType.Kind, TypeLook] = {}
 static var _moves: Dictionary[String, TypeLook] = {}
+static var _seconds: Dictionary[TypeLook, TypeLook] = {}
 
 var kind: PokeType.Kind
 var main: Color
@@ -46,6 +47,27 @@ static func of_attack(attack: AttackData) -> TypeLook:
 	if not _moves.has(key):
 		_moves[key] = TypeLook.new(attack.type, key)
 	return _moves[key]
+
+
+## The same in the second colour of its type, for attacks that have reached silver.
+static func second_of(attack: AttackData) -> TypeLook:
+	var usual: TypeLook = of_attack(attack)
+	if not _seconds.has(usual):
+		_seconds[usual] = usual._in_second_colour(attack.move.key)
+	return _seconds[usual]
+
+
+func _in_second_colour(move_key: String) -> TypeLook:
+	var other: TypeLook = TypeLook.new(kind, move_key)
+	other.main = EffectBook.second_tint(main, kind)
+	other.light = EffectBook.second_tint(light, kind)
+	other.dark = EffectBook.second_tint(dark, kind)
+	other.own = own.duplicate()
+	for which: EffectBook.Part in other.own:
+		other.own[which] = EffectBook.second(own[which] as EffectPicture)
+	for part: StringName in [&"fly", &"hit", &"area", &"trail", &"fan", &"orbit", &"fall", &"burst", &"stream", &"lie", &"wave", &"mark", &"jump"]:
+		other.set(part, EffectBook.second(get(part) as EffectPicture))
+	return other
 
 
 func _init(type: PokeType.Kind, move_key: String = "") -> void:

@@ -208,15 +208,15 @@ extends Resource
 @export var cursed_weight: float = 0.6
 
 @export_group("Treasures")
-## One in this share of all squares with sides of so many pixels, at most so many in a stage.
-@export var treasure_chance: float = 0.13
-@export var treasure_square: float = 640.0
-@export var treasures: int = 3
-## Share that is a chest: an item and a level. The others are balls with an item.
-@export var chest_share: float = 0.25
+## So many balls lie in each stage, between so many pixels away from its start.
+@export var treasures: int = 6
+@export var treasure_near: float = 300.0
+@export var treasure_far: float = 1100.0
+## So many items to choose from in each of them.
+@export var ball_items: int = 3
 
 @export_group("Rare enemy")
-## Somebody shiny and strong comes in this share of the stages and always leaves a chest.
+## Somebody shiny and strong comes in this share of the stages and always leaves a ball.
 @export var rare_chance: float = 0.05
 @export var rare_from: float = 40.0
 @export var rare_until: float = 180.0

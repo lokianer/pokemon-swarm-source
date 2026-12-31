@@ -1,7 +1,7 @@
 class_name CardHand
 extends RefCounted
 ## The cards that a new level brings, and what the player does with them: choose one, draw others or lock one. Whether somebody
-## evolves is a question of the same kind, and what to do with a TM. A fifth attack asks which one has to go for it. The
+## evolves is a question of the same kind, what to do with a TM, and which item to take out of a ball. A fifth attack asks which one has to go for it. The
 ## player can go back from there, and can also take no card at all.
 
 signal offered(cards: Array[Card])
@@ -17,6 +17,7 @@ var locked: Array[String] = []
 var machine: AttackData
 
 var _put_aside: Array[String] = [] # subjects of the cards that lay there before a question about them
+var _is_find: bool = false # what lay there in a saved round came out of a ball
 var _ask_from: int = 0 # level at which evolving is offered again after it was declined
 var _dice_before: int = 0 # their state, before the cards were drawn
 var _field: Battlefield
@@ -35,7 +36,8 @@ func begin() -> void:
 
 
 func to_table() -> Dictionary:
-	var hand: Array = cards.map(func(card: Card) -> String: return card.subject()) if can_change() else _put_aside.duplicate()
+	var is_find: bool = not cards.is_empty() and cards[0].is_found
+	var hand: Array = cards.map(func(card: Card) -> String: return card.subject()) if can_change() or is_find else _put_aside.duplicate()
 	return {
 		"ask_from": _ask_from,
 		"redraws": redraws,
@@ -43,6 +45,7 @@ func to_table() -> Dictionary:
 		"locked": locked.duplicate(),
 		"machine": machine.key if machine else "",
 		"hand": hand,
+		"find": is_find,
 		"dice": str(_dice_before if _field.state == Battlefield.State.CHOOSING and hand.is_empty() else _field.dice.state), # as a text, it is too long for a number in JSON
 	}
 
@@ -54,6 +57,7 @@ func restore(data: Dictionary) -> void:
 	locks = clampi(SaveFile.take_int(data, "locks"), 0, _field.round_data.locks)
 	for subject: Variant in SaveFile.take_list(data, "locked"):
 		locked.append(str(subject))
+	_is_find = SaveFile.take_bool(data, "find", false)
 	var key: String = SaveFile.take_text(data, "machine")
 	machine = AttackBook.for_key(key) if key else null
 
@@ -62,6 +66,12 @@ func restore(data: Dictionary) -> void:
 func lay_out(subjects: Array) -> void:
 	if machine:
 		offer_machine(machine)
+	elif _is_find:
+		_is_find = false
+		var found: Array[Card] = CardDeck.find(situation(), subjects)
+		for card: Card in found:
+			card.is_found = true
+		offer_find(found)
 	elif subjects.is_empty():
 		offer_evolution()
 	else:
@@ -92,6 +102,8 @@ func choose(index: int) -> void:
 			_field.helpers.strengthen(card.slot)
 		Card.Kind.ITEM:
 			_field.take_item(card.item)
+			if card.is_found:
+				_field.say(Say.text("Gefunden: %s") % card.item.title)
 		Card.Kind.FORM:
 			_field.shape.form = card.form
 			_field.shape.change(true)
@@ -145,7 +157,7 @@ func step_back() -> bool:
 
 ## The question whether to evolve stays as it is, and that about a TM.
 func can_change() -> bool:
-	return _field.state == Battlefield.State.CHOOSING and not cards.is_empty() and cards[0].subject() != ""
+	return _field.state == Battlefield.State.CHOOSING and not cards.is_empty() and cards[0].can_change()
 
 
 ## Three other cards.
@@ -185,6 +197,12 @@ func offer_machine(attack: AttackData) -> void:
 	machine = attack
 	_dice_before = _field.dice.state
 	_ask([Card.for_machine(attack), Card.for_declining(attack)])
+
+
+## What lies in a ball: one of these items, or nothing.
+func offer_find(found: Array[Card]) -> void:
+	_dice_before = _field.dice.state
+	_ask(found + ([Card.for_leaving()] as Array[Card]))
 
 
 func _ask_what_to_forget(offered_one: AttackData) -> void:

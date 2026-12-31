@@ -45,6 +45,12 @@ func _init(sheet: Texture2D, data: Dictionary) -> void:
 	texture.region = Rect2(corner, Vector2(_cell.x * count(), _cell.y))
 
 
+## The same pictures from another sheet, where they are in the same places.
+func on_sheet(sheet: Texture2D) -> EffectPicture:
+	return EffectPicture.new(sheet, { "frames": float(frames), "directions": float(directions), "speed": speed, "loops": loops, "varied": varied, "w": float(size.x),
+			"h": float(size.y), "foot": float(foot), "x": texture.region.position.x, "y": texture.region.position.y })
+
+
 func count() -> int:
 	return frames * directions
 

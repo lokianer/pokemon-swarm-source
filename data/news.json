@@ -1,4 +1,11 @@
 {
+	"1.1.8": [
+		["ATTACKEN", "Ränge für viel Schaden."],
+		["PRESTIGE", "Goldrahmen gegen Stern tauschen."],
+		["TITEL", "58 neue Titel."],
+		["POKÉBÄLLE", "Mehr davon, wähle aus 3 Items."],
+		["KARTE", "Zeigt Bälle. Taste M oder Y."]
+	],
 	"1.1.7": [
 		["FUSIONEN", "Eigene Animation, Effekt und Level."],
 		["ATTACKEN", "Neue Bilder und Icons."],

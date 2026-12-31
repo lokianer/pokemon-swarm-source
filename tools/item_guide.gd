@@ -68,7 +68,7 @@ func _attacks(english: bool) -> Array:
 				continue
 			var attack: AttackData = AttackBook.for_move(move)
 			var category: String = ("Special" if english else "Speziell") if move.category == MoveRecord.Category.SPECIAL else ("Physical" if english else "Physisch")
-			own.append([move.title, category, attack.form_title(), attack.text, has_machine, Array(learners.get(move.key, PackedStringArray()) as PackedStringArray)])
+			own.append([move.title, category, AttackBook.rules().forms[attack.form].title, attack.text, has_machine, Array(learners.get(move.key, PackedStringArray()) as PackedStringArray)])
 		own.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as String).naturalnocasecmp_to(b[0] as String) < 0)
 		all.append([PokeType.title(type), _light(type), own])
 	return all
