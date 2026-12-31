@@ -8,10 +8,16 @@ func title() -> String:
 
 
 func rows() -> Array[Array]:
-	return [[&"trainer"], [&"bag", &"lottery"], [&"research", &"statistics"], [&"moves", &"year"] if profile.year_to_show() > 0 else [&"moves"], [BACK]]
+	var found: Array[Array] = [[&"trainer"], [&"bag", &"lottery"], [&"research", &"statistics"], [&"moves", &"quiz"]]
+	if profile.year_to_show() > 0:
+		found.append([&"year"])
+	found.append([BACK])
+	return found
 
 
 func heights() -> Array[float]:
+	if profile.year_to_show() > 0:
+		return [62.0, 54.0, 54.0, 54.0, 46.0, 44.0]
 	return [66.0, 56.0, 56.0, 52.0, 50.0]
 
 
@@ -28,6 +34,7 @@ func kind(entry: StringName) -> PokeType.Kind:
 		&"statistics": return PokeType.Kind.PSYCHIC
 		&"year": return PokeType.Kind.ICE
 		&"moves": return PokeType.Kind.FIRE
+		&"quiz": return PokeType.Kind.FLYING
 	return PokeType.Kind.NORMAL
 
 
@@ -47,6 +54,8 @@ func look(entry: StringName) -> EntryLook:
 			return EntryLook.make(Say.text("STATISTIK"), Lettering.SMALL, [Say.text("%s besiegt") % LocalText.count(profile.numbers.defeated)], kind(entry), HeroBook.picture(_hero(entry)))
 		&"moves":
 			return EntryLook.make(Say.text("ATTACKEN"), Lettering.SMALL, [MoveRanksPage.short(profile)], kind(entry))
+		&"quiz":
+			return EntryLook.make(Say.text("RUFE-QUIZ"), Lettering.SMALL, [Say.text("Rekord: %d") % profile.quiz.best if profile.quiz.games > 0 else Say.text("Wer ruft da?")], kind(entry), HeroBook.picture(_hero(entry)))
 		&"year":
 			return EntryLook.make(Say.text("DEIN JAHR %d") % profile.year_to_show(), Lettering.SMALL, [Say.text("Rückblick")], kind(entry), GoalPosters.picture(profile, _hero(entry)))
 	return super(entry)
@@ -56,6 +65,7 @@ func _hero(entry: StringName) -> int:
 	match entry:
 		&"lottery": return 113
 		&"research": return 133
+		&"quiz": return 441
 		&"year": return maxi(1, profile.numbers.years[profile.year_to_show()].partner())
 	return 65
 
@@ -65,6 +75,11 @@ func poster(entry: StringName) -> Poster:
 		return TrainerPage.portrait(profile)
 	if entry == &"bag":
 		return BagPage.overview(profile)
+	if entry == &"quiz":
+		var game: QuizPage = QuizPage.new()
+		game.profile = profile
+		game.read()
+		return game.poster(&"start")
 	if entry == &"moves":
 		var ranks: MoveRanksPage = MoveRanksPage.new()
 		ranks.profile = profile
@@ -111,4 +126,5 @@ func choose(entry: StringName) -> void:
 		&"research": flow.open(ResearchPage.new())
 		&"statistics": flow.open(StatisticsPage.new())
 		&"moves": flow.open(MoveRanksPage.new())
+		&"quiz": flow.open(QuizPage.new())
 		&"year": flow.open(YearPage.new(profile.year_to_show()))

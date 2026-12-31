@@ -33,6 +33,8 @@ var bright_eggs: Array[int] = []
 var badges: Array[int] = []
 ## Place in the list of the best runs of its mode, 0 for none.
 var place: int = 0
+## The best try of a challenge so far.
+var is_best_try: bool = false
 ## The longest daily round of its day so far.
 var is_best_of_day: bool = false
 ## For a win against an Elite Four, else null.

@@ -7,6 +7,8 @@ enum Sort { NEW_ATTACK, STRONGER_ATTACK, NEW_ITEM, STRONGER_ITEM, NEW_HELPER, ST
 
 const _NEW_FORM: float = 1.6 # a form that is not there yet comes more often
 const _BETTER: float = 1.1 # a fifth attack has to be worth so many times as much as the weakest one
+## Of no use where nothing heals.
+const _HEALING: Array[StatUpgrade.Stat] = [StatUpgrade.Stat.HEAL, StatUpgrade.Stat.REGENERATION, StatUpgrade.Stat.DRAIN, StatUpgrade.Stat.ROOT, StatUpgrade.Stat.EMERGENCY, StatUpgrade.Stat.BERRIES]
 const _WAITING: int = 3 # helpers to choose from at a time
 
 
@@ -28,6 +30,10 @@ class Situation:
 	var has_form: bool = false
 	## Balls lie around in this round.
 	var has_treasures: bool = true
+	var most_attacks: int = AttackBook.rules().slots
+	## See Challenge.
+	var has_items: bool = true
+	var can_heal: bool = true
 	## Subjects of the cards that do not come any more.
 	var locked: Array[String] = []
 
@@ -168,7 +174,7 @@ static func _new_attacks(at: Situation) -> Array[Card]:
 		forms[slot.attack.form] = true
 		if weakest == null or worth(slot.attack, at.sheet) < worth(weakest.attack, at.sheet):
 			weakest = slot
-	var is_full: bool = at.slots.size() >= AttackBook.rules().slots
+	var is_full: bool = at.slots.size() >= at.most_attacks
 	for attack: AttackData in AttackBook.learnable(at.sheet.record, at.sheet.level):
 		if at.slots.any(func(slot: AttackSlot) -> bool: return attack.key in slot.attack.keys()):
 			continue
@@ -201,6 +207,8 @@ static func _items(at: Situation, known: bool) -> Array[Card]:
 
 
 static func _is_of_use(item: StatUpgrade, at: Situation) -> bool:
+	if not at.has_items or not at.can_heal and item.stat in _HEALING:
+		return false
 	match item.stat:
 		StatUpgrade.Stat.TYPE:
 			return at.slots.any(func(slot: AttackSlot) -> bool: return slot.attack.has_type(item.type))
@@ -293,6 +301,8 @@ static func _fusions(at: Situation) -> Array[Card]:
 
 
 static func _berry(at: Situation) -> Card:
+	if not at.can_heal:
+		return null
 	for item: StatUpgrade in at.data.upgrades:
 		if item.stat == StatUpgrade.Stat.HEAL:
 			var card: Card = Card.for_item(item, 1)

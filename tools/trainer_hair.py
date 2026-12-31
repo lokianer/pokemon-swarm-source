@@ -3,6 +3,8 @@ from PIL import Image
 
 # Lines of the eyes that are not 20
 EYES = {name: 21 for name in "boy lass youngster girl_1 school_kid_m psychic_m camper picnicker bug_catcher".split()} | {"rocker": 19, "rs_brendan": 19, "steven": 19}
+SHORT = "boy cooltrainer_m rocker black_belt psychic_m blue prof_oak steven giovanni brock koga lance bruno lt_surge blaine bill".split()    # nothing hangs below the chin
+RIBBONS = ("girl_3",)     # something in the hair below the ears belongs to the head
 CHIN = 2    # lines from the eyes to the chin
 HAIR, CLOTHES, SKIN = 1, 2, 3
 SIDES = 32
@@ -20,9 +22,10 @@ def without_head(name, picture, parts):
     to, part = body.load(), which.load()
     for frame in range(9):
         left, first = frame * SIDES, eyes(name) + CHIN + 1 + (frame > 2)
+        shoulders = beside_the_chin(to, part, left, first)
         for y in range(SIDES):
             line = range(left, left + SIDES)
-            gone = list(line) if y < first else []
+            gone = [x for x in line if (x, y) not in shoulders] if y < first else []
             if y >= first and any(part[x, y][0] == HAIR for x in line):
                 shown = [x for x in line if to[x, y][3]]
                 for row in (shown, shown[::-1]):     # from both sides: an edge, and hair behind it
@@ -35,7 +38,28 @@ def without_head(name, picture, parts):
                 if part[x, y][0] == HAIR:
                     if not left + 10 <= x < left + 22: to[x, y] = (0, 0, 0, 0); part[x, y] = (0, 0, 0)
                     else: part[x, y] = (CLOTHES, 1, 0); to[x, y] = cloth(picture, parts)
+        close_the_neck(to, part, left, first)
     return body, which
+
+
+def close_the_neck(to, part, left, first):
+    """A dark line where the shoulders begin, as other figures have it. The head covers its middle."""
+    for y in (first, first - 1):
+        row = [x for x in range(left + 9, left + 23) if to[x, y + 1][3]]
+        for x in row[1:-1]:
+            if not to[x, y][3]: to[x, y] = (16, 16, 24, 255); part[x, y] = (0, 0, 0)
+
+
+def beside_the_chin(to, part, left, first):
+    """Shoulders that begin higher than the chin ends. Without them there would be a gap below the ears."""
+    found, y = set(), first - 1
+    line = range(left, left + SIDES)
+    face = [x for x in line if part[x, y][0] == SKIN]
+    if not face: return found
+    for x in line:
+        if to[x, y][3] and part[x, y][0] != HAIR and to[x, y + 1][3] and part[x, y + 1][0] != HAIR and not (face[0] - 1 < x < face[-1] + 1) \
+                and not any(part[x + i, y][0] == HAIR for i in (1, -1) if x + i in line): found.add((x, y))
+    return found
 
 
 def cloth(picture, parts):
@@ -58,8 +82,27 @@ def head(name, picture, parts):
             if not a[x, y][3] or not 0 <= y + down < SIDES: continue
             near = [(x + i, y + j) for i, j in ((1, 0), (-1, 0), (0, -1)) if x // 32 == (x + i) // 32]
             hangs = b[x, y][0] == HAIR or not b[x, y][0] and any(0 <= n[0] < 96 and b[n][0] == HAIR for n in near)
-            if y <= eyes(name) + CHIN or hangs and y < 27: to[x, y + down] = a[x, y]; part[x, y + down] = b[x, y]
+            if y <= eyes(name) + CHIN or hangs and y < 27 and name not in SHORT: to[x, y + down] = a[x, y]; part[x, y + down] = b[x, y]
+    if name not in RIBBONS: tidy(sheet, which)
     return sheet, which
+
+
+def tidy(sheet, which):
+    """Beside and below the chin nothing of the collar stays: neither its colours nor its outline."""
+    to, part = sheet.load(), which.load()
+    skin = {part[x, y][1]: to[x, y] for x in range(96) for y in range(32) if part[x, y][0] == SKIN}
+    for place in range(3):
+        for y in range(21, 27):
+            line = range(place * 32, place * 32 + 32)
+            face = [x for x in line if part[x, y][0] == SKIN] if y <= 20 + CHIN else []
+            for x in line:
+                if not to[x, y][3] or part[x, y][0] in (HAIR, SKIN): continue
+                beside_hair = any(x + i in line and part[x + i, y][0] == HAIR for i in (1, -1)) or part[x, y - 1][0] == HAIR
+                is_dark = max(to[x, y][:3]) < 90
+                if is_dark and (beside_hair or face and face[0] - 1 <= x <= face[-1] + 1): continue
+                if face and face[0] < x < face[-1] and max(to[x, y][:3]) - min(to[x, y][:3]) > 60:
+                    to[x, y] = skin.get(2, skin[1]); part[x, y] = (SKIN, 2 if 2 in skin else 1, 0)
+                elif not (face and face[0] < x < face[-1]): to[x, y] = (0, 0, 0, 0); part[x, y] = (0, 0, 0)
 
 
 def bald(sheet, which):
@@ -80,9 +123,9 @@ def bald(sheet, which):
 # Drawn on a head, in the three shades of the hair: l light, m middle, d dark. (bald, first line, front, back, side), 16 letters wide, or 24
 DRAWN = {
     "style_bald": (True, 0, [], [], []),
-    "style_mohawk": (True, 5, [".......dd.......", "......dlld......", "......dlmd......", "......dlmd......", "......dlmd......", "......dlmd......", "......dlmd......", "......dmmd......", ".......dd......."],
-                     [".......dd.......", "......dlld......"] + ["......dlmd......"] * 13 + [".......dd......."],
-                     ["......ddddd.....", "....ddlllmmdd...", "...dllllmmmmmd..", "...dllmmmmmmmmd.", "....ddmmmmmmmmd.", "......ddmmmmmmd.", "........ddmmmmd.", "..........dmmmd.", "...........dmmd.", "...........dmd..", "............d..."]),
+    "style_mohawk": (True, 5, [".......d........", "......dld.d.....", "....d.dlddld....", "....dddllmmd....", "....dlllmlmd....", ".....dllmmmd....", ".....dlmlmd.....", ".....dllmmd.....", "......dlmd......", "......dlmd......", "......dmmd......", ".......dd......."],
+                     [".......d........", ".....d.dld......", "....dlddld.d....", "....dmmlldd.....", "....dmlmmmd.....", ".....dmmlmd.....", ".....dlmmmd.....", ".....dmmlmd.....", ".....dlmmd......", "......dmld......", "......dlmd......", "......dmld......", "......dlmd......", "......dmmd......", "......dmmd......", ".......dd......."],
+                     ["......d...d.....", "...d.dld.dld.d..", "..dlddlldllddld.", "..dllllllllmlmd.", "..ddlllllmmmmmdd", "....ddlmmmmlmmmd", "......ddmmmmmmd.", "........ddmmlmd.", "..........dmmmdd", "...........dmmmd", "...........dmmd.", "...........dmd..", "............d..."]),
     "style_afro": (False, 5, ["........dddddddd........", "......ddmllllmmmdd......", ".....dmllllllmmmmmd.....", "....dmlllmllmmmmmmmd....", "...dmlllllmmmmmmlmmmd...", "...dmllmlmmmlmmmmmmmd...", "..dmllllmmmmmmmmmlmmmd..", "..dmlmmmmmlmmmmmmmmmmd..", "..dmmmmmmmmmmmmmlmmmmd..", "..dmmmlmmmmmmmmmmmmmmd..", "..dmmmmm........mmmmmd..", "..dmmmm..........mmmmd..", "..dmmmm..........mmmmd..", "...dmmm..........mmmd...", "...dmmm..........mmmd...", "....ddd..........ddd...."],
                    ["........dddddddd........", "......ddmllllmmmdd......", ".....dmllllllmmmmmd.....", "....dmlllmllmmmmmmmd....", "...dmlllllmmmmmmlmmmd...", "...dmllmlmmmlmmmmmmmd...", "..dmllllmmmmmmmmmlmmmd..", "..dmlmmmmmlmmmmmmmmmmd..", "..dmmmmmmmmmmmmmlmmmmd..", "..dmmmlmmmmmmmmmmmmmmd..", "..dmmmmmmmlmmmmlmmmmmd..", "..dmmmmmmmmmmmmmmmmmmd..", "..dmmlmmmmmmlmmmmmmmmd..", "...dmmmmmmmmmmmmmlmmd...", "...dmmmmlmmmmmmmmmmmd...", "....dmmmmmmmlmmmmmmd....", ".....ddmmmmmmmmmmdd.....", ".......dddddddddd......."],
                    ["........dddddddd........", "......ddmllllmmmdd......", ".....dmllllllmmmmmd.....", "....dmlllmllmmmmmmmd....", "...dmlllllmmmmmmlmmmd...", "...dmllmlmmmlmmmmmmmd...", "...dmlllmmmmmmmmmlmmmd..", "...dmmmmmmlmmmmmmmmmmd..", "...dmmmmmmmmmmmmlmmmmd..", "...dmmlmmmmmmmmmmmmmmd..", "....dmm....mmlmmmmmmmd..", "...........mmmmmmlmmmd..", "...........mmmmmmmmmmd..", "............mmlmmmmmd...", "............mmmmmmmmd...", ".............dmmmmdd....", "..............dddd......"]),
@@ -91,6 +134,14 @@ DRAWN = {
     "style_pigtails": (False, 16, ["...dd..............dd...", "..dlld............dlld..", ".dllmd............dmmmd.", ".dlmmd............dmmmd.", ".dlmd..............dmmd.", ".dlmd..............dmmd.", ".dmmd..............dmmd.", "..dmd..............dmd..", "..dmd..............dmd..", "...d................d..."], None,
                        ["..............dd........", ".............dlld.......", ".............dllmd......", ".............dlmmd......", ".............dlmmd......", "..............dmmd......", "..............dmmd......", "..............dmmd......", "...............dd......."]),
     "style_spikes": (False, 8, ["......d..d......", "...d.dld.dld.d..", "..dlddld.dlddld.", "..dlldlldlldlmd.", ".ddllllllllmmmd.", ".dllllllllmmmmdd", "..dllllllmmmmmd."], None, ["......d...d.....", "...d.dld.dld.d..", "..dlddld.dlddld.", "..dlldlldlldlmdd", "..dllllllllmmmmd", ".dllllllllmmmmd.", "..dllllllmmmmmd."]),
+    "style_curls": (False, 8, ["....ddd.ddd.....", "...dlmmdllmddd..", ".ddlmmmmmmdlmmd.", ".dlmmdlmmdlmmmd.", ".dmmdlmmmmmmdmmd", "dlmdmmmmdlmmmlmd", "dmmmmdlmmmmdmmmd", ".dmdlmmdmmmmlmd.", "dlmmmd....dmmmmd", "dmmmd......dmmmd", ".dmd........dmd.", "dlmd........dlmd", "dmmd........dmmd", ".dd..........dd."],
+                    ["....ddd.ddd.....", "...dlmmdllmddd..", ".ddlmmmmmmdlmmd.", ".dlmmdlmmdlmmmd.", ".dmmdlmmmmmmdmmd", "dlmdmmmmdlmmmlmd", "dmmmmdlmmmmdmmmd", ".dmdlmmdmmmmlmd.", "dlmmmmmdlmmmmmmd", "dmmdlmmmmmdlmmmd", ".dmmmmdlmmmmmmd.", "dlmmdmmmmdlmdlmd", "dmmdlmmdmmmmmmmd", ".dd.dmmddmmddd..", ".....dd..dd....."],
+                    ["....ddd.ddd.....", "...dlmmdllmddd..", "..dlmmmmmmdlmmd.", "..dmmdlmmdlmmmd.", ".dlmdlmmmmmmdmmd", ".dmmmmmmdlmmmlmd", "..dmmdlmmmmdmmmd", "...ddmmdmmmmlmd.", "......dmmdlmmmmd", ".......dmmmmmmmd", "........dmdlmmd.", "........dlmmdlmd", "........dmmdmmmd", ".........dd.ddd."]),
+    "style_side_tail": (False, 12, ["..................ddd...", ".................dlllmd.", ".................dllmmmd", ".................dlmmmmd", "..................dlmmmd", "..................dlmmmd", "...................dlmmd", "...................dlmmd", "...................dmmmd", "...................dmmd.", "....................dmd.", "....................dd.."], None,
+                        [".............dd.........", "............dlld........", "...........dllmmd.......", "...........dlmmmd.......", "...........dlmmmd.......", "............dlmmd.......", "............dlmmd.......", "............dmmmd.......", "............dmmd........", ".............dd........."]),
+    "style_braid": (False, 20, ["...........dd...", "..........dlmd..", "..........dmmd..", "...........dd...", "..........dlmd..", "..........dmmd..", "...........dd...", "...........dm..."], ["......dllmd.....", "......dmmmd.....", ".......ddd......", "......dllmd.....", "......dmmmd.....", ".......ddd......", "......dllmd.....", ".......dmd......", ".......dm......."],
+                    ["...........dlmd.", "...........dmmd.", "............dd..", "...........dlmd.", "...........dmmd.", "............dd..", "...........dlmd.", "............dm.."]),
+    "style_quiff": (False, 8, ["......ddddd.....", "....ddlllllmd...", "...dlllllllmmd..", "..dllldlllmmmd..", "..dlldllldmmmd..", "...ddllldmmmdd.."], ["......ddddd.....", "....ddllllmdd...", "...dmlllllmmmd..", "..dmmmllmmmmmd..", "..dmmmmlmmmmmd..", "..dmmmmmmmmmmd.."], [".....ddd........", "..dddllldd......", ".dlllllllmdd....", ".dllllllmmmmdd..", "..ddlllmmmmmmmd.", "....ddlmmmmmmmd."]),
     "style_long": (False, 18, [".dm..........md."] + [".dlm........mmd."] * 8 + ["..dd........dd.."], ["..dmmmmmmmmmmd.."] + [".dlmmlmmmmlmmmd."] * 8 + ["..dmmdmmmmdmmd..", "...dd.dddd.dd..."], ["........mmmmmd.."] + ["........mmlmmmd."] * 8 + [".........dddd..."]),
 }
 

@@ -120,6 +120,30 @@ func test_ordinary_bosses() -> void:
 	check(from_main_ground > count * 0.6, "mostly from the main ground: %d of %d" % [from_main_ground, count])
 
 
+func test_no_ultra_beast_before_the_fifth_stage() -> void:
+	var rules: GrowthRules = GrowthRules.values()
+	var pace: float = rules.legend_pace
+	rules.legend_pace = 10000.0
+	var profile: Profile = _profile(_everybody(6), { "collection": { "met": UltraWorld.BEASTS + ([785, 786, 787, 788] as Array[int]) } })
+	for played: int in [0, 3, 4]:
+		var so_far: RoundResult = RoundResult.new()
+		so_far.mode = RoundMode.Kind.JOURNEY
+		so_far.leader_stages = [4]
+		for i: int in played:
+			so_far.arenas.append(profile.arenas()[i])
+		var beasts: int = 0
+		var legends: int = 0
+		for arena: StringName in profile.arenas():
+			var stage: StageSetup = profile.stage_for(arena, so_far if played > 0 else null)
+			legends += 1 if stage.boss_is_legend else 0
+			beasts += 1 if stage.boss in UltraWorld.BEASTS else 0
+		check(legends > 0, "other legends can be there, stage %d" % (played + 1))
+		equal(beasts > 0, played >= 4, "ultra beasts in stage %d: %d" % [played + 1, beasts])
+	profile.pinned = UltraWorld.BEASTS[0]
+	check(profile.arenas().any(func(arena: StringName) -> bool: return profile.stage_for(arena).boss == UltraWorld.BEASTS[0]), "who hunts one finds it at once")
+	rules.legend_pace = pace
+
+
 func test_legends_as_bosses() -> void:
 	var profile: Profile = _profile([4])
 	for arena: StringName in profile.arenas():

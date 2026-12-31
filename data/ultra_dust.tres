@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeatherData" format=3]
+
+[ext_resource type="Script" path="res://src/world/weather_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/mote.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Ultrastaub"
+picture = ExtResource("2")
+frames = 4
+frame_speed = 3.0
+amount = 34
+speed = Vector2(-6, -22)
+sway = 12.0
+sway_speed = 0.25

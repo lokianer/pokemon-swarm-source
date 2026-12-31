@@ -29,6 +29,8 @@ const _FILE: String = "res://data/growth.tres"
 @export var coins_per_boss: int = 25
 @export var coins_per_badge: int = 50
 @export var coins_per_gang: int = 40
+## For every right answer in the first cry quiz of a day.
+@export var coins_per_cry: int = 5
 
 @export_group("Nest")
 
@@ -96,8 +98,11 @@ const _FILE: String = "res://data/growth.tres"
 
 @export_group("Modes")
 ## Share of the levels that the nest gets, by RoundMode.Kind, and how many more by grade.
-@export var mode_levels: PackedFloat32Array = [1.0, 1.0, 0.5, 0.5, 1.0, 1.0]
+@export var mode_levels: PackedFloat32Array = [1.0, 1.0, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0]
 @export var grade_levels: PackedFloat32Array = [0.0, 0.25, 0.5, 1.0]
+## The same for a challenge with nothing but the boss, because it is short, and how much more every rule brings.
+@export var duel_levels: float = 0.25
+@export var rule_levels: float = 0.1
 
 @export_group("Badges")
 ## Gym leaders show up when so many species are owned.
@@ -134,17 +139,26 @@ static var _values: GrowthRules
 ## What a round gives the nest, and how much of it is for bosses.
 func levels_of(result: RoundResult) -> Vector2i:
 	var bonus: int = 0
-	if result.mode == RoundMode.Kind.JOURNEY or RoundMode.is_endless(result.mode):
+	var challenge: Challenge = Challenge.read(result.challenge)
+	if result.mode == RoundMode.Kind.JOURNEY or RoundMode.is_endless(result.mode) or challenge and challenge.aim != Challenge.Aim.BOSS:
 		for boss: int in maxi(0, result.stages):
 			bonus += boss_bonus[mini(boss, boss_bonus.size() - 1)]
-	var factor: float = mode_levels[result.mode] * (1.0 + grade_levels[result.grade])
+	var factor: float = _share_of(result)
 	return Vector2i(roundi((maxi(0, result.level) + bonus) * factor), roundi(bonus * factor))
 
 
 ## Coins of a round, won or lost. Mode and grade change them as they change the levels.
 func coins_of(result: RoundResult, new_badges: int) -> int:
-	var sum: float = maxi(0, result.level) * coins_per_level + result.bosses.size() * coins_per_boss + new_badges * coins_per_badge + maxi(0, result.gangs) * coins_per_gang
-	return roundi(sum * mode_levels[result.mode] * (1.0 + grade_levels[result.grade]))
+	var sum: float = maxi(0, result.level) * coins_per_level + result.bosses.size() * coins_per_boss + new_badges * coins_per_badge + maxi(0, result.gangs + result.alphas) * coins_per_gang
+	return roundi(sum * _share_of(result))
+
+
+func _share_of(result: RoundResult) -> float:
+	var share: float = mode_levels[result.mode] * (1.0 + grade_levels[result.grade])
+	var challenge: Challenge = Challenge.read(result.challenge)
+	if challenge:
+		share *= (duel_levels if challenge.aim == Challenge.Aim.BOSS else 1.0) * (1.0 + rule_levels * challenge.rules.size())
+	return share
 
 
 func hearts_after(rounds: int) -> int:

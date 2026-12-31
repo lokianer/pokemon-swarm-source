@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TIMES = ROOT / ".godot" / "test_times.json"
 COMMAND = ["godot", "--headless", "--path", str(ROOT), "--fixed-fps", "60", "--script", "res://tests/run_tests.gd", "--", "--times"]
-LONGEST = 240          # seconds for one Godot, about twice as long as all tests take
+LONGEST = 480          # seconds for one Godot, about twice as long as all tests take while somebody plays beside them
 SUM = re.compile(r"(\d+) tests passed, (\d+) failed, (\d+) checks")
 
 

@@ -2,7 +2,8 @@
 wear that are drawn here.  python tools/draw_trainer.py <source>   (import_assets.py calls it as well)
 
 Every sheet has cells of 32 x 32. A figure has nine: down, up and left standing, then two walking ones each. Beside it lies a sheet
-that says which part a pixel belongs to: red is the part (1 hair, 2 clothes, 3 skin), green the shade from 0, the lightest.
+that says which part a pixel belongs to: red is the part (1 hair, 2 clothes, 3 skin, 4 what covers the legs), green the shade from 0, the
+lightest. Blue 1: the legs have the colours of the clothes, so they are dyed with them as long as nobody chooses others.
 A thing has three: down, up, left. It is drawn for eyes in line 20. Full magenta erases the figure, half transparent pixels lie behind it.
 """
 import pathlib, sys
@@ -20,7 +21,8 @@ FIGURES = {
     "school_kid_m": ("h", "9a", "bl", "89a"), "psychic_m": ("h", "89a", "bl", "567"), "lass": ("hb", "67d", "bl", "89a"), "beauty": ("hb", "567", "bl", "8bca"),
     "cooltrainer_f": ("h", "89a", "bl", "bcd"), "crush_girl": ("h", "567", "bl", "89a"), "hex_maniac": ("hbl", "cd", "bl", "89a"), "woman_2": ("h", "567", "bl", "89a"),
 }
-NEW = "youngster camper picnicker bug_catcher black_belt hiker sailor scientist chef gentleman rich_boy fisher maniac channeler girl_1 girl_3 captain policeman rs_brendan rs_may blue prof_oak giovanni lorelei steven rocket_m rocket_f".split()
+NEW = ("youngster camper picnicker bug_catcher black_belt hiker sailor scientist chef gentleman rich_boy fisher maniac channeler girl_1 girl_3 captain policeman rs_brendan rs_may blue prof_oak giovanni lorelei steven rocket_m rocket_f "
+       "misty brock lt_surge erika koga sabrina blaine bruno agatha lance bill daisy nurse old_woman old_man_2 pokefan_m pokefan_f reporter_m reporter_f expert_m worker_m clerk gym_guy cameraman unused_woman running_triathlete_f").split()
 FIGURES.update({name: None for name in NEW})
 TRIPLES = ("567", "89a", "bcd")
 INKS = dict(k="101018", w="f8f8f8", s="b0b8c8", d="585868", m="303040", r="e04040", R="983038", g="f8d048", G="b88020", b="4878c8", B="284888", n="203058", y="f8e070", Y="d8a838",
@@ -73,6 +75,9 @@ DYED = [("scarf_blue", "scarf_red", "rR", "bB"), ("scarf_green", "scarf_red", "r
     ("beanie_red", "beanie", "bB", "rR"), ("beanie_green", "beanie", "bB", "lL"), ("wizard_hat", "witch_hat", "vV", "bB"), ("sunglasses_gold", "sunglasses", "km", "gn"),
     ("cape_blue", "cape", "rR", "bB"), ("cape_black", "cape", "rR", "mk"), ("cape_purple", "cape", "rR", "vV"), ("cape_gold", "cape", "rRg", "gGr"),
     ("backpack_red", "backpack", "bB", "rR"), ("backpack_green", "backpack", "bB", "lL")]
+# The same for what lies in trainer_things.py
+DYED_MORE = [("beret_blue", "beret", "rR", "bB"), ("beret_black", "beret", "rR", "dm"), ("umbrella_blue", "umbrella", "r", "b"), ("tie_blue", "tie", "rR", "bB"), ("bandana_blue", "bandana", "rR", "bB"),
+    ("balloon_blue", "balloon_red", "rR", "bB"), ("bow_blue", "bow", "pP", "bB"), ("bow_red", "bow", "pP", "rR"), ("mushroom_hat_green", "mushroom_hat", "rR", "lL"), ("torch_blue", "torch", "royR", "beeB")]
 BEHIND = {name: "d" for name in ("cape", "cape_blue", "cape_black", "cape_purple", "cape_gold")}  # in this view lines from 25 on lie behind the figure
 
 
@@ -88,18 +93,38 @@ def guess(pixels):
     return "h", hair, "bl", most(range(24, 32), hair)
 
 
+def legs(pixels):
+    """The three colours below the belt."""
+    return max(TRIPLES, key=lambda three: sum("%x" % pixels[x, y] in three for y in (28, 29, 30) for x in range(48)))
+
+
+def walking(pixels):
+    """Those who only stand: they go down by one pixel and lift one foot, then the other."""
+    for view in range(3):
+        for turn in range(2):
+            to = (3 + view * 2 + turn) * 16
+            for y in range(31, 0, -1):
+                for x in range(16): pixels[to + x, y] = pixels[view * 16 + x, y - 1]
+            for x in range(16):
+                pixels[to + x, 0] = pixels[0, 0]
+                if view == 2 and (x < 8) == bool(turn) or view < 2 and (x < 8) == bool(turn): pixels[to + x, 31] = pixels[0, 0]
+
+
 def figure(source, name):
     """Its picture, the parts and the line of its eyes."""
     base = Image.open(source); palette = base.getpalette()
-    if base.width < 144:     # those who only stand
+    is_still = base.width < 144
+    if is_still:
         whole = Image.new("P", (144, 32), base.getpixel((0, 0))); whole.paste(base.crop((0, 0, 48, 32)), (0, 0)); base = whole
     pixels = base.load()
+    if is_still: walking(pixels)
     where_hair, hair, where_clothes, clothes = FIGURES.get(name) or guess(pixels)
+    trousers = legs(pixels)
     picture, parts = Image.new("RGBA", (288, 32)), Image.new("RGB", (288, 32))
     to, part = picture.load(), parts.load()
     for frame in range(9):
         for y in range(32):
-            here = "h" if y < HEAD_ENDS + (frame > 2) else "b" if y < 28 else "l"
+            here = "h" if y < HEAD_ENDS + (frame > 2) else "b" if y < 28 + (frame > 2) else "l"
             for x in range(16):
                 index = pixels[frame * 16 + x, y]
                 if index == pixels[0, 0]: continue
@@ -107,6 +132,7 @@ def figure(source, name):
                 to[at] = tuple(palette[index * 3:index * 3 + 3]) + (255,)
                 if index in (1, 2, 3): part[at] = (3, index - 1, 0)
                 elif here in where_hair and key in hair: part[at] = (1, hair.index(key) + (len(hair) == 2), 0)
+                elif here == "l" and key in trousers: part[at] = (4, trousers.index(key), int(set(trousers) & set(clothes) != set()))
                 elif here in where_clothes and key in clothes: part[at] = (2, min(clothes.index(key), 2), 0)
     return picture, parts
 
@@ -130,6 +156,7 @@ def thing(hides, views, behind="", behind_from=25):
 def draw(open_source):
     """Gives (name, picture) for every sheet. `open_source` finds a file of the game."""
     for name, old, ink, other in DYED: THINGS[name] = (THINGS[old][0], swap(THINGS[old][1], ink, other))
+    for name, old, ink, other in DYED_MORE: MORE[name] = (MORE[old][0], swap(MORE[old][1], ink, other), MORE[old][2])
     for name in FIGURES:
         picture, parts = figure(open_source(f"{PEOPLE}{name}.png"), name)
         for end, above, below in zip(("", "_parts"), (picture, parts), without_head(name, picture, parts)):

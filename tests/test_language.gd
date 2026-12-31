@@ -28,7 +28,7 @@ func test_every_text_has_an_english_one() -> void:
 	for row: Array in TitleBook.TITLES.values():
 		_look_up(row[0] as String, missing)
 		_look_up(row[1] as String, missing)
-	for text: String in TrainerBook.texts() + SettingsPage._MAPS + ValuesUpper._TITLES + RoundMode.TITLES + RoundMode.TEXTS + RoundMode.GRADES:
+	for text: String in TrainerBook.texts() + UltraWorld.titles() + SettingsPage._MAPS + ValuesUpper._TITLES + RoundMode.TITLES + RoundMode.TEXTS + RoundMode.GRADES:
 		_look_up(text, missing)
 	check(missing.is_empty(), "%d without English: %s" % [missing.size(), missing])
 

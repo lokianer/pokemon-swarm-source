@@ -224,6 +224,44 @@ extends Resource
 @export var rare_health: float = 25.0
 @export var rare_touch: float = 1.4
 
+@export_group("Alpha")
+## A giant rests with its pack in this share of the stages, so many pixels away from the start.
+@export var alpha_chance: float = 0.6
+@export var alpha_near: float = 500.0
+@export var alpha_far: float = 1500.0
+@export var alpha_levels: int = 6
+@export var alpha_health: float = 24.0
+@export var alpha_touch: float = 1.8
+## Share of the usual push of a hit.
+@export var alpha_weight: float = 0.12
+@export var alpha_pack: int = 6
+@export var alpha_pack_health: float = 2.0
+## So many times what one of its kind leaves behind.
+@export var alpha_experience: int = 12
+
+@export_group("Rift")
+## A rift to another world opens in this share of the stages.
+@export var rift_chance: float = 0.08
+@export var rift_from: float = 40.0
+@export var rift_until: float = 160.0
+## Seconds it stays open, and those in the other world.
+@export var rift_open: float = 25.0
+@export var rift_time: float = 60.0
+## Seconds between two who come there, how many are there at once, and what they can stand.
+@export var rift_every: float = 1.5
+@export var rift_most: int = 26
+@export var rift_health: float = 1.3
+@export var rift_giant_after: float = 6.0
+@export var rift_giant_health: float = 14.0
+
+@export_group("Defense")
+## Share of the shell that a touch costs, compared with what it costs the leader. The same for an attack of a boss.
+@export var egg_touch: float = 0.07
+@export var egg_blow: float = 0.15
+## What it gets back after a wave and after a boss. A ball comes after every second wave.
+@export var egg_heal: float = 0.12
+@export var egg_boss_heal: float = 0.4
+
 @export_group("Sky")
 ## Share of the stages under an open sky with night and with another weather.
 @export var night_chance: float = 0.3

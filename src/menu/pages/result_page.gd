@@ -262,7 +262,9 @@ func _sum() -> Poster:
 	show.formation = Herd.Formation.STAMPEDE
 	if result != null:
 		show.lines.append(Say.text("%s besiegt in %s") % [LocalText.count(result.defeated), RoundResult.time_text(result.seconds)])
-	if reward.is_best_of_day:
+	if reward.is_best_try:
+		show.lines.append(Say.text("Bisher bester Versuch"))
+	elif reward.is_best_of_day:
 		show.lines.append(Say.text("Neuer Tagesrekord"))
 	elif reward.place > 0:
 		show.lines.append(Say.text("Platz %d der Rekordliste") % reward.place)
@@ -334,7 +336,7 @@ func kind(entry: StringName) -> PokeType.Kind:
 		return _acts[_act].look.kind
 	if entry == &"nest":
 		return PokeType.Kind.ELECTRIC
-	return GoalPosters.light(profile, goal) if entry == &"go" else SpeciesBook.record(_leader()).types[0]
+	return GoalPosters.light(profile, goal) if entry == &"go" and _code().is_empty() else SpeciesBook.record(_leader()).types[0]
 
 
 func look(entry: StringName) -> EntryLook:
@@ -356,8 +358,15 @@ func look(entry: StringName) -> EntryLook:
 		&"history":
 			return EntryLook.make(Say.text("VERLAUF"), Lettering.MEDIUM, [], kind(entry))
 		&"go":
+			if _code():
+				return EntryLook.make(Say.text("NOCH EINMAL"), Lettering.LARGE, [Say.text("Code %s") % _code()], kind(entry), HeroBook.picture(_leader()))
 			return GoalPosters.look(profile, goal)
 	return EntryLook.make(Say.text("HAUPTMENÜ"), Lettering.MEDIUM, [], kind(entry))
+
+
+## Of the challenge that was just played, empty after any other round.
+func _code() -> String:
+	return result.challenge if result else ""
 
 
 func upper_key(entry: StringName) -> String:
@@ -380,5 +389,11 @@ func choose(entry: StringName) -> void:
 		return
 	match entry:
 		&"nest": flow.replace(NestPage.new())
-		&"go": flow.play(profile.setup_for(goal.leader, goal.arena, goal.number))
+		&"go":
+			if _code():
+				var again: ChallengeStartPage = ChallengeStartPage.new(Challenge.read(_code()))
+				again.leader = result.leader_stages[0]
+				flow.replace(again)
+			else:
+				flow.play(profile.setup_for(goal.leader, goal.arena, goal.number))
 		&"menu": flow.back()

@@ -19,6 +19,12 @@ var stuck: int = 0
 var is_rare: bool = false
 ## One of the team of the rival. It keeps its health too.
 var has_trainer: bool = false
+## It rests until somebody comes close: neither walks nor hurts, and nobody aims at it. See Alphas.
+var is_resting: bool = false
+## Belongs to a place and never comes after the leader from somewhere else.
+var has_den: bool = false
+## Factor for how far hits push it back.
+var weight: float = 1.0
 ## Counts up with everyone who appears.
 var number: int = 0
 ## Wild level, factor for the health and what a touch costs, as in the order it came with.
@@ -57,6 +63,9 @@ func appear(kind: SpeciesData, at: Vector2, order: WaveDirector.Order) -> void:
 	position = at
 	is_rare = false
 	has_trainer = false
+	is_resting = false
+	has_den = false
+	weight = 1.0
 	level = order.level
 	strength = order.strength
 	touch = order.touch
@@ -129,7 +138,7 @@ func softness() -> float:
 
 ## Factor for how far hits push it back.
 func lightness() -> float:
-	return 1.0
+	return weight
 
 
 func hurt(amount: int) -> void:

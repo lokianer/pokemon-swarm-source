@@ -34,6 +34,8 @@ var date: int = 0
 var gift: String = ""
 ## Generation of the Elite Four in RoundMode.LEAGUE, else 0.
 var league: int = 0
+## In RoundMode.CHALLENGE, else null.
+var challenge: Challenge
 ## Generations of which the player has a starter. The gangs of these can come.
 var starters_from: Array[int] = [1]
 ## How often the rival was beaten.
@@ -57,6 +59,34 @@ var nickname: String = ""
 var fossils: Array[int] = []
 ## The first stage of the round.
 var stage: StageSetup
+
+
+## Nothing but bosses.
+func is_rush() -> bool:
+	return RoundMode.is_rush(mode) or challenge != null and challenge.aim == Challenge.Aim.BOSS
+
+
+## One stage after the other without a rest.
+func is_endless() -> bool:
+	return RoundMode.is_endless(mode) or challenge != null and challenge.aim == Challenge.Aim.ENDLESS
+
+
+## The leader goes wherever it likes and can find things and places far away.
+func is_wide() -> bool:
+	return RoundMode.is_wide(mode) and not is_rush()
+
+
+## The same for everybody, so nothing can be bought.
+func is_even() -> bool:
+	return mode == RoundMode.Kind.DAILY or challenge != null
+
+
+func has_rule(rule: Challenge.Rule) -> bool:
+	return challenge != null and challenge.has(rule)
+
+
+func most_attacks() -> int:
+	return 1 if has_rule(Challenge.Rule.ONE_ATTACK) else AttackBook.rules().slots
 
 
 ## What the leader turns into when it has reached this level, 0 if it stays as it is. Ask at every level-up.

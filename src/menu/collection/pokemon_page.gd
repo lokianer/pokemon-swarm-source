@@ -17,6 +17,8 @@ const _FEW: int = 6
 const _LAMPS: PackedFloat64Array = [0.8, 1.25, 1.8] # from this matchup on
 
 var arena: StringName = &""
+## Only those of this type can be chosen, -1 for all.
+var only_type: int = -1
 
 var _order: StringName = NEWEST
 var _best: int = 0 # the one that is recommended for the arena
@@ -79,7 +81,7 @@ func _in_order(tab: StringName) -> Array[int]:
 
 ## Among equals the higher level comes first, then the newer one.
 func _sort(tab: StringName) -> Array[int]:
-	var all: Array[int] = profile.owned()
+	var all: Array[int] = profile.owned().filter(func(number: int) -> bool: return only_type < 0 or only_type in SpeciesBook.record(number).types)
 	all.reverse()
 	if tab == NEWEST:
 		return _favorites_first(all)

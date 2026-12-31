@@ -17,6 +17,7 @@ uniform vec4 mist = vec4(0.0);
 uniform vec2 mist_drift;
 uniform float clouds = 0.0;
 uniform float flash = 0.0;
+uniform float hue = 0.0; // turns all colours, 1 is once around
 uniform int season = 0; // Season.Kind
 uniform sampler2D mist_picture : filter_nearest, repeat_enable;
 uniform sampler2D cloud_picture : filter_nearest, repeat_enable;
@@ -53,6 +54,12 @@ vec3 dress(vec3 color, bool is_plant) {
 	return mix(color, other, green);
 }
 
+vec3 turn(vec3 color) {
+	const vec3 grey = vec3(0.57735);
+	float angle = hue * 6.2831853;
+	return clamp(color * cos(angle) + cross(grey, color) * sin(angle) + grey * dot(grey, color) * (1.0 - cos(angle)), 0.0, 1.0);
+}
+
 float glow(vec4 color) {
 	return step(abs(color.a * 255.0 - 254.0), 0.5);
 }
@@ -80,6 +87,9 @@ void fragment() {
 		shine = mix(mix(mix(glow(color), glow(edge), edge.a), glow(second), second.a), glow(thing), thing.a);
 		color.rgb = dress(mix(mix(color.rgb, edge.rgb, edge.a), second.rgb, second.a), false);
 		color.rgb = mix(color.rgb, dress(thing.rgb, true), thing.a);
+	}
+	if (hue > 0.0) {
+		color.rgb = turn(color.rgb);
 	}
 	vec2 spot = floor(place) + 0.5;
 	float light = reach > 0.0 ? 1.0 - smoothstep(reach, reach * 2.0, length(spot - middle)) : 1.0;

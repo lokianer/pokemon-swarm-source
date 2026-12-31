@@ -12,12 +12,14 @@ enum Kind {
 	SAFARI, ## Nobody can hurt the leader, and no boss comes.
 	DAILY, ## Like endless, in a world that is the same all day. The longest round of the day counts.
 	LEAGUE, ## The Elite Four of a generation and its champion, one after the other.
+	DEFENSE, ## An egg in the middle has to be guarded, wave after wave without a rest.
+	CHALLENGE, ## What a player has put together, see Challenge.
 }
 
-const TITLES: Array[String] = ["REISE", "ENDLOS", "BOSS-RAUSCH", "SAFARI", "TAGESRUNDE", "TOP VIER"]
-const TEXTS: Array[String] = ["Etappen mit Rast", "Ohne Rast", "5 Bosse auf Zeit", "Kein Schaden, halbe Level", "Täglich neue Arena", "Vier Kämpfe und der Champ"]
+const TITLES: Array[String] = ["REISE", "ENDLOS", "BOSS-RAUSCH", "SAFARI", "TAGESRUNDE", "TOP VIER", "VERTEIDIGUNG", "HERAUSFORDERUNG"]
+const TEXTS: Array[String] = ["Etappen mit Rast", "Ohne Rast", "5 Bosse auf Zeit", "Kein Schaden, halbe Level", "Täglich neue Arena", "Vier Kämpfe und der Champ", "Beschütze das Ei", "Eigene Regeln und Code"]
 ## Those that can be played in any arena.
-const FREE: Array[Kind] = [Kind.JOURNEY, Kind.ENDLESS, Kind.BOSSES, Kind.SAFARI]
+const FREE: Array[Kind] = [Kind.JOURNEY, Kind.ENDLESS, Kind.BOSSES, Kind.SAFARI, Kind.DEFENSE]
 const GRADES: Array[String] = ["NORMAL", "SCHWER", "EXPERTE", "MEISTER"]
 
 
@@ -34,6 +36,8 @@ static func prepare(setup: RoundSetup, mode: Kind, grade: int) -> void:
 
 ## Who comes at the end of this stage, in a mode without a rest.
 static func boss_at(setup: RoundSetup, stage: int, luck: RandomNumberGenerator) -> int:
+	if setup.challenge and setup.challenge.boss > 0:
+		return setup.challenge.boss
 	return LeagueBook.of(setup.league)[mini(stage, LeagueBook.EACH - 1)].species if setup.mode == Kind.LEAGUE else next_boss(setup.generation, luck, stage)
 
 
@@ -72,4 +76,9 @@ static func is_rush(mode: Kind) -> bool:
 
 ## One stage after the other without a rest.
 static func is_endless(mode: Kind) -> bool:
-	return mode == Kind.ENDLESS or mode == Kind.DAILY
+	return mode in [Kind.ENDLESS, Kind.DAILY, Kind.DEFENSE]
+
+
+## The leader goes wherever it likes and can find things and places far away.
+static func is_wide(mode: Kind) -> bool:
+	return not is_rush(mode) and mode != Kind.DEFENSE

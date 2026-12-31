@@ -34,6 +34,8 @@ var learned: Dictionary[int, PackedStringArray] = {}
 ## See RoundSetup.
 var mode: RoundMode.Kind = RoundMode.Kind.JOURNEY
 var grade: int = 0
+## Code of a challenge, else "".
+var challenge: String = ""
 ## See RoundSetup.
 var day: int = 0
 var league: int = 0
@@ -44,6 +46,8 @@ var rivals: Array[int] = []
 var deeds: Dictionary[int, Deeds] = {}
 ## Gangs that were beaten, for example Team Rocket.
 var gangs: int = 0
+## Giants with a pack that were beaten, see Alphas.
+var alphas: int = 0
 ## Coins that were paid in this round.
 var spent: int = 0
 ## Gym leaders that were beaten, by GymBook number.

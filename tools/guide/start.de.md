@@ -167,6 +167,8 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 | Team Rocket | Zwei Rüpel mit mindestens 3 Pokémon, für 45 Sekunden. Folge den roten Pfeilen. Besiege alle für einen Pokéball. Später kommt manchmal der Boss selbst. Seine Pokémon sind voll entwickelt, auch er lässt einen Pokéball da. |
 | Andere Teams | Wie Team Rocket. Sie kommen, sobald du einen Starter aus ihrer Generation hast: Magma, Aqua, Galaktik, Plasma, Flare, Skull, Yell und Star. |
 | Rivale | Bleibt 50 Sekunden. Besiege sein ganzes Team für einen Pokéball. |
+| Alpha-Pokémon | Ein Riese mit rotem Ring und 6 Begleitern, auf der Karte ein roter Punkt. Er ruht, bis du nah kommst oder triffst. Besiege ihn für einen Pokéball. Läufst du weg, gibt er auf. |
+| Ultrapforte | Ab Etappe 5, sehr selten, 25 Sekunden offen. Lauf hinein für eine Minute voller Ultrabestien. Besiegst du die riesige, bekommst du einen Pokéball. |
 | Shiny | Goldener Rand, 25-mal so viele KP. Lässt immer einen Pokéball fallen. |
 | Schwarm | Eine Minute lang kommt nur eine Familie. Gut, um ihr Ei zu bekommen. |
 | Beere am Boden | Heilt 8 % der KP. Lass sie liegen, solange deine KP voll sind. |
@@ -222,7 +224,7 @@ Die Arenen im Freien richten sich nach dem Datum deines Geräts. In Höhlen, Geb
 | Pokémon | Deine gefangenen Pokémon. |
 | Pokédex | Alle Pokémon, auch fehlende. |
 | Nest | Marken einlösen: Eier und Gegenstände. |
-| Mehr | Trainer, Beutel, Glückslos, Professor, Attacken, Statistik und Jahresrückblick. Leuchtet golden, wenn ein Los bereit ist. |
+| Mehr | Trainer, Beutel, Glückslos, Professor, Attacken, Rufe-Quiz, Statistik und Jahresrückblick. Leuchtet golden, wenn ein Los bereit ist. |
 | Einstellungen | Ton, Bild, Sprache, Spielstand, Guide. |
 | Beenden | Schließt das Spiel. Gespeichert wird automatisch. |
 | Update | Erscheint nur, wenn es eine neue Version gibt. |
@@ -237,6 +239,7 @@ Unter „Mehr“ findest du:
 | Glückslos | Jeden Tag ein Los. |
 | Professor | Drei Aufträge für diese Woche. |
 | Statistik | Rekorde, Orden, Ruhmeshalle, Münzen, Trainer-ID. |
+| Rufe-Quiz | Zehn Rufe, je vier Antworten. Der erste Durchgang am Tag bringt 5 Münzen je Richtige. |
 | Dein Jahr | Rückblick auf das Jahr. Nur im Dezember und Januar. |
 
 ![Die Seite Mehr](more.png)
@@ -261,9 +264,22 @@ Wähle einen der drei Vorschläge oder „Alle Arenen“. „Top Vier“ öffnet
 | Reise | Etappen mit Rast. Nur hier kommen Legendäre und Arenaleiter. |
 | Endlos | Eine Arena ohne Rast. Jeder Boss heilt 25 % der KP. |
 | Boss-Rausch | 5 Bosse auf Zeit. Start auf Level 30. |
+| Verteidigung | Alle Gegner laufen zum Ei. Bleib in der Nähe und beschütze es. Ist es kaputt, endet die Runde. Jede Welle und jeder Boss heilt es. |
+| Herausforderung | Eigene Runde, siehe unten. |
 | Safari | Du nimmst keinen Schaden. Kein Boss, nur halbe Level für das Nest. |
 
 **Achtung:** Es gibt nur einen Platz für eine gespeicherte Runde. Eine neue Runde löscht sie. Das Spiel fragt vorher nach.
+
+### Herausforderungen
+
+Unter „Arenen“ baust du mit „Herausforderung“ eine eigene Runde. Du wählst Arena, Boss, Ziel, Schwierigkeit, den Typ deines Pokémon und bis zu 7 Regeln.
+
+- **Ziele:** eine Etappe mit Boss, nur der Boss (Start auf Level 30) oder endlos.
+- **Regeln:** ohne Helfer, ohne Items, keine Heilung, eine Attacke, keine Entwicklung, halbe KP, flinke Gegner. Jede Regel gibt 10 % mehr Level und Münzen.
+- **Code:** 12 Zeichen. „Code kopieren“ legt ihn in die Zwischenablage. Wer ihn unter „Code eingeben“ einträgt, bekommt dieselbe Welt, dieselben Gegner und denselben Boss.
+- **Gleiche Chancen:** Orden, Freundschaft und Prestige zählen hier nicht. Legendäre lassen sich nicht fangen.
+
+Die letzten 12 Herausforderungen bleiben mit deiner Bestzeit in der Liste.
 
 ## Pokédex
 
@@ -346,7 +362,7 @@ Je mehr Pokémon du hast, desto besser sind die Chancen. Verpasste Tage verfalle
 
 ## Münzen
 
-Jede Runde bringt am Ende Münzen, auch eine verlorene: 1 je Level, 25 je Boss, 40 je besiegtem Team wie Team Rocket und 50 je neuem Orden. Wie viele du hast, steht unter „Mehr“ beim Trainer. Ausgeben kannst du sie dort für Figuren, Frisuren und Kleidung, und in der Runde im Pokémarkt. Dort steht dein Stand neben den KP. Bezahlt wird am Ende der Runde. In der Tagesrunde kostet nichts Münzen. Echtes Geld kosten sie nie.
+Jede Runde bringt am Ende Münzen, auch eine verlorene: 1 je Level, 25 je Boss, 40 je besiegtem Team wie Team Rocket oder Alpha-Pokémon und 50 je neuem Orden. Wie viele du hast, steht unter „Mehr“ beim Trainer. Ausgeben kannst du sie dort für Figuren, Frisuren und Kleidung, und in der Runde im Pokémarkt. Dort steht dein Stand neben den KP. Bezahlt wird am Ende der Runde. In der Tagesrunde kostet nichts Münzen. Echtes Geld kosten sie nie.
 
 Bei höherer Schwierigkeit gibt es mehr, in Boss-Rausch und Safari weniger.
 
@@ -354,10 +370,10 @@ Bei höherer Schwierigkeit gibt es mehr, in Boss-Rausch und Safari weniger.
 
 Unter „Mehr“, „Trainer“ baust du deine eigene Figur. Sie steht im Hauptmenü, am Lagerfeuer und am Nest.
 
-- Figur: 39 zur Auswahl. Die erste einfache Figur ist kostenlos, jede weitere kostet 500 Münzen, Team Rocket 1.500. Bekannte wie Brix, Troy oder Giovanni kosten 10.000 bis 25.000.
-- Frisur: 37, davon 6 kostenlos, die anderen 200 bis 1.000 Münzen.
-- Farben für Haut, Haare und Kleidung: kostenlos, nur Neon (500) und Gold (1.000) kosten.
-- Extras: 87 Sachen für Kopf, Gesicht, Hals, Rücken und Hand, zum Beispiel Kappe (100), Sonnenbrille (250), Umhang (1.000) und Drachenflügel (2.500).
+- Figur: 65 zur Auswahl. Die erste einfache Figur ist kostenlos, jede weitere kostet 500 Münzen, Team Rocket 1.500. Bekannte wie Misty, Brix oder Giovanni kosten 8.000 bis 25.000.
+- Frisur: 41, davon 6 kostenlos, die anderen 200 bis 1.000 Münzen.
+- Farben für Haut, Haare, Kleidung und Hose: kostenlos, nur Neon (500), Gold (1.000) und drei Fantasie-Hautfarben (1.500 bis 2.500) kosten.
+- Extras: 123 Sachen für Kopf, Gesicht, Hals, Rücken und Hand, zum Beispiel Kappe (100), Sonnenbrille (250), Umhang (1.000) und Drachenflügel (2.500).
 
 Gekauftes bleibt dir, und du wechselst kostenlos.
 

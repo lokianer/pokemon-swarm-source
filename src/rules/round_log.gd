@@ -12,6 +12,7 @@ func _init(setup: RoundSetup) -> void:
 	_notes.mode = setup.mode
 	_notes.day = setup.day
 	_notes.league = setup.league
+	_notes.challenge = setup.challenge.code() if setup.challenge else ""
 	_notes.gift = setup.gift
 	_notes.grade = setup.grade
 
@@ -22,6 +23,7 @@ func take_over(notes: RoundResult) -> void:
 	notes.mode = _notes.mode
 	notes.day = _notes.day
 	notes.league = _notes.league
+	notes.challenge = _notes.challenge
 	notes.gift = _notes.gift
 	notes.grade = _notes.grade
 	_notes = notes
@@ -138,6 +140,10 @@ func beat_gang() -> void:
 	_notes.gangs += 1
 
 
+func beat_alpha() -> void:
+	_notes.alphas += 1
+
+
 func won_badge(id: int) -> void:
 	if not id in _notes.badges:
 		_notes.badges.append(id)
@@ -151,12 +157,14 @@ static func wounded(result: RoundResult, number: int, lost: float) -> void:
 func copy() -> RoundResult:
 	var result: RoundResult = RoundResult.new()
 	result.world_seed = _notes.world_seed
-	result.won = _notes.stages > 0 and not RoundMode.is_rush(_notes.mode) # there all of them have to fall
+	result.won = _notes.stages > 0 and not RoundMode.is_rush(_notes.mode) and _notes.challenge == "" # there the goal has to be reached
 	result.mode = _notes.mode
 	result.day = _notes.day
 	result.league = _notes.league
+	result.challenge = _notes.challenge
 	result.gift = _notes.gift
 	result.gangs = _notes.gangs
+	result.alphas = _notes.alphas
 	result.spent = _notes.spent
 	for number: int in _notes.deeds:
 		result.deeds[number] = _notes.deeds[number].copy()

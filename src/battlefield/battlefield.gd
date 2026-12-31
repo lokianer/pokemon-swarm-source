@@ -48,7 +48,7 @@ const _LAND: int = 2 # how worlds are made, higher with every change: a saved ro
 const _THORNS_PUSH: float = 150.0
 const _TOUCH_POWER: float = 30.0 # of the hit that burning and poison are measured by
 const _POINTS: Dictionary[StatSheet.Point, String] = { StatSheet.Point.HEALTH: "KP", StatSheet.Point.ATTACK: "Angriff", StatSheet.Point.DEFENSE: "Verteidigung", StatSheet.Point.SPEED: "Tempo" }
-const _START: Vector2 = Vector2(8, 60)
+const START: Vector2 = Vector2(8, 60)
 const _PUFF: Texture2D = preload("res://assets/effects/hit.png")
 const _SPLASH: Texture2D = preload("res://assets/effects/water.png")
 
@@ -74,6 +74,10 @@ var shape: LeaderForm = LeaderForm.new(self)
 var finds: Finds = Finds.new(self)
 var visits: Visits = Visits.new(self)
 var places: Places
+var alphas: Alphas
+var rift: Rift
+## Only in RoundMode.DEFENSE.
+var egg: GuardedEgg
 var log_book: RoundLog
 var dice: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Seconds in which everything holds its breath.
@@ -96,6 +100,8 @@ var _next_stage: StageSetup
 var _treasures: Treasures = Treasures.new()
 var held: HeldItems = HeldItems.new(self)
 var _sky: ArenaSky = ArenaSky.new()
+var _land_seed: int = 0
+var _arena: ArenaData
 var _until_boss: float = 0.0 # seconds in which the next boss is waited for, in a round with nothing but bosses
 
 @onready var world: World = $World
@@ -115,12 +121,15 @@ var _until_boss: float = 0.0 # seconds in which the next boss is waited for, in 
 
 func _ready() -> void:
 	places = Places.new(self, $Actors as Node2D)
+	alphas = Alphas.new(self)
+	rift = Rift.beside(self, $Actors as Node2D)
 	species_changed.connect(hud.show_leader)
 	player.health_changed.connect(health_changed.emit)
 	player.evolved.connect(_on_player_evolved)
 	player.lost.connect(_on_player_hurt)
 	swarm.touched.connect(_on_enemy_touched)
 	swarm.defeated.connect(_on_enemy_defeated)
+	swarm.guarded_touched.connect(func(enemy: Enemy) -> void: egg.hurt(enemy.touch * round_data.egg_touch))
 	swarm.shiny_came.connect(func(enemy: Enemy) -> void: say(Say.text("Schillerndes %s!") % enemy.species.title))
 	pickups.collected.connect(finds.collect)
 	attacks.changed.connect(tell_build)
@@ -142,7 +151,7 @@ func begin(new_setup: RoundSetup) -> void:
 	log_book.learned(attacks.slots[0].attack.key)
 	_open_stage(setup.stage)
 	_give_gift()
-	if RoundMode.is_rush(setup.mode):
+	if setup.is_rush():
 		gift_levels(round_data.rush_level - progress.level)
 		_await_boss()
 
@@ -159,6 +168,8 @@ func _give_gift() -> void:
 func remember() -> Dictionary:
 	if state == State.ENDED or player.hp <= 0:
 		return {}
+	if not rift.before().is_empty():
+		return rift.before()
 	var boss: Boss = swarm.boss
 	return {
 		"version": RoundMemory.VERSION,
@@ -190,6 +201,9 @@ func remember() -> Dictionary:
 		"families": _families.to_table(),
 		"land": _LAND,
 		"places": places.to_table(),
+		"alpha": alphas.to_table(),
+		"rift": rift.to_table(),
+		"egg": egg.to_table() if egg else {},
 		"at": [player.position.x, player.position.y],
 		"drops": pickups.to_list(),
 		"enemies": swarm.to_list(),
@@ -272,6 +286,11 @@ func _restore_stage(data: Dictionary) -> void:
 	_lost = SaveFile.take_float(data, "lost")
 	_families.restore(SaveFile.take_table(data, "families"))
 	pickups.restore(SaveFile.take_list(data, "drops"))
+	alphas.restore(SaveFile.take_table(data, "alpha"))
+	rift.restore(SaveFile.take_table(data, "rift"))
+	if egg:
+		egg.restore(SaveFile.take_table(data, "egg"))
+		swarm.guarded = egg
 	swarm.restore(SaveFile.take_list(data, "enemies"))
 	var boss: Dictionary = SaveFile.take_table(data, "boss")
 	if not boss.is_empty():
@@ -318,6 +337,10 @@ func _prepare(new_setup: RoundSetup) -> void:
 	_usual = StatSheet.new(SpeciesData.leader(round_data.usual_species), round_data.start_level)
 	sheet.trained = 1.0 + round_data.badge_attack * setup.badges + Prestige.BONUS * setup.stars
 	sheet.sturdy = 1.0 + round_data.heart_health * setup.hearts + Prestige.BONUS * setup.stars
+	if setup.has_rule(Challenge.Rule.HALF_HEALTH):
+		sheet.sturdy *= Challenge.HALF
+	swarm.haste = Challenge.HASTE if setup.has_rule(Challenge.Rule.FAST_ENEMIES) else 1.0
+	player.can_heal = not setup.has_rule(Challenge.Rule.NO_HEALING)
 	sheet.perks = setup.perks
 	attacks.second_colours = setup.second_colours
 	player.is_radiant = setup.stars >= Prestige.RADIANT
@@ -343,7 +366,7 @@ func _tell_everything() -> void:
 	species_changed.emit(sheet.species)
 	helpers_changed.emit(helpers.present)
 	health_changed.emit(player.hp, player.max_hp)
-	coins_changed.emit(places.coins() if setup.mode != RoundMode.Kind.DAILY and _has_places() else -1)
+	coins_changed.emit(places.coins() if not setup.is_even() and _has_places() else -1)
 	score_changed.emit(log_book.count())
 	clock_changed.emit(floori(clock))
 	tell_experience()
@@ -407,7 +430,7 @@ func toggle_pause() -> void:
 
 ## Where the stage stands, for the start menu.
 func progress_text() -> String:
-	if RoundMode.is_rush(setup.mode) or waves.is_boss_time():
+	if setup.is_rush() or waves.is_boss_time():
 		return Say.text("Etappe %d") % waves.stage
 	return Say.text("Welle %d von %d, Boss in %s") % [waves.part() + 1, round_data.waves.size(), Lettering.minutes(ceili(waves.until_boss()))]
 
@@ -439,14 +462,18 @@ func _physics_process(delta: float) -> void:
 				_leave_fight()
 		State.TRAVELLING:
 			_wait -= delta
-			if _wait <= 0.0:
+			if _wait <= 0.0 and rift.is_on_the_way():
+				rift.arrive()
+				hud.open_curtain()
+				enter(State.RUNNING)
+			elif _wait <= 0.0:
 				waves.begin_stage(waves.stage + 1)
 				_open_stage(_next_stage)
 				hud.open_curtain()
 
 
 ## A new arena, nobody and nothing is there yet. The first step of the player starts the stage.
-func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = _START) -> void:
+func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = START) -> void:
 	stage = next
 	if is_new:
 		held.arrive()
@@ -473,30 +500,72 @@ func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = _START)
 	for number: int in beaten:
 		swarm.wildlife.note_beaten(number, beaten[number])
 	visits.plan()
-	_treasures.begin(round_data, setup.world_seed, waves.stage, not RoundMode.is_rush(setup.mode), place)
+	_treasures.begin(round_data, setup.world_seed, waves.stage, setup.is_wide() and not setup.has_rule(Challenge.Rule.NO_ITEMS), place)
 	visits.plan_rare()
 	if stage.boss == 0 and setup.mode != RoundMode.Kind.SAFARI:
 		stage.boss = swarm.wildlife.boss()
 	if is_new:
 		stage.partner = fight.partner()
 	swarm.wildlife.load_pictures(visits.families())
-	var world_seed: int = setup.world_seed if waves.stage == 0 or setup.mode != RoundMode.Kind.JOURNEY else absi(hash(Vector2i(setup.world_seed, waves.stage)))
-	var arena: ArenaData = ArenaBook.find(stage.arena)
-	if arena == null: # the stage names one that is not there
-		arena = ArenaBook.pick(world_seed)
+	_land_seed = setup.world_seed if waves.stage == 0 or setup.mode != RoundMode.Kind.JOURNEY else absi(hash(Vector2i(setup.world_seed, waves.stage)))
+	_arena = ArenaBook.find(stage.arena)
+	if _arena == null: # the stage names one that is not there
+		_arena = ArenaBook.pick(_land_seed)
 	_choose_sky()
-	world.begin(world_seed, arena, _sky)
-	places.begin(waves.stage, place, _has_places(), is_new)
+	world.begin(_land_seed, _arena, _sky)
+	places.begin(waves.stage, place, _has_places() and _are_places_fair(), is_new)
+	alphas.plan(waves.stage, place, _has_places())
+	rift.plan(waves.stage, _has_places())
+	_stand_at(place)
+	_put_egg()
+	hud.show_map(world, place, _treasures.hidden, {}, places.colours(), places.is_all_known)
+	hud.show_title(_arena.title, Say.text("Bewegen zum Weiterspielen") if not is_new else Say.text("Bewegen zum Starten") if waves.stage == 0 else Say.text("Etappe %d") % (waves.stage + 1), _arena.main_type)
+	stage_started.emit(waves.stage + 1, stage, _arena)
+	_watch_time()
+	_watch_ground(round_data.ground_time)
+	enter(State.READY)
+
+
+## Somewhere in the world that is there now.
+func _stand_at(place: Vector2) -> void:
 	player.position = place
 	player.reset_physics_interpolation()
 	helpers.gather(player)
 	world.keep_around(view(), true)
-	hud.show_map(world, place, _treasures.hidden, {}, places.colours(), places.is_all_known)
-	hud.show_title(arena.title, Say.text("Bewegen zum Weiterspielen") if not is_new else Say.text("Bewegen zum Starten") if waves.stage == 0 else Say.text("Etappe %d") % (waves.stage + 1), arena.main_type)
-	stage_started.emit(waves.stage + 1, stage, arena)
-	_watch_time()
-	_watch_ground(round_data.ground_time)
-	enter(State.READY)
+
+
+func _put_egg() -> void:
+	swarm.guarded = null
+	if egg:
+		egg.queue_free()
+		egg = null
+	if setup.mode == RoundMode.Kind.DEFENSE:
+		egg = GuardedEgg.beside(self, $Actors as Node2D)
+		egg.position = world.free_near(player.position - Vector2(0, 30), WorldGenerator.SOLID | WorldGenerator.WET)
+		swarm.guarded = egg
+
+
+## Leaves the fight for another world, see Rift.
+func travel() -> void:
+	_wait = round_data.travel_time
+	hud.close_curtain()
+	enter(State.TRAVELLING)
+
+
+## Another land without anybody in it, for as long as a visit takes.
+func show_land(world_seed: int, arena: ArenaData, sky: ArenaSky, place: Vector2) -> void:
+	attacks.clear()
+	fire.clear()
+	traces.clear()
+	marks.clear()
+	pickups.clear()
+	swarm.clear()
+	world.begin(world_seed, arena, sky)
+	_stand_at(place)
+
+
+func return_to_land(place: Vector2) -> void:
+	show_land(_land_seed, _arena, _sky, place)
 
 
 func _step(delta: float) -> void:
@@ -509,26 +578,19 @@ func _step(delta: float) -> void:
 	sheet.health = float(player.hp) / player.max_hp
 	sheet.defeated = log_book.count()
 	player.step(delta, sheet.speed(), world)
+	if egg:
+		egg.hold(player)
+		egg.step(delta)
 	var seen: Rect2 = view()
-	world.keep_around(seen)
-	for order: WaveDirector.Order in waves.step(delta, swarm.enemies.size()):
-		measure_out(order)
-		var kind: SpeciesData = swarm.spawn(order, player, seen)
-		if order.rush and kind and not swarm.horde: # that one has been told already
-			say(visits.swarm_text(kind.record().first_stage(setup.generation).number, order.level, order.level))
-	_watch_time()
-	visits.watch_horde()
-	_watch_ground(delta)
-	_families.step(delta)
-	_until_boss -= delta
-	if waves.is_boss_time() and setup.mode == RoundMode.Kind.SAFARI:
-		waves.begin_stage(0)
-	elif swarm.boss == null and waves.is_boss_time() and _until_boss <= 0.0:
-		fight.start(seen)
-	visits.step(delta, seen)
-	_treasures.step(seen, world, pickups)
-	hud.show_map(world, player.position, balls(), pickups.shining(), places.colours(), places.is_all_known)
-	places.step(delta, seen)
+	world.keep_around(seen.merge(Rect2(egg.position - seen.size * 0.5, seen.size)) if egg else seen)
+	if rift.is_inside:
+		rift.step_inside(delta, seen)
+		if state == State.RUNNING:
+			hud.show_map(world, player.position, [], pickups.shining())
+	else:
+		_step_stage(delta, seen)
+	if state != State.RUNNING:
+		return
 	swarm.step(delta, player, seen)
 	if state != State.RUNNING:
 		return
@@ -548,10 +610,37 @@ func _step(delta: float) -> void:
 	pickups.step(delta, player.position, sheet.pickup_radius(), seen)
 	if finds.has_blast:
 		finds.blast(seen)
-	if finds.ask_about_machine() or finds.open_ball() or places.enter():
+	if finds.ask_about_machine() or finds.open_ball() or not rift.is_inside and places.enter():
+		return
+	if egg and egg.is_lost():
+		_lose_egg()
 		return
 	if progress.can_rise():
 		_level_up()
+
+
+## What happens only in the land of the stage, not behind a rift.
+func _step_stage(delta: float, seen: Rect2) -> void:
+	for order: WaveDirector.Order in waves.step(delta, swarm.enemies.size()):
+		measure_out(order)
+		var kind: SpeciesData = swarm.spawn(order, player, seen)
+		if order.rush and kind and not swarm.horde: # that one has been told already
+			say(visits.swarm_text(kind.record().first_stage(setup.generation).number, order.level, order.level))
+	_watch_time()
+	visits.watch_horde()
+	_watch_ground(delta)
+	_families.step(delta)
+	_until_boss -= delta
+	if waves.is_boss_time() and setup.mode == RoundMode.Kind.SAFARI:
+		waves.begin_stage(0)
+	elif swarm.boss == null and waves.is_boss_time() and _until_boss <= 0.0:
+		fight.start(seen)
+	visits.step(delta, seen)
+	_treasures.step(seen, world, pickups)
+	alphas.step(delta, seen)
+	hud.show_map(world, player.position, balls(), pickups.shining().merged(alphas.marks()).merged(rift.marks()), places.colours(), places.is_all_known)
+	places.step(delta, seen)
+	rift.step(delta)
 
 
 func _choose_sky() -> void:
@@ -570,6 +659,8 @@ func _watch_time() -> void:
 			director.after_wave(_lost)
 		_part = waves.part()
 		_lost = 0.0
+		if egg and _part > 0:
+			_mend_egg()
 		if not waves.is_boss_time():
 			wave_started.emit(_part + 1, round_data.waves.size())
 	var seconds: int = ceili(waves.until_boss())
@@ -731,7 +822,7 @@ func hit_by(enemy: Enemy, share: float) -> DamageRules.Hit:
 ## The same with an attack of another type.
 func hit_with(enemy: Enemy, share: float, type: PokeType.Kind) -> DamageRules.Hit:
 	var strength: float = enemy.species.attack / _usual.species.defense * _usual.defense()
-	if RoundMode.is_rush(setup.mode):
+	if setup.is_rush():
 		share *= round_data.league_harm if setup.mode == RoundMode.Kind.LEAGUE else round_data.rush_harm
 	share *= sheet.weather(type) * sheet.harm_from(type)
 	var values: SpeciesRecord = enemy.species.record()
@@ -749,6 +840,23 @@ func hurt_player(hit: DamageRules.Hit, is_small: bool = false, is_touch: bool = 
 	numbers.show_text(player.middle() - Vector2(0, 10), str(amount), Color("ff6a58"), hit.effectiveness > 1.0)
 
 
+## A wave is over. A ball comes after every second one.
+func _mend_egg() -> void:
+	egg.heal(round_data.egg_heal)
+	if _part % 2 == 0:
+		pickups.leave(egg.position + Vector2.from_angle(dice.randf() * TAU) * dice.randf_range(50.0, 120.0), Pickups.Kind.BALL, 0)
+
+
+## The round is over, whoever still stands.
+func _lose_egg() -> void:
+	say(Say.text("Das Ei ist kaputt!"))
+	effects.play(_PUFF, 5, egg.position - Vector2(0, 12), 26.0)
+	egg.visible = false
+	_wait = round_data.ending_time
+	hud.hide_boss()
+	enter(State.ENDING)
+
+
 ## No health is left: the leader gets up again, or the round is over.
 func _fall() -> void:
 	if second_winds > 0:
@@ -764,7 +872,7 @@ func _fall() -> void:
 ## Once in a round it gets up again and throws everybody back.
 func _catch_breath() -> void:
 	second_winds -= 1
-	player.heal(ceili(player.max_hp * round_data.second_wind_heal))
+	player.revive(ceili(player.max_hp * round_data.second_wind_heal))
 	player.protect(round_data.second_wind_safe)
 	swarm.throw_back(player.position, round_data.second_wind_reach)
 	pause = round_data.second_wind_pause
@@ -792,12 +900,14 @@ func _on_enemy_defeated(enemy: Enemy) -> void:
 	if enemy.has_trainer:
 		visits.lose(enemy)
 		places.lose(enemy)
+	alphas.lose(enemy)
+	rift.lose(enemy)
 	if enemy.is_rare:
 		pickups.leave(enemy.position + Vector2(0, 12), Pickups.Kind.BALL, 0)
 	score_changed.emit(log_book.count())
 	effects.play(_PUFF, 5, enemy.middle(), 22.0, false, enemy.species.picture_scale)
 	pickups.leave(enemy.position, Pickups.Kind.EXPERIENCE, enemy.species.experience)
-	if dice.randf() < round_data.berry_chance:
+	if dice.randf() < round_data.berry_chance and player.can_heal:
 		pickups.leave(enemy.position + Vector2(8, 4), Pickups.Kind.BERRY, 0)
 	else:
 		finds.leave(enemy.position)
@@ -818,12 +928,14 @@ func finish_stage(was_beaten: bool) -> void:
 		log_book.won_badge(stage.gym)
 		say(Say.text("Orden von %s erhalten!") % GymBook.find(stage.gym).title)
 	hud.hide_boss()
-	if RoundMode.is_endless(setup.mode) or RoundMode.is_rush(setup.mode) and waves.stage + 1 < round_data.rush_bosses:
+	if setup.is_endless() or setup.is_rush() and setup.challenge == null and waves.stage + 1 < round_data.rush_bosses:
 		_go_on_at_once(was_beaten)
 		return
 	_is_stage_done = true
 	_wait = round_data.ending_time
 	visits.stop()
+	alphas.forget()
+	rift.close()
 	for enemy: Enemy in swarm.enemies.duplicate():
 		effects.play(_PUFF, 5, enemy.middle(), 14.0)
 		swarm.remove(enemy)
@@ -836,7 +948,7 @@ func finish_stage(was_beaten: bool) -> void:
 func _go_on_at_once(was_beaten: bool) -> void:
 	boss_gone.emit(was_beaten)
 	pickups.pull_experience()
-	player.heal(ceili(player.max_hp * (round_data.rush_heal if RoundMode.is_rush(setup.mode) else round_data.endless_heal)))
+	player.heal(ceili(player.max_hp * (round_data.rush_heal if setup.is_rush() else round_data.endless_heal)))
 	swarm.forget_boss()
 	waves.begin_stage(waves.stage + 1)
 	visits.plan()
@@ -851,11 +963,15 @@ func _go_on_at_once(was_beaten: bool) -> void:
 	_lost = 0.0
 	RoundMode.put_boss(stage, RoundMode.boss_at(setup, waves.stage, dice))
 	boss_changed.emit(stage.boss)
-	_treasures.begin(round_data, setup.world_seed, waves.stage, not RoundMode.is_rush(setup.mode), player.position)
-	places.go_on(waves.stage, player.position, _has_places())
+	_treasures.begin(round_data, setup.world_seed, waves.stage, setup.is_wide() and not setup.has_rule(Challenge.Rule.NO_ITEMS), player.position)
+	places.go_on(waves.stage, player.position, _has_places() and _are_places_fair())
+	alphas.plan(waves.stage, player.position, _has_places())
+	rift.plan(waves.stage, _has_places())
+	if egg:
+		egg.heal(round_data.egg_boss_heal)
 	world.keep_around(view(), true)
 	visits.plan_rare()
-	if RoundMode.is_rush(setup.mode):
+	if setup.is_rush():
 		gift_levels(round_data.rush_step)
 		_await_boss()
 
@@ -867,7 +983,12 @@ func balls() -> Array[Vector2]:
 
 ## Not where only bosses come, and not where nobody fights.
 func _has_places() -> bool:
-	return not RoundMode.is_rush(setup.mode) and setup.mode != RoundMode.Kind.SAFARI
+	return setup.is_wide() and setup.mode != RoundMode.Kind.SAFARI
+
+
+## Most of them give items or health.
+func _are_places_fair() -> bool:
+	return not setup.has_rule(Challenge.Rule.NO_ITEMS) and not setup.has_rule(Challenge.Rule.NO_HEALING)
 
 
 ## The waves are over before they have begun.
@@ -886,11 +1007,11 @@ func gift_levels(count: int) -> void:
 
 ## The moment after the last blow is over.
 func _leave_fight() -> void:
-	if player.hp == 0:
+	if player.hp == 0 or egg and egg.is_lost():
 		_end()
 	elif progress.can_rise():
 		_level_up()
-	elif RoundMode.is_rush(setup.mode):
+	elif setup.is_rush() or setup.challenge:
 		_went_home = true
 		_end()
 	else:

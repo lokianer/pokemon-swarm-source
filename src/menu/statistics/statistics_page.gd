@@ -4,7 +4,7 @@ extends MenuPage
 ## records, attacks, types, the best leaders and what was found. Taking one plays its picture again.
 
 
-const _LISTS: Array[RoundMode.Kind] = [RoundMode.Kind.ENDLESS, RoundMode.Kind.BOSSES, RoundMode.Kind.DAILY]
+const _LISTS: Array[RoundMode.Kind] = [RoundMode.Kind.ENDLESS, RoundMode.Kind.BOSSES, RoundMode.Kind.DAILY, RoundMode.Kind.DEFENSE]
 
 var _mode: RoundMode.Kind = RoundMode.Kind.ENDLESS # whose runs are shown
 var _part: int = 0 # of the hall of fame

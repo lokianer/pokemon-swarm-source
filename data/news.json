@@ -1,4 +1,11 @@
 {
+	"1.2.0": [
+		["ALPHA-POKÉMON", "Riesen mit Rudel und Pokéball."],
+		["VERTEIDIGUNG", "Neue Spielart: Beschütze das Ei."],
+		["ULTRAPFORTE", "Ab Etappe 5, selten."],
+		["HERAUSFORDERUNG", "Eigene Regeln, per Code teilen."],
+		["TRAINER UND QUIZ", "Mehr Auswahl. Errate die Rufe."]
+	],
 	"1.1.9": [
 		["KARTEN", "Abwechslungsreich, Bälle weit weg."],
 		["ORTE", "Center, Markt und sieben andere."],

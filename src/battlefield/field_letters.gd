@@ -160,12 +160,13 @@ func _draw_strip(y: float, high: float, age: float, open: float, light: PackedCo
 		Slant.fill(self, Rect2(-_BEYOND, edge, wide, 2.0), light[Ramp.MID])
 
 
-## In the middle, between the leader's corner and the buttons.
+## In the middle, between the leader's corner and the buttons. Below the health of a boss if there is one.
 func _draw_count() -> void:
+	var down: float = roundf(_boss_in * (_CORNER - 4.0))
 	var half: float = Lettering.width(NEWS, _count) * 0.5 + 10.0
-	var middle: Vector2 = Slant.to_plane(Vector2(size.x * 0.5, 13.0))
+	var middle: Vector2 = Slant.to_plane(Vector2(size.x * 0.5, 13.0 + down))
 	Slant.fill(self, Rect2(middle.x - half, middle.y - 9.0, 2.0 * half, 18.0), Color(ramp[Ramp.INK], 0.8))
-	Lettering.write_centered(self, NEWS, Vector2(size.x * 0.5, 18.0), _count, ramp[Ramp.GLOW], ramp[Ramp.INK])
+	Lettering.write_centered(self, NEWS, Vector2(size.x * 0.5, 18.0 + down), _count, ramp[Ramp.GLOW], ramp[Ramp.INK])
 
 
 func _draw_boss() -> void:

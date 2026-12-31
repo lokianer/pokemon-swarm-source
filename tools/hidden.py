@@ -11,6 +11,8 @@ from ctypes import wintypes as w
 
 ALL_ACCESS, WRITE, SHARED, CREATE = 0x10000000, 0x40000000, 3, 2
 USE_HANDLES, NO_CONSOLE = 0x100, 0x08000000
+# somebody may be playing another game: its controller would press buttons in here too
+NO_CONTROLLER = ["SDL_XINPUT_ENABLED", "SDL_JOYSTICK_RAWINPUT", "SDL_JOYSTICK_WGI", "SDL_JOYSTICK_GAMEINPUT", "SDL_JOYSTICK_DIRECTINPUT", "SDL_DIRECTINPUT_ENABLED", "SDL_JOYSTICK_HIDAPI"]
 user, kernel = ctypes.WinDLL("user32", use_last_error=True), ctypes.WinDLL("kernel32", use_last_error=True)
 
 
@@ -33,6 +35,7 @@ kernel.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]; kernel.TerminateProce
 
 
 def run(seconds, command):
+    os.environ.update(dict.fromkeys(NO_CONTROLLER, "0"))
     name = f"swarm_{os.getpid()}"; desktop = user.CreateDesktopW(name, None, None, 0, ALL_ACCESS, None)
     if not desktop: raise ctypes.WinError(ctypes.get_last_error())
     handle, log = tempfile.mkstemp(suffix=".log"); os.close(handle); inherit = Security(ctypes.sizeof(Security), None, True); file = kernel.CreateFileW(log, WRITE, SHARED, ctypes.byref(inherit), CREATE, 0, None)

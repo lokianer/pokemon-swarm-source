@@ -127,7 +127,7 @@ func _book_bosses(result: RoundResult, reward: RoundReward) -> void:
 		if not FamilyBook.exists(number):
 			continue
 		_collection.meet(number)
-		if _collection.way_to(number) != FamilyBook.Way.LEGEND or _collection.owns(number):
+		if result.challenge or _collection.way_to(number) != FamilyBook.Way.LEGEND or _collection.owns(number):
 			continue
 		var step: LegendStep = LegendStep.new()
 		step.number = number

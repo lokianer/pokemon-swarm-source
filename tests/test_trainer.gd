@@ -175,3 +175,39 @@ func test_it_can_be_hidden() -> void:
 	camp.queue_free()
 	equal(Profile.new(profile.to_table()).settings.trainer, false, "it is saved")
 	flow.close_all()
+
+
+## What a figure has on its head comes off for something else, legs have a colour of their own, and high hair lifts a crown.
+func test_things_go_together() -> void:
+	for figure: StringName in TrainerBook.BARE:
+		check(TrainerBook.FIGURES.has(figure) and TrainerBook.STYLES.has(TrainerBook.BARE[figure][0]) and TrainerBook.HAIRS.has(TrainerBook.BARE[figure][1]), "%s has hair below" % figure)
+	for style: StringName in TrainerBook.HIGH.keys() + TrainerBook.PRESSED.keys() + TrainerBook.PRESSED.values():
+		check(TrainerBook.STYLES.has(style), "%s is there" % style)
+	var look: TrainerLook = TrainerLook.new()
+	look.wear(TrainerBook.Part.FIGURE, &"bug_catcher")
+	var before: Image = TrainerPicture.paint(look, [0])
+	look.wear(TrainerBook.Part.HEAD, &"crown")
+	var after: Image = TrainerPicture.paint(look, [0])
+	check(before.get_pixel(8, 18).a > 0.0 and after.get_pixel(8, 18) != before.get_pixel(8, 18), "the straw hat is gone")
+	look = TrainerLook.new()
+	look.wear(TrainerBook.Part.FIGURE, &"boy")
+	before = TrainerPicture.paint(look, [0])
+	look.wear(TrainerBook.Part.PANTS, &"red")
+	after = TrainerPicture.paint(look, [0])
+	check(before.get_region(Rect2i(0, 0, 32, 28)).get_data() == after.get_region(Rect2i(0, 0, 32, 28)).get_data(), "the upper part stays")
+	check(before.get_data() != after.get_data(), "the legs are red")
+	look.wear(TrainerBook.Part.STYLE, &"style_afro")
+	look.wear(TrainerBook.Part.HEAD, &"crown")
+	var high: int = TrainerPicture.paint(look, [0]).get_used_rect().position.y
+	look.wear(TrainerBook.Part.STYLE, &"style_boy")
+	check(high < TrainerPicture.paint(look, [0]).get_used_rect().position.y, "a crown sits higher on an afro")
+
+
+## Those of the source that only stand walk as well.
+func test_everybody_walks() -> void:
+	for figure: StringName in TrainerBook.FIGURES:
+		var look: TrainerLook = TrainerLook.new()
+		look.wear(TrainerBook.Part.FIGURE, figure)
+		var sheet: Image = TrainerPicture.paint(look, range(TrainerPicture.FRAMES))
+		for frame: int in TrainerPicture.FRAMES:
+			check(sheet.get_region(Rect2i(frame * 32, 0, 32, 32)).get_used_rect().size.y > 15, "%s in frame %d" % [figure, frame])

@@ -248,7 +248,7 @@ func _ask_what_to_forget(offered_one: AttackData) -> void:
 
 
 func _is_full() -> bool:
-	return _field.attacks.slots.size() >= AttackBook.rules().slots
+	return _field.attacks.slots.size() >= _field.setup.most_attacks()
 
 
 func _note(attack: AttackData) -> void:
@@ -273,7 +273,10 @@ func situation() -> CardDeck.Situation:
 	at.waiting = _field.helpers.waiting
 	at.shiny = _field.helpers.shiny
 	at.has_form = _field.shape.form != null
-	at.has_treasures = not RoundMode.is_rush(_field.setup.mode)
+	at.has_treasures = _field.setup.is_wide()
+	at.most_attacks = _field.setup.most_attacks()
+	at.has_items = not _field.setup.has_rule(Challenge.Rule.NO_ITEMS)
+	at.can_heal = _field.player.can_heal
 	at.health = float(_field.player.hp) / _field.player.max_hp
 	at.locked = locked
 	return at
@@ -293,6 +296,7 @@ func _take_up(hand: Array[Card]) -> void:
 	for card: Card in cards:
 		card.sheet = _field.sheet
 		card.slots = _field.attacks.slots
+		card.most_attacks = _field.setup.most_attacks()
 
 
 ## If nothing but new attacks is left and each would cost another one, the player can also keep them all.

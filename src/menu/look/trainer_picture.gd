@@ -8,7 +8,8 @@ const FRAMES: int = 9
 const _FOLDER: String = "res://assets/people/trainer/%s.png"
 const _ERASER: Color = Color(1, 0, 1)
 const _ORDER: Array[TrainerBook.Part] = [TrainerBook.Part.BACK, TrainerBook.Part.NECK, TrainerBook.Part.FACE, TrainerBook.Part.HEAD, TrainerBook.Part.HAND]
-const _DYED: Array[TrainerBook.Part] = [TrainerBook.Part.HAIR, TrainerBook.Part.CLOTHES, TrainerBook.Part.SKIN] # red of the second sheet, from 1
+const _DYED: Array[TrainerBook.Part] = [TrainerBook.Part.HAIR, TrainerBook.Part.CLOTHES, TrainerBook.Part.SKIN, TrainerBook.Part.PANTS] # red of the second sheet, from 1
+const _BROW: int = 19 # the first line that belongs to the face
 const _KEPT: int = 160
 
 static var _pictures: Dictionary[String, Texture2D] = {}
@@ -58,8 +59,20 @@ static func paint(trainer: TrainerLook, frames: Array) -> Image:
 	for part: TrainerBook.Part in _DYED:
 		colours.append(TrainerBook.choice(part, trainer.worn(part)).shades)
 	var top: int = 0 # the lower half of a sheet is the figure without its head
-	if style != TrainerBook.OWN:
+	var hat: StringName = trainer.worn(TrainerBook.Part.HEAD)
+	var is_bared: bool = hat != TrainerBook.NONE and style == TrainerBook.OWN and TrainerBook.BARE.has(figure)
+	var bare_colours: Array[PackedColorArray] = []
+	if is_bared:
+		style = TrainerBook.BARE[figure][0]
+		bare_colours = colours.duplicate()
+		if bare_colours[0].is_empty():
+			bare_colours[0] = TrainerBook.choice(TrainerBook.Part.HAIR, TrainerBook.BARE[figure][1] as StringName).shades
+		if bare_colours[2].is_empty():
+			bare_colours[2] = _skin(base, parts)
+	elif style != TrainerBook.OWN:
 		top = SIDE
+		if hat != TrainerBook.NONE and TrainerBook.PRESSED.has(style) and _load(hat).get_pixel(0, 0) == _ERASER:
+			style = TrainerBook.PRESSED[style]
 		if colours[2].is_empty():
 			colours[2] = _skin(base, parts) # so that the head has the skin of the body
 	var image: Image = Image.create_empty(SIDE * frames.size(), SIDE, false, Image.FORMAT_RGBA8)
@@ -68,26 +81,31 @@ static func paint(trainer: TrainerLook, frames: Array) -> Image:
 		var view: int = frame if frame < 3 else floori((frame - 3) * 0.5)
 		var down: int = TrainerBook.eyes(figure) - 20 + int(frame > 2) # walking ones are one pixel lower
 		_dye(image, Vector2i(i * SIDE, 0), base, parts, Vector2i(frame * SIDE, top), colours)
-		if style != TrainerBook.OWN:
+		if is_bared:
+			image.fill_rect(Rect2i(i * SIDE, 0, SIDE, _BROW + down), Color(0, 0, 0, 0))
+			_dye(image, Vector2i(i * SIDE, down), _load(style), _load(style + "_parts"), Vector2i(view * SIDE, 0), bare_colours, _BROW)
+		elif style != TrainerBook.OWN:
 			_dye(image, Vector2i(i * SIDE, down), _load(style), _load(style + "_parts"), Vector2i(view * SIDE, 0), colours)
-		if trainer.worn(TrainerBook.Part.HEAD) != TrainerBook.NONE:
-			_erase(image, i * SIDE, _load(trainer.worn(TrainerBook.Part.HEAD)), down)
+		if hat != TrainerBook.NONE:
+			_erase(image, i * SIDE, _load(hat), down)
 		for part: TrainerBook.Part in _ORDER:
 			if trainer.worn(part) != TrainerBook.NONE:
-				_put_on(image, i * SIDE, _load(trainer.worn(part)), view, down)
+				_put_on(image, i * SIDE, _load(trainer.worn(part)), view, down - (_lift(hat, style) if part == TrainerBook.Part.HEAD else 0))
 	return image
 
 
 ## One picture of a sheet onto what is there, in the chosen colours.
-static func _dye(image: Image, to: Vector2i, source: Image, parts: Image, from: Vector2i, colours: Array[PackedColorArray]) -> void:
-	for y: int in range(maxi(0, -to.y), mini(SIDE, SIDE - to.y)):
+static func _dye(image: Image, to: Vector2i, source: Image, parts: Image, from: Vector2i, colours: Array[PackedColorArray], lines: int = SIDE) -> void:
+	for y: int in range(maxi(0, -to.y), mini(lines, SIDE - to.y)):
 		for x: int in SIDE:
 			var at: Vector2i = from + Vector2i(x, y)
 			if source.get_pixelv(at).a8 == 0:
 				continue
 			var part: Color = parts.get_pixelv(at)
-			var is_dyed: bool = part.r8 > 0 and not colours[part.r8 - 1].is_empty()
-			image.set_pixelv(to + Vector2i(x, y), colours[part.r8 - 1][part.g8] if is_dyed else source.get_pixelv(at))
+			var shades: PackedColorArray = colours[part.r8 - 1] if part.r8 > 0 else PackedColorArray()
+			if part.b8 == 1 and shades.is_empty(): # legs in the colours of the clothes
+				shades = colours[1]
+			image.set_pixelv(to + Vector2i(x, y), source.get_pixelv(at) if shades.is_empty() else shades[part.g8])
 
 
 ## The three shades a figure was drawn with.
@@ -101,11 +119,26 @@ static func _skin(base: Image, parts: Image) -> PackedColorArray:
 	return shades
 
 
-## Hair that would look out of a hat. Before anything is put on, because wings and the like stay.
+## How much higher something sits because of the hair below it. Hats that press the hair down stay where they are.
+static func _lift(hat: StringName, style: StringName) -> int:
+	if hat in TrainerBook.AROUND or not TrainerBook.HIGH.has(style):
+		return 0
+	var picture: Image = _load(hat)
+	if picture.get_pixel(0, 0) == _ERASER:
+		return 0
+	return mini(TrainerBook.HIGH[style], picture.get_used_rect().position.y)
+
+
+## Hair that would look out of a hat, and below its edge what would stand off like a brim. Before anything is put on, because wings and
+## the like stay.
 static func _erase(image: Image, left: int, hat: Image, down: int) -> void:
 	for y: int in range(maxi(0, -down), mini(SIDE, SIDE - down)):
 		if hat.get_pixel(0, y) == _ERASER:
 			image.fill_rect(Rect2i(left, 0, SIDE, y + down + 1), Color(0, 0, 0, 0))
+			for i: int in 3:
+				var free: int = 9 - i
+				image.fill_rect(Rect2i(left, y + down + 1 + i, free, 1), Color(0, 0, 0, 0))
+				image.fill_rect(Rect2i(left + SIDE - free, y + down + 1 + i, free, 1), Color(0, 0, 0, 0))
 
 
 static func _put_on(image: Image, left: int, thing: Image, view: int, down: int) -> void:

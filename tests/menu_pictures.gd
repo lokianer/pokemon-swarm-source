@@ -137,7 +137,7 @@ func _trainer() -> void:
 	profile.lottery.items.clear()
 	profile._collection._bag.clear()
 	await _menu("trainer", [&"more", &"trainer"], &"head")
-	for part: StringName in [&"figure", &"skin", &"style", &"hair", &"clothes", &"head", &"face", &"neck", &"back", &"hand"]:
+	for part: StringName in [&"figure", &"skin", &"style", &"hair", &"clothes", &"pants", &"head", &"face", &"neck", &"back", &"hand"]:
 		await _menu("trainer_" + part, [&"more", &"trainer", part])
 	await _menu("trainer_crown", [&"more", &"trainer", &"head"], &"crown")
 	await _menu("titles", [&"more", &"trainer", &"title"], &"long")
@@ -167,6 +167,62 @@ func _lottery() -> void:
 	lot.restore(kept)
 
 
+## Own challenges, from the first menu to the code.
+func _challenge() -> void:
+	await _menu("arenas_challenge", [&"arenas"], &"challenge")
+	await _menu("challenge_begin", [&"arenas", &"challenge"], &"new")
+	if not _is_wanted("challenge"):
+		return
+	var flow: MenuFlow = _main.menus.flow
+	flow.open_main()
+	var profile: Profile = _main.profile
+	var made: Challenge = profile.new_challenge(profile.arenas()[3])
+	made.boss = 143
+	made.grade = 1
+	made.type = PokeType.Kind.FIRE
+	made.world = 77
+	made.rules = [Challenge.Rule.NO_ITEMS, Challenge.Rule.HALF_HEALTH, Challenge.Rule.FAST_ENEMIES]
+	var build: ChallengeBuildPage = ChallengeBuildPage.new()
+	build.challenge = made
+	var code: CodePage = CodePage.new()
+	code.text = Challenge.clean(made.code()).left(9)
+	for one: Array in [["challenge_build", build], ["challenge_rules", ChallengeRulesPage.new(made)], ["challenge_boss", ChallengePickPage.new(ChallengePickPage.What.BOSS)],
+			["challenge_type", ChallengePickPage.new(ChallengePickPage.What.TYPE)], ["challenge_start", ChallengeStartPage.new(made)], ["challenge_code", code]]:
+		flow.open(one[1] as MenuPage)
+		await _save(one[0] as String)
+	var result: RoundResult = RoundResult.new()
+	result.challenge = made.code()
+	result.won = true
+	result.seconds = 252
+	profile.challenges.enter(result)
+	made.world = 78
+	made.boss = 0
+	result.challenge = made.code()
+	result.won = false
+	profile.challenges.enter(result)
+	await _menu("challenge_list", [&"arenas", &"challenge"], StringName("code_" + profile.challenges.entries[1].code))
+	profile.challenges.entries.clear()
+
+
+## The quiz before, while and after somebody is guessed, and its end.
+func _quiz() -> void:
+	await _menu("more_quiz", [&"more"], &"quiz")
+	await _menu("quiz_begin", [&"more", &"quiz"], &"start")
+	if not _is_wanted("quiz_begin"):
+		return
+	var flow: MenuFlow = _main.menus.flow
+	var quiz: CryQuiz = _main.profile.quiz
+	flow.choose_entry(&"start")
+	await _save("quiz_question")
+	for i: int in CryQuiz.QUESTIONS:
+		var answers: Array[int] = quiz.question().answers
+		flow.choose_entry(StringName("answer_%d" % (posmod(answers.find(quiz.question().number) + int(i in [1, 5, 8]), CryQuiz.ANSWERS))))
+		if i < 2:
+			await _save("quiz_right" if i == 0 else "quiz_wrong")
+		flow.choose_entry(&"next")
+	await _save("quiz_end")
+
+
 func _walk() -> void:
 	await _save("title")
 	if not _main.profile.needs_first_choice():
@@ -192,6 +248,8 @@ func _walk() -> void:
 	await _menu("more_research", [&"more"], &"research")
 	await _menu("more_statistics", [&"more"], &"statistics")
 	await _lottery()
+	await _quiz()
+	await _challenge()
 	if _main.profile.year_to_show() > 0:
 		await _menu("more_year", [&"more"], &"year")
 		for entry: StringName in [&"partner", &"best", &"find", &"sums"]:

@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --path . --fixed-fps 60 --script res://tests/bot_round.gd -- 101 102 103
 ## The numbers are worlds, the word clumsy lets the clumsy bot play, stages=3 lets it go on at the rests, leader=25 plays another Pokémon,
 ## cursed=0 leaves the cursed items out, plain=1 night, weather, the rival and Team Rocket, gift=1 leftovers from the lottery, wins=5 how often the rival was beaten before, news=1 tells everything that is said on the way.
-## mode=2 is the third RoundMode.Kind, mode=5 league=1 the Elite Four of the first generation.
+## mode=2 is the third RoundMode.Kind, mode=5 league=1 the Elite Four of the first generation, code=ABCD-EFGH-JKLM a challenge.
 ## Ends with 1 if the engine reports an error or a warning or a round does not end.
 
 const _LONGEST: int = 60 * 60 * 15 # ticks per stage
@@ -39,6 +39,9 @@ func _run() -> void:
 		setup.badges = _option("badges", 0)
 		setup.gift = "leftovers" if _option("gift", 0) == 1 else ""
 		setup.hearts = _option("hearts", 0)
+		for option: String in OS.get_cmdline_user_args():
+			if option.begins_with("code="):
+				setup = Profiles.everything().challenge_setup(Challenge.read(option.trim_prefix("code=")), _option("leader", 4))
 		main.new_round(setup)
 		var tell: Callable = func(text: String) -> void: print("        %s %s, %d %% health" % [RoundResult.time_text(floori(main.field.clock)), text, roundi(100.0 * main.field.player.hp / main.field.player.max_hp)])
 		if _option("news", 0) == 1:

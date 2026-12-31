@@ -20,6 +20,7 @@ static func of_setup(setup: RoundSetup) -> Dictionary:
 		"day": setup.day,
 		"date": setup.date,
 		"league": setup.league,
+		"challenge": setup.challenge.code() if setup.challenge else "",
 		"gift": setup.gift,
 		"nature": setup.nature,
 		"rival_wins": setup.rival_wins,
@@ -60,6 +61,10 @@ static func setup_from(data: Dictionary, stage: StageSetup) -> RoundSetup:
 	setup.league = clampi(int(_number(data, "league")), 0, SpeciesBook.GENERATIONS)
 	if setup.mode == RoundMode.Kind.LEAGUE and setup.league == 0:
 		return null
+	if setup.mode == RoundMode.Kind.CHALLENGE:
+		setup.challenge = Challenge.read(str(data.get("challenge", "")))
+		if setup.challenge == null:
+			return null
 	setup.gift = str(data.get("gift", ""))
 	setup.nature = str(data.get("nature", ""))
 	setup.rival_wins = maxi(0, int(_number(data, "rival_wins")))
@@ -151,9 +156,11 @@ static func of_result(result: RoundResult) -> Dictionary:
 		"mode": result.mode,
 		"day": result.day,
 		"league": result.league,
+		"challenge": result.challenge,
 		"gift": result.gift,
 		"rivals": result.rivals.duplicate(),
 		"gangs": result.gangs,
+		"alphas": result.alphas,
 		"spent": result.spent,
 		"deeds": _deeds_of(result),
 		"grade": result.grade,
@@ -191,12 +198,14 @@ static func result_from(data: Dictionary) -> RoundResult:
 	result.mode = _mode(data)
 	result.day = maxi(0, int(_number(data, "day")))
 	result.league = clampi(int(_number(data, "league")), 0, SpeciesBook.GENERATIONS)
+	result.challenge = str(data.get("challenge", ""))
 	result.gift = str(data.get("gift", ""))
 	var deeds: Dictionary = _table(data, "deeds")
 	for number: Variant in deeds:
 		if _exists(int(str(number))) and deeds[number] is Array:
 			result.deeds[int(str(number))] = Deeds.from_list(deeds[number] as Array)
 	result.gangs = maxi(0, int(_number(data, "gangs")))
+	result.alphas = maxi(0, int(_number(data, "alphas")))
 	result.spent = maxi(0, int(_number(data, "spent")))
 	result.rivals = species(_list(data, "rivals"))
 	result.grade = clampi(int(_number(data, "grade")), 0, RoundMode.GRADES.size() - 1)

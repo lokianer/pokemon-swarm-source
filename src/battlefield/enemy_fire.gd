@@ -59,7 +59,7 @@ func clear() -> void:
 
 ## Not at the beginning, never in the very first round, and not while a boss shows its own places on the ground.
 func is_open() -> bool:
-	return not _field.setup.is_first and not RoundMode.is_rush(_field.setup.mode) and _field.swarm.boss == null and _field.waves.minutes() >= _rules.ranged_from
+	return not _field.setup.is_first and not _field.setup.is_rush() and _field.swarm.boss == null and _field.waves.minutes() >= _rules.ranged_from
 
 
 ## Everything that is being announced or on its way.
@@ -121,7 +121,7 @@ func _choose_gunners(seen: Rect2) -> void:
 	for enemy: Enemy in _field.swarm.enemies:
 		if gunners.size() >= _rules.ranged_most:
 			return
-		if enemy.is_gunner or enemy is Boss or not seen.has_point(enemy.position):
+		if enemy.is_gunner or enemy is Boss or enemy.is_resting or not seen.has_point(enemy.position):
 			continue
 		var kind: RangedBook.Kind = RangedBook.kind_of(enemy.species.number)
 		if kind != RangedBook.Kind.NONE and kind != RangedBook.Kind.CLOUD:

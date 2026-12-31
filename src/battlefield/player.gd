@@ -16,6 +16,8 @@ const _PUSH_ENDS: float = 540.0 # pixels per second it loses in a second
 
 var hp: int = 1
 var max_hp: int = 1
+## Nothing brings health back otherwise, see Challenge.
+var can_heal: bool = true
 var move: Vector2 = Vector2.ZERO
 ## So many pixels beside it the camera looks, for the moments in which somebody else counts.
 var glance: Vector2 = Vector2.ZERO
@@ -80,13 +82,18 @@ func hurt_to(left: int) -> void:
 
 
 func heal(amount: int) -> void:
+	revive(amount if can_heal else 0)
+
+
+## Gets up again, whatever the rules say.
+func revive(amount: int) -> void:
 	hp = mini(max_hp, hp + amount)
 	_tell()
 
 
 ## Heals a little at a time. Whole points count as soon as they are together.
 func mend(amount: float) -> void:
-	_mended = _mended + amount if hp < max_hp and hp > 0 else 0.0
+	_mended = _mended + amount if hp < max_hp and hp > 0 and can_heal else 0.0
 	if _mended >= 1.0:
 		_untold += mini(floori(_mended), max_hp - hp)
 		heal(floori(_mended))

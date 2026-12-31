@@ -126,7 +126,10 @@ static func _ground_colours(arena: ArenaData) -> PackedColorArray:
 					sum += Vector3(color.r, color.g, color.b)
 					count += 1
 		sum = sum / count if count > 0 else Vector3(0.45, 0.65, 0.4)
-		found.append(Color(sum.x, sum.y, sum.z))
+		var middle_colour: Color = Color(sum.x, sum.y, sum.z)
+		if arena.light and arena.light.hue > 0.0:
+			middle_colour.h = fposmod(middle_colour.h + arena.light.hue, 1.0)
+		found.append(middle_colour)
 	return found
 
 

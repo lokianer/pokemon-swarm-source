@@ -276,6 +276,7 @@ func _shine() -> void:
 		look.set_shader_parameter("tint", near)
 		look.set_shader_parameter("far", far)
 		look.set_shader_parameter("reach", light.reach if light.reach > 0.0 else _NIGHT_REACH if _night > 0.0 else 0.0)
+		look.set_shader_parameter("hue", light.hue)
 		look.set_shader_parameter("mist", light.mist)
 		look.set_shader_parameter("mist_drift", light.mist_drift)
 		look.set_shader_parameter("clouds", light.clouds)

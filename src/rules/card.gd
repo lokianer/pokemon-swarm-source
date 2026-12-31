@@ -18,6 +18,8 @@ const _BERRIES: Array[Texture2D] = [preload("res://assets/items/sitrus_berry.png
 var kind: Kind = Kind.ITEM
 var attack: AttackData
 var item: StatUpgrade
+## So many attacks the leader can know in this round.
+var most_attacks: int = AttackBook.rules().slots
 ## Also who the leader becomes, or stays.
 var helper: SpeciesData
 var form: SpeciesForm
@@ -322,7 +324,7 @@ func change() -> Change:
 
 ## Whether one of the attacks has to go for it.
 func needs_a_place() -> bool:
-	return kind in [Kind.NEW_ATTACK, Kind.MACHINE] and slots.size() >= AttackBook.rules().slots
+	return kind in [Kind.NEW_ATTACK, Kind.MACHINE] and slots.size() >= most_attacks
 
 
 ## Beside the tag: what it is, which level it had, or that something has to go.

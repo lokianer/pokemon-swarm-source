@@ -185,6 +185,8 @@ func _decide() -> Vector2:
 
 ## Direction of what is worth going to: candy and berries, the boss when it sleeps.
 func _goal(me: Vector2) -> Vector2:
+	if field.egg and field.egg.position.distance_to(me) > 70.0:
+		return (field.egg.position - me).normalized() * 1.5
 	var boss: Boss = field.swarm.boss
 	for one: Boss in field.swarm.bosses():
 		if one.is_charging() and one.threatens(me) and one.time_left() < 1.9 and one.broken() < 0.75: # it cannot be broken off in time

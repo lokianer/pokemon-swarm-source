@@ -5,6 +5,10 @@ extends Node2D
 signal defeated(enemy: Enemy)
 signal touched(enemy: Enemy)
 signal shiny_came(enemy: Enemy)
+## Somebody who rests was hit.
+signal disturbed(enemy: Enemy)
+## Somebody has reached what the leader guards.
+signal guarded_touched(enemy: Enemy)
 
 ## Half of the body that bumps into trees.
 const HALF: Vector2 = Vector2(4, 3)
@@ -21,6 +25,7 @@ const _PUSH_LEFT: float = 0.86 # of a push after a sixtieth of a second
 const _BETWEEN: float = 15.0 # pixels between two of a bunch when they appear
 const _STUCK: int = 40 # moments that somebody out of sight may stand behind an obstacle
 const _HARDLY: float = 0.06 # square of the pixels in one moment that do not count as walking
+const _TEMPTED: float = 58.0 # pixels between somebody and the leader in which it forgets what the leader guards
 const _TRIES: int = 4 # families asked to come out of a ground on which not everybody can stand
 
 var enemies: Array[Enemy] = []
@@ -36,6 +41,14 @@ var still: float = 0.0
 var horde: int = 0
 ## Who appears where the order names nobody.
 var wildlife: Wildlife
+## Factor on the speed of everybody.
+var haste: float = 1.0
+## What the leader guards, null if there is nothing: then everybody goes there, and comes from all around it.
+var guarded: GuardedEgg:
+	set(value):
+		guarded = value
+		_to_guarded = FlowField.new(WorldGenerator.SOLID | WorldGenerator.WET)
+		_swimming_to_guarded = FlowField.new(WorldGenerator.SOLID)
 
 var _pool: Array[Enemy] = []
 var _former: Array[Enemy] = [] # single ones that are gone. An attack may still know them, so they are kept until clear()
@@ -50,6 +63,8 @@ var _corner: Vector2 = Vector2.ZERO # of the grid
 var _reach: float = 0.0 # from the feet to the furthest part of anybody's body
 var _flow: FlowField = FlowField.new(WorldGenerator.SOLID | WorldGenerator.WET)
 var _swimming: FlowField = FlowField.new(WorldGenerator.SOLID) # the ways of those who swim
+var _to_guarded: FlowField
+var _swimming_to_guarded: FlowField
 var _world: World
 var _rng: RandomNumberGenerator
 var _tick: int = 0
@@ -67,42 +82,51 @@ func step(delta: float, player: Player, view: Rect2) -> void:
 	still = maxf(0.0, still - delta)
 	_flow.update(player.position, _world)
 	_swimming.update(player.position, _world)
+	if guarded:
+		_to_guarded.update(guarded.position, _world)
+		_swimming_to_guarded.update(guarded.position, _world)
+	view = _whole(view)
 	_fill_grid(view)
 	var known: Rect2 = view.grow(_LOST)
-	var goal: Vector2 = player.position
-	var player_radius: float = player.species.radius
 	var push_left: float = pow(_PUSH_LEFT, delta * 60.0)
 	for one: Boss in bosses():
-		one.goal = goal
+		one.goal = guarded.position if _wants_guarded(one, player) else player.position
 	for i: int in _listed.size():
 		var enemy: Enemy = _listed[i]
 		var kind: SpeciesData = enemy.species
 		var at: Vector2 = _places[i]
+		if enemy.is_resting:
+			enemy.fade_flash(delta)
+			continue
 		if not known.has_point(at):
-			_replace(enemy, player, view)
+			if not enemy.has_den:
+				_replace(enemy, player, view)
 			continue
 		if still > 0.0 and not enemy is Boss:
 			enemy.fade_flash(delta)
 			continue
-		var to_player: Vector2 = goal - at
-		var distance: float = to_player.length()
-		var way: Vector2 = to_player / maxf(distance, 0.001)
+		var is_tempted: bool = not _wants_guarded(enemy, player)
+		var to_goal: Vector2 = (player.position if is_tempted else guarded.position) - at
+		var distance: float = to_goal.length()
+		var way: Vector2 = to_goal / maxf(distance, 0.001)
 		var blocked_by: int = kind.blocked_by if not enemy is Boss or not (enemy as Boss).is_away() else 0
-		if blocked_by and (_world.is_blocked(at, blocked_by) or _ways_for(blocked_by).is_cut_off(at)): # it stands in the water, in a tree or on an island and has to come out
+		if blocked_by and (_world.is_blocked(at, blocked_by) or _ways_for(blocked_by, is_tempted).is_cut_off(at)): # it stands in the water, in a tree or on an island and has to come out
 			blocked_by = 0
 		if blocked_by:
-			var around: Vector2 = _ways_for(blocked_by).direction(at)
+			var around: Vector2 = _ways_for(blocked_by, is_tempted).direction(at)
 			if around != Vector2.ZERO:
 				way = around
-		var speed: Vector2 = enemy.steer(way, distance, delta)
+		var speed: Vector2 = enemy.steer(way, distance, delta) * haste
 		if enemy.rushing > 0.0:
 			way = enemy.rush.normalized()
 		if enemy.is_ailing:
 			speed *= enemy.pace(delta)
-		if distance < _radii[i] + player_radius and not (enemy is Boss and (enemy as Boss).is_busy()): # then only its attack counts
+		if distance < _radii[i] + (player.species.radius if is_tempted else GuardedEgg.RADIUS) and not (enemy is Boss and (enemy as Boss).is_busy()): # then only its attack counts
 			speed = Vector2.ZERO
 			enemy.rushing = 0.0
-			if enemy.held <= 0.0:
+			if enemy.held <= 0.0 and not is_tempted:
+				guarded_touched.emit(enemy)
+			elif enemy.held <= 0.0:
 				touched.emit(enemy)
 				if not enemy.alive: # it has hurt itself at an item
 					continue
@@ -120,7 +144,7 @@ func step(delta: float, player: Player, view: Rect2) -> void:
 			enemy.position = _world.slide(at, speed * delta, HALF, blocked_by)
 			if not view.has_point(at) and enemy.position.distance_squared_to(at) < _HARDLY:
 				enemy.stuck += 1
-				if enemy.stuck > _STUCK:
+				if enemy.stuck > _STUCK and not enemy.has_den:
 					_replace(enemy, player, view)
 		enemy.fade_flash(delta)
 
@@ -128,6 +152,7 @@ func step(delta: float, player: Player, view: Rect2) -> void:
 ## Lets new ones appear just outside of the visible part. Everybody of a bunch and of a rush is of one family, in a ring
 ## the ground decides for each. Gives back the kind of the last one, null if there was no room.
 func spawn(order: WaveDirector.Order, player: Player, view: Rect2) -> SpeciesData:
+	view = _whole(view)
 	var room: int = most + (most_on_top if order.ring or order.rush else 0) - enemies.size()
 	var family: int = 0
 	var kind: SpeciesData = null
@@ -158,6 +183,7 @@ func spawn_boss(species: SpeciesData, order: WaveDirector.Order, player: Player,
 	new.rng = _rng
 	new.world = _world
 	add_child(new)
+	view = _whole(view)
 	new.appear(species, _edge_point(view, player.move, species.blocked_by), order)
 	enemies.append(new)
 	if boss:
@@ -198,6 +224,15 @@ func spawn_for_trainer(kind: SpeciesData, order: WaveDirector.Order, at: Vector2
 	return enemy
 
 
+## Somebody who stays where it is until it is disturbed.
+func spawn_resting(kind: SpeciesData, order: WaveDirector.Order, at: Vector2) -> Enemy:
+	var enemy: Enemy = _let_in(kind, _world.free_near(at, kind.blocked_by), order)
+	enemy.is_resting = true
+	enemy.turn(Vector2.DOWN)
+	enemy.walk(Vector2.ZERO)
+	return enemy
+
+
 ## Where trainers may walk.
 func ground() -> World:
 	return _world
@@ -227,6 +262,8 @@ func forget_boss() -> void:
 
 
 func hurt(enemy: Enemy, amount: int, push: Vector2) -> void:
+	if enemy.is_resting:
+		disturbed.emit(enemy)
 	enemy.hurt(amount)
 	enemy.push += push * enemy.lightness()
 	if enemy.hp <= 0 and enemy.alive:
@@ -259,7 +296,7 @@ func clear() -> void:
 ## Everybody but the boss, for going on later: kind, level, factor for the health, share of a touch, health and place. A rare one
 ## has a 1 behind it, another shiny one a 2.
 func to_list() -> Array:
-	return enemies.filter(func(enemy: Enemy) -> bool: return not enemy is Boss and not enemy.has_trainer).map(func(enemy: Enemy) -> Array:
+	return enemies.filter(func(enemy: Enemy) -> bool: return not enemy is Boss and not enemy.has_trainer and not enemy.has_den and not enemy.is_resting).map(func(enemy: Enemy) -> Array:
 		var values: Array = [enemy.species.number, enemy.level, enemy.strength, enemy.touch, enemy.hp, enemy.position.x, enemy.position.y]
 		return values + [1] if enemy.is_rare else values + [2] if enemy.species.shiny else values)
 
@@ -394,7 +431,7 @@ func nearest(point: Vector2, within: float, count: int = 1) -> Array[Enemy]:
 	var gaps: PackedFloat32Array = []
 	for enemy: Enemy in enemies:
 		var gap: float = enemy.middle().distance_to(point) - enemy.species.radius
-		if gap > within or (found.size() == count and gap >= gaps[count - 1]):
+		if enemy.is_resting or gap > within or (found.size() == count and gap >= gaps[count - 1]):
 			continue
 		var place: int = gaps.bsearch(gap)
 		gaps.insert(place, gap)
@@ -422,7 +459,19 @@ func _replace(enemy: Enemy, player: Player, view: Rect2) -> void:
 	enemy.reset_physics_interpolation()
 
 
-func _ways_for(blocked_by: int) -> FlowField:
+## The leader is only worth a detour if it is close.
+func _wants_guarded(enemy: Enemy, player: Player) -> bool:
+	return guarded != null and enemy.position.distance_squared_to(player.position) > _TEMPTED * _TEMPTED * (4.0 if enemy is Boss else 1.0)
+
+
+## What has to be kept free of newcomers: the visible part, and as much around what is guarded.
+func _whole(view: Rect2) -> Rect2:
+	return view.merge(Rect2(guarded.position - view.size * 0.5, view.size)) if guarded else view
+
+
+func _ways_for(blocked_by: int, to_player: bool = guarded == null) -> FlowField:
+	if not to_player:
+		return _to_guarded if blocked_by & WorldGenerator.WET else _swimming_to_guarded
 	return _flow if blocked_by & WorldGenerator.WET else _swimming
 
 

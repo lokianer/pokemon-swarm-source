@@ -167,6 +167,8 @@ Up to level 20 you get three cards at every second level, after that at every fo
 | Team Rocket | Two grunts with 3 or more Pokémon, for 45 seconds. Follow the red arrows. Defeat them all to get a Poké Ball. Later on the boss sometimes comes in person. All of their Pokémon are fully evolved, and they leave a Poké Ball too. |
 | Other teams | Like Team Rocket. They come once you have a starter of their generation: Magma, Aqua, Galactic, Plasma, Flare, Skull, Yell and Star. |
 | Rival | Stays for 50 seconds. Defeat the whole team to get a Poké Ball. |
+| Alpha Pokémon | A giant with a red ring and 6 companions, a red dot on the map. It rests until you come close or hit it. Defeat it to get a Poké Ball. If you run away, it gives up. |
+| Ultra Wormhole | From stage 5, very rare, open for 25 seconds. Walk in for a minute full of Ultra Beasts. Defeat the giant one to get a Poké Ball. |
 | Shiny Pokémon | Golden outline, 25 times the HP. Always drops a Poké Ball. |
 | Swarm | Only one family comes for a minute. Good for getting its egg. |
 | Berry on the ground | Heals 8 % of your HP. Leave it there while your HP is full. |
@@ -222,7 +224,7 @@ Outdoor arenas follow the date of your device. Nothing changes in caves, buildin
 | Pokémon | The Pokémon you have caught. |
 | Pokédex | All Pokémon, including missing ones. |
 | Nest | Use marks for eggs and items. |
-| More | Trainer, bag, daily lot, professor, moves, statistics and year in review. Glows gold when a lot is ready. |
+| More | Trainer, bag, daily lot, professor, moves, cry quiz, statistics and year in review. Glows gold when a lot is ready. |
 | Settings | Sound, picture, language, save data, guide. |
 | Quit | Closes the game. Saving is automatic. |
 | Update | Only appears when there is a new version. |
@@ -237,6 +239,7 @@ Under "More" you find:
 | Daily lot | One lot every day. |
 | Professor | Three tasks for this week. |
 | Statistics | Records, badges, hall of fame, coins, trainer ID. |
+| Cry quiz | Ten cries, four answers each. The first quiz of the day gives 5 coins per correct answer. |
 | Your year | A look back at the year. Only in December and January. |
 
 ![The page More](more.png)
@@ -261,9 +264,22 @@ Choose one of the three suggestions or "All arenas". "Elite Four" opens once you
 | Journey | Stages with rests. Legendary Pokémon and gym leaders only appear here. |
 | Endless | One arena, no rest. Every boss heals 25 % of your HP. |
 | Boss rush | 5 bosses against the clock. You start at level 30. |
+| Defense | Every enemy heads for the egg. Stay close and protect it. If it breaks, the run is over. Each wave and each boss heals it. |
+| Challenge | Your own run, see below. |
 | Safari | You take no damage. No boss, and only half the levels for the nest. |
 
 **Note:** There is only room for one saved run. A new run deletes it. The game asks first.
+
+### Challenges
+
+Under "Arenas", "Challenge" lets you build your own run. You choose the arena, the boss, the goal, the difficulty, the type of your Pokémon and up to 7 rules.
+
+- **Goals:** one stage with a boss, only the boss (you start at level 30) or endless.
+- **Rules:** no helpers, no items, no healing, one move, no evolution, half HP, fast enemies. Each rule gives 10 % more levels and coins.
+- **Code:** 12 characters. "Copy code" puts it on the clipboard. Whoever types it in under "Enter code" gets the same world, the same enemies and the same boss.
+- **Equal chances:** Badges, friendship and prestige do not count here. Legendary Pokémon cannot be caught.
+
+The last 12 challenges stay in the list with your best time.
 
 ## Pokédex
 
@@ -346,7 +362,7 @@ The more Pokémon you have, the better your chances. Missed days are gone.
 
 ## Coins
 
-Every run gives coins at the end, lost ones too: 1 per level, 25 per boss, 40 per beaten team such as Team Rocket, and 50 per new badge. "Trainer" under "More" shows how many you have. You can spend them there on figures, hairstyles and clothes, and at the Poké Mart during a run. There your coins are shown beside your HP. They are paid at the end of the run. In the daily run nothing costs coins. They never cost real money.
+Every run gives coins at the end, lost ones too: 1 per level, 25 per boss, 40 per beaten team such as Team Rocket or Alpha Pokémon, and 50 per new badge. "Trainer" under "More" shows how many you have. You can spend them there on figures, hairstyles and clothes, and at the Poké Mart during a run. There your coins are shown beside your HP. They are paid at the end of the run. In the daily run nothing costs coins. They never cost real money.
 
 Higher difficulties give more, boss rush and safari less.
 
@@ -354,10 +370,10 @@ Higher difficulties give more, boss rush and safari less.
 
 Under "More", "Trainer" you build your own figure. It stands in the main menu, at the campfire and at the nest.
 
-- Figure: 39 to choose from. The first plain figure is free, every other one costs 500 coins, Team Rocket 1,500. Known ones such as Brendan, Steven or Giovanni cost 10,000 to 25,000.
-- Hairstyle: 37, 6 of them free, the others 200 to 1,000 coins.
-- Colors of skin, hair and clothes: free, only neon (500) and gold (1,000) cost coins.
-- Extras: 87 things for head, face, neck, back and hand, such as a cap (100), sunglasses (250), a cape (1,000) and dragon wings (2,500).
+- Figure: 65 to choose from. The first plain figure is free, every other one costs 500 coins, Team Rocket 1,500. Known ones such as Misty, Brendan or Giovanni cost 8,000 to 25,000.
+- Hairstyle: 41, 6 of them free, the others 200 to 1,000 coins.
+- Colors of skin, hair, clothes and legwear: free, only neon (500), gold (1,000) and three fantasy skin colors (1,500 to 2,500) cost coins.
+- Extras: 123 things for head, face, neck, back and hand, such as a cap (100), sunglasses (250), a cape (1,000) and dragon wings (2,500).
 
 You keep what you buy and can switch for free.
 

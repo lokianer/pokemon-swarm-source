@@ -38,7 +38,7 @@ func start(seen: Rect2) -> void:
 	order.strength = _field.round_data.boss_health_at(_field.waves.stage) * _field.stage.boss_fights * _field.director.toughness() * _field.round_data.grade_health[_field.setup.grade] / kind.max_hp
 	if _field.stage.gym:
 		order.strength *= _field.round_data.gym_health
-	if RoundMode.is_rush(_field.setup.mode):
+	if _field.setup.is_rush():
 		order.strength *= _field.round_data.rush_health[mini(_field.waves.stage, _field.round_data.rush_health.size() - 1)]
 	if _field.setup.mode == RoundMode.Kind.LEAGUE:
 		order.strength *= _field.round_data.league_health
@@ -166,6 +166,8 @@ func step(delta: float) -> void:
 		if one.hits(_field.player.position) and not _field.player.is_safe():
 			_field.player.shake(5.0)
 			_field.hurt_player(_field.hit_by(one, one.touch * _field.boss_power * one.move.power))
+		if _field.egg and one.hits(_field.egg.position):
+			_field.egg.hurt(one.touch * _field.boss_power * one.move.power * _field.round_data.egg_blow)
 	if boss.has_enough():
 		_field.say(Say.text("%s flieht!") % boss.species.title)
 		_field.finish_stage(false)

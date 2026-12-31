@@ -58,6 +58,7 @@ func follow(field: Battlefield) -> void:
 	_helpers = 0
 	_paid = []
 	field.stage_started.connect(_on_stage_started)
+	field.rift.world_changed.connect(_on_world_changed)
 	field.species_changed.connect(_on_species_changed)
 	field.state_changed.connect(_on_state_changed)
 	field.experience_changed.connect(_on_experience_changed)
@@ -173,6 +174,11 @@ func _on_stage_started(_number: int, _stage: StageSetup, arena: ArenaData) -> vo
 	jukebox.play_music(_place)
 
 
+func _on_world_changed(arena: ArenaData) -> void:
+	_place = arena.music
+	jukebox.play_music(_place)
+
+
 func _on_species_changed(species: SpeciesData) -> void:
 	if species.number == _leader and species.form == null: # only back from a mega form
 		return
@@ -236,7 +242,7 @@ func _on_roared(boss: Boss) -> void:
 
 
 func _on_boss_gone(was_beaten: bool) -> void:
-	_place = &"victory" if was_beaten and _field.setup.mode == RoundMode.Kind.JOURNEY else _field.world.arena.music
+	_place = &"victory" if was_beaten and (_field.setup.mode == RoundMode.Kind.JOURNEY or _field.setup.challenge and not _field.setup.is_endless()) else _field.world.arena.music
 	jukebox.play_music(_place, _place == &"victory")
 	if was_beaten:
 		jukebox.play_effect(&"boss_defeated")

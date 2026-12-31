@@ -9,7 +9,7 @@ enum Way {
 	FLY, ## Floats over everything.
 	PASS, ## Goes through everything.
 }
-enum _Role { ENEMY, LEADER, BOSS }
+enum _Role { ENEMY, LEADER, BOSS, ALPHA }
 
 ## National number.
 var number: int = 1
@@ -75,6 +75,11 @@ static func leader(national: int, is_shiny: bool = false) -> SpeciesData:
 ## As the boss of a stage. How much health it has depends on the stage.
 static func boss(national: int, is_shiny: bool = false) -> SpeciesData:
 	return _find(national, is_shiny, _Role.BOSS)
+
+
+## As one of the many, but a giant.
+static func alpha(national: int, is_shiny: bool = false) -> SpeciesData:
+	return _find(national, is_shiny, _Role.ALPHA)
 
 
 ## The Pokémon of the player in another form.
@@ -156,4 +161,7 @@ func _init(national: int, is_shiny: bool, role: _Role, other: SpeciesForm = null
 		_Role.BOSS:
 			picture_scale = rules.boss_scale_of(_record)
 			radius = clampf(radius * picture_scale * rules.boss_radius_share, rules.boss_smallest_radius, rules.boss_largest_radius)
+		_Role.ALPHA:
+			picture_scale = 2
+			radius = clampf(radius * 2.0 * rules.boss_radius_share, rules.boss_smallest_radius, rules.boss_largest_radius)
 	middle = (_record.side - 2.0 - _record.body.get_center().y) * picture_scale + height

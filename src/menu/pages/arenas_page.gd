@@ -28,7 +28,7 @@ func rows() -> Array[Array]:
 	var all: Array[Array] = [[&"0"], [&"1"], [&"2"]]
 	if so_far == null:
 		all.append([&"all", &"league"])
-	all.append([BACK])
+	all.append([&"challenge", BACK] if so_far == null else [BACK])
 	return all
 
 
@@ -40,7 +40,7 @@ func heights() -> Array[float]:
 
 
 func splits() -> Array[float]:
-	return [1.0, 1.0, 1.0, 0.5, 1.0]
+	return [1.0, 1.0, 1.0, 0.5, 0.6 if so_far == null else 1.0]
 
 
 func _offer(entry: StringName) -> ArenaOffer:
@@ -59,7 +59,7 @@ func stage_of(arena: StringName) -> StageSetup:
 
 
 func kind(entry: StringName) -> PokeType.Kind:
-	return _offer(entry).types[0] if _offer(entry) else PokeType.Kind.DRAGON if entry == &"league" else PokeType.Kind.NORMAL
+	return _offer(entry).types[0] if _offer(entry) else PokeType.Kind.DRAGON if entry == &"league" else PokeType.Kind.FIGHTING if entry == &"challenge" else PokeType.Kind.NORMAL
 
 
 func look(entry: StringName) -> EntryLook:
@@ -67,6 +67,8 @@ func look(entry: StringName) -> EntryLook:
 		return EntryLook.make(Say.text("ALLE ARENEN"), Lettering.SMALL, [Say.text("%d verfügbar") % profile.arenas().size()], kind(entry))
 	if entry == &"league":
 		return EntryLook.make(Say.text("TOP VIER"), Lettering.SMALL, [_league_text()], kind(entry))
+	if entry == &"challenge":
+		return EntryLook.make(Say.text("HERAUSFORDERUNG"), Lettering.SMALL, [], kind(entry))
 	if entry == BACK:
 		return super(entry)
 	var offer: ArenaOffer = _offer(entry)
@@ -86,6 +88,10 @@ func poster(entry: StringName) -> Poster:
 		var league: Poster = Poster.make(kind(entry), Say.text("TOP VIER"), Say.text("RUHMESHALLE"), [_league_text(), Say.text("Vier Kämpfe und der Champ, ohne Rast.")], HeroBook.picture(149))
 		league.formation = Herd.Formation.STAMPEDE
 		return league
+	if entry == &"challenge":
+		var own: Poster = Poster.make(kind(entry), Say.text("HERAUSFORDERUNG"), Say.text("EIGENE RUNDE"), [Say.text("Wähle Arena, Boss und Regeln."), Say.text("Teile den Code mit Freunden.")], HeroBook.picture(68))
+		own.formation = Herd.Formation.STAMPEDE
+		return own
 	return about(_offer(entry).arena, grounds(_offer(entry).types).to_upper())
 
 
@@ -99,6 +105,8 @@ func choose(entry: StringName) -> void:
 		flow.open(AllArenasPage.new(leader))
 	elif entry == &"league":
 		flow.open(LeaguePage.new(&"", leader))
+	elif entry == &"challenge":
+		flow.open(ChallengePage.new())
 	elif so_far != null:
 		flow.go_on(_offer(entry).stage)
 	else:

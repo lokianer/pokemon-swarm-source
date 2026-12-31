@@ -76,16 +76,51 @@ func daily_for(leader: int, day: int) -> RoundSetup:
 	setup.day = day
 	setup.starters_from.assign(range(1, setup.generation + 1)) # the same gangs for everybody
 	setup.world_seed = Luck.of(day, "daily world", 0).randi_range(1, _WORLDS)
-	var rng: RandomNumberGenerator = Luck.of(day, "daily families", 0)
+	setup.stage = _stage_by(Luck.of(day, "daily families", 0), arena)
+	_note_prices(setup.stage)
+	RoundMode.prepare(setup, RoundMode.Kind.DAILY, 0)
+	return setup
+
+
+## Who lives there by this luck alone.
+func _stage_by(rng: RandomNumberGenerator, arena: ArenaTable.Arena) -> StageSetup:
 	var stage: StageSetup = StageSetup.new()
 	stage.arena = arena.id
 	for type: PokeType.Kind in PokeType.Kind.values():
 		var living: Array = Array(_families_on(type, arena))
 		Luck.shuffle(living, rng)
 		stage.families[type] = _settled(PackedInt32Array(living), type, arena, [])
-	_note_prices(stage)
-	setup.stage = stage
-	RoundMode.prepare(setup, RoundMode.Kind.DAILY, 0)
+	return stage
+
+
+## What the code says decides about everything, and nothing that the player has makes the leader stronger. Only who leads and who can help is
+## their own. A stranger who has nothing yet looks who lives there, so it is the same for everybody.
+func challenge_for(leader: int, challenge: Challenge) -> RoundSetup:
+	var setup: RoundSetup = setup_for(leader, challenge.arena, _rules.first_director)
+	var stranger: Collection = Collection.new()
+	stranger.generation = challenge.generation
+	var planner: RoundPlanner = RoundPlanner.new(stranger, challenge.world, 0, 0, [] as Array[StringName], _rules)
+	setup.stage = planner._stage_by(Luck.of(challenge.world, "challenge families", 0), ArenaTable.find(challenge.arena))
+	_note_prices(setup.stage)
+	setup.challenge = challenge
+	setup.generation = challenge.generation
+	setup.world_seed = Luck.of(challenge.world, "challenge world", 0).randi_range(1, _WORLDS)
+	setup.is_first = false
+	setup.starters_from.assign(range(1, challenge.generation + 1))
+	setup.rival_wins = 0
+	setup.badges = 0
+	setup.hearts = 0
+	setup.stars = 0
+	setup.nature = ""
+	if challenge.has(Challenge.Rule.NO_HELPERS):
+		setup.helpers.clear()
+		setup.shiny_helpers.clear()
+	if challenge.has(Challenge.Rule.NO_EVOLUTION):
+		setup.prepared = null
+		setup.evolves_into.clear()
+		setup.evolves_at.clear()
+		setup.branches.clear()
+	RoundMode.prepare(setup, RoundMode.Kind.CHALLENGE, challenge.grade)
 	return setup
 
 
@@ -137,6 +172,8 @@ func stage_for(id: StringName, target: int = 0) -> StageSetup:
 func _note_prices(stage: StageSetup) -> void:
 	for type: PokeType.Kind in stage.families:
 		for first: int in stage.families[type]:
+			if _collection.way_to(first) == FamilyBook.Way.LATER: # in a challenge of somebody who is further
+				continue
 			if not _collection.owns(first):
 				stage.defeated[first] = _collection.paid_of_family(first)
 				stage.prices[first] = _collection.price(first)
@@ -394,6 +431,8 @@ func _legend_in(arena: ArenaTable.Arena) -> int:
 		return certain[0]
 	var all: Array[int] = _collection.legends()
 	var others: Array[int] = all.filter(belongs)
+	if _stage + 1 < UltraWorld.FROM_STAGE:
+		others = others.filter(func(number: int) -> bool: return not SpeciesBook.record(number).is_ultra_beast)
 	if others.is_empty() or _collection.owned().size() < _rules.legends_from:
 		return 0
 	var fights: int = 0

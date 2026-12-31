@@ -44,6 +44,8 @@ var _collection: Collection = Collection.new()
 var _research: Research = Research.new()
 ## The lot of the day, see draw_lot().
 var lottery: Lottery = Lottery.new()
+var quiz: CryQuiz = CryQuiz.new()
+var challenges: ChallengeBook = ChallengeBook.new()
 var purse: Purse = Purse.new()
 var trainer: TrainerLook = TrainerLook.new()
 var _director: float
@@ -84,6 +86,10 @@ func _fill(data: Dictionary) -> void:
 	mastery.restore(SaveFile.take_table(data, "mastery"))
 	lottery = Lottery.new()
 	lottery.restore(SaveFile.take_table(data, "lottery"))
+	quiz = CryQuiz.new()
+	quiz.restore(SaveFile.take_table(data, "quiz"))
+	challenges = ChallengeBook.new()
+	challenges.restore(SaveFile.take_table(data, "challenges"))
 	_remember_first_year()
 	nest = Nest.new(_collection, _luck)
 	pinned = SaveFile.take_int(data, "pinned")
@@ -129,6 +135,8 @@ func to_table() -> Dictionary:
 	data["numbers"] = numbers.to_table()
 	data["research"] = _research.to_table()
 	data["lottery"] = lottery.to_table()
+	data["quiz"] = quiz.to_table()
+	data["challenges"] = challenges.to_table()
 	data["mastery"] = mastery.to_table()
 	data["purse"] = purse.to_table()
 	data["trainer"] = trainer.to_table()
@@ -271,9 +279,11 @@ func setup_for(leader: int, arena: StringName, target: int = 0, mode: RoundMode.
 
 func _dated(setup: RoundSetup) -> RoundSetup:
 	setup.date = today()
-	setup.coins = purse.coins if setup.mode != RoundMode.Kind.DAILY else 0
+	setup.coins = purse.coins if not setup.is_even() else 0
 	mastery.prepare(setup, numbers.damage_by_move)
-	if setup.mode != RoundMode.Kind.DAILY and not lottery.items.is_empty(): # the round of the day is the same for everybody
+	if setup.challenge:
+		setup.perks.clear()
+	if not setup.is_even() and not lottery.items.is_empty(): # the round of the day is the same for everybody
 		setup.gift = lottery.items[0]
 	return setup
 
@@ -329,6 +339,12 @@ func rival_wins() -> int:
 ## Seven digits that belong to this save, for good. They say nothing about who plays.
 func trainer_id() -> String:
 	return "%07d" % Luck.of(_luck, "trainer id", 0).randi_range(0, 9999999)
+
+
+## The last cry was guessed.
+func finish_quiz() -> void:
+	purse.add(quiz.finish(today(), GrowthRules.values().coins_per_cry))
+	_tell()
 
 
 ## Draws the lot of today. False if that has happened already.
@@ -459,6 +475,34 @@ func daily_setup(leader: int = 0) -> RoundSetup:
 ## The longest one of today, null if there was none.
 func best_today() -> BestRun:
 	return numbers.best_of_day(today())
+
+
+## A new one that anybody could play: a stage in this arena without special rules.
+func new_challenge(arena: StringName) -> Challenge:
+	var made: Challenge = Challenge.new()
+	made.arena = arena
+	made.generation = open_generation()
+	made.world = randi() % Challenge.WORLDS
+	return made
+
+
+## Leader 0 means the best one of those that the challenge allows.
+func challenge_setup(challenge: Challenge, leader: int = 0) -> RoundSetup:
+	if leader == 0 or not challenge.allows(leader):
+		leader = best_for(challenge)
+	return _dated(_planner().challenge_for(leader, challenge))
+
+
+## Who should lead in a challenge, 0 if nobody can.
+func best_for(challenge: Challenge) -> int:
+	var best: int = best_leader(challenge.arena)
+	if challenge.allows(best):
+		return best
+	best = 0
+	for number: int in owned():
+		if challenge.allows(number) and (best == 0 or entry(number).best_level > entry(best).best_level):
+			best = number
+	return best
 
 
 ## Generations whose Elite Four can be challenged, because all eight badges are there.
@@ -604,6 +648,7 @@ func _book(result: RoundResult) -> RoundReward:
 	var best_before: BestRun = numbers.daily
 	reward.place = numbers.enter(result, roundi(clock.call() as float))
 	reward.is_best_of_day = numbers.daily != best_before
+	reward.is_best_try = challenges.enter(result)
 	var before: Dictionary[String, float] = numbers.damage_by_move.duplicate()
 	reward.records = numbers.count(result, reward.levels, roundi(clock.call() as float))
 	for key: String in result.damage_by_move:

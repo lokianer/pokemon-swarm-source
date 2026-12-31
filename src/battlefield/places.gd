@@ -282,6 +282,20 @@ func eat(berry: Card.Berry) -> void:
 	_set_boost(Card.BOOST_TIME)
 
 
+## Guards or ghosts are here.
+func is_busy() -> bool:
+	return fighting != null or haunting > 0.0
+
+
+## Nobody sees them while the leader is in another world. Back again they have to be put into the land once more.
+func show_all(are_here: bool) -> void:
+	for place: Place in places:
+		if place.picture:
+			place.picture.visible = are_here
+	if are_here:
+		_put_up()
+
+
 func coins() -> int:
 	return maxi(0, _field.setup.coins - _field.log_book.spent())
 
@@ -447,7 +461,7 @@ func _offer(place: Place) -> Array[Card]:
 
 ## The same ones however often the TMs are changed. In the round of the day nothing costs coins.
 func _items_for_sale() -> Array[Card]:
-	if _field.setup.mode == RoundMode.Kind.DAILY:
+	if _field.setup.is_even():
 		return []
 	var hand: Array[Card] = CardDeck.sold_items(_field.hand.situation(), Luck.in_stage(_field.setup.world_seed, 0, "shelf %d %d" % [asking.piece.x, asking.piece.y]), 3)
 	for card: Card in hand:

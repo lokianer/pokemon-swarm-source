@@ -133,6 +133,14 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Shiny-Jagd:** Wer eine Familie schon hat, aber nicht schillernd, bezahlt mit weiteren Besiegten das nächste Ei zum selben Preis, so oft, bis ein Shiny schlüpft. Es liegt unter „SHINY“
   im Nest und schillert mit 2 %, nach jedem Fehlschlag 2 Punkte mehr. Unten im Lauf glitzern diese Familien.
 - **Schillernde im Lauf:** Wilde haben einen ruhigen goldenen Rand, alle 3 s funkeln kurz ein paar Sterne, bei eigenen nur die Sterne.
+- **Alpha-Pokémon:** In 60 % der Etappen (`Alphas`), nicht in der ersten Runde, bei Bossrausch, Safari und Verteidigung. Ein Riese aus einer Familie der Etappe ruht 500 bis
+  1500 Pixel vom Anfang mit 6 aus seiner Familie, auf der Karte ein roter Punkt. Ruhende greift niemand von selbst an. Wer näher als 74 Pixel kommt oder trifft, weckt alle.
+  Er hat 24-fache KP, 6 Level mehr und 1,8-fache Berührung. Läuft man weit genug weg, gibt er auf und behält seine Wunden. Besiegt lässt er einen Pokéball und viel EP da
+  und zählt bei den Münzen wie ein besiegtes Team.
+- **Ultrapforte:** Ab Etappe 5 in 8 % der Etappen (`Rift`), mit denselben Ausnahmen wie beim Alpha. Sie bleibt 25 s offen. Dahinter liegt für 60 s eine von sieben Welten (`UltraWorld`):
+  eine Arena mit gedrehten Farben (`LightData.hue`), nur Ultrabestien und nach 6 s eine riesige. Die Wellen warten so lange. Danach steht der Anführer wieder an der alten Stelle.
+  EP und Funde kommen mit, wer die Riesige besiegt hat, findet dort einen Pokéball. Wer darin speichert, macht vor der Pforte weiter.
+  Auch als zufällige legendäre Bosse kommen Ultrabestien erst ab Etappe 5. Wer eine jagt (angepinnt, Spur, verwundet), trifft sie früher.
 - **Seltene Gegner:** In 5 % der Etappen kommt einmal ein schillerndes Pokémon mit 25-fachen KP. Es lässt immer einen Pokéball fallen und zählt als
   schillernder Fund.
 - **Arenaleiter:** acht je Generation (`GymBook`). In einer Arena ihres Typs warten sie als Boss, sobald vier Arten gefangen sind, die früheste Generation
@@ -155,6 +163,8 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | Tagesrunde | wie Endlos, immer normal schwer. Das Datum legt Arena, Welt, Bewohner, ersten Boss und Startstärke fest. Beliebig viele Versuche, die längste Zeit des Tages zählt. In der Rekordliste steht jeder Tag einmal |
 | Top Vier | Die vier und der Champ einer Generation nacheinander, sobald alle acht Orden von ihr da sind. Wie im Boss-Rausch Start mit Level 30 und je Sieg zwölf Level. 10 % mehr KP als dort, Treffer kosten ein Drittel statt der Hälfte. Schwierigkeit wählbar. Jeder Sieg kommt mit Pokémon, Level, Zeit und Tag in die Ruhmeshalle. Galar hat keine Top Vier, dort warten die Stärksten des Champ-Cups. |
 | Boss-Rausch | fünf Bosse. Start auf Level 30, je Boss 12 Level dazu und 60 % Heilung, Treffer halb so stark. Bestzeit zählt nur mit allen fünf. Ein geschickter Bot schafft im Schnitt gut drei |
+| Verteidigung | wie Endlos, aber alle laufen zu einem Ei neben dem Anfang (`GuardedEgg`) und kommen von allen Seiten um Ei und Bild. Nur wer näher als 58 Pixel am Anführer ist, geht auf ihn los. Eine Berührung kostet das Ei 7 % dessen, was sie den Anführer kosten würde, höchstens zweimal je Sekunde. Es heilt 12 % je Welle und 40 % je Boss. Der Anführer bleibt im Umkreis von 270 Pixeln. Nach jeder zweiten Welle liegt ein Pokéball in der Nähe. Keine Orte, Alphas, Pforten und Trainer. Ist das Ei kaputt, ist die Runde vorbei. Ein Bot hält etwa 9 Minuten durch |
+| Herausforderung | selbst gebaut (`Challenge`): Arena, Boss, Ziel (eine Etappe, nur der Boss, endlos), Schwierigkeit, Typ des Anführers und 7 Regeln (ohne Helfer, ohne Items, keine Heilung, eine Attacke, keine Entwicklung, halbe KP, Gegner 30 % schneller). Der Code hat 12 Zeichen mit 60 Bit, davon 8 zur Prüfung, und legt auch Welt und Bewohner fest. Alle starten gleich: ohne Orden, Herzen, Sterne, Wesen und Regisseur. Je Regel 10 % mehr Level und Münzen, „nur der Boss“ gibt ein Viertel. Legendäre lassen sich hier nicht fangen. Die letzten 12 stehen mit Bestzeit im Menü |
 | Safari | kein Schaden, kein Boss, die Wellen beginnen immer wieder von vorn. Halbe Level für das Nest |
 
 Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 1,8 / 2,4, Berührung · 1 / 1,25 / 1,5 / 1,8 und Level für das Nest
