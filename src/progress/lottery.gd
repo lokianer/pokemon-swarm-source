@@ -59,7 +59,7 @@ static func key_of(one: StatUpgrade) -> String:
 ## Items that are good for everybody: nothing cursed, nothing for a single type, nothing that only works at once.
 static func _possible() -> Array[StatUpgrade]:
 	return (load("res://data/round.tres") as RoundData).upgrades.filter(func(one: StatUpgrade) -> bool:
-		return not one.is_cursed and one.most_levels > 0 and one.stat != StatUpgrade.Stat.TYPE)
+		return not one.is_cursed and one.price == 0 and one.most_levels > 0 and one.stat != StatUpgrade.Stat.TYPE)
 
 
 ## Nobody gets a second one on the same day, nor by setting the clock back.

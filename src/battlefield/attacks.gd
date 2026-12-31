@@ -204,7 +204,7 @@ func strike(enemy: Enemy, slot: AttackSlot, way: Vector2, later: float = 0.0) ->
 		push *= _add_extras([attack.show.extra], enemy, slot)
 	var drain: float = _sheet.bonus(StatUpgrade.Stat.DRAIN) + (attack.move.drain * rules.drain_share if attack.move else 0.0) + (attack.parts[1].move.drain * rules.drain_share if not attack.parts.is_empty() else 0.0)
 	if drain > 0.0:
-		var healed: float = minf(minf(_hit.amount, enemy.hp) * drain, _drain_left)
+		var healed: float = minf(minf(_hit.amount, enemy.hp) * drain * (1.0 + _sheet.bonus(StatUpgrade.Stat.ROOT)), _drain_left)
 		_drain_left -= healed
 		_player.mend(healed)
 	swarm.hurt(enemy, _hit.amount, way * push)

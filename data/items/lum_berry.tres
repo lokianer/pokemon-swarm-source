@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("script")
 title = "Prunusbeere"
-text = "+30 % Heilung durch Beeren."
+text = "+40 % Heilung durch Beeren."
 icon = ExtResource("icon")
 stat = 28
-amount = 0.3
+amount = 0.4
 most_levels = 2

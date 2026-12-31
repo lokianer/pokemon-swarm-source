@@ -73,6 +73,11 @@ func show_health(hp: int, max_hp: int) -> void:
 	_leader.show_health(hp, max_hp)
 
 
+## Beside the health.
+func show_coins(left: int) -> void:
+	_leader.show_coins(left)
+
+
 func show_experience(level: int, points: int, needed: int) -> void:
 	_leader.show_experience(level, float(points) / needed)
 

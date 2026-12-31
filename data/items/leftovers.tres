@@ -9,5 +9,5 @@ title = "Überreste"
 text = "Heilt langsam KP."
 icon = ExtResource("icon")
 stat = 7
-amount = 0.0005
+amount = 0.0008
 most_levels = 3

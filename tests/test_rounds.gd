@@ -219,6 +219,22 @@ func test_branches() -> void:
 	equal(_keys(taken), [106, 107, 237], "all are there, so chance decides")
 
 
+## What the player got once can be chosen again.
+func test_ways_to_choose_from() -> void:
+	var setup: RoundSetup = _profile([236, 106]).setup_for(236, _arena(PokeType.Kind.FIGHTING))
+	equal(_sorted(setup.stages(236, 20)), [106, 107], "Kapoera does not exist in generation 1")
+	setup = _profile([133, 134]).setup_for(133, _arena(WATER))
+	equal(setup.stages(133, 20), [134], "Aquana was there before, so it needs no stone")
+	setup = _profile([133, 134], { "collection": { "bag": [[133, 135]] } }).setup_for(133, _arena(WATER))
+	equal([setup.stages(133, 20), setup.prepared.into], [[135, 134], 135], "and a new stone comes first")
+	equal(_profile([133]).setup_for(133, _arena(WATER)).stages(133, 99), [], "without anything it stays Evoli")
+
+
+func _sorted(numbers: Array[int]) -> Array[int]:
+	numbers.sort()
+	return numbers
+
+
 func test_things_from_the_bag() -> void:
 	var profile: Profile = _profile([25, 79, 92, 93], { "collection": { "bag": [[25, 26], [93, 94]] } })
 	var setup: RoundSetup = profile.setup_for(25, _arena(PokeType.Kind.ELECTRIC))

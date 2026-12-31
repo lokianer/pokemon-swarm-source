@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/rare_candy.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Sonderbonbon"
+text = "Fünf Level sofort."
+icon = ExtResource("icon")
+stat = 45
+amount = 5.0
+most_levels = 0
+price = 120

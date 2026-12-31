@@ -44,6 +44,8 @@ var rivals: Array[int] = []
 var deeds: Dictionary[int, Deeds] = {}
 ## Gangs that were beaten, for example Team Rocket.
 var gangs: int = 0
+## Coins that were paid in this round.
+var spent: int = 0
 ## Gym leaders that were beaten, by GymBook number.
 var badges: Array[int] = []
 ## First stages of the fossils that were found, and kinds of the shiny ones that were beaten.

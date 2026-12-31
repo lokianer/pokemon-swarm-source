@@ -221,7 +221,7 @@ func test_what_heals_and_what_hurts_by_itself() -> void:
 	field.take_item(_item("Tsitrubeere"))
 	field.player.hp = 1
 	field.held.step(0.1)
-	equal(field.player.hp, 1 + ceili(field.player.max_hp * 0.25), "an emergency")
+	equal(field.player.hp, 1 + ceili(field.player.max_hp * 0.35), "an emergency")
 	field.player.hp = 1
 	field.held.step(0.1)
 	equal(field.player.hp, 1, "only once")

@@ -2,6 +2,9 @@ class_name RoundMode
 extends RefCounted
 ## The ways a round can be played, and how hard it is.
 
+const MEGA_FROM: int = 3 ## The first stage in which bosses take their mega form.
+const _MEGA_CHANCE: float = 0.5
+
 enum Kind {
 	JOURNEY, ## Arena after arena with a rest between them.
 	ENDLESS, ## One arena without a rest, until the leader falls.
@@ -31,7 +34,7 @@ static func prepare(setup: RoundSetup, mode: Kind, grade: int) -> void:
 
 ## Who comes at the end of this stage, in a mode without a rest.
 static func boss_at(setup: RoundSetup, stage: int, luck: RandomNumberGenerator) -> int:
-	return LeagueBook.of(setup.league)[mini(stage, LeagueBook.EACH - 1)].species if setup.mode == Kind.LEAGUE else next_boss(setup.generation, luck)
+	return LeagueBook.of(setup.league)[mini(stage, LeagueBook.EACH - 1)].species if setup.mode == Kind.LEAGUE else next_boss(setup.generation, luck, stage)
 
 
 static func put_boss(stage: StageSetup, number: int) -> void:
@@ -42,10 +45,19 @@ static func put_boss(stage: StageSetup, number: int) -> void:
 	stage.gym = 0
 
 
+## In later stages every second time only those who have a mega form, if there are any.
+static func with_mega(numbers: Array, stage: int, luck: RandomNumberGenerator) -> Array:
+	if stage + 1 < MEGA_FROM or luck.randf() >= _MEGA_CHANCE:
+		return numbers
+	var found: Array = numbers.filter(func(number: int) -> bool: return not SpeciesForm.with_stone(number).is_empty())
+	return found if not found.is_empty() else numbers
+
+
 ## Somebody strong of any type.
-static func next_boss(generation: int, luck: RandomNumberGenerator) -> int:
+static func next_boss(generation: int, luck: RandomNumberGenerator, stage: int = 0) -> int:
 	var strong: PackedInt32Array = FamilyBook.of(generation).strongest_of(luck.randi_range(0, PokeType.Kind.size() - 1) as PokeType.Kind)
-	return strong[luck.randi_range(0, strong.size() - 1)]
+	var wanted: Array = with_mega(Array(strong), stage, luck)
+	return wanted[luck.randi_range(0, wanted.size() - 1)]
 
 
 ## Runs in this mode have a list of the best ones.

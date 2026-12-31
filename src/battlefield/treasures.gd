@@ -22,6 +22,7 @@ var _seed: int = 0
 var _stage: int = 0
 var _around: Vector2
 var _made: int = 0
+var _is_on_land: bool = false # no lake covers one of them
 
 
 func begin(data: RoundData, world_seed: int, stage: int, allowed: bool, around: Vector2) -> void:
@@ -38,6 +39,10 @@ func begin(data: RoundData, world_seed: int, stage: int, allowed: bool, around: 
 
 ## Puts there what comes into view now.
 func step(view: Rect2, world: World, pickups: Pickups) -> void:
+	if not _is_on_land:
+		_is_on_land = true
+		for i: int in hidden.size():
+			hidden[i] = world.shore_near(hidden[i]).round()
 	var area: Rect2 = view.grow(_EARLY)
 	for i: int in range(hidden.size() - 1, -1, -1):
 		if area.has_point(hidden[i]):
@@ -53,6 +58,7 @@ func to_table() -> Dictionary:
 func restore(data: Dictionary) -> void:
 	if not data.has("hidden"):
 		return
+	_is_on_land = false
 	hidden = []
 	for one: Variant in SaveFile.take_list(data, "hidden"):
 		var pair: Array = one if one is Array else []
@@ -65,6 +71,7 @@ func restore(data: Dictionary) -> void:
 
 
 func _hide() -> void:
+	_is_on_land = false
 	var luck: RandomNumberGenerator = RandomNumberGenerator.new()
 	luck.seed = hash([_seed, _stage, "balls"])
 	var first: float = luck.randf() * TAU

@@ -46,3 +46,4 @@ __pycache__/
 /assets/text/entries.json*
 /assets/ui/*
 !/assets/ui/shadow*
+/assets/world/places/

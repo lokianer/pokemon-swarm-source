@@ -33,6 +33,12 @@ enum Climate {
 @export var layers: Array[LayerData] = []
 ## The pieces the arena is put together from. With them it needs no layers, growths and landmarks.
 @export var chunks: ChunkBook
+## What the land can be like, one of them for each world. See LandStyle.
+@export var styles: Array[LandStyle.Kind] = [LandStyle.Kind.PATCHWORK]
+## Grounds that also cover large fields, by their tiles.
+@export var fields: Array[StringName] = []
+## The ground of large lakes or chasms, by its tiles. Empty: none.
+@export var lake: StringName
 
 @export_group("Things")
 ## Share of the squares of 8 x 8 cells that hold something.

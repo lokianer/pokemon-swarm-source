@@ -106,7 +106,7 @@ func to_table(boss: Boss) -> Dictionary:
 		return {}
 	return {
 		"level": boss.level, "strength": boss.strength, "touch": boss.touch, "hp": boss.hp, "at": [boss.position.x, boss.position.y],
-		"is_met": boss.is_met, "is_angry": boss.is_angry, "clock": clock,
+		"is_met": boss.is_met, "is_angry": boss.is_angry, "clock": clock, "form": boss.species.form.key if boss.species.form else "",
 	}
 
 
@@ -125,6 +125,9 @@ func restore(data: Dictionary, number: int) -> void:
 	boss.is_met = SaveFile.take_bool(data, "is_met", true)
 	boss.is_angry = SaveFile.take_bool(data, "is_angry")
 	clock = SaveFile.take_float(data, "clock")
+	var form: SpeciesForm = SpeciesForm.find(SaveFile.take_text(data, "form"))
+	if form and form.number == number:
+		boss.show_species(SpeciesData.boss_as(form))
 
 
 func _listen_to(boss: Boss) -> void:
@@ -151,8 +154,9 @@ func step(delta: float) -> void:
 	if not boss.is_met and _is_in_sight(boss):
 		_meet(boss)
 	clock += delta
-	if boss.is_met and boss.species.form == null and float(boss.hp) / boss.max_hp < _field.round_data.primal_below:
-		_awaken(boss)
+	for one: Boss in _field.swarm.bosses():
+		if one.is_met and one.species.form == null and (one.is_half_beaten() or float(one.hp) / one.max_hp < _field.round_data.primal_below):
+			_awaken(one)
 	_field.hud.show_boss(boss.species.record(), _field.stage.boss_is_legend, health(), _field.swarm.partner.species.record() if _field.swarm.partner else null)
 	var points: int = boss.hp + (_field.swarm.partner.hp if _field.swarm.partner else 0)
 	if points != _known_hp:
@@ -199,14 +203,25 @@ func look_at_legend() -> void:
 		_field.spotlight.fade()
 
 
-## Groudon and Kyogre take their primal form when it gets serious.
+## Groudon and Kyogre take their primal form when it gets serious, and in later stages everybody a mega form who has one.
 func _awaken(boss: Boss) -> void:
-	for form: SpeciesForm in SpeciesForm.of(boss.species.number):
-		if form.key.ends_with("_primal"):
-			boss.show_species(SpeciesData.boss_as(form))
-			_field.player.shake(5.0)
-			_field.marks.spread(boss.position, 110.0, PokeType.COLORS[boss.species.types[0]], 0.8, 8.0)
-			_field.say("%s!" % form.title)
+	var form: SpeciesForm = _form_for(boss)
+	if form == null:
+		return
+	boss.show_species(SpeciesData.boss_as(form))
+	_field.player.shake(5.0)
+	_field.hud.flash()
+	for i: int in 2:
+		_field.marks.spread(boss.position, 70.0 + 40.0 * i, PokeType.COLORS[boss.species.types[i % boss.species.types.size()]], 0.6 + 0.2 * i, 8.0)
+	_field.effects.sparkle(boss.middle(), 12, 30.0)
+	_field.say("%s!" % form.title)
+
+
+## Null if it stays as it is. World and stage decide between X and Y.
+func _form_for(boss: Boss) -> SpeciesForm:
+	var is_late: bool = _field.waves.stage + 1 >= RoundMode.MEGA_FROM and boss.is_half_beaten()
+	var found: Array[SpeciesForm] = SpeciesForm.with_stone(boss.species.number).filter(func(form: SpeciesForm) -> bool: return is_late or form.key.ends_with("_primal"))
+	return found[Luck.in_stage(_field.setup.world_seed, _field.waves.stage, "mega").randi() % found.size()] if not found.is_empty() else null
 
 
 ## Share of its full health that the boss has lost here.

@@ -31,6 +31,10 @@ var middle: Vector2
 ## Where balls lie, and the colours of other things by their places.
 var balls: Array[Vector2] = []
 var others: Dictionary[Vector2, Color] = {}
+## The special places, dark ones have nothing more to give.
+var places: Dictionary[Vector2, Color] = {}
+## It also shows where nobody has been.
+var knows_all: bool = false
 
 var _known: Dictionary[Vector2i, ImageTexture] = {} # chunks that have been seen
 var _colours: PackedColorArray = [] # of the grounds
@@ -71,6 +75,22 @@ func look_around() -> void:
 	for coords: Vector2i in world.chunks():
 		if not _known.has(coords):
 			_known[coords] = ImageTexture.create_from_image(_picture(world.chunk_flags(coords), world.chunk_plots(coords)))
+	if knows_all:
+		_look_afar()
+
+
+## One chunk at a time that nobody has seen, the closest first.
+func _look_afar() -> void:
+	var here: Vector2i = Vector2i((middle / World.CELL / WorldGenerator.CHUNK).floor())
+	var reach: Vector2i = Vector2i((size / _times() / WorldGenerator.CHUNK * 0.5).ceil())
+	for ring: int in range(1, maxi(reach.x, reach.y) + 1):
+		for y: int in range(-mini(ring, reach.y), mini(ring, reach.y) + 1):
+			for x: int in range(-mini(ring, reach.x), mini(ring, reach.x) + 1):
+				var coords: Vector2i = here + Vector2i(x, y)
+				if maxi(absi(x), absi(y)) == ring and not _known.has(coords):
+					var chunk: WorldGenerator.Chunk = world.generator.build(coords)
+					_known[coords] = ImageTexture.create_from_image(_picture(chunk.flags, chunk.plots))
+					return
 
 
 func knows(coords: Vector2i) -> bool:
@@ -123,6 +143,8 @@ func _draw() -> void:
 				draw_texture_rect(picture, Rect2(Vector2(x, y) * side - corner, Vector2.ONE * side), false)
 	for at: Vector2 in others:
 		_dot(place_for(at), others[at])
+	for at: Vector2 in places:
+		_house(place_for(at), places[at])
 	for at: Vector2 in balls:
 		_ball(place_for(at))
 	_dot((size * 0.5).round(), _HERE)
@@ -133,6 +155,16 @@ func _draw() -> void:
 func _dot(at: Vector2, color: Color) -> void:
 	draw_rect(Rect2(at - Vector2(2, 2), Vector2(5, 5)), _DARK)
 	draw_rect(Rect2(at - Vector2(1, 1), Vector2(3, 3)), color)
+
+
+func _house(at: Vector2, color: Color) -> void:
+	for y: int in 9:
+		var half: int = mini(y, 4) if y < 5 else 4
+		draw_rect(Rect2(at + Vector2(-half, y - 5), Vector2(half * 2 + 1, 1)), _DARK)
+	for y: int in range(1, 4):
+		draw_rect(Rect2(at + Vector2(1 - y, y - 5 + 1), Vector2(y * 2 - 1, 1)), color)
+	draw_rect(Rect2(at + Vector2(-3, 0), Vector2(7, 3)), color)
+	draw_rect(Rect2(at + Vector2(0, 1), Vector2(1, 2)), _DARK)
 
 
 func _ball(at: Vector2) -> void:

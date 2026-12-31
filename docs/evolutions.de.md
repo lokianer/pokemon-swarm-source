@@ -28,7 +28,7 @@ Du behältst beide Formen. Es zählt das Level in der laufenden Runde.
 | Sonderfall | Regel |
 |---|---|
 | Tausch | Gibt es nicht. Du brauchst die Verbindungsschnur oder den Gegenstand, den das Pokémon beim Tausch trägt. |
-| Mehrere Entwicklungen, z. B. Evoli | Der Gegenstand entscheidet. Ohne Gegenstand kommt zuerst eine Form, die dir fehlt. |
+| Mehrere Entwicklungen, z. B. Evoli | Du wählst in der Runde. Zur Wahl steht alles, wofür du die Bedingung erfüllst. Was du schon besitzt, geht auch ohne neuen Gegenstand. |
 | King-Stein, Metallmantel | Nur die aus dem Nest zählen. Die Karten in der Runde machen nur stärker. |
 | Sonderbonbon | Kommt im Nest, wenn keine Eier und Gegenstände mehr fehlen. Damit reicht Level 16. |
 

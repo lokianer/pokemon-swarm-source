@@ -140,7 +140,7 @@ extends Resource
 @export_group("Berries")
 ## Share of defeated enemies that leave a berry, and how much of the health it gives back.
 @export var berry_chance: float = 0.015
-@export var berry_heal: float = 0.1
+@export var berry_heal: float = 0.08
 
 @export_group("Rare finds")
 ## Share of defeated enemies that leave the stone of a mega form, as long as the leader is ready for one and has none.
@@ -210,8 +210,8 @@ extends Resource
 @export_group("Treasures")
 ## So many balls lie in each stage, between so many pixels away from its start.
 @export var treasures: int = 6
-@export var treasure_near: float = 300.0
-@export var treasure_far: float = 1100.0
+@export var treasure_near: float = 600.0
+@export var treasure_far: float = 3000.0
 ## So many items to choose from in each of them.
 @export var ball_items: int = 3
 

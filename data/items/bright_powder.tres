@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/bright_powder.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Blendpuder"
+text = "6 % Chance, einem Treffer auszuweichen."
+icon = ExtResource("icon")
+stat = 38
+amount = 0.06
+most_levels = 3

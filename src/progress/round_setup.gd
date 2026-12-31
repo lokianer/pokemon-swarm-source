@@ -18,9 +18,11 @@ var helpers: Array[int] = []
 var shiny_helpers: Array[int] = []
 ## Evolution from the bag that happens in this round, null if there is none.
 var prepared: EvolutionThing
-## What the leader and its later stages turn into, and at which level. Branches are decided already.
+## What the leader and its later stages turn into, and at which level.
 var evolves_into: Dictionary[int, int] = {}
 var evolves_at: Dictionary[int, int] = {}
+## Where there are several ways: the others that the player can choose instead, and at which level. By what it turns into.
+var branches: Dictionary[int, int] = {}
 ## How it is played, and how hard: 0 to 3, see RoundMode.
 var mode: RoundMode.Kind = RoundMode.Kind.JOURNEY
 var grade: int = 0
@@ -42,6 +44,8 @@ var badges: int = 0
 var hearts: int = 0
 ## Stars of its Prestige, 0 to 5.
 var stars: int = 0
+## Coins the player can spend on the way.
+var coins: int = 0
 ## Attacks that are shown in their second colour, and the small bonuses of golden ones: MoveMastery.Perk by the key of the move.
 var second_colours: PackedStringArray = []
 var perks: Dictionary[String, int] = {}
@@ -58,3 +62,15 @@ var stage: StageSetup
 ## What the leader turns into when it has reached this level, 0 if it stays as it is. Ask at every level-up.
 func next_stage(current: int, level: int) -> int:
 	return evolves_into[current] if evolves_into.has(current) and level >= evolves_at[current] else 0
+
+
+## Everything the leader can turn into now, next_stage() first.
+func stages(current: int, level: int) -> Array[int]:
+	var found: Array[int] = []
+	var first: int = next_stage(current, level)
+	if first > 0:
+		found.append(first)
+	for evolution: EvolutionRecord in SpeciesBook.record(current).evolutions:
+		if branches.has(evolution.into) and level >= branches[evolution.into] and evolution.into != first:
+			found.append(evolution.into)
+	return found

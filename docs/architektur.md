@@ -77,8 +77,12 @@ erst unter halben KP, nie kommt zweimal derselbe. Jede Art ist eine Klasse mit `
 (das wird gleich getroffen, für Bots) und eigenem Malen. Alle Zeiten und Größen stehen in `data/bosses.tres` (`BossRules`). Eine neue Art: Klasse schreiben, Wert an `Kind` anhängen, in `BossMove.make` eintragen.
 
 **Karten aus Chunks:** Hat eine Arena `ArenaData.chunks` (`data/chunks/*.tres`, `ChunkBook`), wird sie aus gezeichneten Stücken von 16 x 16 Feldern
-zusammengesetzt. Das Format steht oben in `chunk_book.gd`. `ChunkLayout` legt je 5 x 5 Stücke einen Ort fest, verbindet die Orte mit Wegen, lässt Bäche
+zusammengesetzt. Das Format steht oben in `chunk_book.gd`. `ChunkLayout` legt je Gegend einen Ort fest, verbindet die Orte mit Wegen, lässt Bäche
 von Teich zu Teich laufen und füllt den Rest mit ruhigen Stücken, auch großen von 32 x 32. Jedes Stück kommt auch gespiegelt vor, keines neben sich selbst.
+Wie weit die Orte auseinander liegen, wie krumm die Wege sind, wie dicht das Land ist und wie groß Felder und Seen werden, sagt `LandStyle`. Jede Arena
+nennt in `styles` einen oder mehrere davon, die Startzahl der Welt wählt einen aus. `fields` sind ihre Böden für große Felder, `lake` der für Seen. Ein See
+hat immer ein eigenes Quadrat mit Abstand zum nächsten, damit er niemanden einschließt. Ändert sich, wie Welten entstehen, `_LAND` in `battlefield.gd`
+erhöhen: Gespeicherte Runden suchen dann einen freien Platz.
 `test_world.gd` prüft Buchstaben, Anschlüsse und dass überall drei Felder Platz sind. Wände sind eigene Buchstaben. Alle 54 Arenen sind so
 gebaut: die Dorfwiese von Hand in ihrer Datei, die anderen in `MAPS` von `tools/draw_chunks.py`, das ihre Dateien schreibt. Die alte Bauweise aus
 Schichten, Bewuchs und Landmarks gibt es noch zum Vergleichen (`--pieces=0` bei `arena_pictures.gd`, `pieces=0` bei `measure.gd`).

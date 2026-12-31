@@ -271,6 +271,7 @@ func setup_for(leader: int, arena: StringName, target: int = 0, mode: RoundMode.
 
 func _dated(setup: RoundSetup) -> RoundSetup:
 	setup.date = today()
+	setup.coins = purse.coins if setup.mode != RoundMode.Kind.DAILY else 0
 	mastery.prepare(setup, numbers.damage_by_move)
 	if setup.mode != RoundMode.Kind.DAILY and not lottery.items.is_empty(): # the round of the day is the same for everybody
 		setup.gift = lottery.items[0]
@@ -599,6 +600,7 @@ func _book(result: RoundResult) -> RoundReward:
 	reward.marks = nest.add_levels(reward.levels)
 	reward.coins = _rules.coins_of(result, reward.badges.size())
 	purse.add(reward.coins)
+	purse.pay(mini(result.spent, purse.coins))
 	var best_before: BestRun = numbers.daily
 	reward.place = numbers.enter(result, roundi(clock.call() as float))
 	reward.is_best_of_day = numbers.daily != best_before

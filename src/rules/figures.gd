@@ -19,10 +19,12 @@ static func stronger(after: float, before: float) -> String:
 
 
 ## What an item changes for this leader. Empty if its own text says enough.
-static func item(sheet: StatSheet, slots: Array[AttackSlot], which: StatUpgrade) -> String:
+static func item(sheet: StatSheet, slots: Array[AttackSlot], which: StatUpgrade, times: int = 1) -> String:
 	if which.stat == StatUpgrade.Stat.HEAL:
 		return Say.text("Heilt %d KP.") % ceili(sheet.max_hp() * which.amount)
-	var after: StatSheet = sheet.with(which)
+	var after: StatSheet = sheet
+	for i: int in times:
+		after = after.with(which)
 	if which.stat == StatUpgrade.Stat.REGENERATION:
 		return healing(after) if sheet.healing() <= 0.0 else Say.text("Heilt %d KP pro Minute statt %d.") % [roundi(after.healing()), roundi(sheet.healing())]
 	var parts: PackedStringArray = []

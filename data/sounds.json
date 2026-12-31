@@ -34,7 +34,15 @@
 		"storm": {"song": "mus_route110", "for": "a plain in a thunderstorm"},
 		"savanna": {"song": "mus_safari_zone", "for": "the savanna"},
 		"mountain": {"song": "mus_route3", "for": "a mountain pass"},
-		"ice": {"song": "mus_underwater", "for": "a cave of ice"}
+		"ice": {"song": "mus_underwater", "for": "a cave of ice"},
+		"graves": {"song": "mus_lavender", "for": "an old graveyard"},
+		"blossoms": {"song": "mus_berry_pick", "for": "a garden full of flowers"},
+		"tunnels": {"song": "mus_sevii_cave", "for": "tunnels in the earth"},
+		"springs": {"song": "mus_cinnabar", "for": "hot springs"},
+		"deep_cave": {"song": "mus_cave_of_origin", "for": "crystals and the darkest cave"},
+		"fields": {"song": "mus_route11", "for": "a road through fields"},
+		"moor": {"song": "mus_mt_pyre", "for": "a moor in the fog"},
+		"mirrors": {"song": "mus_b_palace", "for": "a hall of mirrors"}
 	},
 	"fanfares": {
 		"level_up": {"song": "mus_level_up", "for": "a level up that deserves a pause, like one with cards"},

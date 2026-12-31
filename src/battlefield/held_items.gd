@@ -3,6 +3,7 @@ extends RefCounted
 ## Items that do something at a certain moment: when somebody hits the leader, when little health is left, or all the time.
 
 const _SAFE: float = 0.7 # seconds after the balloon has burst
+const _DODGED: float = 0.4
 const _SMOKE_REACH: float = 110.0
 const _THROWN: float = 170.0 # pixels
 const _SMOKE: Color = Color("c8c8d8")
@@ -27,6 +28,9 @@ func arrive() -> void:
 
 func step(delta: float) -> void:
 	var player: Player = _field.player
+	_field.sheet.untouched += delta
+	if not _field.swarm.enemies.is_empty() and _is_ready(StatUpgrade.Stat.MASTER):
+		_field.finds.has_blast = true
 	for stat: StatUpgrade.Stat in _waits:
 		_waits[stat] = maxf(0.0, _waits[stat] - delta)
 	player.mend(_field.sheet.healing() / 60.0 * delta)
@@ -51,7 +55,18 @@ func catches() -> bool:
 	return true
 
 
+## Whether this hit goes past. Draws luck only with such an item, so that a round without it stays as it was.
+func dodges() -> bool:
+	var chance: float = _field.sheet.bonus(StatUpgrade.Stat.DODGE)
+	if chance <= 0.0 or _field.dice.randf() >= chance:
+		return false
+	_field.player.protect(_DODGED)
+	_field.numbers.show_text(_field.player.middle() - Vector2(0, 10), Say.text("Daneben"), _SMOKE, false)
+	return true
+
+
 func was_hit() -> void:
+	_field.sheet.untouched = 0.0
 	if _is_ready(StatUpgrade.Stat.SMOKE):
 		_field.swarm.throw_back(_field.player.position, _SMOKE_REACH)
 		_field.marks.spread(_field.player.position, _SMOKE_REACH, _SMOKE, 0.5, 8.0)
@@ -63,11 +78,12 @@ func touched_by(enemy: Enemy) -> void:
 
 
 func to_table() -> Dictionary:
-	return {"eaten": _is_eaten, "waits": _waits.keys().map(func(stat: StatUpgrade.Stat) -> Array: return [int(stat), _waits[stat]])}
+	return {"eaten": _is_eaten, "untouched": _field.sheet.untouched, "waits": _waits.keys().map(func(stat: StatUpgrade.Stat) -> Array: return [int(stat), _waits[stat]])}
 
 
 func restore(data: Dictionary) -> void:
 	_is_eaten = data.get("eaten") is bool and data["eaten"]
+	_field.sheet.untouched = SaveFile.take_float(data, "untouched", StatSheet.RAGE_TIME)
 	for one: Variant in SaveFile.take_list(data, "waits"):
 		var pair: Array = one if one is Array else []
 		if pair.size() == 2 and pair.all(RoundMemory.is_number) and int(pair[0] as float) in StatUpgrade.Stat.values():

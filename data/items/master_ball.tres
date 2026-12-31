@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/master_ball.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Meisterball"
+text = "Besiegt alle 40 s alle Gegner im Bild außer Bossen."
+icon = ExtResource("icon")
+stat = 43
+amount = 40.0
+most_levels = 1
+price = 400

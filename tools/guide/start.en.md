@@ -132,6 +132,8 @@ Bosses have 3 attacks and a fourth one below half HP. After 3 attacks the boss i
 | Sparks | Jump between the yellow rings. Cross the line right after a spark. |
 | Ice | Does no damage, but is slippery. |
 
+From stage 3 on a boss takes its Mega form at half HP if it has one. Its stats change, and often its types too.
+
 In your first run the boss neither charges up nor gets angry.
 
 ![The boss charges up: empty the bar or leave the circle](blast.png)
@@ -149,7 +151,7 @@ Up to level 20 you get three cards at every second level, after that at every fo
 | [Item](items.html) | Up to 5 different ones. Cursed items also have a drawback. |
 | Helper | A Pokémon from your collection fights along with half its power, always with the same attack. Evolved ones usually have a stronger one. Up to 2. |
 | Fuse | Turns two attacks at level 5 into a stronger one. See [Fusions](fusions.html). |
-| Berry | Heals 15 % of your HP. Only appears below 40 % HP. |
+| Berry | Heals 20 % of your HP. Only appears below 40 % HP. |
 
 - **Beyond level 100:** Every further level gives one point to HP, attack, defense or speed, at random.
 - **Draw again:** 2 times per run. You get three other cards.
@@ -167,12 +169,30 @@ Up to level 20 you get three cards at every second level, after that at every fo
 | Rival | Stays for 50 seconds. Defeat the whole team to get a Poké Ball. |
 | Shiny Pokémon | Golden outline, 25 times the HP. Always drops a Poké Ball. |
 | Swarm | Only one family comes for a minute. Good for getting its egg. |
-| Berry on the ground | Heals 10 % of your HP. Leave it there while your HP is full. |
-| Poké Ball on the ground | 6 in each stage. You choose one of 3 items or take nothing. If you have everything, it gives experience for one level. The map shows where they are. |
+| Berry on the ground | Heals 8 % of your HP. Leave it there while your HP is full. |
+| Poké Ball on the ground | 6 in each stage, spread far across the map. You choose one of 3 items or take nothing. If you have everything, it gives experience for one level. The map shows where they are. |
 
 ![Team Rocket: counter at the top, arrows at the edge](rocket.png)
 
 ![Poké Ball and large map](map.png)
+
+## Special places
+
+Each stage has 3 of them, far apart and each in another direction. On the map they are small houses. Each gives something once and is dark after that. If you take nothing, you can come back. There are none in the boss rush and the safari.
+
+| Place | What it gives |
+|---|---|
+| Pokémon Center | Heals you strongly for 30 seconds. |
+| Poké Mart | One of 3 TMs is free, 3 others cost 50 coins. After that it offers up to 3 strong items for coins that you find nowhere else. You can buy one. |
+| Abandoned Lab | Defeat 3 Voltorb and 3 Magnemite for one of your strongest TMs. |
+| Ghost Graveyard | Only ghosts come for 30 seconds. Then you choose one of 3 cursed items. |
+| Dojo | Defeat the challenger. Then an attack of your choice gains one level. |
+| Day Care | One helper gains a level. If you have none, one joins you. |
+| Berry Grove | Choose: full HP, or 40 % faster or stronger for 20 seconds. |
+| Old Shrine | Pay a quarter of your HP for an item with two levels at once. |
+| Radio Tower | Shows the whole map and calls a shiny Pokémon. |
+
+![A Poké Mart beside the way](places.png)
 
 ![Three items to choose from](ball.png)
 
@@ -326,7 +346,7 @@ The more Pokémon you have, the better your chances. Missed days are gone.
 
 ## Coins
 
-Every run gives coins at the end, lost ones too: 1 per level, 25 per boss, 40 per beaten team such as Team Rocket, and 50 per new badge. "Trainer" under "More" shows how many you have. You can spend them there on figures, hairstyles and clothes. They never cost real money.
+Every run gives coins at the end, lost ones too: 1 per level, 25 per boss, 40 per beaten team such as Team Rocket, and 50 per new badge. "Trainer" under "More" shows how many you have. You can spend them there on figures, hairstyles and clothes, and at the Poké Mart during a run. There your coins are shown beside your HP. They are paid at the end of the run. In the daily run nothing costs coins. They never cost real money.
 
 Higher difficulties give more, boss rush and safari less.
 
@@ -349,7 +369,7 @@ Titles are for achievements, such as "Shiny Hunter" for 10 shiny Pokémon or "Dr
 
 ## Bag
 
-The bag holds stones, souvenirs and other evolution items from the nest, and items from the daily lot. Each one says which Pokémon needs it. Press it to start a run with that Pokémon. The item is gone after the evolution.
+The bag holds stones, souvenirs and other evolution items from the nest, and items from the daily lot. Each one says which Pokémon needs it. Press it to start a run with that Pokémon. The item is gone after the evolution. Once you own that evolution, you do not need another one.
 
 Mega stones only count for the run you find them in and are not in the bag.
 

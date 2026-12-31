@@ -21,6 +21,8 @@ var nickname: String = ""
 var level: int = 1
 var hp: int = 1
 var max_hp: int = 1
+## Those that can be spent now, -1 if nothing costs any.
+var coins: int = -1
 var points: float = 0.0 # share of the way to the next level
 
 var _shown_hp: float = 1.0
@@ -35,12 +37,24 @@ class Words:
 	var health: String
 	var title: String = ""
 	var fits: bool
+	var has_coins: bool = false
 
 
 ## `short` is taken where the whole name has no room: Fukano for Hisui-Fukano. The picture shows which one it is.
-static func words_for(name_: String, short: String, at_level: int, health: int, most: int, on: PanelPlan) -> Words:
+static func words_for(name_: String, short: String, at_level: int, health: int, most: int, on: PanelPlan, coins_left: int = -1) -> Words:
 	var words: Words = Words.new()
 	var room: float = on.size.x - 8.0 - Slant.to_screen(edge_of(on) + _WORDS, _NAME).x
+	if coins_left >= 0: # they go before the name gets hard to read
+		words.health = "%d/%d" % [health, most]
+		var rest: float = room - 3.0 * _SMALL_GAP - Lettering.width(Lettering.SMALL, Say.text("LV. %d") % at_level) - Lettering.width(Lettering.SMALL, words.health) - CoinMark.width(coins_left)
+		for font: FontFile in [Lettering.MEDIUM, Lettering.SMALL]:
+			for written: String in [name_, short]:
+				words.font = font
+				words.title = written.to_upper()
+				words.has_coins = Lettering.width(font, words.title) <= rest and not Lettering.has_gaps(font, words.title)
+				if words.has_coins:
+					words.fits = true
+					return words
 	for written: String in [name_, short]:
 		words.title = written.to_upper()
 		for full: bool in [true, false]:
@@ -75,6 +89,11 @@ func show_species(species: SpeciesData) -> void:
 func show_health(points_left: int, most: int) -> void:
 	hp = points_left
 	max_hp = most
+	queue_redraw()
+
+
+func show_coins(left: int) -> void:
+	coins = left
 	queue_redraw()
 
 
@@ -116,13 +135,16 @@ func _draw() -> void:
 		var at: Vector2 = Vector2(middle - picture.body.get_center().x, area.end.y - middle * Slant.RISE - picture.body.end.y + 2.0).floor()
 		Slant.picture(self, picture, Rect2(frame, 0.0, _FRAME, _FRAME), at + Vector2(3, 1), Slant.quad(window), ramp[Ramp.INK])
 		Slant.picture(self, picture, Rect2(frame, 0.0, _FRAME, _FRAME), at, Slant.quad(window))
-	var words: Words = words_for(title, _short, level, hp, max_hp, plan)
+	var words: Words = words_for(title, _short, level, hp, max_hp, plan, coins)
 	var from: float = edge + _WORDS
 	var end: float = plan.right(_NAME) - 8.0
 	var x: float = Lettering.write(self, words.font, Slant.to_screen(from, _NAME).floor(), words.title, ramp[Ramp.GLOW], ramp[Ramp.MID])
 	var level_at: Vector2 = Vector2(x + _SMALL_GAP, _NAME - (x + _SMALL_GAP) * Slant.RISE)
 	Lettering.write(self, Lettering.SMALL, level_at.floor(), Say.text("LV. %d") % level, ramp[Ramp.LIGHT])
 	Lettering.write_right(self, Lettering.SMALL, Slant.to_screen(end, _NAME).floor(), words.health, Ramp.pale(ramp))
+	if words.has_coins:
+		var at_right: float = Slant.to_screen(end, _NAME).x - Lettering.width(Lettering.SMALL, words.health) - _SMALL_GAP
+		CoinMark.write_right(self, Vector2(at_right, _NAME - at_right * Slant.RISE).floor(), coins)
 	_draw_bar(Rect2(from + 2.0, _BAR, plan.right(_BAR) - 10.0 - from, _HIGH), _shown_hp, Palette.health(_shown_hp))
 	_draw_bar(Rect2(from + 6.0, _POINTS, plan.right(_POINTS) - 14.0 - from, 3.0), _shown_points, ramp[Ramp.LIGHT])
 

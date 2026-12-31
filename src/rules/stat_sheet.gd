@@ -9,6 +9,10 @@ enum Point { HEALTH, ATTACK, DEFENSE, SPEED }
 const MOST_SPEED: int = 20
 ## Below this share of the health some items help.
 const LITTLE_HEALTH: float = 0.3
+## Seconds without a hit until some items help, and how long others do after one.
+const STEADY_AFTER: float = 10.0
+const RAGE_TIME: float = 5.0
+const _SLUDGE_HEALS: float = 1.35 # times as much as it hurts all others
 const PHYSICAL: MoveRecord.Category = MoveRecord.Category.PHYSICAL
 const SPECIAL: MoveRecord.Category = MoveRecord.Category.SPECIAL
 
@@ -32,6 +36,9 @@ var points: Dictionary[Point, int] = {}
 ## Factors from badges on its attacks and from friendship on its health.
 var trained: float = 1.0
 var sturdy: float = 1.0
+## Factors on its speed and its attacks for the time of a berry.
+var swiftness: float = 1.0
+var fury: float = 1.0
 ## Small bonuses of golden attacks, by the key of the move: MoveMastery.Perk.
 var perks: Dictionary[String, int] = {}
 ## The weather and its factor on the attacks of its type.
@@ -45,6 +52,8 @@ var nature: NatureBook.Nature
 ## Share of its health that is there, and how many enemies were defeated. Some abilities ask for them.
 var health: float = 1.0
 var defeated: int = 0
+## Seconds since the last hit.
+var untouched: float = RAGE_TIME
 
 var _rules: LeaderRules = LeaderRules.values()
 var _formula: SpeciesRules = SpeciesRules.values()
@@ -136,6 +145,10 @@ func _helps(stat: StatUpgrade.Stat, item: StatUpgrade, attack_data: AttackData, 
 			return effectiveness > 1.0
 		StatUpgrade.Stat.PINCH:
 			return health < LITTLE_HEALTH
+		StatUpgrade.Stat.STEADY:
+			return untouched >= STEADY_AFTER
+		StatUpgrade.Stat.RAGE:
+			return untouched < RAGE_TIME
 	return false
 
 
@@ -183,7 +196,7 @@ func harm_from(type: PokeType.Kind) -> float:
 
 ## Factors for the damage to bosses, for the chance of everything else an attack does, and for what a berry heals.
 func against_bosses() -> float:
-	return 1.0 + ability.amount if _has(AbilityBook.Effect.BOSS) else 1.0
+	return (1.0 + bonus(StatUpgrade.Stat.BOSS)) * (1.0 + ability.amount if _has(AbilityBook.Effect.BOSS) else 1.0)
 
 
 func extras() -> float:
@@ -239,7 +252,7 @@ func perk_for(attack_data: AttackData, which: MoveMastery.Perk) -> float:
 
 ## Health that comes back by itself in a minute.
 func healing() -> float:
-	return (bonus(StatUpgrade.Stat.REGENERATION) + (bonus(StatUpgrade.Stat.SLUDGE) if _likes_sludge() else 0.0)) * max_hp() * 60.0
+	return (bonus(StatUpgrade.Stat.REGENERATION) + (bonus(StatUpgrade.Stat.SLUDGE) * _SLUDGE_HEALS if _likes_sludge() else 0.0)) * max_hp() * 60.0
 
 
 ## Health that gets lost by itself in a minute.
@@ -268,6 +281,7 @@ func with(item: StatUpgrade) -> StatSheet:
 	other.nature = nature
 	other.health = health
 	other.defeated = defeated
+	other.untouched = untouched
 	other.add(item)
 	return other
 
@@ -279,7 +293,7 @@ func max_hp() -> int:
 ## Physical moves use the attack, special ones the special attack.
 func attack(category: MoveRecord.Category = PHYSICAL) -> float:
 	var base: int = record.special_attack if category == SPECIAL else record.attack
-	return _formula.value(base) * AttackBook.balance_of(record) * power * trained * _nature(NatureBook.Value.SPECIAL_ATTACK if category == SPECIAL else NatureBook.Value.ATTACK) * _growth() * (1.0 + bonus(StatUpgrade.Stat.ATTACK)) + point(Point.ATTACK)
+	return _formula.value(base) * AttackBook.balance_of(record) * power * trained * fury * _nature(NatureBook.Value.SPECIAL_ATTACK if category == SPECIAL else NatureBook.Value.ATTACK) * _growth() * (1.0 + bonus(StatUpgrade.Stat.ATTACK)) + point(Point.ATTACK)
 
 
 func defense(category: MoveRecord.Category = PHYSICAL) -> float:
@@ -288,7 +302,7 @@ func defense(category: MoveRecord.Category = PHYSICAL) -> float:
 
 
 func speed() -> float:
-	return species.speed * _nature(NatureBook.Value.SPEED) * (1.0 + bonus(StatUpgrade.Stat.SPEED)) + point(Point.SPEED)
+	return swiftness * species.speed * _nature(NatureBook.Value.SPEED) * (1.0 + bonus(StatUpgrade.Stat.SPEED) + (bonus(StatUpgrade.Stat.FLEE) if health < LITTLE_HEALTH else 0.0)) + point(Point.SPEED)
 
 
 ## Attacks come this many times as fast.

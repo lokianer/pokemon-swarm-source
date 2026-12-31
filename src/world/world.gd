@@ -4,6 +4,7 @@ extends Node2D
 
 const CELL: int = 16
 const _LOOK_AHEAD: float = 6.0 # pixels between two places where something could be in the way
+const _LAKE_RINGS: int = 20 # with three cells from one to the next
 const _RINGS: int = 16 # cells around a point that are looked through for a free place
 ## Pixels loaded beyond the visible part.
 const _AHEAD: float = 128.0
@@ -77,6 +78,16 @@ func keep_around(view: Rect2, at_once: bool = false) -> void:
 			return
 
 
+## Special places take pieces of the land. What is loaded around them is made anew.
+func set_places(blocks: Dictionary[Vector2i, Array]) -> void:
+	generator.set_places(blocks)
+	for piece: Vector2i in blocks:
+		var around: Rect2 = Rect2(Vector2(piece) * _SIDE, Vector2.ZERO).grow(_SIDE * 1.5)
+		for coords: Vector2i in _chunks.keys():
+			if around.intersects(Rect2(coords * _SIDE, Vector2(_SIDE, _SIDE))):
+				_forget(coords)
+
+
 ## All that are loaded.
 func chunks() -> Array[Vector2i]:
 	return _chunks.keys()
@@ -127,6 +138,16 @@ func free_near(at: Vector2, blocked_by: int, suits: Callable = Callable()) -> Ve
 		for i: int in 8 + ring * 2:
 			var place: Vector2 = at + Vector2.from_angle(TAU * i / (8 + ring * 2)) * ring * CELL
 			if not is_blocked(place, blocked_by) and (not suits.is_valid() or suits.call(place)):
+				return place
+	return at
+
+
+## The closest place around a point that no large lake covers, also where nothing is loaded.
+func shore_near(at: Vector2) -> Vector2:
+	for ring: int in _LAKE_RINGS:
+		for i: int in 1 if ring == 0 else 12:
+			var place: Vector2 = at + Vector2.from_angle(TAU * i / 12.0) * ring * CELL * 3.0
+			if not generator.is_lake(place):
 				return place
 	return at
 

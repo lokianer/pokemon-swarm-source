@@ -2,11 +2,18 @@ class_name Card
 extends RefCounted
 ## One of the choices after a level-up.
 
-enum Kind { NEW_ATTACK, STRONGER_ATTACK, ITEM, NEW_HELPER, STRONGER_HELPER, FORM, EVOLVE, STAY, FUSION, MACHINE, DECLINE, FORGET, BACK, SKIP, LEAVE }
+enum Kind { NEW_ATTACK, STRONGER_ATTACK, ITEM, NEW_HELPER, STRONGER_HELPER, FORM, EVOLVE, STAY, FUSION, MACHINE, DECLINE, FORGET, BACK, SKIP, LEAVE, MORE, BERRY, REROLL }
+## What grows at the berry trees.
+enum Berry { HEAL, SPEED, ATTACK }
 ## What taking it means for what is there already.
 enum Change { NEW, BETTER, AT_ONCE, AS_IT_IS, FUSED, CURSED, FORGOTTEN }
 
+const BOOST: float = 1.4 ## Factor of a berry that makes faster or stronger.
+const BOOST_TIME: float = 20.0 ## Seconds.
+
 const _BALL: Texture2D = preload("res://assets/items/poke_ball.png")
+const _COIN: Texture2D = preload("res://assets/items/amulet_coin.png")
+const _BERRIES: Array[Texture2D] = [preload("res://assets/items/sitrus_berry.png"), preload("res://assets/items/salac_berry.png"), preload("res://assets/items/liechi_berry.png")]
 
 var kind: Kind = Kind.ITEM
 var attack: AttackData
@@ -26,8 +33,17 @@ var level: int = 1
 var sheet: StatSheet
 ## All attacks of the leader, for what an item does to them together.
 var slots: Array[AttackSlot] = []
+## Pages of a question with many answers.
+var most: int = 0
 ## It lay in a ball: it can neither be drawn again nor locked.
 var is_found: bool = false
+var berry: Berry = Berry.HEAL
+## So many levels of an item at once.
+var times: int = 1
+## What it costs, or what leaving means here.
+var note: String = ""
+## One of many: only the most important part of the text has room.
+var is_brief: bool = false
 ## How often it comes among the cards of its sort.
 var weight: float = 1.0
 
@@ -70,6 +86,16 @@ static func for_evolution(into: SpeciesData) -> Card:
 	var card: Card = Card.new()
 	card.kind = Kind.EVOLVE
 	card.helper = into
+	return card
+
+
+## The next ones that the leader could turn into. `page` is the one that is seen now, from 1 on.
+static func for_more(leader: SpeciesData, page: int, pages: int) -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.MORE
+	card.helper = leader
+	card.level = page
+	card.most = pages
 	return card
 
 
@@ -124,6 +150,22 @@ static func for_leaving() -> Card:
 	return card
 
 
+static func for_berry(which: Berry) -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.BERRY
+	card.berry = which
+	return card
+
+
+## Other TMs for so many coins. `most` is what the player has.
+static func for_reroll(price: int, coins: int) -> Card:
+	var card: Card = Card.new()
+	card.kind = Kind.REROLL
+	card.level = price
+	card.most = coins
+	return card
+
+
 static func for_helper(number: int, is_shiny: bool = false) -> Card:
 	var card: Card = Card.new()
 	card.kind = Kind.NEW_HELPER
@@ -152,11 +194,11 @@ func can_change() -> bool:
 
 ## What it is about, whatever level it brings. The same for everything that can be locked with it. Empty if it cannot be locked.
 func subject() -> String:
-	if kind in [Kind.MACHINE, Kind.DECLINE, Kind.FORGET, Kind.BACK, Kind.SKIP, Kind.LEAVE]:
+	if kind in [Kind.MACHINE, Kind.DECLINE, Kind.FORGET, Kind.BACK, Kind.SKIP, Kind.LEAVE, Kind.BERRY, Kind.REROLL]:
 		return ""
 	if attack:
 		return attack.key
-	if kind == Kind.EVOLVE or kind == Kind.STAY:
+	if kind in [Kind.EVOLVE, Kind.STAY, Kind.MORE]:
 		return ""
 	if helper:
 		return "helper:%d" % helper.number
@@ -168,6 +210,12 @@ func title() -> String:
 		return Say.text("Nicht lernen")
 	if kind == Kind.LEAVE:
 		return Say.text("Nichts nehmen")
+	if kind == Kind.MORE:
+		return Say.text("Weitere")
+	if kind == Kind.REROLL:
+		return Say.text("Andere TMs")
+	if kind == Kind.BERRY:
+		return [Say.text("Tsitrubeere"), Say.text("Salkabeere"), Say.text("Lydzibeere")][berry]
 	if is_about_none():
 		return Say.text("Karte wählen") if kind == Kind.BACK else Say.text("Keine Karte")
 	return form.title if form else attack.title if attack else helper.title if helper else item.title
@@ -176,9 +224,9 @@ func title() -> String:
 func text() -> String:
 	match kind:
 		Kind.NEW_ATTACK, Kind.MACHINE:
-			return _with(Figures.force(sheet.force_of(attack, level)) + "." if sheet else "", attack.text)
+			return _with(Figures.force(sheet.force_of(attack, level)) + "." if sheet else "", attack.text.get_slice(". ", 0).trim_suffix(".") + "." if is_brief else attack.text)
 		Kind.STRONGER_ATTACK:
-			return _with(_stronger(sheet, attack, 1.0) if sheet else "", attack.levels[level - 1].text)
+			return _stronger(sheet, attack, 1.0) if sheet and is_brief else _with(_stronger(sheet, attack, 1.0) if sheet else "", attack.levels[level - 1].text)
 		Kind.FUSION:
 			return _with(Say.text("Aus %s und %s.") % [slot.attack.title, other.attack.title], _with(Figures.force(sheet.force_of(attack, level)) + "." if sheet else "", attack.text))
 		Kind.NEW_HELPER:
@@ -191,6 +239,8 @@ func text() -> String:
 			return Say.text("Typ %s. Volle KP.") % LocalText.types(helper.types, Say.text("und"))
 		Kind.STAY:
 			return Say.text("Nächste Frage ab Level %d.") % level
+		Kind.MORE:
+			return Say.text("Seite %d von %d.") % [level, most]
 		Kind.DECLINE:
 			return Say.text("Alle Attacken bleiben.")
 		Kind.BACK:
@@ -198,10 +248,16 @@ func text() -> String:
 		Kind.SKIP:
 			return Say.text("Kein Bonus für dieses Level.")
 		Kind.LEAVE:
-			return Say.text("Weiter ohne Item.")
+			return note if note else Say.text("Weiter ohne Item.")
+		Kind.BERRY:
+			return [Say.text("Volle KP."), Say.text("%d Sekunden schneller."), Say.text("%d Sekunden stärker.")][berry] % ([] if berry == Berry.HEAL else [int(BOOST_TIME)])
+		Kind.REROLL:
+			return Say.text("Kostet %d von %d Münzen.") % [level, most]
 		Kind.FORGET:
 			return Say.text("Stufe %d. Mit %s: %s") % [level, machine.title, Figures.stronger(sheet.force_of(machine, 1), sheet.force_of(attack, level)) if sheet else ""]
-	var figures: String = Figures.item(sheet, slots, item) if sheet else ""
+	var figures: String = Figures.item(sheet, slots, item, times) if sheet else ""
+	if note: # there is less room, and the text of an item is about a single level
+		return _with(note, figures if figures and times > 1 else item.text)
 	return figures if figures and item.stat in [StatUpgrade.Stat.HEAL, StatUpgrade.Stat.REGENERATION] else _with(figures, item.text)
 
 
@@ -219,6 +275,10 @@ func icon() -> Texture2D:
 		return MachineBook.picture(machine.type)
 	if kind == Kind.LEAVE:
 		return _BALL
+	if kind == Kind.BERRY:
+		return _BERRIES[berry]
+	if kind == Kind.REROLL:
+		return _COIN
 	if is_about_none(): # CardRows draws it
 		return null
 	return HeroBook.picture(form.hero) if form else attack.icon if attack else helper.portrait() if helper else item.icon
@@ -230,6 +290,10 @@ func tag() -> String:
 		return Say.text("TM")
 	if kind == Kind.LEAVE:
 		return Say.text("ABLEHNEN")
+	if kind == Kind.MORE:
+		return Say.text("MEHR")
+	if kind == Kind.REROLL:
+		return Say.text("MÜNZEN")
 	if is_about_none():
 		return Say.text("ZURÜCK") if kind == Kind.BACK else Say.text("SICHER?")
 	match change():
@@ -247,13 +311,13 @@ func change() -> Change:
 		return Change.FUSED
 	if item and item.is_cursed:
 		return Change.CURSED
-	if kind == Kind.STAY or kind == Kind.DECLINE or kind == Kind.LEAVE or is_about_none():
+	if kind == Kind.STAY or kind == Kind.MORE or kind == Kind.DECLINE or kind == Kind.LEAVE or kind == Kind.REROLL or is_about_none():
 		return Change.AS_IT_IS
 	if kind == Kind.FORGET:
 		return Change.FORGOTTEN
-	if item and item.most_levels == 0:
+	if kind == Kind.BERRY or item and item.most_levels == 0:
 		return Change.AT_ONCE
-	return Change.BETTER if level > 1 and kind != Kind.NEW_HELPER else Change.NEW
+	return Change.BETTER if level > times and kind != Kind.NEW_HELPER else Change.NEW
 
 
 ## Whether one of the attacks has to go for it.
@@ -264,7 +328,7 @@ func needs_a_place() -> bool:
 ## Beside the tag: what it is, which level it had, or that something has to go.
 func detail() -> String:
 	match change():
-		Change.BETTER: return Say.text("Stufe %d") % (level - 1)
+		Change.BETTER: return Say.text("Stufe %d") % (level - times)
 		Change.AT_ONCE, Change.AS_IT_IS, Change.FORGOTTEN: return ""
 		Change.FUSED: return Say.text("1 Platz frei")
 	if form:
@@ -280,8 +344,12 @@ func detail() -> String:
 func sort() -> String:
 	if kind == Kind.DECLINE:
 		return Say.text("Attacke")
-	if kind == Kind.EVOLVE or kind == Kind.STAY:
+	if kind in [Kind.EVOLVE, Kind.STAY, Kind.MORE]:
 		return Say.text("Entwicklung")
+	if kind == Kind.BERRY:
+		return Say.text("Beere")
+	if kind == Kind.REROLL:
+		return Say.text("Pokémarkt")
 	return Say.text("Formwechsel") if form else PokeType.title(attack.type) if attack else Say.text("Helfer") if helper else Say.text("Item")
 
 
@@ -297,6 +365,6 @@ func category() -> int:
 func type() -> int:
 	if kind == Kind.DECLINE:
 		return machine.type
-	if is_about_none() or kind == Kind.LEAVE:
+	if is_about_none() or kind in [Kind.LEAVE, Kind.BERRY, Kind.REROLL]:
 		return -1
 	return form.record.types[0] if form else attack.type if attack else helper.types[0] if helper else item.type if item.stat == StatUpgrade.Stat.TYPE else -1

@@ -224,6 +224,11 @@ func arrive_hurt(share: float, fights: int) -> void:
 	_serious = hp - roundi(float(max_hp) / fights * 0.5)
 
 
+## Half of what it can stand in this fight is gone.
+func is_half_beaten() -> bool:
+	return hp <= _serious
+
+
 ## One fight has taken as much as it can stand.
 func has_enough() -> bool:
 	return _enough > 0 and hp <= _enough

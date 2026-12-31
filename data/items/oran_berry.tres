@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("2_lhu5y")
 title = "Sinelbeere"
-text = "Heilt 15 % der KP."
+text = "Heilt 20 % der KP."
 icon = ExtResource("1_wxm80")
 stat = 6
-amount = 0.15
+amount = 0.2
 most_levels = 0

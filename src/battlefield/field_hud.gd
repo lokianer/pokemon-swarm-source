@@ -55,11 +55,13 @@ func point_to(targets: Array[Enemy], view: Rect2, letter: String, is_urgent: boo
 
 
 ## The leader is in the middle. Balls and other things by their places in the world.
-func show_map(world: World, middle: Vector2, balls: Array[Vector2], others: Dictionary[Vector2, Color]) -> void:
+func show_map(world: World, middle: Vector2, balls: Array[Vector2], others: Dictionary[Vector2, Color], places: Dictionary[Vector2, Color] = {}, knows_all: bool = false) -> void:
 	map.world = world
 	map.middle = middle
 	map.balls = balls
 	map.others = others
+	map.places = places
+	map.knows_all = knows_all
 
 
 ## Stays at the upper edge until it is empty.

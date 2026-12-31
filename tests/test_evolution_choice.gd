@@ -52,6 +52,32 @@ func test_a_saved_round_keeps_the_answer() -> void:
 	_screen.free()
 
 
+## Evoli with all of them: three on a page.
+func test_several_ways() -> void:
+	var field: Battlefield = _new_field()
+	var setup: RoundSetup = Setups.round_of(101)
+	setup.leader = 133
+	setup.branches = {134: 16, 135: 16, 136: 16, 196: 16, 197: 20}
+	field.begin(setup)
+	field.set_move(Vector2.RIGHT)
+	field.progress.level = 15
+	_rise(field)
+	var names: Callable = func() -> Array: return field.hand.cards.map(func(card: Card) -> String: return card.title())
+	equal(names.call(), ["Blitza", "Aquana", "Flamara", "Weitere", "Evoli"], "the first page, Nachtara needs a higher level")
+	field.hand.choose(3)
+	equal(names.call(), ["Psiana", "Weitere", "Evoli"], "the second")
+	field.hand.choose(1)
+	equal(names.call(), ["Blitza", "Aquana", "Flamara", "Weitere", "Evoli"], "and round again")
+	var again: RoundSetup = RoundMemory.setup_from(JSON.parse_string(JSON.stringify(RoundMemory.of_setup(setup))) as Dictionary, setup.stage)
+	equal(again.branches, setup.branches, "a saved round knows them")
+	field.hand.choose(1)
+	for i: int in 600:
+		if field.state == Battlefield.State.EVOLVING:
+			field.player.step_evolution(1.0 / 60.0)
+	equal(field.sheet.species.number, 134, "Aquana")
+	_screen.free()
+
+
 ## Glumanda has just reached level 16.
 func _asked() -> Battlefield:
 	var field: Battlefield = _new_field()

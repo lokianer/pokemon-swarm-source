@@ -6,11 +6,11 @@ extends SceneTree
 const _STATS: Array[StatUpgrade.Stat] = [StatUpgrade.Stat.MAX_HP, StatUpgrade.Stat.ATTACK, StatUpgrade.Stat.DEFENSE, StatUpgrade.Stat.SPEED,
 	StatUpgrade.Stat.HASTE, StatUpgrade.Stat.PHYSICAL, StatUpgrade.Stat.SPECIAL, StatUpgrade.Stat.YOUNG]
 const _ATTACKS: Array[StatUpgrade.Stat] = [StatUpgrade.Stat.CRITICAL, StatUpgrade.Stat.SHARP, StatUpgrade.Stat.EXPERT, StatUpgrade.Stat.AGAIN, StatUpgrade.Stat.FLINCH,
-	StatUpgrade.Stat.COUNT, StatUpgrade.Stat.SIZE, StatUpgrade.Stat.STAY, StatUpgrade.Stat.FROZEN, StatUpgrade.Stat.PINCH]
+	StatUpgrade.Stat.COUNT, StatUpgrade.Stat.SIZE, StatUpgrade.Stat.STAY, StatUpgrade.Stat.FROZEN, StatUpgrade.Stat.PINCH, StatUpgrade.Stat.BOSS, StatUpgrade.Stat.STEADY, StatUpgrade.Stat.RAGE]
 const _SUPPORT: Array[StatUpgrade.Stat] = [StatUpgrade.Stat.MAGNET, StatUpgrade.Stat.EXPERIENCE, StatUpgrade.Stat.TREASURES, StatUpgrade.Stat.HELPERS]
 const _GENERATIONS: int = 9
-const _GROUPS_DE: Array[String] = ["Werte", "Attacken", "Schutz und Heilung", "Unterstützung", "Typen", "Verflucht"]
-const _GROUPS_EN: Array[String] = ["Stats", "Attacks", "Protection and healing", "Support", "Types", "Cursed"]
+const _GROUPS_DE: Array[String] = ["Werte", "Attacken", "Schutz und Heilung", "Unterstützung", "Typen", "Verflucht", "Nur im Pokémarkt"]
+const _GROUPS_EN: Array[String] = ["Stats", "Attacks", "Protection and healing", "Support", "Types", "Cursed", "Only at the Poké Mart"]
 
 
 func _initialize() -> void:
@@ -35,11 +35,15 @@ func _items(english: bool) -> Array:
 			often = "Works at once, takes no place" if english else "Wirkt sofort, belegt keinen Platz"
 		elif item.most_levels == 1:
 			often = "One level" if english else "Eine Stufe"
+		if item.price > 0:
+			often = ("%d coins" if english else "%d Münzen") % item.price
 		(groups[_group_of(item)][1] as Array).append([item.title, text, often, _light(item.type) if item.stat == StatUpgrade.Stat.TYPE else ""])
 	return groups
 
 
 func _group_of(item: StatUpgrade) -> int:
+	if item.price > 0:
+		return 6
 	if item.is_cursed:
 		return 5
 	if item.stat == StatUpgrade.Stat.TYPE:

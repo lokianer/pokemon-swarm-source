@@ -138,6 +138,37 @@ func test_groudon_awakens() -> void:
 	_end()
 
 
+func test_bosses_take_their_mega_form() -> void:
+	for stage: int in [1, 2] as Array[int]:
+		var field: Battlefield = _field(25)
+		field.stage.boss = 6
+		field.stage.boss_is_legend = false
+		field.stage.boss_fights = 1
+		field.waves.restore({"stage": stage})
+		field.fight.start(field.view())
+		var boss: Boss = field.swarm.boss
+		var most: int = boss.max_hp
+		boss.wound(roundi(most * 0.6))
+		field.fight.step(_TICK)
+		equal(boss.species.form, null, "not yet")
+		boss.wound(roundi(most * 0.45))
+		field.fight.step(_TICK)
+		equal(boss.species.form != null, stage == 2, "only from the third stage on")
+		equal([boss.max_hp, boss.species.number], [most, 6], "still the same one")
+		if boss.species.form:
+			check(boss.species.form.key.begins_with("charizard_mega"), boss.species.form.key)
+			equal(field.fight.to_table(boss)["form"], boss.species.form.key, "a saved round knows it")
+		_end()
+	var luck: RandomNumberGenerator = RandomNumberGenerator.new()
+	luck.seed = 5
+	var megas: int = 0
+	for i: int in 200:
+		megas += int(RoundMode.with_mega([6, 59], 2, luck) == [6])
+	check(megas > 70 and megas < 130, "every second time: %d of 200" % megas)
+	equal(RoundMode.with_mega([6, 59], 1, luck), [6, 59], "not before")
+	equal(RoundMode.with_mega([59], 9, luck), [59], "nobody has one")
+
+
 func _offers(data: RoundData, number: int, level: int, is_young: bool, has_form: bool) -> bool:
 	var at: CardDeck.Situation = CardDeck.Situation.new(data, StatSheet.new(SpeciesData.leader(number), level))
 	at.slots.append(AttackSlot.new(AttackBook.first_for(at.sheet.record)))

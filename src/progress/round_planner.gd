@@ -418,26 +418,51 @@ func _strong_one_in(arena: ArenaTable.Arena, rng: RandomNumberGenerator) -> int:
 	var wanted: Array = Array(strong).filter(func(number: int) -> bool: return SpeciesBook.is_regional(number) == is_regional)
 	if wanted.is_empty():
 		wanted = Array(strong)
+	wanted = RoundMode.with_mega(wanted, _stage, rng)
 	return wanted[rng.randi_range(0, wanted.size() - 1)]
 
 
 func _plan_evolutions(setup: RoundSetup) -> void:
 	var rng: RandomNumberGenerator = Luck.of(_luck, "branch", _round)
-	var current: int = setup.leader
-	while not setup.evolves_into.has(current):
+	var waiting: Array[int] = [setup.leader]
+	while not waiting.is_empty():
+		var current: int = waiting.pop_front()
+		if setup.evolves_into.has(current):
+			continue
 		var next: EvolutionThing = _next_form(current, rng)
 		if next == null:
-			return
+			continue
 		var is_prepared: bool = next in _collection.bag()
 		if is_prepared and setup.prepared == null:
 			setup.prepared = next
-		var level: int = next.evolution().level
 		setup.evolves_into[current] = next.into
-		setup.evolves_at[current] = _rules.thing_level if level == 0 else mini(level, _rules.thing_level) if is_prepared else level
-		current = next.into
+		setup.evolves_at[current] = _level_for(next)
+		waiting.append(next.into)
+		for other: EvolutionThing in _ways_of(current):
+			if other.into != next.into:
+				setup.branches[other.into] = _level_for(other)
+				waiting.append(other.into)
 
 
-## Something from the bag goes first, then somebody who is missing, then chance. Null if it stays as it is.
+func _level_for(thing: EvolutionThing) -> int:
+	var level: int = thing.evolution().level
+	return _rules.thing_level if level == 0 else mini(level, _rules.thing_level) if _collection.is_in_bag(thing.into) else level
+
+
+## Of somebody who can turn into several others: every way that is open. By level, by friendship, by a thing from the bag, and what the
+## player got once can be had again without a thing.
+func _ways_of(number: int) -> Array[EvolutionThing]:
+	var open: Array[EvolutionThing] = []
+	var all: Array[EvolutionRecord] = SpeciesBook.record(number).evolutions_with(_collection.generation)
+	var is_friend: bool = _rules.rounds_to_evolve(_collection.rounds_led(number)) == 0
+	for evolution: EvolutionRecord in all if all.size() > 1 else [] as Array[EvolutionRecord]:
+		var is_natural: bool = not evolution.regional and (evolution.level > 0 or is_friend and evolution.kind == EvolutionRecord.Kind.FRIENDSHIP)
+		if is_natural or _collection.is_in_bag(evolution.into) or _collection.owns(evolution.into):
+			open.append(EvolutionThing.new(number, evolution.into))
+	return open
+
+
+## What is offered first: something from the bag, then somebody who is missing, then chance. Null if it stays as it is.
 func _next_form(number: int, rng: RandomNumberGenerator) -> EvolutionThing:
 	for thing: EvolutionThing in _collection.bag():
 		if thing.from == number:
@@ -450,6 +475,8 @@ func _next_form(number: int, rng: RandomNumberGenerator) -> EvolutionThing:
 			all.append(EvolutionThing.new(number, evolution.into))
 			if not _collection.owns(evolution.into):
 				missing.append(all.back())
+	if all.is_empty(): # only what it needed a thing for, and has been before
+		all = _ways_of(number)
 	var choice: Array[EvolutionThing] = all if missing.is_empty() else missing
 	return choice[rng.randi_range(0, choice.size() - 1)] if not choice.is_empty() else null
 

@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("script")
 title = "Tsitrubeere"
-text = "Heilt 25 % KP unter 30 % KP. Einmal je Arena."
+text = "Heilt 35 % KP unter 30 % KP. Einmal je Arena."
 icon = ExtResource("icon")
 stat = 29
-amount = 0.25
+amount = 0.35
 most_levels = 1

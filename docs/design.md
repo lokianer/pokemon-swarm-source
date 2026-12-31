@@ -44,6 +44,8 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Heim** ist ein voller Erfolg. Wer umfällt, behält Level, Besiegte und Marken, nur die Bosszugabe der laufenden Etappe fehlt.
 - **Mehrere Entwicklungen:** Wer mehrere Items bekommen kann, steht im Nest einmal da, mit der Zahl der Items („x2“) und ihren Namen im oberen Bild.
   Danach wählt man, in wen er sich entwickeln soll. Hat er ein Item zur Wahl, stehen auch seine Entwicklungen durch Level und Freundschaft da.
+  In der Runde fragt das Spiel, welche es sein soll (`RoundSetup.stages()`): jede, deren Level oder Freundschaft erreicht ist, deren Item im Beutel liegt
+  oder die man schon besitzt. Die ersten drei stehen auf einer Seite, „Weitere“ blättert. Ein Item wird nur verbraucht, wenn man seine Entwicklung wählt.
 - **Zugabe** für das Nest: +10 / +15 / +25 Level für Boss 1 / 2 / 3 und jeden weiteren.
 - **Zweite Luft:** Einmal je Runde fängt sich das Pokémon beim Umfallen mit 40 % KP und stößt alle weg.
 - **Pause** nur mit Start, oder wenn die App in den Hintergrund geht. Wer nichts tut, spielt weiter.
@@ -103,6 +105,8 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Fernkampf:** Ab Minute 2 greifen 88 Familien aus der Ferne an (`RangedBook`): Schützen halten Abstand und schießen geradeaus, Werfer werfen auf
   den Platz des Anführers, Wolken bleiben 2 s, wo einer besiegt wurde. Höchstens fünf Angriffe zugleich, jeder kündigt sich 0,7 s an und
   kostet die Hälfte einer Berührung. Nicht in der allerersten Runde, nicht beim Boss und nicht in Kämpfen nur gegen Bosse.
+- **Mega-Bosse:** ab der dritten Etappe (`RoundMode.MEGA_FROM`) nimmt ein Boss bei halben KP seine Mega-Form an, wenn er eine hat: andere Typen, Werte und Bild, gleiche KP.
+  Bei jedem zweiten Boss kommen dort nur solche mit Mega-Form infrage. Bei X und Y entscheiden Welt und Etappe. Orden und Top Vier behalten ihren Boss.
 - **Zwei Bosse:** ab der dritten Etappe einer Reise in 60 % der Etappen, jeder mit 60 % der KP und einer gemeinsamen Leiste, auf der
   beide Namen stehen, bis einer fällt. Der zweite hält
   aus, wogegen der erste schwach ist. Legendäre und Arenaleiter kommen allein.
@@ -110,8 +114,12 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
   das Ei seiner Familie.
 - **Schillernde Jagd:** 1 von 12000 Gegnern schillert. Je 400 Besiegte derselben Familie in der Runde kommt die Grundchance noch einmal dazu. Er hat
   10-fache KP und lässt sich nicht abhängen. Ein besiegter hebt die Shiny-Chance des nächsten Eis dieser Familie auf 10 %.
-- **Pokébälle:** Sechs je Etappe, 300 bis 1100 Pixel um ihren Anfang verteilt, die Plätze legen Welt und Etappe fest (`Treasures`). Ein Ball bietet drei Items
+- **Pokébälle:** Sechs je Etappe, 600 bis 3000 Pixel, nie in einem See, um ihren Anfang verteilt, die Plätze legen Welt und Etappe fest (`Treasures`). Ein Ball bietet drei Items
   zur Wahl, nie verfluchte, und man darf ablehnen (`CardHand.offer_find()`). Wer schon alles hat, bekommt EP für ein Level. Kisten gibt es seit 1.1.8 nicht mehr.
+- **Besondere Orte:** neun Arten (`PlaceBook`), 3 je Etappe (`Places`), nicht bei Bossrausch und Safari. 900 bis 2600 Pixel vom Anfang, jeder in einem anderen Drittel,
+  mindestens 1200 Pixel voneinander, keine zwei gleichen, in jeder zweiten Etappe sicher ein Center. Jeder nimmt ein ganzes Kartenstück ein (`ChunkLayout.places`).
+  Jeder gibt einmal etwas; wer nichts nimmt, kann wiederkommen. Im Pokémarkt erst eine TM gratis, dann ein Item für Münzen. Ausgaben stehen in `RoundResult.spent`
+  und gehen am Ende der Runde vom Geldbeutel ab. In der Tagesrunde kostet nichts Münzen.
 - **Karte:** aus (Standard), klein oder groß in der Ecke des Spielfelds (`MiniMap`), auch mit M oder Y. Sie zeigt das Gelände, sobald es einmal geladen war,
   alle Bälle der Etappe und andere seltene Funde. Was weiter weg liegt, steht am Rand.
 - **Nacht:** Unter freiem Himmel sind 30 % der Etappen Nacht, sieben Arenen sind immer dunkel. Jeder vierte Gegner ist dann ein Geist.
@@ -189,7 +197,7 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
 - **Werte des Pokémon:** 50 + Basiswert / 2, dann wie im Spiel mit dem Level.
 - **Typfaktor:** 1,5 / 0,7, doppelt 2,25 / 0,49, wirkungslos 0,35.
 - **Karten:** bei jedem zweiten Level bis Lv. 20, danach bei jedem vierten, also etwa 13 in Etappe 1 und 27 bis Etappe 3.
-  Drei zur Wahl, verschiedene Sorten: neue Attacke, Aufwertung, Item, Helfer. Unter 40 % KP ist eine Beere dabei (15 % KP, vom Boden 10 %). Vier
+  Drei zur Wahl, verschiedene Sorten: neue Attacke, Aufwertung, Item, Helfer. Unter 40 % KP ist eine Beere dabei (20 % KP, vom Boden 8 %). Vier
   Item-Plätze. Angeboten wird nur, was nützt: Holzkohle nur mit einer Feuer-Attacke, Evolith nur, solange sich das Pokémon
   noch entwickeln kann. Eine fünfte Attacke kommt nur, wenn sie klar besser ist als die schwächste. Welche für sie geht, wählt man selbst, und sie
   beginnt auf Stufe 1, wie bei einer TM.
@@ -202,8 +210,8 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
 - **Verfluchte Items:** Toxik-Orb (doppelter Schaden, halbe KP), Eisenkugel (doppelte Verteidigung, 35 % langsamer), Wahlschal (Attacken 60 % öfter,
   40 % weniger Verteidigung), Heiß-Orb (50 % mehr Schaden, 15 % der KP pro Minute weg), Wahlband und Wahlbrille (eine Kategorie 60 % stärker, die andere
   40 % schwächer), Giftschleim (nur für Gift-Pokémon). Nur als Karte, etwas seltener als andere.
-- **60 Items** (`data/items/`): sieben für die Werte, 18 für je einen Typ (+20 %), sieben verfluchte, 28 mit eigener Wirkung: Überreste heilen
-  langsam (3 % der KP pro Minute und Stufe, bis 1.1.3 1,8 %), Scope-Linse bringt Volltreffer, King-Stein stößt zurück, Seegesang heilt durch Schaden (1 % je Stufe, durch Schaden höchstens 2 % der KP pro Sekunde), 1,5 % der Besiegten lassen eine Beere (10 % KP) fallen, Beulenhelm sticht,
+- **72 Items** (`data/items/`), davon 6 nur im Pokémarkt (`price`: 120 bis 400 Münzen): sieben für die Werte, 18 für je einen Typ (+20 %), sieben verfluchte, 34 mit eigener Wirkung: Überreste heilen
+  langsam (4,8 % der KP pro Minute und Stufe, bis 1.1.8 3 %), Scope-Linse bringt Volltreffer, King-Stein stößt zurück, Seegesang heilt durch Schaden (1,5 % je Stufe, durch Schaden höchstens 2 % der KP pro Sekunde), 1,5 % der Besiegten lassen eine Beere (10 % KP) fallen, Beulenhelm sticht,
   Flinkklaue lässt eine Attacke sofort wiederkommen, Fokusgurt steht noch einmal auf, Glücks-Ei bringt mehr EP und so weiter.
   Was bei einem Treffer oder von selbst wirkt (Luftballon, Rauchball, Rote Karte, Tsitrubeere), steht in `held_items.gd`. Angeboten wird nur, was gerade nützt:
   Schneeball braucht eine Eis-Attacke, die einfriert, Scharfklaue die Scope-Linse, EP-Teiler einen Helfer, Griffklaue eine Fläche am Boden.

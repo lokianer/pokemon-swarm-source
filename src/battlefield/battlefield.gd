@@ -8,6 +8,8 @@ signal state_changed(state: State)
 signal stage_started(number: int, stage: StageSetup, arena: ArenaData)
 signal species_changed(species: SpeciesData)
 signal health_changed(hp: int, max_hp: int)
+## What is left to spend, -1 where nothing costs any.
+signal coins_changed(left: int)
 signal experience_changed(level: int, points: int, needed: int)
 signal clock_changed(seconds: int)
 signal score_changed(defeated: int)
@@ -42,6 +44,7 @@ signal round_ended(result: RoundResult)
 
 enum State { READY, RUNNING, CHOOSING, EVOLVING, PAUSED, ENDING, RESTING, TRAVELLING, ENDED }
 
+const _LAND: int = 2 # how worlds are made, higher with every change: a saved round has another one then
 const _THORNS_PUSH: float = 150.0
 const _TOUCH_POWER: float = 30.0 # of the hit that burning and poison are measured by
 const _POINTS: Dictionary[StatSheet.Point, String] = { StatSheet.Point.HEALTH: "KP", StatSheet.Point.ATTACK: "Angriff", StatSheet.Point.DEFENSE: "Verteidigung", StatSheet.Point.SPEED: "Tempo" }
@@ -70,6 +73,7 @@ var fight: BossFight = BossFight.new(self)
 var shape: LeaderForm = LeaderForm.new(self)
 var finds: Finds = Finds.new(self)
 var visits: Visits = Visits.new(self)
+var places: Places
 var log_book: RoundLog
 var dice: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Seconds in which everything holds its breath.
@@ -110,6 +114,7 @@ var _until_boss: float = 0.0 # seconds in which the next boss is waited for, in 
 
 
 func _ready() -> void:
+	places = Places.new(self, $Actors as Node2D)
 	species_changed.connect(hud.show_leader)
 	player.health_changed.connect(health_changed.emit)
 	player.evolved.connect(_on_player_evolved)
@@ -183,6 +188,8 @@ func remember() -> Dictionary:
 		"lost": _lost,
 		"learned": finds.learned,
 		"families": _families.to_table(),
+		"land": _LAND,
+		"places": places.to_table(),
 		"at": [player.position.x, player.position.y],
 		"drops": pickups.to_list(),
 		"enemies": swarm.to_list(),
@@ -210,7 +217,13 @@ func resume(run: Dictionary) -> bool:
 	_tell_everything()
 	tell_build()
 	waves.restore(SaveFile.take_table(data, "waves"))
+	places.remember(SaveFile.take_table(data, "places"))
 	_open_stage(current, false, RoundMemory.place(data.get("at")))
+	if SaveFile.take_int(data, "land") < _LAND: # the world looks different now, there may be water
+		player.position = world.free_near(world.shore_near(player.position), WorldGenerator.SOLID | WorldGenerator.WET)
+		player.reset_physics_interpolation()
+		helpers.gather(player)
+		world.keep_around(view(), true)
 	_restore_stage(data)
 	dice.state = SaveFile.take_text(data, "dice").to_int()
 	_restore_moment(data)
@@ -330,6 +343,7 @@ func _tell_everything() -> void:
 	species_changed.emit(sheet.species)
 	helpers_changed.emit(helpers.present)
 	health_changed.emit(player.hp, player.max_hp)
+	coins_changed.emit(places.coins() if setup.mode != RoundMode.Kind.DAILY and _has_places() else -1)
 	score_changed.emit(log_book.count())
 	clock_changed.emit(floori(clock))
 	tell_experience()
@@ -454,6 +468,7 @@ func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = _START)
 	finds.balls = 0
 	swarm.clear()
 	swarm.wildlife = Wildlife.new(stage, setup.generation, round_data, dice)
+	swarm.wildlife.luck = 1.0 + sheet.bonus(StatUpgrade.Stat.SHINY)
 	var beaten: Dictionary[int, int] = log_book.defeated_kinds()
 	for number: int in beaten:
 		swarm.wildlife.note_beaten(number, beaten[number])
@@ -471,11 +486,12 @@ func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = _START)
 		arena = ArenaBook.pick(world_seed)
 	_choose_sky()
 	world.begin(world_seed, arena, _sky)
+	places.begin(waves.stage, place, _has_places(), is_new)
 	player.position = place
 	player.reset_physics_interpolation()
 	helpers.gather(player)
 	world.keep_around(view(), true)
-	hud.show_map(world, place, _treasures.hidden, {})
+	hud.show_map(world, place, _treasures.hidden, {}, places.colours(), places.is_all_known)
 	hud.show_title(arena.title, Say.text("Bewegen zum Weiterspielen") if not is_new else Say.text("Bewegen zum Starten") if waves.stage == 0 else Say.text("Etappe %d") % (waves.stage + 1), arena.main_type)
 	stage_started.emit(waves.stage + 1, stage, arena)
 	_watch_time()
@@ -511,7 +527,8 @@ func _step(delta: float) -> void:
 		fight.start(seen)
 	visits.step(delta, seen)
 	_treasures.step(seen, world, pickups)
-	hud.show_map(world, player.position, _treasures.hidden + pickups.balls(), pickups.shining())
+	hud.show_map(world, player.position, balls(), pickups.shining(), places.colours(), places.is_all_known)
+	places.step(delta, seen)
 	swarm.step(delta, player, seen)
 	if state != State.RUNNING:
 		return
@@ -531,7 +548,7 @@ func _step(delta: float) -> void:
 	pickups.step(delta, player.position, sheet.pickup_radius(), seen)
 	if finds.has_blast:
 		finds.blast(seen)
-	if finds.ask_about_machine() or finds.open_ball():
+	if finds.ask_about_machine() or finds.open_ball() or places.enter():
 		return
 	if progress.can_rise():
 		_level_up()
@@ -635,6 +652,15 @@ func take_item(item: StatUpgrade) -> void:
 		StatUpgrade.Stat.HEAL:
 			player.heal(ceili(player.max_hp * item.amount))
 			return
+		StatUpgrade.Stat.LEVELS:
+			gift_levels(roundi(item.amount))
+			tell_experience()
+			return
+		StatUpgrade.Stat.TRAINING:
+			for slot: AttackSlot in attacks.slots.duplicate():
+				if not slot.is_complete():
+					attacks.learn(slot.attack)
+			return
 		StatUpgrade.Stat.SECOND_WIND:
 			second_winds += roundi(item.amount)
 	sheet.add(item)
@@ -645,6 +671,8 @@ func take_item(item: StatUpgrade) -> void:
 
 ## What items change for somebody else than the leader.
 func _share_items() -> void:
+	if swarm.wildlife: # not yet while a saved round comes back
+		swarm.wildlife.luck = 1.0 + sheet.bonus(StatUpgrade.Stat.SHINY)
 	helpers.power = 1.0 + sheet.bonus(StatUpgrade.Stat.HELPERS)
 	_treasures.more = roundi(sheet.bonus(StatUpgrade.Stat.TREASURES))
 
@@ -712,7 +740,7 @@ func hit_with(enemy: Enemy, share: float, type: PokeType.Kind) -> DamageRules.Hi
 
 
 func hurt_player(hit: DamageRules.Hit, is_small: bool = false, is_touch: bool = false) -> void:
-	if setup.mode == RoundMode.Kind.SAFARI or not is_small and held.catches():
+	if setup.mode == RoundMode.Kind.SAFARI or not is_small and (held.dodges() or held.catches()):
 		return
 	var amount: int = hit.amount if is_touch else maxi(1, roundi(hit.amount * (1.0 - sheet.bonus(StatUpgrade.Stat.AFAR))))
 	player.hurt(amount, is_small)
@@ -763,6 +791,7 @@ func _on_enemy_defeated(enemy: Enemy) -> void:
 		say(Say.text("Schillerndes %s besiegt!") % enemy.species.title)
 	if enemy.has_trainer:
 		visits.lose(enemy)
+		places.lose(enemy)
 	if enemy.is_rare:
 		pickups.leave(enemy.position + Vector2(0, 12), Pickups.Kind.BALL, 0)
 	score_changed.emit(log_book.count())
@@ -823,10 +852,22 @@ func _go_on_at_once(was_beaten: bool) -> void:
 	RoundMode.put_boss(stage, RoundMode.boss_at(setup, waves.stage, dice))
 	boss_changed.emit(stage.boss)
 	_treasures.begin(round_data, setup.world_seed, waves.stage, not RoundMode.is_rush(setup.mode), player.position)
+	places.go_on(waves.stage, player.position, _has_places())
+	world.keep_around(view(), true)
 	visits.plan_rare()
 	if RoundMode.is_rush(setup.mode):
 		gift_levels(round_data.rush_step)
 		_await_boss()
+
+
+## Those that nobody has seen yet and those on the ground.
+func balls() -> Array[Vector2]:
+	return _treasures.hidden + pickups.balls()
+
+
+## Not where only bosses come, and not where nobody fights.
+func _has_places() -> bool:
+	return not RoundMode.is_rush(setup.mode) and setup.mode != RoundMode.Kind.SAFARI
 
 
 ## The waves are over before they have begun.

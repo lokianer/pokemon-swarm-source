@@ -82,6 +82,14 @@ func took_card(attack: AttackData) -> void:
 	_notes.cards.append([_notes.history.size(), attack.keys()[0]])
 
 
+func spend(coins: int) -> void:
+	_notes.spent += coins
+
+
+func spent() -> int:
+	return _notes.spent
+
+
 func found_fossil(number: int) -> void:
 	_notes.fossils.append(number)
 
@@ -149,6 +157,7 @@ func copy() -> RoundResult:
 	result.league = _notes.league
 	result.gift = _notes.gift
 	result.gangs = _notes.gangs
+	result.spent = _notes.spent
 	for number: int in _notes.deeds:
 		result.deeds[number] = _notes.deeds[number].copy()
 	result.rivals = _notes.rivals.duplicate()

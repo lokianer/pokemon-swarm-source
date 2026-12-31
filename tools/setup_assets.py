@@ -18,6 +18,7 @@ STEPS = (
     ("pictures of the menus", ["import_menu.py"]),
     ("other forms", ["form_sheets.py"]),
     ("arenas", ["arena_tiles.py"]),
+    ("special places", ["draw_places.py"]),
     ("ground of the camp", ["draw_camp.py", "--only", "land"]),
     ("music, sounds, cries", ["render_sound.py"]),
 )

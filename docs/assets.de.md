@@ -80,6 +80,7 @@ Alles davon steht in `.gitignore` und kommt nicht versehentlich in einen Commit.
 | `python tools/import_menu.py` | `assets/menu/heroes` | große Bilder aller Pokémon |
 | `python tools/form_sheets.py` | `assets/pokemon/forms*`, `assets/items/mega_stones.png` | Mega-Entwicklungen und andere Formen |
 | `python tools/arena_tiles.py` | `assets/arenas`, `assets/world` | alle 54 Arenen. Nur eine: `python tools/arena_tiles.py volcano` |
+| `python tools/draw_places.py` | `assets/world/places` | die neun besonderen Orte |
 | `python tools/draw_camp.py --only land` | `assets/menu/camp/land*.png` | Boden des Lagers |
 | `python tools/render_sound.py` | `assets/sound` | 35 Musikstücke, 5 Fanfaren, 40 Effekte, 1025 Rufe |
 

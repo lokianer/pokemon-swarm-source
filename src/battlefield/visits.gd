@@ -51,11 +51,13 @@ func watch_horde() -> void:
 	var family: int = 0
 	if is_planned and _field.waves.time >= from and _field.waves.time < from + _field.round_data.horde_time and not _field.waves.is_boss_time():
 		family = _family_of_horde(luck)
+	if _field.places.haunting > 0.0:
+		family = _field.places.ghost
 	if family == _field.swarm.horde:
 		return
 	_field.swarm.horde = family
 	_field.living_here = []
-	if family:
+	if family and _field.places.haunting <= 0.0:
 		var last: float = _field.waves.minutes() + (from + _field.round_data.horde_time - _field.waves.time) / 60.0
 		_field.say(swarm_text(family, _field.round_data.wild_level_at(_field.waves.minutes(), _field.setup.generation), _field.round_data.wild_level_at(last, _field.setup.generation)))
 
@@ -87,11 +89,11 @@ func _family_of_horde(luck: RandomNumberGenerator) -> int:
 func _watch_rare(seen: Rect2) -> void:
 	if _field.waves.time >= rare_from:
 		if _field.waves.time < rare_from + 1.0 and _field.swarm.rare() == null: # else the round goes on from later
-			_call_rare(seen)
+			call_rare(seen)
 		rare_from = INF
 
 
-func _call_rare(seen: Rect2) -> void:
+func call_rare(seen: Rect2) -> void:
 	var order: WaveDirector.Order = WaveDirector.Order.new()
 	_field.measure_out(order)
 	order.level += _field.round_data.rare_levels

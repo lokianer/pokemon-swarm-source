@@ -138,6 +138,24 @@ func first_piece() -> String:
 	return _layout.spot_at(Vector2i.ZERO).title if _layout else ""
 
 
+## The special places, see ChunkLayout.places.
+func set_places(blocks: Dictionary[Vector2i, Array]) -> void:
+	if _layout:
+		_layout.places = blocks
+
+
+## Whether a special place can take this piece: no brook, no lake, not a part of a larger one. `on_way`: a way has to lead there.
+func suits_a_place(piece: Vector2i, on_way: bool) -> bool:
+	if _layout == null or piece == Vector2i.ZERO or _layout.brook_at(piece) != 0 or _layout.is_big(piece) or on_way and _layout.way_at(piece) == 0:
+		return false
+	return [Vector2i.ZERO, Vector2i(-4, -4), Vector2i(3, -4), Vector2i(-4, 3), Vector2i(3, 3)].all(func(aside: Vector2i) -> bool: return not _layout.is_lake(piece * ChunkBook.PLOTS + aside))
+
+
+## Whether a large lake or chasm covers this place. It does not have to be made for that.
+func is_lake(at: Vector2) -> bool:
+	return _layout != null and _layout.is_lake(Vector2i(floori(at.x / 32.0), floori(at.y / 32.0)))
+
+
 ## The landmark at the start of this world, null if it begins in the open.
 func first_landmark() -> Stamp:
 	return _stamp(Vector2i.ZERO)
@@ -190,6 +208,11 @@ func build(chunk: Vector2i) -> Chunk:
 	for spot: ChunkLayout.Spot in spots:
 		for i: int in spot.things.size():
 			_set_thing(spot.things[i], spot.feet[i] - chunk * CHUNK)
+		for block: Rect2i in spot.blocks:
+			var here: Rect2i = block.intersection(Rect2i(chunk * CHUNK, Vector2i(CHUNK, CHUNK)))
+			for y: int in range(here.position.y, here.end.y):
+				for x: int in range(here.position.x, here.end.x):
+					_flags[posmod(y, CHUNK) * CHUNK + posmod(x, CHUNK)] |= SOLID
 	return result
 
 

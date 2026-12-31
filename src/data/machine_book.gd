@@ -40,12 +40,23 @@ static func of(record: SpeciesRecord) -> Array[String]:
 	return found
 
 
-## One that this leader can learn and does not know yet, empty if there is none.
-static func pick(sheet: StatSheet, slots: Array[AttackSlot], rng: RandomNumberGenerator) -> String:
+## One of the three strongest that this leader can learn and does not know yet, empty if there is none.
+static func best(sheet: StatSheet, slots: Array[AttackSlot], rng: RandomNumberGenerator) -> String:
+	var worth: Dictionary[String, float] = {}
+	for key: String in of(sheet.record):
+		if not slots.any(func(slot: AttackSlot) -> bool: return key in slot.attack.keys()):
+			worth[key] = CardDeck.worth(AttackBook.for_move(SpeciesBook.move(key)), sheet)
+	var found: Array[String] = worth.keys()
+	found.sort_custom(func(a: String, b: String) -> bool: return worth[a] > worth[b])
+	return found[rng.randi() % mini(3, found.size())] if not found.is_empty() else ""
+
+
+## One that this leader can learn and does not know yet, empty if there is none. None of `without`.
+static func pick(sheet: StatSheet, slots: Array[AttackSlot], rng: RandomNumberGenerator, without: Array[String] = []) -> String:
 	var found: Array[String] = []
 	var weights: PackedFloat32Array = []
 	for key: String in of(sheet.record):
-		if not slots.any(func(slot: AttackSlot) -> bool: return key in slot.attack.keys()):
+		if not key in without and not slots.any(func(slot: AttackSlot) -> bool: return key in slot.attack.keys()):
 			found.append(key)
 			weights.append(pow(CardDeck.worth(AttackBook.for_move(SpeciesBook.move(key)), sheet), _WEIGHT))
 	return found[rng.rand_weighted(weights)] if not found.is_empty() else ""

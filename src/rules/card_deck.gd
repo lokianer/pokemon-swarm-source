@@ -107,6 +107,46 @@ static func found_items(at: Situation, rng: RandomNumberGenerator, count: int) -
 	return hand
 
 
+## Only the ones with a dark side, for the graves.
+static func cursed_items(at: Situation, rng: RandomNumberGenerator, count: int) -> Array[Card]:
+	return _some((_items(at, false) + _items(at, true)).filter(func(card: Card) -> bool: return card.item.is_cursed), rng, count)
+
+
+## What only the market has. Who carries as many as possible gets only what works at once.
+static func sold_items(at: Situation, rng: RandomNumberGenerator, count: int) -> Array[Card]:
+	var pool: Array[Card] = []
+	for item: StatUpgrade in at.data.upgrades:
+		if item.price > 0 and _is_of_use(item, at) and (item.most_levels == 0 or at.sheet.level_of(item) == 0 and at.sheet.items.size() < at.data.item_slots):
+			pool.append(Card.for_item(item, 1))
+	return _some(pool, rng, count)
+
+
+## Two levels at once, for the shrine.
+static func better_items(at: Situation, rng: RandomNumberGenerator, count: int) -> Array[Card]:
+	var pool: Array[Card] = (_items(at, false) + _items(at, true)).filter(func(card: Card) -> bool: return not card.item.is_cursed and card.level < card.item.most_levels)
+	for card: Card in pool:
+		card.times = 2
+		card.level += 1
+	return _some(pool, rng, count)
+
+
+## Each attack that is not complete, one level higher.
+static func stronger_attacks(at: Situation) -> Array[Card]:
+	return _stronger_attacks(at)
+
+
+## Those that are here get stronger. Without one somebody comes along.
+static func helpers(at: Situation) -> Array[Card]:
+	return _stronger_helpers(at) if not at.helpers.is_empty() else _new_helpers(at)
+
+
+static func _some(pool: Array[Card], rng: RandomNumberGenerator, count: int) -> Array[Card]:
+	var hand: Array[Card] = []
+	while hand.size() < count and not pool.is_empty():
+		hand.append(_take(pool, rng))
+	return hand
+
+
 static func _pools(at: Situation) -> Array[Array]:
 	var pools: Array[Array] = [_new_attacks(at), _stronger_attacks(at), _items(at, false), _items(at, true), _new_helpers(at), _stronger_helpers(at), _forms(at), _fusions(at)]
 	for i: int in pools.size():
@@ -154,7 +194,7 @@ static func _items(at: Situation, known: bool) -> Array[Card]:
 		return found
 	for item: StatUpgrade in at.data.upgrades:
 		var level: int = at.sheet.level_of(item)
-		if item.most_levels > 0 and (level > 0) == known and level < item.most_levels and _is_of_use(item, at):
+		if item.price == 0 and item.most_levels > 0 and (level > 0) == known and level < item.most_levels and _is_of_use(item, at):
 			found.append(Card.for_item(item, level + 1))
 			found[-1].weight = at.data.cursed_weight if item.is_cursed else 1.0
 	return found
@@ -178,6 +218,10 @@ static func _is_of_use(item: StatUpgrade, at: Situation) -> bool:
 			return at.sheet.bonus(StatUpgrade.Stat.CRITICAL) > 0.0
 		StatUpgrade.Stat.FROZEN:
 			return at.slots.any(func(slot: AttackSlot) -> bool: return _freezes(slot.attack))
+		StatUpgrade.Stat.ROOT:
+			return at.sheet.bonus(StatUpgrade.Stat.DRAIN) > 0.0 or at.slots.any(func(slot: AttackSlot) -> bool: return _drains(slot.attack))
+		StatUpgrade.Stat.TRAINING:
+			return at.slots.any(func(slot: AttackSlot) -> bool: return not slot.is_complete())
 		StatUpgrade.Stat.HELPERS:
 			return not at.helpers.is_empty()
 		StatUpgrade.Stat.TREASURES:
@@ -185,6 +229,10 @@ static func _is_of_use(item: StatUpgrade, at: Situation) -> bool:
 		StatUpgrade.Stat.SLUDGE:
 			return PokeType.Kind.POISON in at.sheet.record.types
 	return true
+
+
+static func _drains(attack: AttackData) -> bool:
+	return attack.move and attack.move.drain > 0.0 or attack.parts.any(func(part: AttackData) -> bool: return part.move.drain > 0.0)
 
 
 static func _freezes(attack: AttackData) -> bool:

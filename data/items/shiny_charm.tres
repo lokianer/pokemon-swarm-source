@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/shiny_charm.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Schillerpin"
+text = "Schillernde Pokémon kommen dreimal so oft."
+icon = ExtResource("icon")
+stat = 44
+amount = 2.0
+most_levels = 1
+price = 200

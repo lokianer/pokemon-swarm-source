@@ -4,6 +4,8 @@ extends RefCounted
 ## evolves is a question of the same kind, what to do with a TM, and which item to take out of a ball. A fifth attack asks which one has to go for it. The
 ## player can go back from there, and can also take no card at all.
 
+const _WAYS: int = 3 # evolutions on a page
+
 signal offered(cards: Array[Card])
 signal choices_changed(redraws: int, locks: int)
 
@@ -64,7 +66,12 @@ func restore(data: Dictionary) -> void:
 
 ## The same cards as before the round was put aside.
 func lay_out(subjects: Array) -> void:
-	if machine:
+	if _field.places.asking:
+		_is_find = false
+		machine = null
+		if not _field.places.ask():
+			_field.carry_on()
+	elif machine:
 		offer_machine(machine)
 	elif _is_find:
 		_is_find = false
@@ -101,7 +108,12 @@ func choose(index: int) -> void:
 		Card.Kind.STRONGER_HELPER:
 			_field.helpers.strengthen(card.slot)
 		Card.Kind.ITEM:
-			_field.take_item(card.item)
+			if card.item.price > _field.places.coins():
+				_field.say(Say.text("Zu wenig Münzen."))
+				_field.places.ask()
+				return
+			for i: int in card.times:
+				_field.take_item(card.item)
 			if card.is_found:
 				_field.say(Say.text("Gefunden: %s") % card.item.title)
 		Card.Kind.FORM:
@@ -110,11 +122,20 @@ func choose(index: int) -> void:
 		Card.Kind.EVOLVE:
 			_field.evolve(card.helper)
 			return
+		Card.Kind.MORE:
+			offer_evolution(card.level % card.most)
+			return
 		Card.Kind.STAY:
 			_ask_from = _field.progress.level + _field.round_data.ask_again
 			offer()
 			return
+		Card.Kind.BERRY:
+			_field.places.eat(card.berry)
+		Card.Kind.REROLL:
+			_field.places.reroll()
+			return
 		Card.Kind.MACHINE:
+			machine = card.attack
 			if _is_full():
 				_ask_what_to_forget(machine)
 				return
@@ -136,7 +157,8 @@ func choose(index: int) -> void:
 					locked.append(one.subject())
 	machine = null
 	_put_aside = []
-	_field.carry_on()
+	if not _field.places.answer(card):
+		_field.carry_on()
 
 
 ## From the question which attack has to go back to what was offered before, and from the cards to the question whether to take
@@ -183,13 +205,20 @@ func lock(index: int) -> void:
 
 
 ## Asks first: the player can also stay with who leads now.
-func offer_evolution() -> void:
-	var next: int = _field.setup.next_stage(_field.sheet.species.number, _field.progress.level)
-	if next == 0 or _field.progress.level < _ask_from:
+## With several ways it is the player who decides. More than fit are on further pages.
+func offer_evolution(page: int = 0) -> void:
+	var ways: Array[int] = _field.setup.stages(_field.sheet.species.number, _field.progress.level)
+	if ways.is_empty() or _field.progress.level < _ask_from:
 		offer()
 		return
 	_dice_before = _field.dice.state
-	_ask([Card.for_evolution(SpeciesData.leader(next, _field.setup.shiny)), Card.for_staying(_field.sheet.species, _field.progress.level + _field.round_data.ask_again)])
+	var hand: Array[Card] = []
+	for next: int in ways.slice(page * _WAYS, (page + 1) * _WAYS):
+		hand.append(Card.for_evolution(SpeciesData.leader(next, _field.setup.shiny)))
+	if ways.size() > _WAYS:
+		hand.append(Card.for_more(_field.sheet.species, page + 1, ceili(float(ways.size()) / _WAYS)))
+	hand.append(Card.for_staying(_field.sheet.species, _field.progress.level + _field.round_data.ask_again))
+	_ask(hand)
 
 
 ## Learn it or not. Who has no free place says after that which attack has to go.
@@ -203,6 +232,12 @@ func offer_machine(attack: AttackData) -> void:
 func offer_find(found: Array[Card]) -> void:
 	_dice_before = _field.dice.state
 	_ask(found + ([Card.for_leaving()] as Array[Card]))
+
+
+## What a special place gives, and to leave it there.
+func offer_place(hand: Array[Card]) -> void:
+	_dice_before = _field.dice.state
+	_ask(hand)
 
 
 func _ask_what_to_forget(offered_one: AttackData) -> void:

@@ -215,9 +215,9 @@ def storm(frames=4, size=54, count=12):
     return cells, 1, 14, True, False
 
 
-def sickle(frames=8, s=36):
+def sickle(frames=8, s=36, long=30, wide=8.5):
     """Razor Leaf: a long bent leaf with a sharp edge that spins."""
-    c = ramp(LEAF); return [leaves((s, s), [(s / 2, s / 2, TAU * i / frames, 30, 8.5, .5)], c) for i in range(frames)], 1, 18, True, False
+    c = ramp(LEAF); return [leaves((s, s), [(s / 2, s / 2, TAU * i / frames, long, wide, .5)], c) for i in range(frames)], 1, 18, True, False
 
 
 def needles():
@@ -247,7 +247,7 @@ def pictures():
         ("chloroblast", "stream"): energy(), ("energy_ball", "fly"): energy(), ("drum_beating", "wave"): drums(.64), ("flower_trick", "fly"): flowers(9), ("flower_trick", "trail"): tumbling(PETAL, 6, 4, 4), ("petal_dance", "trail"): tumbling(PETAL, 6, 4, 4),
         ("frenzy_plant", "wave"): frenzy(.6, 2, 16), ("grass_knot", "mark"): frenzy(), ("grassy_glide", "fan"): gliding(), ("horn_leech", "mark"): one(horns()), ("ivy_cudgel", "fall"): one(swung(cudgel)), ("leaf_blade", "mark"): sweep(BRIGHT, 6, tongues=False), ("solar_blade", "mark"): sweep(SUN, 7),
         ("leaf_storm", "orbit"): storm(), ("leaf_tornado", "fan"): leafy(), ("magical_leaf", "fly"): tumbling("7c1468 c838a8 f468d4 ffa0e8 ffd4f6 ffffff"), ("magical_leaf", "trail"): sparks("9c2c90 e858c8 ff90e0 ffc4f0 ffe8fc ffffff"), ("matcha_gotcha", "fan"): one(ball((16, 16), 7, "14381c 2c6c30 509848 80c068 b8e498 f0ffdc")), ("matcha_gotcha", "hit"): splash("14381c 2c6c30 509848 80c068 b8e498 f0ffdc", big=.62),
-        ("petal_blizzard", "wave"): rose, ("petal_dance", "orbit"): rose, ("petal_blizzard", "hit"): scattered(PETAL, 28, glow="c0407c f078a8 ffa8c8 ffd8e4 fff0f4 ffffff"), ("trop_kick", "hit"): scattered(PETAL, 28, glow="c0407c f078a8 ffa8c8 ffd8e4 fff0f4 ffffff"), ("power_whip", "mark"): tail(LEAF), ("razor_leaf", "fan"): sickle(), ("seed_bomb", "fall"): one(seed(8.4)), ("snap_trap", "lie"): trap(.6),
+        ("petal_blizzard", "wave"): rose, ("petal_dance", "orbit"): rose, ("petal_blizzard", "hit"): scattered(PETAL, 28, glow="c0407c f078a8 ffa8c8 ffd8e4 fff0f4 ffffff"), ("trop_kick", "hit"): scattered(PETAL, 28, glow="c0407c f078a8 ffa8c8 ffd8e4 fff0f4 ffffff"), ("power_whip", "mark"): tail(LEAF), ("razor_leaf", "fan"): sickle(s=24, long=19, wide=6), ("seed_bomb", "fall"): one(seed(8.4)), ("snap_trap", "lie"): trap(.6),
         ("solar_beam", "stream"): lights(SUN, r=5.4), ("syrup_bomb", "fly"): ([ball((22, 22), 9, APPLE, i, 6, 1.4) for i in range(6)], 1, 12, True, False), ("syrup_bomb", "hit"): splash(APPLE, big=.7), ("trop_kick", "mark"): one(tropic()), ("wood_hammer", "fall"): one(swung(hammer)),
     }
 

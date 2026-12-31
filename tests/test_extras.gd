@@ -182,6 +182,7 @@ func test_balls_lie_in_the_world() -> void:
 	equal(balls.hidden.size(), _field.round_data.treasures, "all of them from the beginning")
 	for at: Vector2 in balls.hidden:
 		check(at.length() >= _field.round_data.treasure_near - 1.0 and at.length() <= _field.round_data.treasure_far + 1.0, "%s: a walk, but not a journey" % at)
+	balls.step(Rect2(), _field.world, _field.pickups)
 	var known: Array[Vector2] = balls.hidden.duplicate()
 	var last: Vector2 = balls.hidden[-1]
 	_field.world.keep_around(Rect2(last - Vector2(240, 135), Vector2(480, 270)), true)
@@ -192,6 +193,31 @@ func test_balls_lie_in_the_world() -> void:
 	check(_field.pickups.drops.all(func(drop: Pickups.Drop) -> bool: return drop.speed == 0.0), "they do not come by themselves")
 	var again: Battlefield = _again()
 	equal([again._treasures.hidden, again.pickups.balls()], [balls.hidden, _field.pickups.balls()], "nobody finds one twice by putting the round aside")
+	_end()
+
+
+## The land of 1.1.8 had no lakes: whoever was there then may be in one now.
+func test_nobody_begins_in_a_lake() -> void:
+	_begin()
+	var lake: Vector2 = Vector2.INF
+	for i: int in 90000:
+		var at: Vector2 = Vector2(i % 300 - 150, floori(i / 300.0) - 150) * 32.0
+		if _field.world.generator.is_lake(at) and _field.world.generator.is_lake(at + Vector2(128, 128)):
+			lake = at + Vector2(64, 64)
+			break
+	if lake == Vector2.INF:
+		check(false, "this world should have a lake")
+	else:
+		check(not _field.world.generator.is_lake(_field.world.shore_near(lake)), "out of the lake")
+		_field._treasures.hidden = [lake]
+		_field._treasures._is_on_land = false
+		_field._treasures.step(Rect2(), _field.world, _field.pickups)
+		check(not _field.world.generator.is_lake(_field._treasures.hidden[0]), "and no ball in it")
+		var run: Dictionary = _field.remember()
+		run["at"] = [lake.x, lake.y]
+		run.erase("land")
+		var again: Battlefield = _again(run)
+		check(not again.world.is_blocked(again.player.position, WorldGenerator.SOLID | WorldGenerator.WET), "an old round goes on beside it")
 	_end()
 
 
@@ -346,9 +372,9 @@ func _make() -> Battlefield:
 	return field
 
 
-func _again() -> Battlefield:
+func _again(run: Dictionary = _field.remember()) -> Battlefield:
 	var field: Battlefield = _make()
-	check(field.resume(_through_json(_field.remember())), "it can go on")
+	check(field.resume(_through_json(run)), "it can go on")
 	return field
 
 

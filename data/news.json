@@ -1,4 +1,11 @@
 {
+	"1.1.9": [
+		["KARTEN", "Abwechslungsreich, Bälle weit weg."],
+		["ORTE", "Center, Markt und sieben andere."],
+		["ITEMS", "12 neue, 6 davon nur im Markt."],
+		["ENTWICKLUNG", "Bei mehreren wählst du selbst."],
+		["MEGA-BOSSE", "Ab Etappe 3, bei halben KP."]
+	],
 	"1.1.8": [
 		["ATTACKEN", "Ränge für viel Schaden."],
 		["PRESTIGE", "Goldrahmen gegen Stern tauschen."],

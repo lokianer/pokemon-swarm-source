@@ -12,10 +12,13 @@ extends Resource
 ## Berries: what they heal. Emergency: share of the health, once in each arena. Pinch: attacks as long as little health is left.
 ## Treasures: so many more in each arena. Helpers: their attacks. Sludge: share of the health per second, heals poison types and
 ## hurts all others. Wound: share of the health per second that gets lost.
+## Boss: damage to bosses. Dodge: chance that a hit does nothing. Steady: attacks after a while without a hit. Rage: attacks for a
+## moment after one. Root: what the damage heals. Flee: speed as long as little health is left. Master: seconds until everybody in
+## sight is beaten again. Shiny: so many more of them. Levels: at once. Training: levels of all attacks, at once.
 enum Stat {
 	MAX_HP, ATTACK, DEFENSE, SPEED, HASTE, MAGNET, HEAL, REGENERATION, SECOND_WIND, CRITICAL, FLINCH, PHYSICAL, SPECIAL, DRAIN,
 	EXPERT, THORNS, YOUNG, AGAIN, EXPERIENCE, TYPE, AFAR, GROUND, BALLOON, COUNT, SIZE, STAY, SHARP, FROZEN, BERRIES, EMERGENCY,
-	PINCH, TREASURES, HELPERS, SMOKE, THROW, SLUDGE, WOUND,
+	PINCH, TREASURES, HELPERS, SMOKE, THROW, SLUDGE, WOUND, BOSS, DODGE, STEADY, RAGE, ROOT, FLEE, MASTER, SHINY, LEVELS, TRAINING,
 }
 
 @export var title: String = "":
@@ -37,3 +40,5 @@ enum Stat {
 @export var other_amount: float = 0.0
 ## Very strong, with a drawback that hurts. Never lies in a ball, only a card brings it.
 @export var is_cursed: bool = false
+## Coins. Only the market has it, neither a card nor a ball brings it. 0 for all others.
+@export var price: int = 0

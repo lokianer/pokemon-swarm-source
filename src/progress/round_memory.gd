@@ -28,6 +28,7 @@ static func of_setup(setup: RoundSetup) -> Dictionary:
 		"badges": setup.badges,
 		"hearts": setup.hearts,
 		"stars": setup.stars,
+		"coins": setup.coins,
 		"second_colours": Array(setup.second_colours),
 		"perks": setup.perks.duplicate(),
 		"nickname": setup.nickname,
@@ -37,6 +38,7 @@ static func of_setup(setup: RoundSetup) -> Dictionary:
 		"prepared": [setup.prepared.from, setup.prepared.into] if setup.prepared else [],
 		"evolves_into": setup.evolves_into.duplicate(),
 		"evolves_at": setup.evolves_at.duplicate(),
+		"branches": setup.branches.duplicate(),
 	}
 
 
@@ -66,6 +68,7 @@ static func setup_from(data: Dictionary, stage: StageSetup) -> RoundSetup:
 	setup.grade = clampi(int(_number(data, "grade")), 0, RoundMode.GRADES.size() - 1)
 	setup.badges = maxi(0, int(_number(data, "badges")))
 	setup.hearts = maxi(0, int(_number(data, "hearts")))
+	setup.coins = maxi(0, int(_number(data, "coins")))
 	setup.stars = clampi(int(_number(data, "stars")), 0, Prestige.MOST)
 	setup.second_colours = moves(_list(data, "second_colours"))
 	var perks: Dictionary = _table(data, "perks")
@@ -84,6 +87,10 @@ static func setup_from(data: Dictionary, stage: StageSetup) -> RoundSetup:
 		if _exists(number) and _exists(int(into[number])) and at.has(number):
 			setup.evolves_into[number] = int(into[number])
 			setup.evolves_at[number] = int(at[number])
+	var branches: Dictionary[int, float] = numbers(_table(data, "branches"))
+	for number: int in branches:
+		if _exists(number):
+			setup.branches[number] = int(branches[number])
 	return setup
 
 
@@ -147,6 +154,7 @@ static func of_result(result: RoundResult) -> Dictionary:
 		"gift": result.gift,
 		"rivals": result.rivals.duplicate(),
 		"gangs": result.gangs,
+		"spent": result.spent,
 		"deeds": _deeds_of(result),
 		"grade": result.grade,
 		"badges": result.badges.duplicate(),
@@ -189,6 +197,7 @@ static func result_from(data: Dictionary) -> RoundResult:
 		if _exists(int(str(number))) and deeds[number] is Array:
 			result.deeds[int(str(number))] = Deeds.from_list(deeds[number] as Array)
 	result.gangs = maxi(0, int(_number(data, "gangs")))
+	result.spent = maxi(0, int(_number(data, "spent")))
 	result.rivals = species(_list(data, "rivals"))
 	result.grade = clampi(int(_number(data, "grade")), 0, RoundMode.GRADES.size() - 1)
 	result.badges = _whole(_list(data, "badges"))

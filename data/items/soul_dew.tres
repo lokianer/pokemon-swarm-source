@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/soul_dew.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+title = "Seelentau"
+text = "+15 % Schaden nach 10 s ohne Treffer."
+icon = ExtResource("icon")
+stat = 39
+amount = 0.15
+most_levels = 3

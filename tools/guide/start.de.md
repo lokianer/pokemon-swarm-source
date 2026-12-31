@@ -132,6 +132,8 @@ Bosse haben 3 Angriffe und unter halben KP einen vierten. Nach 3 Angriffen ist d
 | Funken | Springen zwischen den gelben Ringen. Überquere die Linie direkt nach einem Funken. |
 | Eis | Schadet nicht, ist aber rutschig. |
 
+Ab Etappe 3 entwickelt sich ein Boss bei halben KP zur Mega-Form, wenn er eine hat. Dann ändern sich Werte und oft auch die Typen.
+
 In deiner ersten Runde lädt der Boss nicht auf und wird nicht wütend.
 
 ![Der Boss lädt auf: Balken leeren oder Kreis verlassen](blast.png)
@@ -149,7 +151,7 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 | [Item](items.html) | Bis zu 5 verschiedene. Verfluchte Items haben auch einen Nachteil. |
 | Helfer | Ein Pokémon aus deiner Sammlung kämpft mit halber Kraft mit, immer mit derselben Attacke. Entwickelte haben meist eine stärkere. Höchstens 2. |
 | Verschmelzen | Macht aus zwei Attacken auf Stufe 5 eine stärkere. Siehe [Verschmelzen](fusions.html). |
-| Beere | Heilt 15 % der KP. Kommt nur unter 40 % KP. |
+| Beere | Heilt 20 % der KP. Kommt nur unter 40 % KP. |
 
 - **Über Level 100:** Jedes weitere Level gibt einen Punkt auf KP, Angriff, Verteidigung oder Tempo, zufällig.
 - **Neu ziehen:** 2-mal pro Runde. Du bekommst drei andere Karten.
@@ -167,12 +169,30 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 | Rivale | Bleibt 50 Sekunden. Besiege sein ganzes Team für einen Pokéball. |
 | Shiny | Goldener Rand, 25-mal so viele KP. Lässt immer einen Pokéball fallen. |
 | Schwarm | Eine Minute lang kommt nur eine Familie. Gut, um ihr Ei zu bekommen. |
-| Beere am Boden | Heilt 10 % der KP. Lass sie liegen, solange deine KP voll sind. |
-| Pokéball am Boden | 6 je Etappe. Du wählst eins von 3 Items oder nimmst nichts. Hast du schon alles, gibt er EP für ein Level. Die Karte zeigt, wo sie liegen. |
+| Beere am Boden | Heilt 8 % der KP. Lass sie liegen, solange deine KP voll sind. |
+| Pokéball am Boden | 6 je Etappe, weit über die Karte verteilt. Du wählst eins von 3 Items oder nimmst nichts. Hast du schon alles, gibt er EP für ein Level. Die Karte zeigt, wo sie liegen. |
 
 ![Team Rocket: oben der Zähler, am Rand die Pfeile](rocket.png)
 
 ![Pokéball und große Karte](map.png)
+
+## Besondere Orte
+
+In jeder Etappe stehen 3 davon weit verstreut, jeder in einer anderen Richtung. Auf der Karte sind sie kleine Häuser. Jeder gibt einmal etwas, danach ist er dunkel. Nimmst du nichts, kannst du wiederkommen. In Bossrausch und Safari gibt es keine.
+
+| Ort | Was er gibt |
+|---|---|
+| Pokémon-Center | Heilt 30 Sekunden lang stark. |
+| Pokémarkt | Eine von 3 TMs ist gratis, 3 andere kosten 50 Münzen. Danach gibt es bis zu 3 starke Items für Münzen, die es sonst nirgends gibt. Eins kannst du kaufen. |
+| Verlassenes Labor | Besiege 3 Voltobal und 3 Magnetilo für eine deiner stärksten TMs. |
+| Geisterfriedhof | 30 Sekunden kommen nur Geister. Danach wählst du eins von 3 verfluchten Items. |
+| Dojo | Besiege den Gegner. Danach steigt eine Attacke deiner Wahl um eine Stufe. |
+| Pension | Ein Helfer steigt um eine Stufe. Ohne Helfer kommt einer mit. |
+| Beerenhain | Wähle: volle KP, 20 Sekunden schneller oder 20 Sekunden stärker, jeweils 40 %. |
+| Alter Schrein | Zahle ein Viertel deiner KP für ein Item mit zwei Stufen auf einmal. |
+| Funkturm | Zeigt die ganze Karte und ruft ein schillerndes Pokémon. |
+
+![Ein Pokémarkt am Weg](places.png)
 
 ![Drei Items zur Wahl](ball.png)
 
@@ -326,7 +346,7 @@ Je mehr Pokémon du hast, desto besser sind die Chancen. Verpasste Tage verfalle
 
 ## Münzen
 
-Jede Runde bringt am Ende Münzen, auch eine verlorene: 1 je Level, 25 je Boss, 40 je besiegtem Team wie Team Rocket und 50 je neuem Orden. Wie viele du hast, steht unter „Mehr“ beim Trainer. Ausgeben kannst du sie dort für Figuren, Frisuren und Kleidung. Echtes Geld kosten sie nie.
+Jede Runde bringt am Ende Münzen, auch eine verlorene: 1 je Level, 25 je Boss, 40 je besiegtem Team wie Team Rocket und 50 je neuem Orden. Wie viele du hast, steht unter „Mehr“ beim Trainer. Ausgeben kannst du sie dort für Figuren, Frisuren und Kleidung, und in der Runde im Pokémarkt. Dort steht dein Stand neben den KP. Bezahlt wird am Ende der Runde. In der Tagesrunde kostet nichts Münzen. Echtes Geld kosten sie nie.
 
 Bei höherer Schwierigkeit gibt es mehr, in Boss-Rausch und Safari weniger.
 
@@ -349,7 +369,7 @@ Titel gibt es für Leistungen, zum Beispiel „Shiny-Jäger“ für 10 schillern
 
 ## Beutel
 
-Im Beutel liegen Steine, Andenken und andere Entwicklungsitems aus dem Nest, dazu Items aus dem Glückslos. Bei jedem steht, welches Pokémon es braucht. Drückst du darauf, startest du eine Runde mit diesem Pokémon. Nach der Entwicklung ist das Item weg.
+Im Beutel liegen Steine, Andenken und andere Entwicklungsitems aus dem Nest, dazu Items aus dem Glückslos. Bei jedem steht, welches Pokémon es braucht. Drückst du darauf, startest du eine Runde mit diesem Pokémon. Nach der Entwicklung ist das Item weg. Hast du die Entwicklung schon, brauchst du dafür kein neues.
 
 Mega-Steine gelten nur für die Runde, in der du sie findest, und liegen nicht im Beutel.
 

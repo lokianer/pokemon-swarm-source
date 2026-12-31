@@ -3,6 +3,8 @@ extends RefCounted
 ## Who lives in an arena. The ground decides the type, the type the family, the wild level how far it has evolved.
 
 var stage: StageSetup
+## So many times as many shiny ones.
+var luck: float = 1.0
 ## Share of all who come that are ghosts, whatever the ground says. Above 0 at night and at Halloween.
 var ghosts: float = 0.0
 
@@ -73,7 +75,7 @@ func order_for(kind: SpeciesData, order: WaveDirector.Order) -> WaveDirector.Ord
 
 ## One of so many is shiny.
 func shiny_every(family: int) -> int:
-	return maxi(1, roundi(_data.shiny_every / (1.0 + float(_beaten.get(family, 0)) / _data.shiny_hunt)))
+	return maxi(1, roundi(_data.shiny_every / luck / (1.0 + float(_beaten.get(family, 0)) / _data.shiny_hunt)))
 
 
 ## First stage of a family that lives on a ground with these types.

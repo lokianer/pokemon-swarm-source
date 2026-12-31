@@ -4,7 +4,7 @@ extends SceneTree
 ## Needs real rendering, so not with --headless.
 
 const _SIZES: Array[Vector2i] = [Vector2i(310, 270), Vector2i(270, 276), Vector2i(230, 270)]
-const _STATES: Array[String] = ["ready", "early", "late", "boss", "table", "cards", "helpers", "swap", "forms", "evolution", "fusion", "machine", "forget", "none"]
+const _STATES: Array[String] = ["ready", "early", "late", "boss", "table", "cards", "helpers", "swap", "forms", "evolution", "ways", "fusion", "machine", "forget", "none"]
 
 
 func _initialize() -> void:
@@ -55,6 +55,7 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 	var is_late: bool = state in ["late", "boss", "table", "helpers", "swap", "machine", "forget"]
 	panel.show_species(SpeciesData.leader(leader))
 	panel.show_experience(73 if is_late else 12, 60, 100)
+	panel.show_coins(1240 if is_late else 85)
 	panel.show_health(311 if is_late else 41, 420 if is_late else 53)
 	panel.show_stage(1, stage)
 	panel.show_family(1, 12, 796)
@@ -91,7 +92,7 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 		panel.show_shares([0.46, 0.08, 0.31, 0.15])
 	if state == "ready":
 		panel.show_state(Battlefield.State.READY)
-	elif state in ["cards", "helpers", "swap", "forms", "evolution", "fusion", "machine", "forget", "none"]:
+	elif state in ["cards", "helpers", "swap", "forms", "evolution", "ways", "fusion", "machine", "forget", "none"]:
 		var hand: Array[Card] = [Card.for_attack(AttackBook.for_move(SpeciesBook.move("flamethrower")), 1), Card.for_attack(slots[0].attack, 3, slots[0]), Card.for_item(data.upgrades[2], 2)]
 		if state == "swap":
 			hand[2] = Card.for_attack(AttackBook.for_move(SpeciesBook.move("surf")), 1)
@@ -100,6 +101,8 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 		if state == "forms":
 			hand = [Card.for_form(SpeciesForm.find("charizard_mega_x")), Card.for_form(SpeciesForm.find("giratina_origin")), Card.for_form(SpeciesForm.find("groudon_primal"))]
 			panel.show_species(SpeciesData.leader_as(SpeciesForm.find("charizard_mega_x")))
+		if state == "ways":
+			hand = [Card.for_evolution(SpeciesData.leader(134)), Card.for_evolution(SpeciesData.leader(135)), Card.for_evolution(SpeciesData.leader(136)), Card.for_more(SpeciesData.leader(133), 1, 3), Card.for_staying(SpeciesData.leader(133), 21)]
 		if state == "evolution":
 			hand = [Card.for_evolution(SpeciesData.leader(6)), Card.for_staying(SpeciesData.leader(5), 41)]
 			panel.show_species(SpeciesData.leader(5))
@@ -121,7 +124,7 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 		for card: Card in hand:
 			card.sheet = sheet
 			card.slots = slots
-		var is_question: bool = state in ["evolution", "machine", "forget", "none"]
+		var is_question: bool = state in ["evolution", "ways", "machine", "forget", "none"]
 		panel.show_choices(0 if is_question else 2, 0 if is_question else 1)
 		if state == "helpers":
 			hand[0] = Card.for_item(load("res://data/items/toxic_orb.tres") as StatUpgrade, 1)

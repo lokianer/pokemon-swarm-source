@@ -33,7 +33,7 @@ Du behältst beide Formen. Es zählt das Level in der laufenden Runde.
 | Sonderfall | Regel |
 |---|---|
 | Tausch | Gibt es nicht. Du brauchst die Verbindungsschnur oder den Gegenstand, den das Pokémon beim Tausch trägt. |
-| Mehrere Entwicklungen, z. B. Evoli | Der Gegenstand entscheidet. Ohne Gegenstand kommt zuerst eine Form, die dir fehlt. |
+| Mehrere Entwicklungen, z. B. Evoli | Du wählst in der Runde. Zur Wahl steht alles, wofür du die Bedingung erfüllst. Was du schon besitzt, geht auch ohne neuen Gegenstand. |
 | King-Stein, Metallmantel | Nur die aus dem Nest zählen. Die Karten in der Runde machen nur stärker. |
 | Sonderbonbon | Kommt im Nest, wenn keine Eier und Gegenstände mehr fehlen. Damit reicht Level 16. |
 """
@@ -67,7 +67,7 @@ You keep both forms. The level that counts is the one in the current run.
 | Special case | Rule |
 |---|---|
 | Trading | Does not exist. You need the Linking Cord, or the item the Pokémon holds when it is traded. |
-| Several evolutions, such as Eevee | The item decides. Without one, a form you are missing comes first. |
+| Several evolutions, such as Eevee | You choose during the run, from all whose condition you meet. What you already own works without a new item. |
 | King's Rock, Metal Coat | Only those from the nest count. The cards in a run just make you stronger. |
 | Rare Candy | Appears in the nest when no eggs and items are missing. With it, level 16 is enough. |
 """

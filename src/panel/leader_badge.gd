@@ -8,6 +8,8 @@ const _TILE: float = 62.0 # where the picture ends, on the plane
 const _BEYOND: float = 80.0
 const _FRAME: float = 64.0
 const _LINE: float = 32.0 # base line of the words
+const _COINS: float = 69.0 # base line
+const _PLATE: float = 13.0
 const _BAR: float = 36.0
 const _POINTS: float = 47.0
 const _LOW: float = 0.3 # share of the health from which on the number is red
@@ -17,6 +19,8 @@ var is_shiny: bool = false
 var level: int = 1
 var hp: int = 1
 var max_hp: int = 1
+## Those that can be spent now, -1 if nothing costs any.
+var coins: int = -1
 var points: float = 0.0 # share of the way to the next level
 
 var _shown: float = 1.0
@@ -31,6 +35,11 @@ func show_species(species: SpeciesData) -> void:
 func show_health(points_left: int, most: int) -> void:
 	hp = points_left
 	max_hp = most
+	queue_redraw()
+
+
+func show_coins(left: int) -> void:
+	coins = left
 	queue_redraw()
 
 
@@ -68,6 +77,12 @@ func _draw() -> void:
 	Lettering.write(self, Lettering.SMALL, Slant.to_screen(_start(_LINE), _LINE).floor(), Say.text("LV. %d") % level, ramp[Ramp.GLOW])
 	var is_low: bool = float(hp) / max_hp <= _LOW
 	Lettering.write_right(self, Lettering.SMALL, Slant.to_screen(_end(_LINE), _LINE).floor(), "%d/%d" % [hp, max_hp], Palette.health(0.1) if is_low else ramp[Ramp.LIGHT])
+	if coins >= 0: # on a plate of their own below, the lines above are full
+		var wide: float = CoinMark.width(coins) + 14.0
+		var plate: Rect2 = Rect2(_end(_COINS) + 4.0 - wide, _HIGH + 2.0, wide, _PLATE)
+		Slant.fill(self, plate.grow_individual(2.0, 0.0, 2.0, 2.0), ramp[Ramp.MID])
+		Slant.fill(self, plate, ramp[Ramp.INK])
+		CoinMark.write_right(self, Slant.to_screen(_end(_COINS) - 2.0, _COINS).floor(), coins)
 	_draw_bar(_BAR, 8.0, _shown, Palette.health(_shown))
 	_draw_bar(_POINTS, 4.0, points, ramp[Ramp.LIGHT])
 
