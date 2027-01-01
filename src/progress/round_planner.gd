@@ -488,13 +488,12 @@ func _level_for(thing: EvolutionThing) -> int:
 	return _rules.thing_level if level == 0 else mini(level, _rules.thing_level) if _collection.is_in_bag(thing.into) else level
 
 
-## Of somebody who can turn into several others: every way that is open. By level, by friendship, by a thing from the bag, and what the
-## player got once can be had again without a thing.
+## Every way that is open to somebody. By level, by friendship, by a thing from the bag, and what the player got once can be had again
+## without a thing.
 func _ways_of(number: int) -> Array[EvolutionThing]:
 	var open: Array[EvolutionThing] = []
-	var all: Array[EvolutionRecord] = SpeciesBook.record(number).evolutions_with(_collection.generation)
 	var is_friend: bool = _rules.rounds_to_evolve(_collection.rounds_led(number)) == 0
-	for evolution: EvolutionRecord in all if all.size() > 1 else [] as Array[EvolutionRecord]:
+	for evolution: EvolutionRecord in SpeciesBook.record(number).evolutions_with(_collection.generation):
 		var is_natural: bool = not evolution.regional and (evolution.level > 0 or is_friend and evolution.kind == EvolutionRecord.Kind.FRIENDSHIP)
 		if is_natural or _collection.is_in_bag(evolution.into) or _collection.owns(evolution.into):
 			open.append(EvolutionThing.new(number, evolution.into))
@@ -520,14 +519,11 @@ func _next_form(number: int, rng: RandomNumberGenerator) -> EvolutionThing:
 	return choice[rng.randi_range(0, choice.size() - 1)] if not choice.is_empty() else null
 
 
-## Those that joined last, then others by chance.
+## By chance alone, others in every round.
 func _helpers(leader: int) -> Array[int]:
 	var team: Array[int] = _collection.owned().filter(func(number: int) -> bool: return number != leader)
-	team.reverse()
-	var found: Array[int] = team.slice(0, _rules.fresh_helpers)
-	var others: Array[int] = team.slice(_rules.fresh_helpers)
-	Luck.shuffle(others, Luck.of(_luck, "helpers", _round))
-	return found + others.slice(0, _rules.helpers - found.size())
+	Luck.shuffle(team, Luck.of(_luck, "helpers", _round))
+	return team.slice(0, _rules.helpers)
 
 
 ## A surprise if there is no species it could be about, or no arena for it that is not on offer yet.

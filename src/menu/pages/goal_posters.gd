@@ -64,5 +64,6 @@ static func poster(profile: Profile, goal: Goal) -> Poster:
 		show.headline = SpeciesBook.record(number).title.to_upper() if not show.is_secret else Say.text("UNBEKANNT")
 		show.formation = Herd.Formation.STAMPEDE
 	if goal != null and goal.kind != Goal.Kind.CARD:
-		show.lines.append(Say.text("Mit %s, Arena %s") % [SpeciesBook.record(goal.leader).title, ArenaTable.find(goal.arena).title])
+		show.tell(Say.text("Arena"), ArenaTable.find(goal.arena).title)
+		show.tell(Say.text("Pokémon"), SpeciesBook.record(goal.leader).title)
 	return show

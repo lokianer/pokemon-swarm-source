@@ -107,6 +107,7 @@ func poster(_entry: StringName) -> Poster:
 	show.lines.append(Say.text("Fähigkeit: %s") % AbilityBook.of(leader).title)
 	if setup.nature:
 		show.lines.append(Say.text("Wesen: %s") % NatureBook.title_of(setup.nature))
+	show.tell(Say.text("Boss"), boss_name(setup.stage))
 	var hearts: int = profile.entry(leader).hearts()
 	if hearts > 0:
 		show.lines.append(Say.text("Freundschaft %d von 5") % hearts)

@@ -229,9 +229,14 @@ func set_favorite(number: int, is_one: bool) -> void:
 	_tell()
 
 
-## Keys of the natures it can choose from besides neutral, one for each heart.
+## Keys of the natures it can choose from besides neutral, four for each heart.
 func natures(number: int) -> PackedStringArray:
 	return NatureBook.of(_luck, number, entry(number).hearts()) if is_owned(number) else PackedStringArray()
+
+
+## Those and the ones that are still to come, in the order in which the hearts bring them.
+func all_natures(number: int) -> PackedStringArray:
+	return NatureBook.of(_luck, number, GrowthRules.values().heart_rounds.size())
 
 
 ## "" for neutral. One that it does not have changes nothing.
@@ -395,9 +400,14 @@ func lot_of_today() -> int:
 	return Lottery.drawn_on(_luck, today())
 
 
-## The number that a Pokémon has in the lottery.
+## Of the numbers that a Pokémon has in the lottery the one that fits best today.
 func lot_number(pokemon: int) -> int:
-	return Lottery.number_of(_luck, pokemon)
+	return Lottery.best_number(_luck, pokemon, today())
+
+
+## How likely it is on any day that at least so many last digits fit.
+func lot_chance(digits: int) -> float:
+	return Lottery.chance(digits, _collection.owned().size())
 
 
 ## The year to look back at: this one in December, the last one in January. 0 in the other months, or if nothing was played.

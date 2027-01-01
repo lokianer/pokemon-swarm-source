@@ -38,6 +38,26 @@ func test_the_rest_gives_back_half_of_the_health() -> void:
 	_end()
 
 
+## However far away it lies: the rest waits until it is here.
+func test_everything_flies_to_the_leader_before_the_rest() -> void:
+	_begin()
+	_to_boss()
+	var at: Vector2 = _field.player.position
+	for kind: Pickups.Kind in [Pickups.Kind.EXPERIENCE, Pickups.Kind.BERRY, Pickups.Kind.CHARM] as Array[Pickups.Kind]:
+		_field.pickups.leave(at + Vector2(2500, 300 * kind), kind, 1)
+	var got: Array[Pickups.Kind] = []
+	_field.pickups.collected.connect(func(kind: Pickups.Kind, _value: int) -> void: got.append(kind))
+	_field.swarm.hurt(_field.swarm.boss, 99999, Vector2.ZERO)
+	_steps(_field.round_data.ending_time + 0.1)
+	equal(_field.state, Battlefield.State.ENDING, "something is still on its way")
+	_steps(3.0)
+	equal(_field.state, Battlefield.State.RESTING, "then the rest comes")
+	check(_field.pickups.drops.is_empty(), "nothing is left on the ground")
+	for kind: Pickups.Kind in [Pickups.Kind.EXPERIENCE, Pickups.Kind.BERRY, Pickups.Kind.CHARM] as Array[Pickups.Kind]:
+		check(kind in got, "%s was collected" % Pickups.Kind.keys()[kind])
+	_end()
+
+
 ## Whoever beats the boss right before a new level gets the level and its card first.
 func test_everything_is_handed_out_before_the_rest() -> void:
 	_begin()

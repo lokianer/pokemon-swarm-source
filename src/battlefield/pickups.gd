@@ -137,6 +137,11 @@ func pull_all() -> void:
 			drop.speed = maxf(drop.speed, 160.0)
 
 
+## Something is still on its way to the player.
+func are_flying() -> bool:
+	return drops.any(func(drop: Drop) -> bool: return drop.speed > 0.0)
+
+
 ## What lies there, for going on later: kind, value and place.
 func to_list() -> Array:
 	return drops.map(func(drop: Drop) -> Array: return [drop.kind, drop.value, drop.at.x, drop.at.y])

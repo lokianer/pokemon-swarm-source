@@ -198,15 +198,27 @@ func test_a_running_round_counts() -> void:
 	equal([profile.is_owned(5), profile.entry(60).defeated, profile.numbers.rounds], [false, 0, 0], "but nothing is booked yet")
 
 
+## Only the first three can be on a card, so they have to be others in every round.
+func test_helpers_come_by_chance_alone() -> void:
+	var team: Array[int] = []
+	team.assign(range(1, 41))
+	var first: Dictionary[int, int] = {}
+	for played: int in 400:
+		var setup: RoundSetup = _profile(team, { "numbers": { "rounds": played } }).setup_for(25, _arena(PokeType.Kind.ELECTRIC))
+		for helper: int in setup.helpers.slice(0, 3):
+			first[helper] = first.get(helper, 0) + 1
+	equal(first.size(), team.size() - 1, "everybody but the leader gets a turn")
+	check(first.values().max() < 70, "nobody far more often than the usual 31 times: %d" % first.values().max())
+
+
 func test_a_whole_setup() -> void:
 	var profile: Profile = _profile([4, 16, 25, 133, 1, 7, 43, 60, 66, 92, 95, 98, 129, 147, 79], { "director": 1.25 }, [25, 147])
 	var setup: RoundSetup = profile.setup_for(25, _arena(PokeType.Kind.ELECTRIC))
 	equal([setup.leader, setup.shiny, setup.generation, setup.director], [25, true, 1, 1.25], "the leader")
 	equal(setup.stage.arena, _arena(PokeType.Kind.ELECTRIC), "the first stage")
 	equal(setup.helpers.size(), 12, "twelve helpers at most")
-	equal(setup.helpers.slice(0, 6), [79, 147, 129, 98, 95, 92], "those that joined last come first")
 	check(not 25 in setup.helpers, "nobody helps himself")
-	equal(setup.shiny_helpers, [147], "Dratini is shiny")
+	equal(setup.shiny_helpers, [147] if 147 in setup.helpers else [], "Dratini is shiny")
 	var all: Dictionary[int, bool] = {}
 	for helper: int in setup.helpers:
 		all[helper] = true
@@ -252,6 +264,30 @@ func test_ways_to_choose_from() -> void:
 	setup = _profile([133, 134], { "collection": { "bag": [[133, 135]] } }).setup_for(133, _arena(WATER))
 	equal([setup.stages(133, 20), setup.prepared.into], [[135, 134], 135], "and a new stone comes first")
 	equal(_profile([133]).setup_for(133, _arena(WATER)).stages(133, 99), [], "without anything it stays Evoli")
+
+
+## Gengar needs the cord only once, also when the round begins with Nebulak.
+func test_a_thing_is_needed_only_once() -> void:
+	var setup: RoundSetup = _profile([92, 93, 94]).setup_for(92, _arena(PokeType.Kind.POISON))
+	equal([setup.stages(92, 25), setup.stages(93, 25), setup.prepared], [[93], [94], null], "Nebulak, Alpollo, Gengar")
+	setup = _profile([25, 26]).setup_for(25, _arena(PokeType.Kind.ELECTRIC))
+	equal([setup.stages(25, 15), setup.stages(25, 16)], [[], [26]], "Raichu was there before, so it needs no stone")
+	equal(_profile([92, 93]).setup_for(92, _arena(PokeType.Kind.POISON)).stages(93, 99), [], "without the cord Alpollo stays as it is")
+
+
+func test_everybody_who_was_there_can_be_reached_again() -> void:
+	var profile: Profile = _profile(_everybody(9))
+	equal(profile.open_generation(), 9, "all generations are open")
+	var lost: Array[String] = []
+	for number: int in _everybody(9):
+		var ways: Array[EvolutionRecord] = SpeciesBook.record(number).evolutions_with(9)
+		if ways.is_empty():
+			continue
+		var open: Array[int] = profile.setup_for(number, _arena(PokeType.Kind.FIRE)).stages(number, 100)
+		for way: EvolutionRecord in ways:
+			if not way.into in open:
+				lost.append("%d to %d" % [number, way.into])
+	equal(lost, [], "every evolution is offered")
 
 
 func _sorted(numbers: Array[int]) -> Array[int]:

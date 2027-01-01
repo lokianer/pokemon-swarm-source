@@ -55,7 +55,7 @@ Each stage ends with a boss: gym leaders, legendary Pokémon and the Elite Four 
 
 <img src="docs/guide/en/species.png" alt="Pokémon" width="100%">
 
-1025 Pokémon and 57 regional forms with their types, values, attacks and evolutions. Some have a Mega Evolution.
+1025 Pokémon and 57 regional forms with their types, values, attacks and evolutions. Some have a Mega Evolution. An evolution you unlocked once is there in every later run.
 
 </td>
 <td width="50%" valign="top">
@@ -75,7 +75,7 @@ Defeated Pokémon and gained levels pay for eggs. That is how you get new Pokém
 
 <img src="docs/guide/en/winter.png" alt="Arenas" width="100%">
 
-54 arenas, three for each type, with night, rain, sun, sandstorm, hail and seasons.
+54 arenas, three for each type, with night, rain, sun, sandstorm, hail and seasons. Each has its own music.
 
 </td>
 <td width="50%" valign="top">
@@ -93,10 +93,21 @@ Defeated Pokémon and gained levels pay for eggs. That is how you get new Pokém
 **Also in it**
 
 - eight modes: journey, endless, daily round, boss rush, defense, safari, Elite Four and your own challenges with a code to share, with four grades of difficulty
+- up to two helpers from your collection, different ones every round
 - a map that shows the ground and Poké Balls
 - 60 items for a round, 92 titles, weekly tasks and one free lot a day
 - a round can be stopped and continued later
 - the save can be exported and imported on another device
+
+## New in 1.2.1
+
+- Stones, Linking Cords and other evolution items are only needed once per evolution
+- Poké Balls and special places are closer, Alpha Pokémon are rarer
+- the large side of the menus shows stats, types and weaknesses, favorites have a heart
+- every Pokémon raises your chances in the daily lot
+- all 20 natures with full friendship
+
+All changes are in the [releases](https://github.com/lokianer/pokemon-swarm-source/releases).
 
 ## Controls
 

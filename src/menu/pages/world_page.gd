@@ -86,6 +86,31 @@ func boss_text(stage: StageSetup) -> String:
 	return Say.text("Boss: %s") % SpeciesBook.record(stage.boss).title
 
 
+## Who waits at the end, for a row of its own.
+func boss_name(stage: StageSetup) -> String:
+	if stage.boss == 0:
+		return Say.text("Keiner")
+	if stage.gym:
+		return GymBook.find(stage.gym).title
+	return "???" if GoalPosters.is_unknown(profile, stage.boss) else SpeciesBook.record(stage.boss).title
+
+
+## Families of which nobody is there yet.
+func new_families(stage: StageSetup) -> int:
+	var found: Dictionary[int, bool] = {}
+	for type: PokeType.Kind in stage.families:
+		for one: int in stage.families[type]:
+			if not profile.is_owned(one):
+				found[one] = true
+	return found.size()
+
+
+func tell_about(show: Poster, stage: StageSetup) -> void:
+	show.tell(Say.text("Boss"), boss_name(stage))
+	show.tell(Say.text("Neue Familien"), str(new_families(stage)))
+	show.tell(Say.text("Empfohlen"), SpeciesBook.record(profile.best_leader(stage.arena)).title)
+
+
 ## The most frequent types and how much of the arena brings them.
 func _who_comes(home: ArenaTable.Arena) -> String:
 	var parts: PackedStringArray = []
@@ -99,4 +124,5 @@ func about(arena: StringName, kicker: String) -> Poster:
 	var home: ArenaTable.Arena = ArenaTable.find(arena)
 	var show: Poster = Poster.make(home.types[0], kicker, home.title.to_upper(), Lettering.wrap(Lettering.TEXT, _who_comes(home), 200.0))
 	show.flock = Flock.living_in(stage_of(arena), home.types)
+	tell_about(show, stage_of(arena))
 	return show

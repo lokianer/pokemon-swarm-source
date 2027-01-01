@@ -114,10 +114,10 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
   das Ei seiner Familie.
 - **Schillernde Jagd:** 1 von 12000 Gegnern schillert. Je 400 Besiegte derselben Familie in der Runde kommt die Grundchance noch einmal dazu. Er hat
   10-fache KP und lässt sich nicht abhängen. Ein besiegter hebt die Shiny-Chance des nächsten Eis dieser Familie auf 10 %.
-- **Pokébälle:** Sechs je Etappe, 600 bis 3000 Pixel, nie in einem See, um ihren Anfang verteilt, die Plätze legen Welt und Etappe fest (`Treasures`). Ein Ball bietet drei Items
+- **Pokébälle:** Sechs je Etappe, 450 bis 1700 Pixel, nie in einem See, um ihren Anfang verteilt, die Plätze legen Welt und Etappe fest (`Treasures`). Ein Ball bietet drei Items
   zur Wahl, nie verfluchte, und man darf ablehnen (`CardHand.offer_find()`). Wer schon alles hat, bekommt EP für ein Level. Kisten gibt es seit 1.1.8 nicht mehr.
-- **Besondere Orte:** neun Arten (`PlaceBook`), 3 je Etappe (`Places`), nicht bei Bossrausch und Safari. 900 bis 2600 Pixel vom Anfang, jeder in einem anderen Drittel,
-  mindestens 1200 Pixel voneinander, keine zwei gleichen, in jeder zweiten Etappe sicher ein Center. Jeder nimmt ein ganzes Kartenstück ein (`ChunkLayout.places`).
+- **Besondere Orte:** neun Arten (`PlaceBook`), 3 je Etappe (`Places`), nicht bei Bossrausch und Safari. 700 bis 1700 Pixel vom Anfang, jeder in einem anderen Drittel,
+  mindestens 800 Pixel voneinander, keine zwei gleichen, in jeder zweiten Etappe sicher ein Center. Jeder nimmt ein ganzes Kartenstück ein (`ChunkLayout.places`).
   Jeder gibt einmal etwas; wer nichts nimmt, kann wiederkommen. Im Pokémarkt erst eine TM gratis, dann ein Item für Münzen. Ausgaben stehen in `RoundResult.spent`
   und gehen am Ende der Runde vom Geldbeutel ab. In der Tagesrunde kostet nichts Münzen.
 - **Karte:** aus (Standard), klein oder groß in der Ecke des Spielfelds (`MiniMap`), auch mit M oder Y. Sie zeigt das Gelände, sobald es einmal geladen war,
@@ -133,7 +133,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Shiny-Jagd:** Wer eine Familie schon hat, aber nicht schillernd, bezahlt mit weiteren Besiegten das nächste Ei zum selben Preis, so oft, bis ein Shiny schlüpft. Es liegt unter „SHINY“
   im Nest und schillert mit 2 %, nach jedem Fehlschlag 2 Punkte mehr. Unten im Lauf glitzern diese Familien.
 - **Schillernde im Lauf:** Wilde haben einen ruhigen goldenen Rand, alle 3 s funkeln kurz ein paar Sterne, bei eigenen nur die Sterne.
-- **Alpha-Pokémon:** In 60 % der Etappen (`Alphas`), nicht in der ersten Runde, bei Bossrausch, Safari und Verteidigung. Ein Riese aus einer Familie der Etappe ruht 500 bis
+- **Alpha-Pokémon:** In 20 % der Etappen (`Alphas`), nicht in der ersten Runde, bei Bossrausch, Safari und Verteidigung. Ein Riese aus einer Familie der Etappe ruht 500 bis
   1500 Pixel vom Anfang mit 6 aus seiner Familie, auf der Karte ein roter Punkt. Ruhende greift niemand von selbst an. Wer näher als 74 Pixel kommt oder trifft, weckt alle.
   Er hat 24-fache KP, 6 Level mehr und 1,8-fache Berührung. Läuft man weit genug weg, gibt er auf und behält seine Wunden. Besiegt lässt er einen Pokéball und viel EP da
   und zählt bei den Münzen wie ein besiegtes Team.
@@ -150,7 +150,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 
 - **Fähigkeit:** Jede Familie hat eine feste, die eine ihrer Arten auch in den Spielen haben kann. Die Wirkung ist auf dieses Spiel übertragen. Sie gilt nur, solange
   ein Pokémon der Familie anführt, nicht für Helfer und Gegner.
-- **Wesen:** Am Anfang ist jedes Pokémon neutral. Jedes Freundschaftsherz bringt ihm ein weiteres der 20 Wesen, höchstens fünf. Alle, die es hat, sind auf seiner
+- **Wesen:** Am Anfang ist jedes Pokémon neutral. Jedes Freundschaftsherz bringt ihm vier weitere der 20 Wesen, mit fünf Herzen hat es alle. Alle, die es hat, sind auf seiner
   Seite jederzeit wählbar, auch neutral. Ein Wesen gibt einem Wert 10 % mehr und einem anderen 10 % weniger.
 - Gegner, deren Spezial-Angriff höher ist als ihr Angriff, treffen auf die Spezial-Verteidigung.
 
@@ -221,7 +221,7 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
   40 % weniger Verteidigung), Heiß-Orb (50 % mehr Schaden, 15 % der KP pro Minute weg), Wahlband und Wahlbrille (eine Kategorie 60 % stärker, die andere
   40 % schwächer), Giftschleim (nur für Gift-Pokémon). Nur als Karte, etwas seltener als andere.
 - **72 Items** (`data/items/`), davon 6 nur im Pokémarkt (`price`: 120 bis 400 Münzen): sieben für die Werte, 18 für je einen Typ (+20 %), sieben verfluchte, 34 mit eigener Wirkung: Überreste heilen
-  langsam (4,8 % der KP pro Minute und Stufe, bis 1.1.8 3 %), Scope-Linse bringt Volltreffer, King-Stein stößt zurück, Seegesang heilt durch Schaden (1,5 % je Stufe, durch Schaden höchstens 2 % der KP pro Sekunde), 1,5 % der Besiegten lassen eine Beere (10 % KP) fallen, Beulenhelm sticht,
+  langsam (6 % der KP pro Minute und Stufe, bis 1.2.0 4,8 %), Scope-Linse bringt Volltreffer, King-Stein stößt zurück, Seegesang heilt durch Schaden (2 % je Stufe, bis 1.2.0 1,5 %, durch Schaden höchstens 2,5 % der KP pro Sekunde, bis 1.2.0 2 %), 1,5 % der Besiegten lassen eine Beere (10 % KP) fallen, Beulenhelm sticht,
   Flinkklaue lässt eine Attacke sofort wiederkommen, Fokusgurt steht noch einmal auf, Glücks-Ei bringt mehr EP und so weiter.
   Was bei einem Treffer oder von selbst wirkt (Luftballon, Rauchball, Rote Karte, Tsitrubeere), steht in `held_items.gd`. Angeboten wird nur, was gerade nützt:
   Schneeball braucht eine Eis-Attacke, die einfriert, Scharfklaue die Scope-Linse, EP-Teiler einen Helfer, Griffklaue eine Fläche am Boden.
@@ -229,7 +229,7 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
   Paralyse bremst, gesenkte Verteidigung macht weich. Wer festsitzt, tut nicht weh. Bosse lassen sich nicht festhalten.
 - **Items:** bis zu fünf verschiedene in einer Runde (bis 1.1.3 vier), ein Mega-Stein kommt dazu.
 - **Helfer:** ein Pokémon aus der eigenen Sammlung läuft mit und benutzt eine feste Attacke mit halber Kraft (von Hand gewählt, `data/attacks/helpers.json`; je weiter entwickelt, desto stärker), höchstens zwei,
-  jeder fünf Stufen. Frisch Geschlüpfte kommen zuerst.
+  jeder fünf Stufen. Wer als Karte kommt, ist in jeder Runde reiner Zufall (bis 1.2.0 die zuletzt Geschlüpften zuerst).
 
 - **EP-Fund:** Etwa jeder 670. besiegte Gegner lässt einen blauen Pin fallen. Er holt alle EP auf dem Feld auf einmal.
 - **Zahlen:** Karten sagen vorher und nachher („33 Schaden/s statt 22“), die Attackenfelder und das Startmenü zeigen den Schaden pro
@@ -249,7 +249,7 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
 - **Legendäre** haben kein Ei. Sie stehen als Boss auf einer Arenakarte, Wunden bleiben zwischen den Kämpfen. Das letzte
   einer Generation kommt, wenn nur noch es fehlt. Vorher haben sie eine Aufgabe (`LegendBook`): andere Legendäre besitzen, die aus früheren
   Generationen je eine Runde führen lassen, oder 800 Gegner ihres Typs besiegen. Wer schon einmal Boss war, bleibt erreichbar.
-- **Lieblinge:** Ein Stern auf der Seite eines eigenen Pokémon stellt es in jeder Auswahl nach vorn.
+- **Lieblinge:** Ein Herz auf der Seite eines eigenen Pokémon stellt es in jeder Auswahl nach vorn.
 - **Einträge:** Zu jeder Art, die man schon getroffen hat, steht der kurze Text aus den Spielen auf ihrer Seite, auf Knopfdruck hört man den Ruf (`DexText`).
 - **Spitznamen:** bis zu zehn Zeichen, gehen bei der Entwicklung mit.
 - **Verlauf:** Das Ergebnis zeigt den Schaden pro Sekunde als Kurve und die Attackenkarte, nach der er am meisten stieg.
@@ -263,7 +263,7 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
 
 - **Professor:** jeden Montag drei Aufträge (`research.gd`): verschiedene Pokémon eines Typs, viele eines Typs oder drei Runden mit einem Typ, dazu
   Arenen, Bosse oder ein Level. Jeder bringt 40 Level für das Nest. Nur Typen mit mindestens 8 Pokémon, die es schon gibt.
-- **Glückslos:** einmal am Tag (`lottery.gd`). Die Nummern kommen aus der Glückszahl des Spielstands, ein Neustart ändert also nichts. Ein neues Los
+- **Glückslos:** einmal am Tag (`lottery.gd`). Jedes Pokémon hat drei Nummern und erhöht so jede Chance, die Seite zeigt sie an. Die Nummern kommen aus der Glückszahl des Spielstands, ein Neustart ändert also nichts. Ein neues Los
   gibt es nur an einem späteren Tag. Das Item für die nächste Runde ist nie verflucht, nie nur für einen Typ und keine Beere zum Heilen, die am
   Anfang verpuffen würde. In der Tagesrunde gilt es nicht, weil sie für alle gleich ist.
 - **Münzen:** am Ende jeder Runde (`purse.gd`, `GrowthRules.coins_of()`): 1 je Level, 25 je Boss, 50 je neuem Orden, 40 je besiegtem Team. Spielart

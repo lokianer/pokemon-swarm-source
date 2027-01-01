@@ -92,7 +92,9 @@ func poster(entry: StringName) -> Poster:
 		var own: Poster = Poster.make(kind(entry), Say.text("HERAUSFORDERUNG"), Say.text("EIGENE RUNDE"), [Say.text("Wähle Arena, Boss und Regeln."), Say.text("Teile den Code mit Freunden.")], HeroBook.picture(68))
 		own.formation = Herd.Formation.STAMPEDE
 		return own
-	return about(_offer(entry).arena, grounds(_offer(entry).types).to_upper())
+	var show: Poster = about(_offer(entry).arena, grounds(_offer(entry).types).to_upper())
+	show.lines = Lettering.wrap(Lettering.TEXT, _offer(entry).sentence, 200.0)
+	return show
 
 
 func _league_text() -> String:

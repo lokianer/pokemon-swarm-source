@@ -117,12 +117,17 @@ func _corner() -> Vector2:
 func draw_words(on: CanvasItem) -> void:
 	super(on)
 	_draw_sign(on)
+	if is_shiny:
+		_draw_sparkles(on)
+	draw_plates(on)
+
+
+## Its types, and the most important other thing about it.
+func draw_plates(on: CanvasItem) -> void:
 	var at: Vector2 = _plates_at()
 	for type: PokeType.Kind in known.record().types:
 		at = Plate.paint_type(on, at, type, arrival(0.06, 0.22))
 	var shown: float = arrival(0.12, 0.22)
-	if is_shiny:
-		_draw_sparkles(on)
 	if badge:
 		Plate.paint(on, at, badge, _gold, shown)
 	elif is_shiny:

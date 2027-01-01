@@ -48,6 +48,8 @@ var share: float = -1.0
 ## Marks of the nest that are full, true for golden ones.
 var marks: Array[bool] = []
 var values: Array[Value] = []
+## Short facts in rows, [what, how much]: what stands on the lower screen needs no sentences then.
+var facts: Array[PackedStringArray] = []
 var slots: Array[Slot] = []
 ## An icon that floats before the hero, twice as large.
 var icon: Texture2D
@@ -60,6 +62,10 @@ var trainer: HeroPicture
 var trainer_title: String = ""
 ## Asleep: it does not move, and the light is low.
 var asleep: bool = false
+
+
+func tell(what: String, how_much: String) -> void:
+	facts.append(PackedStringArray([what, how_much]))
 
 
 static func make(new_kind: PokeType.Kind, new_kicker: String, new_headline: String, new_lines: Array[String] = [], new_hero: Texture2D = null) -> Poster:

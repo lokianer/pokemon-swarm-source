@@ -212,7 +212,7 @@ func _draw_signs(on: CanvasItem, i: int, area: Rect2, face: SpeciesGrid.Face) ->
 	if face.is_lit or face.is_pinned:
 		Slant.fill(on, Rect2(area.end.x - 10.0, area.position.y + 3.0, 7.0, 4.0), _gold[Ramp.LIGHT])
 	if face.is_favorite:
-		RankMark.star(on, Slant.to_screen(area.position.x + 8.0, area.position.y + 9.0).round(), _gold[Ramp.LIGHT], _gold[Ramp.INK])
+		RankMark.heart(on, Slant.to_screen(area.position.x + 8.0, area.position.y + 9.0).round())
 	for k: int in face.fits if face.fits > 0 else 0:
 		Slant.fill(on, Rect2(area.end.x - 11.0 - k * 7.0, area.position.y + 5.0, 5.0, 4.0), _own(face)[Ramp.LIGHT])
 

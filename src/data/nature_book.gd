@@ -1,10 +1,11 @@
 class_name NatureBook
 extends RefCounted
 ## The natures of the games: each makes one value higher and another one lower. Everybody begins without one, and every heart of
-## friendship brings one to choose from.
+## friendship brings four to choose from, so that five hearts bring all of them.
 
 enum Value { ATTACK, DEFENSE, SPECIAL_ATTACK, SPECIAL_DEFENSE, SPEED }
 
+const EACH_HEART: int = 4
 const UP: float = 1.1
 const DOWN: float = 0.9
 const _VALUES: Dictionary[Value, String] = {
@@ -77,11 +78,11 @@ static func find(key: String) -> Nature:
 	return _all.get(key)
 
 
-## The keys that somebody with so many hearts has. A further heart only adds one, and asking again gives the same.
+## The keys that somebody with so many hearts has. A further heart only adds some, and asking again gives the same.
 static func of(luck: int, number: int, hearts: int) -> PackedStringArray:
 	var keys: Array = _DATA.keys()
 	Luck.shuffle(keys, Luck.of(luck, "natures", number))
-	return PackedStringArray(keys.slice(0, hearts))
+	return PackedStringArray(keys.slice(0, hearts * EACH_HEART))
 
 
 ## In words also for neutral.

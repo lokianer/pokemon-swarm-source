@@ -210,8 +210,8 @@ extends Resource
 @export_group("Treasures")
 ## So many balls lie in each stage, between so many pixels away from its start.
 @export var treasures: int = 6
-@export var treasure_near: float = 600.0
-@export var treasure_far: float = 3000.0
+@export var treasure_near: float = 450.0
+@export var treasure_far: float = 1700.0
 ## So many items to choose from in each of them.
 @export var ball_items: int = 3
 
@@ -226,7 +226,7 @@ extends Resource
 
 @export_group("Alpha")
 ## A giant rests with its pack in this share of the stages, so many pixels away from the start.
-@export var alpha_chance: float = 0.6
+@export var alpha_chance: float = 0.2
 @export var alpha_near: float = 500.0
 @export var alpha_far: float = 1500.0
 @export var alpha_levels: int = 6

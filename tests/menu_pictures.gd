@@ -261,7 +261,7 @@ func _walk() -> void:
 	await _menu("entry", [&"dex", _first_owned()], &"entry")
 	await _mastery()
 	await _ranks()
-	await _menu("star", [&"dex", _first_owned(), &"star"], &"star")
+	await _menu("heart", [&"dex", _first_owned(), &"heart"], &"heart")
 	await _menu("favorite", [&"pokemon"])
 	await _champion()
 	await _menu("leader", [&"arenas", &"0", &"leader"])

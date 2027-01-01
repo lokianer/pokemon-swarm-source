@@ -83,7 +83,7 @@ func test_damage_heals_only_so_much() -> void:
 	test.gather(200)
 	test.run(600)
 	var healed: int = test.field.player.hp - 20
-	check(healed > 20 and healed <= 220, "%d in ten seconds, 200 are allowed" % healed)
+	check(healed > 20 and healed <= 275, "%d in ten seconds, 250 are allowed" % healed)
 	test.close()
 
 
@@ -96,7 +96,7 @@ func test_ueberreste_heal_all_the_time() -> void:
 	test.field.player.protect(100.0)
 	for i: int in 600:
 		test.field._physics_process(AttackField.TICK)
-	near(test.field.player.hp, 10.0 + 10.0 * 0.0015 * test.field.player.max_hp, "after ten seconds", 1.1)
+	near(test.field.player.hp, 10.0 + 10.0 * 0.003 * test.field.player.max_hp, "after ten seconds", 1.1)
 	test.close()
 
 

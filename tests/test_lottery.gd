@@ -62,6 +62,14 @@ func test_the_best_one_counts() -> void:
 	_now = _START
 
 
+func test_everybody_makes_winning_more_likely() -> void:
+	for digits: int in range(1, Lottery.DIGITS + 1):
+		for count: int in [1, 20, 100]: # with many more one digit is as good as certain
+			check(Lottery.chance(digits, count + 1) > Lottery.chance(digits, count), "%d digits with one more than %d" % [digits, count])
+	near(Lottery.chance(1, 1), 0.271, "three numbers for one Pokémon", 0.0001)
+	equal([Lottery.numbers_of(7, 25).size(), Lottery.numbers_of(7, 25)], [Lottery.EACH, Lottery.numbers_of(7, 25)], "always the same ones")
+
+
 func test_prizes() -> void:
 	var profile: Profile = _player()
 	var rules: GrowthRules = GrowthRules.values()

@@ -12,7 +12,7 @@ var world_seed: int = 0
 var is_first: bool = false
 ## How hard the enemies are at the beginning. Comes from RoundResult.director of the round before, 0.8 for the very first one.
 var director: float = 0.8
-## Owned species that can appear as a helper card, freshly hatched ones first, at most 12. Never the leader.
+## Owned species that can appear as a helper card, in the order in which they come, at most 12. Never the leader.
 var helpers: Array[int] = []
 ## Those of them that are shiny.
 var shiny_helpers: Array[int] = []

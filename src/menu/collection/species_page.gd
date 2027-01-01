@@ -54,7 +54,7 @@ func rows() -> Array[Array]:
 	if not _is_owned():
 		all.append([&"hunt"] if _goal != null else [&"pin"])
 	elif field == null:
-		all.append([&"lead", &"star"])
+		all.append([&"lead", &"heart"])
 	if _is_met():
 		all.append([&"values", &"moves"])
 		all.append([&"nature", &"ability", &"entry"] if _is_owned() and field == null else [&"ability", &"entry"])
@@ -124,10 +124,10 @@ func look(entry: StringName) -> EntryLook:
 				tasks.title = Say.text("PRESTIGE")
 				tasks.facts = [Say.text("Bereit")]
 			return tasks
-		&"star":
-			var star: EntryLook = EntryLook.make(Say.text("STERN"), Lettering.MEDIUM, [Say.text("Liebling") if _known.is_favorite else Say.text("Keiner")], light)
-			star.glows = _known.is_favorite
-			return star
+		&"heart":
+			var heart: EntryLook = EntryLook.make(Say.text("HERZ"), Lettering.MEDIUM, [Say.text("Liebling") if _known.is_favorite else Say.text("Keins")], light)
+			heart.glows = _known.is_favorite
+			return heart
 		&"entry":
 			return EntryLook.make(Say.text("EINTRAG"), Lettering.MEDIUM, [Say.text("Ruf")], light)
 		&"name":
@@ -153,7 +153,7 @@ func upper(entry: StringName) -> PageView:
 	match entry:
 		&"values": view = ValuesUpper.new(profile, number, _is_shiny())
 		&"moves": view = MovesUpper.new(profile, number, _is_shiny(), _part)
-		&"nature": view = NaturesUpper.new(profile, number, _is_shiny())
+		&"nature": view = NaturesUpper.new(profile, number, _is_shiny(), _known.nature)
 		&"ability": view = AbilityUpper.new(profile, number, _is_shiny())
 		&"family": view = FamilyUpper.new(profile, number, _is_shiny())
 		&"past": view = PastUpper.new(profile, number, _is_shiny())
@@ -167,6 +167,8 @@ func upper(entry: StringName) -> PageView:
 			view = SpeciesUpper.new(profile, number, lines, _is_shiny())
 			view.badge = Say.text("GEMEISTERT") if Mastery.is_mastered(_known) else ""
 		&"entry": view = SpeciesUpper.new(profile, number, [DexText.of(number)], _is_shiny())
+		_ when _is_met():
+			view = DetailUpper.new(profile, number, _is_shiny())
 		_:
 			view = SpeciesUpper.new(profile, number, SpeciesUpper.story(profile, number), _is_shiny())
 			view.poster.share = SpeciesUpper.way(profile, number)
@@ -184,7 +186,7 @@ func choose(entry: StringName) -> void:
 			flow.open(DeparturePage.new(_goal.arena, _goal.leader, _goal.number))
 		&"pin":
 			profile.pinned = number if profile.pinned != number else 0
-		&"star":
+		&"heart":
 			profile.set_favorite(number, not _known.is_favorite)
 			flow.refresh()
 		&"entry":
@@ -195,7 +197,7 @@ func choose(entry: StringName) -> void:
 			is_plain = not is_plain
 			flow.turn_over()
 		&"nature":
-			_choose_the_next_nature()
+			flow.open(NaturePage.new(number))
 		&"moves": # the next ones
 			_part = (_part + 1) % MovesUpper.parts(_known, room.upper.y)
 			flow.change_picture()
@@ -204,14 +206,6 @@ func choose(entry: StringName) -> void:
 				flow.open(PrestigePage.new(number))
 		&"family":
 			_go_on_in_the_family()
-
-
-## Through all that it has and back to neutral.
-func _choose_the_next_nature() -> void:
-	var keys: PackedStringArray = PackedStringArray([""]) + profile.natures(number)
-	profile.choose_nature(number, keys[(keys.find(_known.nature) + 1) % keys.size()])
-	flow.refresh()
-	flow.change_picture()
 
 
 ## Taking the family again and again leads through all of them.

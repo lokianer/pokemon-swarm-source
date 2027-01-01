@@ -55,7 +55,7 @@ Am Ende jeder Etappe wartet ein Boss: Arenaleiter, legendäre Pokémon und die T
 
 <img src="docs/guide/de/species.png" alt="Pokémon" width="100%">
 
-1025 Pokémon und 57 Regionalformen mit ihren Typen, Werten, Attacken und Entwicklungen. Einige haben eine Mega-Entwicklung.
+1025 Pokémon und 57 Regionalformen mit ihren Typen, Werten, Attacken und Entwicklungen. Einige haben eine Mega-Entwicklung. Was du einmal freigeschaltet hast, geht in jeder späteren Runde.
 
 </td>
 <td width="50%" valign="top">
@@ -75,7 +75,7 @@ Besiegte Pokémon und Level bezahlen die Eier. So bekommst du neue Pokémon, man
 
 <img src="docs/guide/de/winter.png" alt="Arenen" width="100%">
 
-54 Arenen, drei je Typ, mit Nacht, Regen, Sonne, Sandsturm, Hagel und Jahreszeiten.
+54 Arenen, drei je Typ, mit Nacht, Regen, Sonne, Sandsturm, Hagel und Jahreszeiten. Jede hat ihre eigene Musik.
 
 </td>
 <td width="50%" valign="top">
@@ -93,10 +93,21 @@ Besiegte Pokémon und Level bezahlen die Eier. So bekommst du neue Pokémon, man
 **Außerdem**
 
 - acht Spielarten: Reise, Endlos, Tagesrunde, Boss-Rausch, Verteidigung, Safari, Top Vier und eigene Herausforderungen mit Code zum Teilen, mit vier Schwierigkeitsstufen
+- bis zu zwei Helfer aus deiner Sammlung, in jeder Runde andere
 - eine Karte, die Gelände und Pokébälle zeigt
 - 60 Items für eine Runde, 92 Titel, Wochenaufgaben und jeden Tag ein kostenloses Los
 - eine Runde lässt sich unterbrechen und später fortsetzen
 - der Spielstand lässt sich exportieren und auf einem anderen Gerät importieren
+
+## Neu in 1.2.1
+
+- Steine, Verbindungsschnur und andere Entwicklungsitems braucht jede Entwicklung nur noch einmal
+- Pokébälle und besondere Orte liegen näher, Alpha-Pokémon sind seltener
+- die große Seite der Menüs zeigt Werte, Typen und Schwächen, Lieblinge haben ein Herz
+- jedes Pokémon erhöht die Chancen beim Glückslos
+- alle 20 Wesen mit voller Freundschaft
+
+Alle Änderungen stehen bei den [Releases](https://github.com/lokianer/pokemon-swarm-source/releases).
 
 ## Steuerung
 

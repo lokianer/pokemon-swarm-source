@@ -62,13 +62,35 @@ func set_up() -> void:
 ## Lower right corner of the dark surface, on the plane.
 func _corner() -> Vector2:
 	var low: float = _first_line().y + poster.lines.size() * _pitch() - _pitch() + (20.0 if poster.share >= 0.0 else 0.0) + (19.0 if has_marks() else 0.0)
+	low += poster.facts.size() * _fact_pitch() + (4.0 if poster.facts else 0.0)
 	low += maxf(0.0, poster.values.size() * _value_pitch() - 12.0) + maxf(0.0, poster.slots.size() * 46.0 - 14.0)
 	if is_wide():
 		var words: float = Slant.to_plane(_title_at()).x + Lettering.width(Lettering.MEDIUM, poster.kicker) + 14.0
 		if poster.category >= 0:
 			words += 10.0 + MoveTag.width(poster.category as MoveRecord.Category)
+		if poster.facts:
+			words = maxf(words, Slant.to_plane(Vector2(_title_at().x + _fact_long(), low)).x + 14.0)
 		return Vector2(roundf(maxf(size.x * 0.52, words)), roundf(low + 22.0))
 	return Vector2(size.x + size.y * Slant.LEAN + 200.0, roundf(low + 26.0))
+
+
+func _fact_pitch() -> float:
+	return 19.0 if is_wide() else 15.0
+
+
+## From the left end of a row to where how much it is begins: close to the words, because every line rises.
+func _fact_beside() -> float:
+	var beside: float = 0.0
+	for fact: PackedStringArray in poster.facts:
+		beside = maxf(beside, Lettering.width(Lettering.TEXT, fact[0]))
+	return beside + 12.0
+
+
+func _fact_long() -> float:
+	var long: float = 0.0
+	for fact: PackedStringArray in poster.facts:
+		long = maxf(long, Lettering.width(Lettering.SMALL, fact[1]))
+	return minf(long + _fact_beside(), size.x - 28.0)
 
 
 func has_marks() -> bool:
@@ -149,6 +171,14 @@ func draw_words(on: CanvasItem) -> void:
 		Lettering.write(on, Lettering.TEXT, beside.round(), Say.text("Marke voll") if poster.marks.size() == 1 else Say.text("Marken voll"), Ramp.pale(ramp))
 	for i: int in poster.marks.size():
 		_draw_mark(on, at + Vector2(i * 25.0, -4.0 - i * 25.0 * Slant.RISE), poster.marks[i], 1.0 - clampf((age - lit_at(i)) / 0.35, 0.0, 1.0))
+	if poster.facts:
+		at.y += 4.0
+	for i: int in poster.facts.size():
+		var long: float = _fact_long() * arrival(0.04 + 0.04 * i, 0.3)
+		Slant.fill(on, Rect2(Slant.to_plane(at + Vector2(0, 4.0)), Vector2(long, 1.0)), ramp[Ramp.SHADE])
+		Lettering.write(on, Lettering.TEXT, at, poster.facts[i][0], ramp[Ramp.LIGHT])
+		Lettering.write(on, Lettering.SMALL, (at + Vector2(_fact_beside(), -_fact_beside() * Slant.RISE)).round(), poster.facts[i][1], ramp[Ramp.GLOW])
+		at.y += _fact_pitch()
 	for value: Poster.Value in poster.values:
 		_draw_value(on, value, at)
 		at.y += _value_pitch()

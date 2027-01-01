@@ -1,11 +1,13 @@
 class_name Lottery
 extends RefCounted
-## One lot a day. Every Pokémon of the player has a number, every day one is drawn, and what counts is whose last digits fit best.
+## One lot a day. Every Pokémon of the player has some numbers, every day one is drawn, and what counts is whose last digits fit best.
+## So each further Pokémon makes every prize more likely.
 ## All numbers come from the luck of the save file, so starting the app again changes nothing.
 
 enum Prize { NONE, LEVELS, ITEM, THING, MARK, SHINY }
 
 const DIGITS: int = 5
+const EACH: int = 3 ## Numbers of one Pokémon.
 const _SLIP: int = 200 # a last day so far ahead comes from a clock that was wrong, see LocalText.day_number()
 
 ## Day of the last lot, as LocalText.day_number(). 0 for none.
@@ -20,9 +22,28 @@ var amount: int = 0
 var items: Array[String] = []
 
 
-## The number of a Pokémon, for good.
-static func number_of(luck: int, pokemon: int) -> int:
-	return Luck.of(luck, "lottery id", pokemon).randi_range(0, 99999)
+## The numbers of a Pokémon, for good.
+static func numbers_of(luck: int, pokemon: int) -> PackedInt32Array:
+	var rng: RandomNumberGenerator = Luck.of(luck, "lottery id", pokemon)
+	var found: PackedInt32Array = []
+	for i: int in EACH:
+		found.append(rng.randi_range(0, 99999))
+	return found
+
+
+## The one of them that fits best on this day.
+static func best_number(luck: int, pokemon: int, on_day: int) -> int:
+	var drawn: int = drawn_on(luck, on_day)
+	var best: int = -1
+	for number: int in numbers_of(luck, pokemon):
+		if best < 0 or fitting(number, drawn) > fitting(best, drawn):
+			best = number
+	return best
+
+
+## How likely it is that somebody with so many Pokémon gets at least so many digits.
+static func chance(digits: int, pokemon: int) -> float:
+	return 1.0 - pow(1.0 - pow(0.1, digits), pokemon * EACH)
 
 
 ## The number of a day.
@@ -74,7 +95,7 @@ func draw(today: int, luck: int, collection: Collection, nest: Nest) -> bool:
 	day = today
 	hits = -1
 	for number: int in collection.owned():
-		var fits: int = fitting(number_of(luck, number), drawn_on(luck, today))
+		var fits: int = fitting(best_number(luck, number, today), drawn_on(luck, today))
 		if fits > hits:
 			hits = fits
 			winner = number

@@ -1,4 +1,11 @@
 {
+	"1.2.1": [
+		["ENTWICKLUNG", "Stein oder Schnur nur einmal nötig."],
+		["KARTE", "Bälle näher, Alphas seltener."],
+		["POKÉDEX UND MENÜ", "Mehr Infos, Herz für Lieblinge."],
+		["GLÜCKSLOS", "Jedes Pokémon erhöht die Chance."],
+		["WESEN", "Alle 20 mit voller Freundschaft."]
+	],
 	"1.2.0": [
 		["ALPHA-POKÉMON", "Riesen mit Rudel und Pokéball."],
 		["VERTEIDIGUNG", "Neue Spielart: Beschütze das Ei."],

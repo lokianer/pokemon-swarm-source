@@ -338,6 +338,8 @@ func _add_cell(entry: StringName, area: Rect2) -> void:
 	var one: Cell = Cell.new()
 	one.entry = entry
 	one.look = page.look(entry)
+	if not MenuPage.is_note(entry): # whole sentences stand on the large side, here one only chooses
+		one.look.text = ""
 	one.area = area
 	one.outline = Slant.quad(area)
 	one.font = one.look.font

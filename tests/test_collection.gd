@@ -261,9 +261,9 @@ func test_the_upper_screen_tells_how_to_get_somebody() -> void:
 		equal(view.poster.headline == "???", known.state == DexEntry.State.UNKNOWN, "%s has its name" % known.record().title)
 		equal(view.poster.is_secret, known.state == DexEntry.State.UNKNOWN, "or is a shape")
 		if known.state != DexEntry.State.OWNED:
-			equal(view.sentences, [known.how] as Array[String], "how it joins")
+			check(known.how in (view.sentences if known.state == DexEntry.State.UNKNOWN else (view as DetailUpper).words), "how it joins")
 		else:
-			check(view.sentences[0].begins_with(known.origin_text()), "where it comes from")
+			check((view as DetailUpper).words.any(func(one: String) -> bool: return one.begins_with(known.origin_text())), "where it comes from")
 
 
 ## Every name can be written in capitals. What the large typeface does not have may only be a sign at the end.
@@ -362,24 +362,24 @@ func test_a_stranger_stays_a_stranger() -> void:
 		equal(one.title() == "???", profile.entry(one.number).state == DexEntry.State.UNKNOWN, "number %d of its family" % one.number)
 
 
-## The star is on its page. Whoever has it stands in front in every order, also when somebody is chosen for an arena.
+## The heart is on its page. Whoever has it stands in front in every order, also when somebody is chosen for an arena.
 func test_favorites_stand_in_front() -> void:
 	var profile: Profile = Profiles.evenings()
 	var number: int = profile.owned()[3]
 	var page: SpeciesPage = SpeciesPage.new(number)
 	var flow: MenuFlow = _opened(page, profile)
-	equal(page.look(&"star").facts, ["Keiner"] as Array[String], "nobody has one at first")
-	flow.choose_entry(&"star")
-	check(profile.entry(number).is_favorite and page.look(&"star").glows, "now it is a favorite")
+	equal(page.look(&"heart").facts, ["Keins"] as Array[String], "nobody has one at first")
+	flow.choose_entry(&"heart")
+	check(profile.entry(number).is_favorite and page.look(&"heart").glows, "now it is a favorite")
 	for arena: StringName in [&"", profile.offers()[0].arena] as Array[StringName]:
 		var all: PokemonPage = PokemonPage.new(arena)
 		_opened(all, profile)
 		for tab: StringName in all.tabs():
 			all.turn_to(tab)
 			equal([all.list.entries[0], all.list.entries.size()], [_entry(number), profile.owned().size()], "in front at %s" % tab)
-		check(all.face(_entry(number)).is_favorite, "with a star")
+		check(all.face(_entry(number)).is_favorite, "with a heart")
 	check(Profile.new(JSON.parse_string(JSON.stringify(profile.to_table())) as Dictionary).entry(number).is_favorite, "it is saved")
-	flow.choose_entry(&"star")
+	flow.choose_entry(&"heart")
 	check(not profile.entry(number).is_favorite, "and taken away again")
 
 
@@ -593,7 +593,7 @@ func test_what_somebody_is_good_for_in_an_arena() -> void:
 		var bad: StringName = page.list.entries[-1]
 		equal(page.face(good).fits, 3, "three lamps in %s" % arena.id)
 		check(page.face(bad).fits < 2, "but not for the last one")
-		var words: Array[String] = (page.portrait(good) as SpeciesUpper).sentences
+		var words: Array[String] = (page.portrait(good) as DetailUpper).words
 		check(words[0].begins_with("Stark gegen ") and words[0].ends_with("."), "it says why: %s" % words[0])
 		for type: PokeType.Kind in arena.types:
 			var is_strong: bool = SpeciesBook.record(int(good)).types.any(func(own: PokeType.Kind) -> bool: return PokeType.effectiveness(own, [type]) > 1.0)

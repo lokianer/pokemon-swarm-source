@@ -31,8 +31,8 @@ func test_they_stand_far_apart_and_can_be_reached() -> void:
 			var all: Array[Places.Place] = _field.places.places
 			equal(all.size(), PlaceBook.COUNT, "%s %d" % [arena, world_seed])
 			for one: Places.Place in all:
-				check(one.foot().length() >= 900.0 and one.foot().length() <= 2900.0, "%s: %s from the middle" % [arena, one.foot().length()])
-				check(all.all(func(other: Places.Place) -> bool: return other == one or other.foot().distance_to(one.foot()) >= 1200.0), "%s: far apart" % arena)
+				check(one.foot().length() >= 700.0 and one.foot().length() <= 1900.0, "%s: %s from the middle" % [arena, one.foot().length()])
+				check(all.all(func(other: Places.Place) -> bool: return other == one or other.foot().distance_to(one.foot()) >= 800.0), "%s: far apart" % arena)
 				_field.player.position = one.door()
 				_field.world.keep_around(_field.view(), true)
 				check(not _field.world.is_blocked(one.door(), WorldGenerator.SOLID | WorldGenerator.WET), "%s: the door of %s is free" % [arena, PlaceBook.title(one.kind)])
@@ -52,7 +52,9 @@ func test_not_in_every_round() -> void:
 func test_the_center_heals_for_a_while() -> void:
 	var place: Places.Place = _at(PlaceBook.Kind.CENTER)
 	_field.player.hp = 1
-	_steps(5.0)
+	_steps(0.1)
+	_send_away()
+	_steps(4.9)
 	near(float(_field.player.hp) / _field.player.max_hp, 0.15, "a good part in five seconds", 0.05)
 	check(place.is_used, "once")
 	_steps(26.0)
@@ -138,6 +140,7 @@ func test_berries() -> void:
 		_field.player.hp = 5
 		var values: Array[float] = [_field.sheet.speed(), _field.sheet.attack(StatSheet.PHYSICAL)]
 		_steps(0.1)
+		_send_away()
 		_field.hand.choose(i)
 		var after: Array[float] = [_field.sheet.speed() / values[0], _field.sheet.attack(StatSheet.PHYSICAL) / values[1]]
 		equal(_field.player.hp == _field.player.max_hp, i == 0, "only the first one heals")
@@ -347,6 +350,12 @@ func _at(kind: PlaceBook.Kind, setup: RoundSetup = Setups.round_of(101)) -> Plac
 	_field.world.keep_around(_field.view(), true)
 	_field.waves.time = 5.0
 	return place
+
+
+## Nobody is there to gain levels from: the cards for a level would stop the time.
+func _send_away() -> void:
+	for enemy: Enemy in _field.swarm.enemies.duplicate():
+		_field.swarm.remove(enemy)
 
 
 func _place_of(kind: PlaceBook.Kind) -> Places.Place:

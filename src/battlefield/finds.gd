@@ -48,7 +48,8 @@ func collect(kind: Pickups.Kind, value: int) -> void:
 	if kind == Pickups.Kind.BERRY:
 		var before: int = _field.player.hp
 		_field.player.heal(ceili(_field.player.max_hp * _field.round_data.berry_heal * _field.sheet.berries()))
-		_field.numbers.show_text(_field.player.middle() - Vector2(0, 10), "+%d" % (_field.player.hp - before), HEALED, true)
+		if _field.player.hp > before:
+			_field.numbers.show_text(_field.player.middle() - Vector2(0, 10), "+%d" % (_field.player.hp - before), HEALED, true)
 	elif kind == Pickups.Kind.STONE:
 		if SpeciesForm.all()[value].number == _field.sheet.species.number and _field.shape.form == null:
 			_field.shape.form = SpeciesForm.all()[value]

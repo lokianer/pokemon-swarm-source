@@ -71,7 +71,7 @@ func poster(entry: StringName) -> Poster:
 			_show_result(show)
 		&"draw":
 			show.headline = Say.text("LOS VON HEUTE")
-			show.lines = _wrapped(Say.text("Jedes deiner Pokémon hat eine Nummer. Je mehr Endziffern zur gezogenen passen, desto besser der Gewinn."))
+			show.lines = _wrapped(Say.text("Jedes deiner Pokémon hat %d Nummern. Je mehr Endziffern zur gezogenen passen, desto besser der Gewinn.") % Lottery.EACH)
 		&"prizes":
 			_show_prizes(show)
 		_:
@@ -112,9 +112,20 @@ func prize_text() -> String:
 func _show_prizes(show: Poster) -> void:
 	var levels: Vector2i = GrowthRules.values().lot_levels
 	show.headline = Say.text("GEWINNE")
-	show.lines = [Say.text("0 oder 1: %d Level") % levels.x, Say.text("2: %d Level") % levels.y, Say.text("3: Item für eine Runde"),
-			Say.text("4: Entwicklungsitem"), Say.text("5: schillerndes Pokémon")]
+	show.lines = _wrapped(Say.text("Chance auf mindestens diesen Gewinn. Sie steigt mit jedem Pokémon."))
+	show.tell(Say.text("0 oder 1: %d Level") % levels.x, _percent(1.0))
+	var prizes: Array[String] = [Say.text("2: %d Level") % levels.y, Say.text("3: Item für eine Runde"), Say.text("4: Entwicklungsitem"), Say.text("5: schillerndes Pokémon")]
+	for i: int in prizes.size():
+		show.tell(prizes[i], _percent(profile.lot_chance(i + 2)))
 	show.formation = Herd.Formation.RING
+
+
+## Small chances keep a digit: "0,5 %"
+static func _percent(share: float) -> String:
+	if share >= 0.1:
+		return LocalText.percent(share if share >= 1.0 else minf(share, 0.99))
+	var text: String = "%.1f" % (share * 100.0)
+	return text + "%" if Say.is_english else text.replace(".", ",") + " %"
 
 
 func _wrapped(text: String) -> Array[String]:

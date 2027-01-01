@@ -72,6 +72,14 @@ func test_every_pokemon_has_its_cry() -> void:
 
 
 ## A click is a place where the curve bends much more sharply than it usually does. Godot itself plays over the seam here.
+func test_every_arena_has_music_of_its_own() -> void:
+	var taken: Dictionary[StringName, String] = {}
+	for arena: ArenaData in ArenaBook.all():
+		check(ResourceLoader.exists(Jukebox.path_of("music", arena.music)), "%s is there" % arena.music)
+		equal(taken.get(arena.music, ""), "", "only %s plays %s" % [arena.title, arena.music])
+		taken[arena.music] = arena.title
+
+
 func test_music_goes_round_without_a_click() -> void:
 	var rate: float = AudioServer.get_mix_rate()
 	var half: int = floori(rate / 4.0)

@@ -98,7 +98,7 @@ In der Runde läufst du nur. Angriffe passieren von selbst.
 
 1. **Wellen:** Eine Etappe hat 6 Wellen zu je 40 Sekunden. Weiche Gegnern aus und sammle die EP ein, die sie fallen lassen.
 2. **Boss:** Er kommt nach der sechsten Welle. Seine Angriffe werden am Boden angezeigt. Geh aus der markierten Fläche.
-3. **Rast:** Nach dem Boss heilst du 50 % der KP. Wähle „Weiter“ für die nächste Etappe oder „Fertig“ zum Aufhören.
+3. **Rast:** Nach dem Boss fliegen alle EP und Funde zu dir, nur Pokébälle bleiben liegen. Dann heilst du 50 % der KP. Wähle „Weiter“ für die nächste Etappe oder „Fertig“ zum Aufhören.
 
 **Wenn deine KP auf 0 fallen:** Beim ersten Mal stehst du mit 40 % der KP wieder auf. Beim zweiten Mal endet die Runde. Level, besiegte Gegner
 und gefangene Pokémon bleiben, nur der Bonus der laufenden Etappe fehlt.
@@ -149,7 +149,7 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 | [Neue Attacke](attacks.html) | Kommt auf einen der 4 Plätze. Sind alle belegt, wählst du, welche dafür geht. Mit „Zurück“ kommst du wieder zu den Karten. Sie beginnt auf Stufe 1. |
 | Aufwertung | Erhöht die Stufe einer Attacke. Höchstens Stufe 5. |
 | [Item](items.html) | Bis zu 5 verschiedene. Verfluchte Items haben auch einen Nachteil. |
-| Helfer | Ein Pokémon aus deiner Sammlung kämpft mit halber Kraft mit, immer mit derselben Attacke. Entwickelte haben meist eine stärkere. Höchstens 2. |
+| Helfer | Ein zufälliges Pokémon aus deiner Sammlung kämpft mit halber Kraft mit, immer mit derselben Attacke. Entwickelte haben meist eine stärkere. Höchstens 2. |
 | Verschmelzen | Macht aus zwei Attacken auf Stufe 5 eine stärkere. Siehe [Verschmelzen](fusions.html). |
 | Beere | Heilt 20 % der KP. Kommt nur unter 40 % KP. |
 
@@ -167,12 +167,12 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 | Team Rocket | Zwei Rüpel mit mindestens 3 Pokémon, für 45 Sekunden. Folge den roten Pfeilen. Besiege alle für einen Pokéball. Später kommt manchmal der Boss selbst. Seine Pokémon sind voll entwickelt, auch er lässt einen Pokéball da. |
 | Andere Teams | Wie Team Rocket. Sie kommen, sobald du einen Starter aus ihrer Generation hast: Magma, Aqua, Galaktik, Plasma, Flare, Skull, Yell und Star. |
 | Rivale | Bleibt 50 Sekunden. Besiege sein ganzes Team für einen Pokéball. |
-| Alpha-Pokémon | Ein Riese mit rotem Ring und 6 Begleitern, auf der Karte ein roter Punkt. Er ruht, bis du nah kommst oder triffst. Besiege ihn für einen Pokéball. Läufst du weg, gibt er auf. |
+| Alpha-Pokémon | Selten. Ein Riese mit rotem Ring und 6 Begleitern, auf der Karte ein roter Punkt. Er ruht, bis du nah kommst oder triffst. Besiege ihn für einen Pokéball. Läufst du weg, gibt er auf. |
 | Ultrapforte | Ab Etappe 5, sehr selten, 25 Sekunden offen. Lauf hinein für eine Minute voller Ultrabestien. Besiegst du die riesige, bekommst du einen Pokéball. |
 | Shiny | Goldener Rand, 25-mal so viele KP. Lässt immer einen Pokéball fallen. |
 | Schwarm | Eine Minute lang kommt nur eine Familie. Gut, um ihr Ei zu bekommen. |
 | Beere am Boden | Heilt 8 % der KP. Lass sie liegen, solange deine KP voll sind. |
-| Pokéball am Boden | 6 je Etappe, weit über die Karte verteilt. Du wählst eins von 3 Items oder nimmst nichts. Hast du schon alles, gibt er EP für ein Level. Die Karte zeigt, wo sie liegen. |
+| Pokéball am Boden | 6 je Etappe, über die Karte verteilt. Du wählst eins von 3 Items oder nimmst nichts. Hast du schon alles, gibt er EP für ein Level. Die Karte zeigt, wo sie liegen. |
 
 ![Team Rocket: oben der Zähler, am Rand die Pfeile](rocket.png)
 
@@ -289,11 +289,11 @@ Die letzten 12 Herausforderungen bleiben mit deiner Bestzeit in der Liste.
 |---|---|
 | Spielen | Startet eine Runde mit ihm. Fehlt es dir, startet eine Runde, die dafür hilft. |
 | Als Ziel | Hauptmenü, Arenen und Nest richten sich nach diesem Pokémon. |
-| Stern | Macht es zum Liebling. Lieblinge stehen in jeder Auswahl vorn. |
+| Herz | Macht es zum Liebling. Lieblinge stehen in jeder Auswahl vorn. |
 | Werte | KP, Angriff und so weiter. |
 | Attacken | Was es lernt. Sichtbar, sobald es die Attacke eingesetzt hat. |
 | Fähigkeit | Wirkt nur, wenn es anführt. |
-| Wesen | 10 % mehr auf einen Wert, 10 % weniger auf einen anderen. Neue gibt es nach 1, 3, 6, 10 und 15 Runden als Anführer. |
+| Wesen | 10 % mehr auf einen Wert, 10 % weniger auf einen anderen. Je vier neue gibt es nach 1, 3, 6, 10 und 15 Runden als Anführer. |
 | Eintrag | Ein kurzer Text. Drücken spielt den Ruf ab. |
 | Familie | Alle Entwicklungsstufen. |
 | Aufgaben | Drei Aufgaben für dieses Pokémon, siehe unten. |
@@ -348,7 +348,7 @@ Jeden Montag gibt es drei neue Aufträge. Was am Sonntag nicht fertig ist, verf�
 
 ## Glückslos
 
-Einmal am Tag kannst du unter „Mehr“ ein Los ziehen. Jedes deiner Pokémon hat eine feste Nummer mit fünf Ziffern, und jeden Tag wird eine gezogen. Es zählt das Pokémon, bei dem die meisten Endziffern passen.
+Einmal am Tag kannst du unter „Mehr“ ein Los ziehen. Jedes deiner Pokémon hat drei feste Nummern mit fünf Ziffern, und jeden Tag wird eine gezogen. Es zählt das Pokémon, bei dem die meisten Endziffern passen. Mit jedem weiteren Pokémon steigen deine Chancen, sie stehen unter „Gewinne“.
 
 | Richtige Endziffern | Gewinn |
 |---|---|

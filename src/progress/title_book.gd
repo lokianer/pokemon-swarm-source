@@ -76,7 +76,7 @@ const TITLES: Dictionary[StringName, Array] = {
 	&"one_move": ["Spezialist", "Schaden mit einer Attacke", 50000000],
 	&"damage": ["Naturgewalt", "Schaden mit allen Attacken", 100000000],
 	# everything else
-	&"friends": ["Bester Freund", "Pokémon mit 5 Herzen", 10],
+	&"friends": ["Bester Freund", "Pokémon mit Freundschaft 5", 10],
 	&"leaders": ["Teamspieler", "Pokémon als Anführer gespielt", 50],
 	&"many_leaders": ["Alleskönner", "Pokémon als Anführer gespielt", 150],
 	&"nicknames": ["Namensgeber", "Pokémon mit Spitznamen", 10],

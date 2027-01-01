@@ -91,8 +91,8 @@ func test_a_piece_goes_on_where_it_was_left() -> void:
 ## A minute in a crowd: something can be heard all the time, but never a wall of noise.
 func test_a_swarm_stays_calm() -> void:
 	_begin()
-	_main.new_round(Setups.round_of(101, 25, &"volcano"))
-	var bot: Bot = Bot.new(_main, 101)
+	_main.new_round(Setups.round_of(102, 25, &"volcano")) # in some worlds the bot only runs away
+	var bot: Bot = Bot.new(_main, 102)
 	tree.root.add_child(bot)
 	while _main.field.clock < 60.0 and not bot.is_done():
 		await tree.process_frame

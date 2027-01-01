@@ -205,6 +205,8 @@ func _show_arena(show: Poster) -> void:
 	show.hero = HeroBook.picture(offer.stage.boss)
 	show.is_secret = GoalPosters.is_unknown(profile, offer.stage.boss)
 	show.flock = Flock.living_in(offer.stage, offer.types)
+	for one: ArenaOffer in profile.offers().slice(1):
+		show.tell(Say.text("Auch gut"), one.title)
 
 
 func _show_daily(show: Poster) -> void:
@@ -223,6 +225,8 @@ func _show_partner(show: Poster) -> void:
 			Say.text("%s gefangen") % LocalText.many(profile.owned().size(), Say.text("Pokémon"), Say.text("Pokémon"))]
 	show.hero = GoalPosters.picture(profile, GoalPosters.partner(profile))
 	show.formation = Herd.Formation.STAMPEDE
+	show.tell(Say.text("Höchstes Level"), str(profile.numbers.highest_level.value))
+	show.tell(Say.text("Schillernde"), str(profile.numbers.shinies))
 
 
 ## Everybody of the generation walks past, those that are missing as shapes.
@@ -237,7 +241,10 @@ func _show_dex(show: Poster) -> void:
 	for number: int in show.flock:
 		if not profile.is_owned(number):
 			show.unknown.append(number)
+	show.tell(Say.text("Fehlen noch"), str(_in_generation() - _found()))
+	show.tell(Say.text("Insgesamt"), str(profile.owned().size()))
 	if profile.owned().size() == SpeciesBook.count():
+		show.facts.clear()
 		show.headline = LocalText.count(profile.owned().size())
 		show.lines = [Say.text("Vollständig."), Say.text("%d davon schillernd") % profile.numbers.shinies]
 
@@ -250,6 +257,8 @@ func _show_nest(show: Poster) -> void:
 	show.share = float(nest.levels) / GrowthRules.values().mark_levels
 	show.hero = GoalPosters.egg(profile)
 	show.formation = Herd.Formation.RING
+	show.tell(Say.text("Eier ausgebrütet"), str(profile.numbers.eggs))
+	show.tell(Say.text("Im Beutel"), str(BagPage.size(profile)))
 	if _is_stuck():
 		var thing: EvolutionThing = profile.bag()[0]
 		show.headline = Say.text("MARKE GESPERRT")

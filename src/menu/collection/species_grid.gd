@@ -28,7 +28,7 @@ class Face:
 	var is_lit: bool = false
 	## The player wants it next.
 	var is_pinned: bool = false
-	## It has the star of the player.
+	## It has the heart of the player.
 	var is_favorite: bool = false
 	## It has done its three tasks: a golden frame.
 	var is_mastered: bool = false

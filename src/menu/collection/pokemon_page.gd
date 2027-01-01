@@ -157,10 +157,11 @@ func look(entry: StringName) -> EntryLook:
 
 func portrait(entry: StringName) -> PageView:
 	var number: int = int(entry)
-	var words: Array[String] = _chances(number) if arena != &"" else SpeciesUpper.story(profile, number)
-	words.append_array(_next_form(number))
-	var view: SpeciesUpper = SpeciesUpper.new(profile, number, words, profile.is_shiny(number))
-	view.poster.kicker = Say.text("LEVEL %d") % _levels[number] if _levels[number] > 0 else Say.text("NOCH NICHT GESPIELT")
+	var words: Array[String] = []
+	if arena != &"":
+		words = _chances(number)
+	words.append_array(_waiting_thing(number))
+	var view: DetailUpper = DetailUpper.new(profile, number, profile.is_shiny(number), words)
 	view.badge = Say.text("EMPFOHLEN") if arena != &"" and number == _best else ""
 	return view
 
@@ -193,14 +194,10 @@ static func _list(types: Array[PokeType.Kind]) -> String:
 
 
 ## Somebody new could come out of a round with it.
-func _next_form(number: int) -> Array[String]:
+func _waiting_thing(number: int) -> Array[String]:
 	var things: Array[EvolutionThing] = profile.bag().filter(func(thing: EvolutionThing) -> bool: return thing.from == number)
 	if not things.is_empty():
 		return [Say.text("Im Beutel: %s.") % things[0].title()]
-	var family: FamilyBook = FamilyBook.of(profile.open_generation())
-	for next: EvolutionRecord in SpeciesBook.record(number).evolutions:
-		if FamilyBook.exists(next.into) and SpeciesBook.since(next.into) <= profile.open_generation() and not profile.is_owned(next.into) and family.way_to(next.into) == FamilyBook.Way.LEVEL:
-			return [Say.text("Entwickelt sich ab Level %d.") % next.level]
 	return []
 
 

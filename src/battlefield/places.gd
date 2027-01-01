@@ -6,9 +6,9 @@ extends RefCounted
 const REACH: float = 13.0 ## Pixels from the door.
 const REROLL: int = 50 ## Coins for three other TMs.
 
-const _NEAR: float = 900.0 # pixels from where the stage began
-const _FAR: float = 2600.0
-const _APART: float = 1200.0
+const _NEAR: float = 700.0 # pixels from where the stage began
+const _FAR: float = 1700.0
+const _APART: float = 800.0
 const _TURN: float = 0.6 # of a circle in three parts, so far from the middle of its own part
 const _FROM_BALLS: float = 200.0
 const _TRIES: int = 60

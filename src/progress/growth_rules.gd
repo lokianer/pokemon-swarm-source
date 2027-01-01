@@ -92,9 +92,8 @@ const _FILE: String = "res://data/growth.tres"
 @export var thing_level: int = 16
 ## How hard the very first round is, see RoundSetup.director.
 @export var first_director: float = 0.8
-## Owned species that can come as helper cards, and how many of them are the ones that joined last.
+## Owned species that can come as helper cards.
 @export var helpers: int = 12
-@export var fresh_helpers: int = 6
 
 @export_group("Modes")
 ## Share of the levels that the nest gets, by RoundMode.Kind, and how many more by grade.

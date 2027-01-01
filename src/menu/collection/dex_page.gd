@@ -123,6 +123,8 @@ func look(entry: StringName) -> EntryLook:
 
 func portrait(entry: StringName) -> PageView:
 	var number: int = int(entry)
+	if profile.entry(number).state != DexEntry.State.UNKNOWN:
+		return DetailUpper.new(profile, number, profile.is_shiny(number))
 	var view: SpeciesUpper = SpeciesUpper.new(profile, number, SpeciesUpper.story(profile, number), profile.is_shiny(number))
 	view.poster.share = SpeciesUpper.way(profile, number)
 	return view

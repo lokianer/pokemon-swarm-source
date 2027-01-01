@@ -54,7 +54,7 @@ func test_natures_come_with_friendship() -> void:
 	var few: PackedStringArray = _with_rounds(3).natures(4)
 	profile = _with_rounds(15)
 	var all: PackedStringArray = profile.natures(4)
-	equal([few.size(), all.size(), all.slice(0, 2)], [2, 5, few], "one for each heart, and the first ones stay")
+	equal([few.size(), all.size(), all.slice(0, 8)], [8, 20, few], "four for each heart, in the end all of them, and the first ones stay")
 	profile.choose_nature(4, all[3])
 	equal(profile.setup_for(4, &"").nature, all[3], "chosen")
 	var again: Profile = Profile.new(JSON.parse_string(JSON.stringify(profile.to_table())) as Dictionary)
@@ -65,17 +65,21 @@ func test_natures_come_with_friendship() -> void:
 	equal(again.setup_for(4, &"").nature, "", "and back to neutral")
 
 
-func test_the_page_goes_through_all_of_them() -> void:
+func test_the_page_shows_all_of_them() -> void:
 	var profile: Profile = _with_rounds(3)
 	var flow: MenuFlow = MenuFlow.new(profile)
 	profile.changed.connect(flow.refresh)
-	var page: SpeciesPage = SpeciesPage.new(4)
-	flow.open(page)
-	var seen: Array[String] = []
-	for i: int in 3:
-		page.choose(&"nature")
-		seen.append(profile.entry(4).nature)
-	equal(seen, [profile.natures(4)[0], profile.natures(4)[1], ""] as Array[String], "one after the other, then neutral")
+	flow.open(SpeciesPage.new(4))
+	flow.choose_entry(&"nature")
+	var page: NaturePage = flow.page() as NaturePage
+	equal(page.list.entries.size(), 21, "twenty and neutral")
+	var all: PackedStringArray = profile.all_natures(4)
+	flow.choose_entry(StringName(all[7]))
+	equal(profile.entry(4).nature, all[7], "the second heart brought it")
+	flow.choose_entry(StringName(all[8]))
+	equal([profile.entry(4).nature, page.look(StringName(all[8])).is_pale], [all[7], true], "the next one takes a third heart")
+	flow.choose_entry(NaturePage.NEUTRAL)
+	equal(profile.entry(4).nature, "", "and back to neutral")
 
 
 func _sheet(number: int) -> StatSheet:

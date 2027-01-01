@@ -454,11 +454,11 @@ func _physics_process(delta: float) -> void:
 			traces.clear()
 			marks.step(delta)
 			_wait -= delta
-			pickups.leaves_berries = player.hp >= player.max_hp
+			pickups.leaves_berries = player.hp >= player.max_hp and not _is_stage_done
 			pickups.step(delta, player.position, 0.0, view())
 			if finds.ask_about_machine() or finds.open_ball():
 				return
-			if _wait <= 0.0:
+			if _wait <= 0.0 and not (_is_stage_done and pickups.are_flying()):
 				_leave_fight()
 		State.TRAVELLING:
 			_wait -= delta

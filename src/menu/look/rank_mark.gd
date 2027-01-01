@@ -1,13 +1,21 @@
 class_name RankMark
 extends RefCounted
-## Small stars of whole pixels: golden ones for favourites, and in bronze, silver and gold for attacks.
+## Small marks of whole pixels: a red heart for favourites, golden stars for the Prestige, and stars in bronze, silver and gold for
+## attacks.
 
 const LIGHT: Dictionary[MoveMastery.Rank, Color] = {
 	MoveMastery.Rank.BRONZE: Color("d98a4a"), MoveMastery.Rank.SILVER: Color("dbe6f5"), MoveMastery.Rank.GOLD: Color("ffd84a"),
 }
+const HEART: Color = Color("ff5a6e")
 const _INK: Color = Color("20182c")
 const _ROWS: Array[Rect2] = [Rect2(0, -4, 1, 2), Rect2(-1, -2, 3, 1), Rect2(-4, -1, 9, 1), Rect2(-3, 0, 7, 1), Rect2(-2, 1, 5, 1), Rect2(-3, 2, 3, 1), Rect2(1, 2, 3, 1), Rect2(-3, 3, 1, 1), Rect2(3, 3, 1, 1)]
 const _SMALL: Array[Rect2] = [Rect2(0, -2, 1, 5), Rect2(-1, -1, 3, 3), Rect2(-2, 0, 5, 1)]
+
+const _HEART_ROWS: Array[Rect2] = [Rect2(-3, -3, 2, 1), Rect2(2, -3, 2, 1), Rect2(-4, -2, 4, 1), Rect2(1, -2, 4, 1), Rect2(-4, -1, 9, 2), Rect2(-3, 1, 7, 1), Rect2(-2, 2, 5, 1), Rect2(-1, 3, 3, 1), Rect2(0, 4, 1, 1)]
+
+
+static func heart(on: CanvasItem, middle: Vector2) -> void:
+	_paint(on, _HEART_ROWS, middle, HEART, _INK)
 
 
 static func star(on: CanvasItem, middle: Vector2, light: Color, dark: Color = _INK) -> void:
