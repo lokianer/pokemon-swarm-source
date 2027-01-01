@@ -2,7 +2,7 @@ extends TestCase
 ## A round is put aside and goes on later: nothing is lost and nothing is won by it.
 
 const _TICK: float = 1.0 / 60.0
-const _FOLDER: String = "user://test_saved_round/"
+var _folder: String = "user://test/round%d/" % OS.get_process_id()
 
 var _screens: Array[SubViewport] = []
 
@@ -34,10 +34,7 @@ func test_it_goes_on_exactly_as_it_was() -> void:
 func test_the_same_cards_are_offered() -> void:
 	var field: Battlefield = _field(Setups.round_of(7))
 	_play(field, 5.0)
-	while not field.round_data.gives_card(field.progress.level + 1):
-		field.progress.level += 1
-	field.progress.add(field.progress.needed() - field.progress.points)
-	field._physics_process(_TICK)
+	_rise(field)
 	equal(field.state, Battlefield.State.CHOOSING, "cards")
 	var again: Battlefield = _resumed(_through_a_file(field.remember()))
 	equal(again.state, Battlefield.State.CHOOSING, "they lie there again")
@@ -107,7 +104,7 @@ func test_rubbish_is_no_round() -> void:
 ## The way of the player: start menu, main menu, go on.
 func test_through_the_menus() -> void:
 	_clean()
-	var path: String = _FOLDER + "profile.json"
+	var path: String = _folder + "profile.json"
 	var profile: Profile = Profile.load_or_new(path)
 	profile.choose_first(4)
 	var main: Main = await _started(profile)
@@ -144,9 +141,61 @@ func test_through_the_menus() -> void:
 	_clean()
 
 
+## Without closing the game in between: nothing has gone through a file then.
+func test_it_goes_on_in_the_same_evening() -> void:
+	for moment: Battlefield.State in [Battlefield.State.PAUSED, Battlefield.State.CHOOSING, Battlefield.State.RESTING]:
+		var what: String = Battlefield.State.keys()[moment]
+		_clean()
+		var profile: Profile = Profile.load_or_new(_folder + "profile.json")
+		profile.choose_first(4)
+		var main: Main = await _started(profile)
+		var flow: MenuFlow = main.menus.flow
+		main.new_round(profile.setup_for(4, &"village_green"))
+		main.field.set_physics_process(false)
+		main.field.set_move(Vector2.RIGHT)
+		main.field.set_move(Vector2.ZERO)
+		main.field.log_book.defeated(16)
+		_play(main.field, 3.0)
+		match moment:
+			Battlefield.State.PAUSED: main.field.toggle_pause()
+			Battlefield.State.CHOOSING: _rise(main.field)
+			Battlefield.State.RESTING:
+				main.field.enter(Battlefield.State.RESTING)
+				main.field.rest_started.emit(main.field.so_far())
+		equal(main.field.state, moment, what)
+		var facts: Array = _facts(main.field)
+		for i: int in 2: # and once more
+			flow.put_aside()
+			check(flow.page() is MainPage and profile.has_run(), "%s: it waits in the main menu" % what)
+			flow.choose_entry(&"go")
+			check(flow.is_in_round() and profile.has_run(), "%s: it goes on" % what)
+			equal(_facts(main.field), facts, "%s: everything is as it was" % what)
+		main.free()
+		_clean()
+
+
+## If it cannot go on for whatever reason it must not be lost for that.
+func test_a_round_that_cannot_go_on_is_kept() -> void:
+	_clean()
+	var profile: Profile = Profile.load_or_new(_folder + "profile.json")
+	profile.choose_first(4)
+	var main: Main = await _started(profile)
+	main.new_round(profile.setup_for(4, &"village_green"))
+	main.field.log_book.defeated(16)
+	main.menus.flow.put_aside()
+	profile.run["version"] = 99
+	main.menus.flow.choose_entry(&"go")
+	check(main.menus.flow.page() is MainPage, "back in the main menu")
+	check(profile.has_run(), "it still waits")
+	main.free()
+	profile = null
+	check(Profile.load_or_new(_folder + "profile.json").has_run(), "in the file as well")
+	_clean()
+
+
 func test_a_new_round_costs_the_old_one() -> void:
 	_clean()
-	var path: String = _FOLDER + "profile.json"
+	var path: String = _folder + "profile.json"
 	var profile: Profile = Profile.load_or_new(path)
 	profile.choose_first(4)
 	var field: Battlefield = _field(profile.setup_for(4, &"village_green"))
@@ -178,6 +227,14 @@ func test_give_up_works_before_the_first_step() -> void:
 
 
 #region Help
+## Up to the next choice of cards.
+func _rise(field: Battlefield) -> void:
+	while not field.round_data.gives_card(field.progress.level + 1):
+		field.progress.level += 1
+	field.progress.add(field.progress.needed() - field.progress.points)
+	field._physics_process(_TICK)
+
+
 func _name(card: Card) -> String:
 	return "%s %s %d" % [card.kind, card.title(), card.level]
 
@@ -252,7 +309,7 @@ func _started(profile: Profile) -> Main:
 
 
 func _clean() -> void:
-	DirAccess.make_dir_recursive_absolute(_FOLDER)
-	for file: String in DirAccess.get_files_at(_FOLDER):
-		DirAccess.remove_absolute(_FOLDER + file)
+	DirAccess.make_dir_recursive_absolute(_folder)
+	for file: String in DirAccess.get_files_at(_folder):
+		DirAccess.remove_absolute(_folder + file)
 #endregion

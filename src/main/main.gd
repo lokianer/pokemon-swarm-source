@@ -117,12 +117,11 @@ func _begin(setup: RoundSetup) -> void:
 	field.begin(setup)
 
 
-## Exactly from where it was put aside, or where the app was closed.
+## Exactly from where it was put aside, or where the app was closed. If that fails it still waits: only the player gives it up.
 func _go_on_with_saved() -> void:
 	_make_field()
 	if not field.resume(profile.run):
 		field.put_aside()
-		profile.drop_run()
 		menus.flow.open_main()
 
 

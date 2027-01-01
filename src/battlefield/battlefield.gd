@@ -214,11 +214,12 @@ func remember() -> Dictionary:
 	}.merged(hand.to_table())
 
 
-## Goes on with a round that was put aside. Says whether that was possible. The first step of the player sets it going.
+## Goes on with a round that was put aside, from a file or straight from remember(). Says whether that was possible. The first
+## step of the player sets it going.
 func resume(run: Dictionary) -> bool:
-	if not RoundMemory.is_usable(run):
+	var data: Dictionary = SaveFile.as_read(run) # a copy, because reading takes things out of it
+	if not RoundMemory.is_usable(data):
 		return false
-	var data: Dictionary = run.duplicate(true) # reading takes things out of it
 	var current: StageSetup = RoundMemory.stage_from(SaveFile.take_table(data, "stage"))
 	_prepare(RoundMemory.setup_from(SaveFile.take_table(data, "setup"), current))
 	log_book.take_over(RoundMemory.result_from(SaveFile.take_table(data, "result")))

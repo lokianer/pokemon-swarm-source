@@ -17,13 +17,18 @@ static func write(path: String, data: Dictionary) -> Error:
 	var file: FileAccess = FileAccess.open(path + _NEW, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(data, "", false, true))
+	file.store_string(_to_text(data))
 	file.close()
 	if _load(path + _NEW).is_empty(): # only what can be read again takes the place of the good file
 		return ERR_FILE_CANT_WRITE
 	if FileAccess.file_exists(path):
 		DirAccess.rename_absolute(path, path + _OLD)
 	return DirAccess.rename_absolute(path + _NEW, path)
+
+
+## The table as it would come back from a file: numbers are floats, and all keys are texts.
+static func as_read(data: Dictionary) -> Dictionary:
+	return JSON.parse_string(_to_text(data))
 
 
 ## Empty if there is nothing usable.
@@ -86,6 +91,10 @@ static func put_table(data: Dictionary, key: String, values: Dictionary) -> void
 	var table: Dictionary = (data.get(key, {}) as Dictionary).duplicate()
 	table.merge(values, true)
 	data[key] = table
+
+
+static func _to_text(data: Dictionary) -> String:
+	return JSON.stringify(data, "", false, true)
 
 
 static func _take(data: Dictionary, key: String) -> Variant:

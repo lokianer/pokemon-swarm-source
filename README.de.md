@@ -99,6 +99,10 @@ Besiegte Pokémon und Level bezahlen die Eier. So bekommst du neue Pokémon, man
 - eine Runde lässt sich unterbrechen und später fortsetzen
 - der Spielstand lässt sich exportieren und auf einem anderen Gerät importieren
 
+## Neu in 1.2.3
+
+- eine gespeicherte Runde geht nach einem Besuch im Hauptmenü weiter, bisher ging sie ohne Neustart des Spiels verloren
+
 ## Neu in 1.2.2
 
 - die meisten Fusionen sind kleiner und übersichtlicher, 54 haben eine neue Animation

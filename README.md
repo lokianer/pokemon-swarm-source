@@ -99,6 +99,10 @@ Defeated Pokémon and gained levels pay for eggs. That is how you get new Pokém
 - a round can be stopped and continued later
 - the save can be exported and imported on another device
 
+## New in 1.2.3
+
+- a saved round now continues after a visit to the main menu, before it was lost unless the game was restarted
+
 ## New in 1.2.2
 
 - most fusions are smaller and clearer, 54 have a new animation
