@@ -20,6 +20,7 @@ var _shape: Color = Color(0, 0, 0, 0)
 var _hero_at: Vector2 = Vector2.ZERO
 var _hero_from: Vector2 = Vector2.ZERO
 var _hero_calm: float = 1.0
+var _hero_moves: bool = true # it has a second frame, the pictures of older games have none
 
 @onready var _living: TextureRect = $Living
 @onready var _backdrop: ColorRect = $Backdrop
@@ -85,7 +86,7 @@ func _refresh() -> void:
 	_tell(_backdrop, &"pace", herd.pace)
 	if _hero.visible:
 		_hero.position = (_hero_at + view.hero_way(_hero_from)).round()
-		var frame: float = 1.0 if view.age > 0.16 and view.age < 0.62 and _hero_calm > 0.0 else 0.0
+		var frame: float = 1.0 if view.age > 0.16 and view.age < 0.62 and _hero_calm > 0.0 and _hero_moves else 0.0
 		_tell(_hero, &"cell", Vector2(frame, 0.0))
 		_tell(_hero, &"breath", (1.0 + sin(view.age * 2.4)) * 1.5 * _hero_calm)
 	for layer: Control in [_behind, _before]:
@@ -120,7 +121,9 @@ func hero(texture: Texture2D, feet: Vector2, times: int = 3, from: Vector2 = Vec
 	_tell(_hero, &"size", _AREA)
 	_tell(_hero, &"corner", _CORNER)
 	_tell(_hero, &"times", float(times))
-	_tell(_hero, &"frame", (texture as HeroPicture).frame if texture is HeroPicture else Vector2(_FRAME, _FRAME))
+	var frame: Vector2 = (texture as HeroPicture).frame if texture is HeroPicture else Vector2(_FRAME, _FRAME)
+	_hero_moves = texture.get_width() >= frame.x * 2.0
+	_tell(_hero, &"frame", frame)
 	_tell(_hero, &"rim", view.ramp[Ramp.GLOW])
 	_tell(_hero, &"shadow", view.ramp[Ramp.INK])
 	_tell(_hero, &"flat_colour", Color(0, 0, 0, 0))

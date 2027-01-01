@@ -591,6 +591,20 @@ func test_earlier_pictures() -> void:
 	check(RetroBook.of(906).is_empty() and not _all_entries(flow.page() as SpeciesPage).is_empty(), "the later ones have none")
 
 
+## The big pictures move for a moment when they arrive. Those of older games have only one frame and have to stay visible.
+func test_pictures_of_older_games_do_not_vanish() -> void:
+	var sheet: Sheet = (load("res://src/menu/look/sheet.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(sheet)
+	var profile: Profile = Profiles.everything()
+	for view: PageView in [DetailUpper.new(profile, 98, false), RetroUpper.new(profile, 98, 2)] as Array[PageView]:
+		sheet.show_view(view, Herd.new())
+		view.age = 0.3
+		sheet._refresh()
+		var hero: ShaderMaterial = (sheet.get_node("Hero") as ColorRect).material
+		equal((hero.get_shader_parameter("cell") as Vector2).x, 0.0 if view is RetroUpper else 1.0, "the frame of %s" % (view.get_script() as Script).get_global_name())
+	sheet.free()
+
+
 ## What was never used in a round stays a shadow, and what was used stays known after the next start.
 func test_attacks_are_unlocked_by_rounds() -> void:
 	var profile: Profile = Profile.new({ "luck": 1 })

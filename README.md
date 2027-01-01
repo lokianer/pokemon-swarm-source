@@ -99,6 +99,10 @@ Defeated Pokémon and gained levels pay for eggs. That is how you get new Pokém
 - a round can be stopped and continued later
 - the save can be exported and imported on another device, and the game keeps a copy of the last 7 days you played
 
+## New in 1.3.1
+
+- the pictures from older games in the Pokédex no longer vanish for a moment
+
 ## New in 1.3.0
 
 - **Keys:** on a PC you can change keys and gamepad buttons, also the one for one or two windows: Settings, Keys

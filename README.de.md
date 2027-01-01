@@ -99,6 +99,10 @@ Besiegte Pokémon und Level bezahlen die Eier. So bekommst du neue Pokémon, man
 - eine Runde lässt sich unterbrechen und später fortsetzen
 - der Spielstand lässt sich exportieren und auf einem anderen Gerät importieren, und das Spiel hebt den Stand der letzten 7 Spieltage auf
 
+## Neu in 1.3.1
+
+- die Bilder aus älteren Spielen im Pokédex verschwinden nicht mehr kurz
+
 ## Neu in 1.3.0
 
 - **Tasten:** am PC lassen sich Tasten und Gamepad-Knöpfe umlegen, auch der Wechsel zwischen ein und zwei Fenstern: Einstellungen, Tasten
