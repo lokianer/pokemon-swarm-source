@@ -120,6 +120,7 @@ func hero(texture: Texture2D, feet: Vector2, times: int = 3, from: Vector2 = Vec
 	_tell(_hero, &"size", _AREA)
 	_tell(_hero, &"corner", _CORNER)
 	_tell(_hero, &"times", float(times))
+	_tell(_hero, &"frame", (texture as HeroPicture).frame if texture is HeroPicture else Vector2(_FRAME, _FRAME))
 	_tell(_hero, &"rim", view.ramp[Ramp.GLOW])
 	_tell(_hero, &"shadow", view.ramp[Ramp.INK])
 	_tell(_hero, &"flat_colour", Color(0, 0, 0, 0))

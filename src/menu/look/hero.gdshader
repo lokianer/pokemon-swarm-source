@@ -4,6 +4,7 @@ render_mode unshaded;
 // result has only colours of the sprite and pixels as fine as everything else on the screen, without larger files.
 
 uniform sampler2D sheet : filter_nearest, repeat_disable; // frames side by side, 64 x 64 each, shiny colours below
+uniform vec2 frame = vec2(64.0); // size of a frame, the pictures of older games have other ones
 uniform vec2 cell = vec2(0.0);
 uniform vec2 size = vec2(240.0, 216.0); // of this area, in game pixels
 uniform vec2 corner = vec2(24.0, 12.0); // of the sprite in it
@@ -15,14 +16,14 @@ uniform vec2 shadow_way = vec2(9.0, 5.0);
 uniform vec4 flat_colour : source_color = vec4(0.0); // alpha: how much the picture becomes one colour
 
 vec4 source(vec2 q) {
-	if (q.x < 0.0 || q.y < 0.0 || q.x > 63.0 || q.y > 63.0) {
+	if (q.x < 0.0 || q.y < 0.0 || q.x > frame.x - 1.0 || q.y > frame.y - 1.0) {
 		return vec4(0.0);
 	}
-	return texelFetch(sheet, ivec2(q + cell * 64.0), 0);
+	return texelFetch(sheet, ivec2(q + cell * frame), 0);
 }
 
 vec4 sprite(vec2 p) {
-	p.y -= floor(breath * clamp(1.15 - p.y / (64.0 * times), 0.0, 1.0) + 0.5);
+	p.y -= floor(breath * clamp(1.15 - p.y / (frame.y * times), 0.0, 1.0) + 0.5);
 	vec2 q = floor(p / times);
 	vec2 r = p - q * times;
 	vec4 e = source(q);

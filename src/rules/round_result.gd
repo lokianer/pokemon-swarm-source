@@ -22,6 +22,9 @@ var stages: int = 0
 var bosses: Array[int] = []
 ## Seconds from the appearance of a boss to its defeat, the shortest of this round. 0 if none was beaten.
 var fastest_boss: int = 0
+## Who was beaten in the finale, and the seconds that took. 0 without a win there.
+var finale_boss: int = 0
+var finale_seconds: int = 0
 ## How much of its full health a boss lost in this round, 0 to 1, by national number. Also for those that were not beaten.
 ## In the same measure as StageSetup.boss_health.
 var boss_damage: Dictionary[int, float] = {}

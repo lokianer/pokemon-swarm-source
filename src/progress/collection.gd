@@ -162,6 +162,15 @@ func note_lead(number: int, result: RoundResult) -> void:
 	leader.unlock(result.learned.get(number, PackedStringArray()) as PackedStringArray)
 
 
+## False if it has one already.
+func crown(number: int) -> bool:
+	var winner: DexEntry = _entry(number)
+	if winner.has_crown:
+		return false
+	winner.has_crown = true
+	return true
+
+
 ## Those that were defeated most, each kind for itself.
 func most_defeated(most: int) -> Array[int]:
 	var order: PackedVector2Array = []

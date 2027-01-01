@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/utility_umbrella.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/air_balloon.tres" id="first"]
+[ext_resource type="Resource" path="res://data/items/bright_powder.tres" id="second"]
+
+[resource]
+script = ExtResource("script")
+title = "Allzweckschirm"
+text = "Blockt alle 15 s einen Treffer."
+icon = ExtResource("icon")
+stat = 22
+amount = -15.0
+most_levels = 1
+first = ExtResource("first")
+second = ExtResource("second")

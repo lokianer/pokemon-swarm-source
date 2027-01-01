@@ -76,6 +76,7 @@ All of it is listed in `.gitignore`, so it does not get into a commit by acciden
 | `python tools/fetch_entries.py` | `assets/text/entries.json` | Pokédex texts |
 | `python tools/import_assets.py` | `assets/pokemon`, `effects`, `items`, `people`, `ui`, `fonts` | walking pictures, values, effects, items, letters. Parts: `--only pokemon`, `moves`, `effects`, `items`, `people`, `ui`, `font`, `own` |
 | `python tools/import_menu.py` | `assets/menu/heroes` | large pictures of all Pokémon |
+| `python tools/fetch_retro.py` | `assets/menu/heroes/retro.pack` | pictures from the older games |
 | `python tools/form_sheets.py` | `assets/pokemon/forms*`, `assets/items/mega_stones.png` | Mega Evolutions and other forms |
 | `python tools/arena_tiles.py` | `assets/arenas`, `assets/world` | all 54 arenas. Only one: `python tools/arena_tiles.py volcano` |
 | `python tools/draw_places.py` | `assets/world/places` | the nine special places |

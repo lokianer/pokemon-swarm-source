@@ -102,7 +102,9 @@ func _write() -> void:
 		var gym: GymBook.Gym = GymBook.find(id)
 		_acts.append(Act.new(1.9, _note(Say.text("ORDEN"), Say.text("Von %s") % gym.title, gym.species), _badge.bind(gym)))
 	if reward.hall:
-		_acts.append(Act.new(2.6, _note(Say.text("RUHMESHALLE"), Say.text("Generation %d") % reward.hall.generation, reward.hall.leader), _hall))
+		_acts.append(Act.new(2.6, _note(Say.text("RUHMESHALLE"), Say.text("Finale") if reward.hall.is_finale() else Say.text("Generation %d") % reward.hall.generation, reward.hall.leader), _hall))
+	if reward.crowned > 0:
+		_acts.append(Act.new(2.2, _note(_title(reward.crowned), Say.text("Hat eine Krone"), reward.crowned), _crown))
 	for legend: LegendStep in reward.legends:
 		if not legend.has_joined():
 			_acts.append(Act.new(1.8, _note(_title(legend.number), Say.text("Verletzt"), legend.number), _legend.bind(legend)))
@@ -222,9 +224,23 @@ func _badge(gym: GymBook.Gym) -> PageView:
 func _hall() -> PageView:
 	var show: Poster = _start(reward.hall.leader, Say.text("TOP VIER BESIEGT"))
 	show.headline = Say.text("RUHMESHALLE")
+	if reward.hall.is_finale():
+		show.kicker = Say.text("FINALE GEWONNEN")
 	show.formation = Herd.Formation.RING
+	if reward.hall.is_finale():
+		show.lines = [Say.text("%s, Level %d") % [reward.hall.title(), reward.hall.level],
+				Say.text("%s besiegt in %s") % [SpeciesBook.record(reward.hall.boss).title, RoundResult.time_text(reward.hall.seconds)]]
+		show.lines.append_array(Lettering.wrap(Lettering.TEXT, reward.hall.moves_text(), 200.0))
+		return PosterUpper.new(show)
 	show.lines = [Say.text("%s, Level %d") % [reward.hall.title(), reward.hall.level],
 			Say.text("Champ %s besiegt in %s") % [LeagueBook.champion(reward.hall.generation).title, RoundResult.time_text(reward.hall.seconds)]]
+	return PosterUpper.new(show)
+
+
+func _crown() -> PageView:
+	var show: Poster = _start(reward.crowned, Say.text("KRONE"))
+	show.formation = Herd.Formation.RING
+	show.lines = [Say.text("Steht ab jetzt im Pokédex.")]
 	return PosterUpper.new(show)
 
 

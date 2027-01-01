@@ -270,6 +270,12 @@ Wähle einen der drei Vorschläge oder „Alle Arenen“. „Top Vier“ öffnet
 
 **Achtung:** Es gibt nur einen Platz für eine gespeicherte Runde. Eine neue Runde löscht sie. Das Spiel fragt vorher nach.
 
+### Finale
+
+Nach neun Etappen einer Reise steht bei jeder Rast unter „Weiter“ auch das Finale zur Wahl. Dort wartet Mewtu, ohne Wellen davor. Bei 60 % seiner KP ruft es Bisaflor und Turtok, bei 25 % wird es zu Mega-Mewtu. Besiegst du Mewtu, hast du gewonnen, auch wenn die anderen noch stehen.
+
+Ein Sieg beendet die Runde. Dein Pokémon trägt danach eine Krone im Pokédex und steht in der Ruhmeshalle. Gefangen wird Mewtu dabei nicht. Verlierst du, behältst du wie immer alles, was die Runde gebracht hat. Du kannst auch weiterreisen und später antreten, Mewtu wird mit jeder Etappe stärker.
+
 ### Herausforderungen
 
 Unter „Arenen“ baust du mit „Herausforderung“ eine eigene Runde. Du wählst Arena, Boss, Ziel, Schwierigkeit, den Typ deines Pokémon und bis zu 7 Regeln.
@@ -283,7 +289,7 @@ Die letzten 12 Herausforderungen bleiben mit deiner Bestzeit in der Liste.
 
 ## Pokédex
 
-„Pokémon“ zeigt nur deine, sortiert nach neuesten, Level oder Typ. „Pokédex“ zeigt alle, nach Generation. „Sortiert“ wechselt zu den Werten: Oben wählst du Gesamt, KP, Angriff und so weiter, der höchste Wert steht vorn. Wähle eins aus, um seine Seite zu öffnen:
+„Pokémon“ zeigt nur deine, sortiert nach neuesten, Level oder Typ. „Pokédex“ zeigt alle, nach Generation. Unter „Filter“ stellst du die Reihenfolge ein (Nummer, Werte oder Maße) und zeigst nur einen Typ oder nur Pokémon, die dir fehlen. Bei den Werten wählst du oben Gesamt, KP, Angriff und so weiter, der höchste Wert steht vorn. Wähle eins aus, um seine Seite zu öffnen:
 
 | Eintrag | Funktion |
 |---|---|

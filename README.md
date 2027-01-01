@@ -35,7 +35,7 @@ The game is in English and German. At the start it asks GitHub for a newer versi
 
 <img src="docs/guide/en/cards.png" alt="A round" width="100%">
 
-You walk, your Pokémon attacks on its own. After each level you pick one of three cards: a new attack, an upgrade or an item. Two attacks at their highest level can be fused.
+You walk, your Pokémon attacks on its own. After each level you pick one of three cards: a new attack, an upgrade or an item. Two attacks at their highest level can be fused, and so can two items.
 
 </td>
 <td width="50%" valign="top">
@@ -44,7 +44,7 @@ You walk, your Pokémon attacks on its own. After each level you pick one of thr
 
 <img src="docs/guide/en/legend.png" alt="Bosses" width="100%">
 
-Each stage ends with a boss: gym leaders, legendary Pokémon and the Elite Four of each generation. Team Rocket and a rival turn up in between.
+Each stage ends with a boss: gym leaders, legendary Pokémon and the Elite Four of each generation. Team Rocket and a rival turn up in between. After nine stages you can take on Mewtwo in the finale.
 
 </td>
 </tr>
@@ -55,7 +55,7 @@ Each stage ends with a boss: gym leaders, legendary Pokémon and the Elite Four 
 
 <img src="docs/guide/en/species.png" alt="Pokémon" width="100%">
 
-1025 Pokémon and 57 regional forms with their types, values, attacks and evolutions. Some have a Mega Evolution. An evolution you unlocked once is there in every later run.
+1025 Pokémon and 57 regional forms with their types, values, attacks, evolutions and their pictures from older games. Some have a Mega Evolution. An evolution you unlocked once is there in every later run.
 
 </td>
 <td width="50%" valign="top">
@@ -95,9 +95,18 @@ Defeated Pokémon and gained levels pay for eggs. That is how you get new Pokém
 - eight modes: journey, endless, daily round, boss rush, defense, safari, Elite Four and your own challenges with a code to share, with four grades of difficulty
 - up to two helpers from your collection, different ones every round
 - a map that shows the ground and Poké Balls
-- 60 items for a round, 92 titles, weekly tasks and one free lot a day
+- 72 items for a round and 22 more by fusion, 92 titles, weekly tasks and one free lot a day
 - a round can be stopped and continued later
-- the save can be exported and imported on another device
+- the save can be exported and imported on another device, and the game keeps a copy of the last 7 days you played
+
+## New in 1.2.4
+
+- **Finale:** after nine stages you can choose a fight against Mewtwo in three parts. A win brings a crown and a place in the hall of fame
+- **Item fusion:** two items at their highest level become a new one, 22 recipes
+- **Pokédex:** filter by type and by what is missing, sort by height and weight, and see how a Pokémon looked in the older games
+- weight counts: light enemies fly farther when hit, and four attacks depend on it
+- the game keeps the save of the last 7 days you played
+- the downloads are 11 to 16 % smaller
 
 ## New in 1.2.3
 

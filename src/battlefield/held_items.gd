@@ -14,6 +14,7 @@ var _waits: Dictionary[StatUpgrade.Stat, float] = {}
 ## The berry for an emergency has been eaten in this arena.
 var _is_eaten: bool = false
 
+var _ring: ShieldRing
 var _field: Battlefield
 
 
@@ -33,6 +34,7 @@ func step(delta: float) -> void:
 		_field.finds.has_blast = true
 	for stat: StatUpgrade.Stat in _waits:
 		_waits[stat] = maxf(0.0, _waits[stat] - delta)
+	_step_shield()
 	player.mend(_field.sheet.healing() / 60.0 * delta)
 	var wounds: float = _field.sheet.wounds()
 	if wounds > 0.0 and player.hp > 1 and _field.setup.mode != RoundMode.Kind.SAFARI:
@@ -43,6 +45,17 @@ func step(delta: float) -> void:
 		var before: int = player.hp
 		player.heal(ceili(player.max_hp * berry * _field.sheet.berries()))
 		_field.numbers.show_text(player.middle() - Vector2(0, 10), "+%d" % (player.hp - before), Finds.HEALED, true)
+
+
+func _step_shield() -> void:
+	var player: Player = _field.player
+	player.most_shield = _field.sheet.bonus(StatUpgrade.Stat.SHIELD) * player.max_hp
+	if player.most_shield <= 0.0:
+		return
+	if _ring == null:
+		_ring = ShieldRing.new()
+		player.add_child(_ring)
+	_ring.show_share(player.shield / player.most_shield, player.middle() - player.position)
 
 
 ## Whether the balloon takes this hit.
@@ -78,11 +91,12 @@ func touched_by(enemy: Enemy) -> void:
 
 
 func to_table() -> Dictionary:
-	return {"eaten": _is_eaten, "untouched": _field.sheet.untouched, "waits": _waits.keys().map(func(stat: StatUpgrade.Stat) -> Array: return [int(stat), _waits[stat]])}
+	return {"eaten": _is_eaten, "shield": _field.player.shield, "untouched": _field.sheet.untouched, "waits": _waits.keys().map(func(stat: StatUpgrade.Stat) -> Array: return [int(stat), _waits[stat]])}
 
 
 func restore(data: Dictionary) -> void:
 	_is_eaten = data.get("eaten") is bool and data["eaten"]
+	_field.player.shield = maxf(0.0, SaveFile.take_float(data, "shield"))
 	_field.sheet.untouched = SaveFile.take_float(data, "untouched", StatSheet.RAGE_TIME)
 	for one: Variant in SaveFile.take_list(data, "waits"):
 		var pair: Array = one if one is Array else []

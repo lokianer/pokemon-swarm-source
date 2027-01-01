@@ -75,6 +75,28 @@
 [ext_resource type="Resource" path="res://data/items/shiny_charm.tres" id="shiny_charm"]
 [ext_resource type="Resource" path="res://data/items/rare_candy.tres" id="rare_candy"]
 [ext_resource type="Script" path="res://src/data/wave_data.gd" id="wave"]
+[ext_resource type="Resource" path="res://data/items/fused/soothe_bell.tres" id="soothe_bell"]
+[ext_resource type="Resource" path="res://data/items/fused/razor_fang.tres" id="razor_fang"]
+[ext_resource type="Resource" path="res://data/items/fused/heat_rock.tres" id="heat_rock"]
+[ext_resource type="Resource" path="res://data/items/fused/sticky_barb.tres" id="sticky_barb"]
+[ext_resource type="Resource" path="res://data/items/fused/icy_rock.tres" id="icy_rock"]
+[ext_resource type="Resource" path="res://data/items/fused/cell_battery.tres" id="cell_battery"]
+[ext_resource type="Resource" path="res://data/items/fused/lucky_punch.tres" id="lucky_punch"]
+[ext_resource type="Resource" path="res://data/items/fused/safety_goggles.tres" id="safety_goggles"]
+[ext_resource type="Resource" path="res://data/items/fused/float_stone.tres" id="float_stone"]
+[ext_resource type="Resource" path="res://data/items/fused/macho_brace.tres" id="macho_brace"]
+[ext_resource type="Resource" path="res://data/items/fused/utility_umbrella.tres" id="utility_umbrella"]
+[ext_resource type="Resource" path="res://data/items/fused/focus_band.tres" id="focus_band"]
+[ext_resource type="Resource" path="res://data/items/fused/oval_charm.tres" id="oval_charm"]
+[ext_resource type="Resource" path="res://data/items/fused/adamant_orb.tres" id="adamant_orb"]
+[ext_resource type="Resource" path="res://data/items/fused/silph_scope.tres" id="silph_scope"]
+[ext_resource type="Resource" path="res://data/items/fused/clear_amulet.tres" id="clear_amulet"]
+[ext_resource type="Resource" path="res://data/items/fused/eject_button.tres" id="eject_button"]
+[ext_resource type="Resource" path="res://data/items/fused/reaper_cloth.tres" id="reaper_cloth"]
+[ext_resource type="Resource" path="res://data/items/fused/protective_pads.tres" id="protective_pads"]
+[ext_resource type="Resource" path="res://data/items/fused/smooth_rock.tres" id="smooth_rock"]
+[ext_resource type="Resource" path="res://data/items/fused/revival_herb.tres" id="revival_herb"]
+[ext_resource type="Resource" path="res://data/items/fused/damp_rock.tres" id="damp_rock"]
 
 [sub_resource type="Resource" id="wave_1"]
 script = ExtResource("wave")
@@ -108,4 +130,5 @@ ring = 1.0
 [resource]
 script = ExtResource("round")
 upgrades = Array[ExtResource("upgrade")]([ExtResource("hp_up"), ExtResource("protein"), ExtResource("iron"), ExtResource("carbos"), ExtResource("calcium"), ExtResource("magnet"), ExtResource("oran_berry"), ExtResource("leftovers"), ExtResource("focus_sash"), ExtResource("scope_lens"), ExtResource("kings_rock"), ExtResource("muscle_band"), ExtResource("wise_glasses"), ExtResource("shell_bell"), ExtResource("expert_belt"), ExtResource("rocky_helmet"), ExtResource("life_orb"), ExtResource("eviolite"), ExtResource("quick_claw"), ExtResource("lucky_egg"), ExtResource("silk_scarf"), ExtResource("charcoal"), ExtResource("mystic_water"), ExtResource("light_ball"), ExtResource("miracle_seed"), ExtResource("never_melt_ice"), ExtResource("black_belt"), ExtResource("poison_barb"), ExtResource("soft_sand"), ExtResource("sharp_beak"), ExtResource("twisted_spoon"), ExtResource("silver_powder"), ExtResource("hard_stone"), ExtResource("spell_tag"), ExtResource("dragon_fang"), ExtResource("black_glasses"), ExtResource("metal_coat"), ExtResource("fairy_feather"), ExtResource("toxic_orb"), ExtResource("iron_ball"), ExtResource("choice_scarf"), ExtResource("assault_vest"), ExtResource("heavy_duty_boots"), ExtResource("air_balloon"), ExtResource("loaded_dice"), ExtResource("wide_lens"), ExtResource("grip_claw"), ExtResource("razor_claw"), ExtResource("snowball"), ExtResource("lum_berry"), ExtResource("sitrus_berry"), ExtResource("liechi_berry"), ExtResource("amulet_coin"), ExtResource("exp_share"), ExtResource("smoke_ball"), ExtResource("red_card"), ExtResource("black_sludge"), ExtResource("flame_orb"), ExtResource("choice_band"), ExtResource("choice_specs"), ExtResource("zoom_lens"), ExtResource("bright_powder"), ExtResource("soul_dew"), ExtResource("weakness_policy"), ExtResource("big_root"), ExtResource("quick_powder"), ExtResource("master_ball"), ExtResource("gold_bottle_cap"), ExtResource("max_revive"), ExtResource("pp_max"), ExtResource("shiny_charm"), ExtResource("rare_candy")])
+fusions = Array[ExtResource("upgrade")]([ExtResource("soothe_bell"), ExtResource("razor_fang"), ExtResource("heat_rock"), ExtResource("sticky_barb"), ExtResource("icy_rock"), ExtResource("cell_battery"), ExtResource("lucky_punch"), ExtResource("safety_goggles"), ExtResource("float_stone"), ExtResource("macho_brace"), ExtResource("utility_umbrella"), ExtResource("focus_band"), ExtResource("oval_charm"), ExtResource("adamant_orb"), ExtResource("silph_scope"), ExtResource("clear_amulet"), ExtResource("eject_button"), ExtResource("reaper_cloth"), ExtResource("protective_pads"), ExtResource("smooth_rock"), ExtResource("revival_herb"), ExtResource("damp_rock")])
 waves = Array[ExtResource("wave")]([SubResource("wave_1"), SubResource("wave_2"), SubResource("wave_3"), SubResource("wave_4"), SubResource("wave_5"), SubResource("wave_6")])

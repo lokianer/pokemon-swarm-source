@@ -10,6 +10,8 @@ var so_far: RoundResult
 ## Rounds that were played one after the other on this evening, with this one.
 var in_a_row: int = 1
 var next: ArenaOffer
+## The next stage can be the last one.
+var has_finale: bool = false
 
 var _camp: Camp
 var _age: float = 0.0
@@ -22,6 +24,7 @@ func _init(running: RoundResult = null, rounds_in_a_row: int = 1) -> void:
 
 func read() -> void:
 	next = profile.offers(so_far)[0]
+	has_finale = profile.finale(so_far) != null
 
 
 func step(delta: float) -> void:
@@ -73,7 +76,7 @@ func look(entry: StringName) -> EntryLook:
 			return EntryLook.make(Say.text("INS HAUPTMENÜ"), Lettering.SMALL, [Say.text("Die Runde wird gespeichert")], kind(entry))
 		&"home":
 			return EntryLook.make(Say.text("FERTIG"), Lettering.MEDIUM, [Say.text("Mit vollem Bonus")], kind(entry), GoalPosters.egg(profile))
-	var on: EntryLook = EntryLook.make(Say.text("WEITER"), Lettering.MEDIUM, [Say.text("Etappe %d") % (so_far.stages + 1)], kind(entry), HeroBook.picture(next.stage.boss))
+	var on: EntryLook = EntryLook.make(Say.text("WEITER"), Lettering.MEDIUM, [Say.text("Oder zum Finale") if has_finale else Say.text("Etappe %d") % (so_far.stages + 1)], kind(entry), HeroBook.picture(next.stage.boss))
 	on.is_secret = true
 	return on
 

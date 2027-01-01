@@ -35,6 +35,8 @@ var most_on_top: int = 40
 var boss: Boss
 ## Comes with it in some stages.
 var partner: Boss
+## Those that the boss of a finale has called.
+var called: Array[Boss] = []
 ## Seconds in which everybody but the boss stands still and hurts nobody.
 var still: float = 0.0
 ## Only this family comes, 0: the ground decides.
@@ -179,13 +181,7 @@ func spawn(order: WaveDirector.Order, player: Player, view: Rect2) -> SpeciesDat
 
 ## The second one that is called stands beside the first one.
 func spawn_boss(species: SpeciesData, order: WaveDirector.Order, player: Player, view: Rect2) -> Boss:
-	var new: Boss = _BOSS.instantiate()
-	new.rng = _rng
-	new.world = _world
-	add_child(new)
-	view = _whole(view)
-	new.appear(species, _edge_point(view, player.move, species.blocked_by), order)
-	enemies.append(new)
+	var new: Boss = _let_boss_in(species, order, player, view)
 	if boss:
 		partner = new
 	else:
@@ -193,18 +189,38 @@ func spawn_boss(species: SpeciesData, order: WaveDirector.Order, player: Player,
 	return new
 
 
+func spawn_called(species: SpeciesData, order: WaveDirector.Order, player: Player, view: Rect2) -> Boss:
+	var new: Boss = _let_boss_in(species, order, player, view)
+	called.append(new)
+	return new
+
+
+func _let_boss_in(species: SpeciesData, order: WaveDirector.Order, player: Player, view: Rect2) -> Boss:
+	var new: Boss = _BOSS.instantiate()
+	new.rng = _rng
+	new.world = _world
+	add_child(new)
+	view = _whole(view)
+	new.appear(species, _edge_point(view, player.move, species.blocked_by), order)
+	enemies.append(new)
+	return new
+
+
 ## Those that still stand.
 func bosses() -> Array[Boss]:
 	var found: Array[Boss] = []
-	for one: Boss in [boss, partner]:
+	for one: Boss in [boss, partner] + called:
 		if one and one.alive:
 			found.append(one)
 	return found
 
 
-## One of two is beaten, the other one is the boss from now on.
+## One of two is beaten, the other one is the boss from now on. Those that were called only go.
 func lose(fallen: Boss) -> void:
 	_former.append(fallen)
+	if fallen in called:
+		called.erase(fallen)
+		return
 	if fallen == boss:
 		boss = partner
 	partner = null
@@ -253,19 +269,20 @@ func rare() -> Enemy:
 
 ## The boss is gone and the fight goes on without it.
 func forget_boss() -> void:
-	for one: Boss in [boss, partner]:
+	for one: Boss in [boss, partner] + called:
 		if one:
 			remove(one)
 			_former.append(one)
 	boss = null
 	partner = null
+	called.clear()
 
 
 func hurt(enemy: Enemy, amount: int, push: Vector2) -> void:
 	if enemy.is_resting:
 		disturbed.emit(enemy)
 	enemy.hurt(amount)
-	enemy.push += push * enemy.lightness()
+	enemy.push += push * enemy.lightness() * enemy.species.thrown
 	if enemy.hp <= 0 and enemy.alive:
 		enemy.alive = false
 		enemies.erase(enemy)

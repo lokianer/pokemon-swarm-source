@@ -297,7 +297,7 @@ func test_everybody_can_be_sorted_by_value() -> void:
 	var page: DexPage = DexPage.new()
 	var flow: MenuFlow = _opened(page, profile)
 	var by_number: Array[StringName] = page.list.entries
-	flow.choose_entry(DexPage.SORT)
+	_sort(flow, &"order_values")
 	equal(page.marked, DexPage.SORT, "the mark stays on the button")
 	equal(page.tabs().size(), 7, "the sum and six values")
 	for i: int in page.tabs().size():
@@ -318,7 +318,19 @@ func test_everybody_can_be_sorted_by_value() -> void:
 			last = worth
 	flow.choose_entry(page.tabs()[2])
 	equal(page.marked, page.list.entries[0], "taking a value leads to the best one")
-	flow.choose_entry(DexPage.SORT)
+	_sort(flow, &"order_size")
+	equal(page.tabs().size(), 2, "height and weight")
+	for tab: StringName in page.tabs():
+		flow.mark(tab)
+		page.step(_TICK)
+		var largest: float = INF
+		for entry: StringName in page.list.entries:
+			if profile.entry(int(entry)).state == DexEntry.State.UNKNOWN:
+				break
+			var size: float = DexText.height_of(int(entry)) if tab == page.tabs()[0] else DexText.weight_of(int(entry))
+			check(size <= largest, "%s comes behind the larger ones" % entry)
+			largest = size
+	_sort(flow, &"order_number")
 	equal(page.list.entries, by_number, "and back to the numbers")
 	equal(page.tab_in_view(), &"gen_1", "with the generations")
 
@@ -327,10 +339,59 @@ func test_sorting_everybody_does_not_make_the_menu_wait() -> void:
 	var page: DexPage = DexPage.new()
 	var flow: MenuFlow = _opened(page, Profiles.everything())
 	var started: int = Time.get_ticks_usec()
-	flow.choose_entry(DexPage.SORT)
+	_sort(flow, &"order_values")
 	var took: float = (Time.get_ticks_usec() - started) / 1000.0
 	print("        sorting everybody takes %.1f ms" % took)
 	check(took < 250.0, "it takes %.1f ms" % took)
+
+
+func test_the_filter_leaves_a_type_and_those_that_are_missing() -> void:
+	var profile: Profile = Profiles.evenings()
+	var page: DexPage = DexPage.new()
+	var flow: MenuFlow = _opened(page, profile)
+	var everybody: int = page.list.entries.size()
+	flow.choose_entry(DexPage.SORT)
+	flow.choose_entry(&"type_%d" % PokeType.Kind.FIRE)
+	flow.choose_entry(FilterPage.MISSING)
+	flow.back()
+	check(flow.page() == page and not page.list.entries.is_empty() and page.list.entries.size() < everybody, "fewer are left")
+	for order: StringName in FilterPage._ORDERS:
+		_sort(flow, order)
+		for entry: StringName in page.list.entries:
+			check(PokeType.Kind.FIRE in SpeciesBook.record(int(entry)).types and not profile.is_owned(int(entry)), "%s suits" % entry)
+		for tab: StringName in page.tabs():
+			flow.mark(tab)
+			page.step(_TICK)
+			check(page.list.has(page.first_behind(tab)), "a tab leads to somebody who is there")
+			page.look(DexPage.COUNT)
+			page.upper(tab)
+	page.filter.clear()
+	flow.refresh()
+	equal(page.list.entries.size(), everybody, "and everybody is back")
+
+
+func test_a_filter_never_leaves_an_empty_page() -> void:
+	var profile: Profile = Profiles.everything()
+	var filter: DexFilter = DexFilter.new()
+	var page: FilterPage = FilterPage.new(filter)
+	var flow: MenuFlow = _opened(page, profile)
+	if profile.owned().size() == SpeciesBook.count():
+		flow.choose_entry(FilterPage.MISSING)
+		check(filter.is_open(), "nobody is missing")
+	var dex: DexPage = DexPage.new()
+	dex.filter.type = PokeType.Kind.ICE
+	dex.filter.is_missing = true
+	for number: int in range(1, SpeciesBook.count() + 1):
+		profile.entry(number).state = DexEntry.State.OWNED
+	_opened(dex, profile)
+	check(dex.filter.is_open() and not dex.list.entries.is_empty(), "the last missing one has come, so the filter goes")
+
+
+## Through the page of the filter and back.
+func _sort(flow: MenuFlow, order: StringName) -> void:
+	flow.choose_entry(DexPage.SORT)
+	flow.choose_entry(order)
+	flow.back()
 
 
 # --- The page of one species
@@ -442,7 +503,25 @@ func test_the_entries_of_the_pokedex() -> void:
 	flow.choose_entry(&"entry")
 	flow.choose_entry(&"entry")
 	equal(heard, [25, 25] as Array[int], "twice")
-	check((page.upper(&"entry") as SpeciesUpper).sentences[0] == DexText.of(25), "the text is above")
+	var view: SpeciesUpper = page.upper(&"entry") as SpeciesUpper
+	equal(view.sentences, ["0,4 m groß, 6,0 kg schwer.", DexText.of(25)] as Array[String], "its size and the text are above")
+	equal(view.poster.kicker, "MAUS-POKÉMON", "what it is")
+
+
+func test_everybody_has_a_size_and_a_kind() -> void:
+	for is_english: bool in [false, true]:
+		Say.is_english = is_english
+		for number: int in range(1, SpeciesBook.count() + 1):
+			var title: String = SpeciesUpper.capitals(DexText.kind_of(number))
+			check(title.ends_with("POKÉMON"), "number %d is a kind of Pokémon" % number)
+			for i: int in title.length():
+				if title[i] != " " and not (Lettering.MEDIUM.has_char(title.unicode_at(i)) and Lettering.SMALL.has_char(title.unicode_at(i))):
+					check(false, "number %d: the typeface has no %s" % [number, title[i]])
+	Say.is_english = false
+	for number: int in range(1, SpeciesBook.count() + 1):
+		check(DexText.height_of(number) > 0.0 and DexText.weight_of(number) > 0.0, "number %d has a size" % number)
+	var alola: int = range(1026, SpeciesBook.count() + 1).filter(func(number: int) -> bool: return SpeciesBook.record(number).key == "exeggutor_alola")[0]
+	equal([DexText.height_of(103), DexText.height_of(alola)], [2.0, 10.9], "a regional form has its own")
 
 
 func test_whom_one_hears() -> void:
@@ -490,6 +569,26 @@ func test_all_attacks_can_be_seen() -> void:
 		flow.choose()
 	equal(parts.size(), ceili(AttackBook.possible(record).size() / 5.0), "%s has %d of them, five at a time" % [record.title, AttackBook.possible(record).size()])
 	equal((page.upper(&"moves") as MovesUpper).part, 0, "then it begins again")
+
+
+## Every species of the first five generations looked different before, and the page leads through all pictures.
+func test_earlier_pictures() -> void:
+	var page: SpeciesPage = SpeciesPage.new(6)
+	var flow: MenuFlow = _opened(page, Profiles.everything())
+	flow.mark(&"retro")
+	var looks: Array[RetroBook.Look] = RetroBook.of(6)
+	var seen: Dictionary[String, bool] = {}
+	for look: RetroBook.Look in looks:
+		seen[(page.upper(&"retro") as RetroUpper).sentences[0]] = true
+		flow.choose()
+	check(looks.size() > 8 and seen.size() == looks.size(), "%d pictures, each from another game" % looks.size())
+	equal((page.upper(&"retro") as RetroUpper).part, 0, "then it begins again")
+	for number: int in range(1, 494):
+		check(RetroBook.of(number).size() > 1, "number %d has some" % number)
+		var last: HeroPicture = RetroBook.of(number)[-1].picture()
+		check(last.get_width() > 8 and last.get_width() <= 96 and last.get_height() <= 96, "number %d can be drawn" % number)
+	_opened(SpeciesPage.new(906), Profiles.everything())
+	check(RetroBook.of(906).is_empty() and not _all_entries(flow.page() as SpeciesPage).is_empty(), "the later ones have none")
 
 
 ## What was never used in a round stays a shadow, and what was used stays known after the next start.

@@ -51,6 +51,7 @@ const _POINTS: Dictionary[StatSheet.Point, String] = { StatSheet.Point.HEALTH: "
 const START: Vector2 = Vector2(8, 60)
 const _PUFF: Texture2D = preload("res://assets/effects/hit.png")
 const _SPLASH: Texture2D = preload("res://assets/effects/water.png")
+const _BURST: Color = Color("b48cff")
 
 @export var round_data: RoundData
 @export_group("Feel")
@@ -133,6 +134,7 @@ func _ready() -> void:
 	swarm.shiny_came.connect(func(enemy: Enemy) -> void: say(Say.text("Schillerndes %s!") % enemy.species.title))
 	pickups.collected.connect(finds.collect)
 	attacks.changed.connect(tell_build)
+	attacks.burst.connect(func(at: Vector2, reach: float) -> void: marks.spread(at, reach, _BURST, 0.3, 5.0))
 	player.mended.connect(func(points: int) -> void: numbers.show_text(player.middle() - Vector2(0, 10), "+%d" % points, Finds.HEALED, false))
 	attacks.struck.connect(_on_enemy_struck)
 	hand.offered.connect(cards_offered.emit)
@@ -209,6 +211,8 @@ func remember() -> Dictionary:
 		"enemies": swarm.to_list(),
 		"boss": fight.to_table(boss),
 		"partner": fight.to_table(swarm.partner),
+		"called": fight.to_list(),
+		"has_called": fight.has_called,
 		"fallen_hp": fight.fallen_hp,
 		"was_hurt": fight.was_hurt,
 	}.merged(hand.to_table())
@@ -260,7 +264,7 @@ func _restore_leader(data: Dictionary) -> void:
 	_usual.level = progress.level
 	sheet.is_young = _can_evolve()
 	for one: Array in RoundMemory.pairs(data, "items"): # in the order in which they were taken
-		for item: StatUpgrade in round_data.upgrades:
+		for item: StatUpgrade in round_data.upgrades + round_data.fusions:
 			if one[0] == _name_of(item):
 				sheet.items[item] = one[1]
 	_share_items()
@@ -301,6 +305,12 @@ func _restore_stage(data: Dictionary) -> void:
 		var partner: Dictionary = SaveFile.take_table(data, "partner")
 		if stage.partner > 0 and not partner.is_empty():
 			fight.restore(partner, stage.partner)
+		fight.has_called = SaveFile.take_bool(data, "has_called")
+		for one: Variant in SaveFile.take_list(data, "called"):
+			var helper: Dictionary = one if one is Dictionary else {}
+			var number: int = SaveFile.take_int(helper, "number")
+			if stage.is_finale and number in round_data.finale_helpers:
+				fight.restore(helper, number, true)
 		boss_appeared.emit(stage.boss, stage.boss_is_legend)
 	_treasures.restore(SaveFile.take_table(data, "treasures"))
 
@@ -402,7 +412,7 @@ func so_far() -> RoundResult:
 	result.level = progress.shown()
 	result.species = sheet.species
 	result.director = director.factor
-	if swarm.boss and swarm.boss.alive:
+	if swarm.boss and swarm.boss.alive and not stage.is_finale:
 		RoundLog.wounded(result, swarm.boss.species.number, fight.lost_share())
 	return result
 
@@ -431,6 +441,8 @@ func toggle_pause() -> void:
 
 ## Where the stage stands, for the start menu.
 func progress_text() -> String:
+	if stage.is_finale:
+		return Say.text("Finale")
 	if setup.is_rush() or waves.is_boss_time():
 		return Say.text("Etappe %d") % waves.stage
 	return Say.text("Welle %d von %d, Boss in %s") % [waves.part() + 1, round_data.waves.size(), Lettering.minutes(ceili(waves.until_boss()))]
@@ -469,6 +481,8 @@ func _physics_process(delta: float) -> void:
 				enter(State.RUNNING)
 			elif _wait <= 0.0:
 				waves.begin_stage(waves.stage + 1)
+				if _next_stage.is_finale:
+					_await_boss()
 				_open_stage(_next_stage)
 				hud.open_curtain()
 
@@ -501,11 +515,11 @@ func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = START) 
 	for number: int in beaten:
 		swarm.wildlife.note_beaten(number, beaten[number])
 	visits.plan()
-	_treasures.begin(round_data, setup.world_seed, waves.stage, setup.is_wide() and not setup.has_rule(Challenge.Rule.NO_ITEMS), place)
+	_treasures.begin(round_data, setup.world_seed, waves.stage, setup.is_wide() and not stage.is_finale and not setup.has_rule(Challenge.Rule.NO_ITEMS), place)
 	visits.plan_rare()
 	if stage.boss == 0 and setup.mode != RoundMode.Kind.SAFARI:
 		stage.boss = swarm.wildlife.boss()
-	if is_new:
+	if is_new and not stage.is_finale:
 		stage.partner = fight.partner()
 	swarm.wildlife.load_pictures(visits.families())
 	_land_seed = setup.world_seed if waves.stage == 0 or setup.mode != RoundMode.Kind.JOURNEY else absi(hash(Vector2i(setup.world_seed, waves.stage)))
@@ -520,7 +534,7 @@ func _open_stage(next: StageSetup, is_new: bool = true, place: Vector2 = START) 
 	_stand_at(place)
 	_put_egg()
 	hud.show_map(world, place, _treasures.hidden, {}, places.colours(), places.is_all_known)
-	hud.show_title(_arena.title, Say.text("Bewegen zum Weiterspielen") if not is_new else Say.text("Bewegen zum Starten") if waves.stage == 0 else Say.text("Etappe %d") % (waves.stage + 1), _arena.main_type)
+	hud.show_title(_arena.title, Say.text("Bewegen zum Weiterspielen") if not is_new else Say.text("Bewegen zum Starten") if waves.stage == 0 else Say.text("Finale") if stage.is_finale else Say.text("Etappe %d") % (waves.stage + 1), _arena.main_type)
 	stage_started.emit(waves.stage + 1, stage, _arena)
 	_watch_time()
 	_watch_ground(round_data.ground_time)
@@ -622,7 +636,10 @@ func _step(delta: float) -> void:
 
 ## What happens only in the land of the stage, not behind a rift.
 func _step_stage(delta: float, seen: Rect2) -> void:
-	for order: WaveDirector.Order in waves.step(delta, swarm.enemies.size()):
+	var orders: Array[WaveDirector.Order] = waves.step(delta, swarm.enemies.size())
+	if stage.is_finale:
+		orders.clear()
+	for order: WaveDirector.Order in orders:
 		measure_out(order)
 		var kind: SpeciesData = swarm.spawn(order, player, seen)
 		if order.rush and kind and not swarm.horde: # that one has been told already
@@ -665,7 +682,7 @@ func _watch_time() -> void:
 		if not waves.is_boss_time():
 			wave_started.emit(_part + 1, round_data.waves.size())
 	var seconds: int = ceili(waves.until_boss())
-	if seconds != _expected:
+	if seconds != _expected and not stage.is_finale:
 		_expected = seconds
 		boss_expected.emit(seconds)
 
@@ -761,6 +778,16 @@ func take_item(item: StatUpgrade) -> void:
 	tell_build()
 
 
+## Two complete items become one that can do what both could, and something of its own.
+func fuse_items(fused: StatUpgrade) -> void:
+	if fused.stat == StatUpgrade.Stat.SECOND_WIND:
+		second_winds += roundi(fused.amount)
+	sheet.fuse(fused)
+	_share_items()
+	player.set_max_hp(sheet.max_hp())
+	tell_build()
+
+
 ## What items change for somebody else than the leader.
 func _share_items() -> void:
 	if swarm.wildlife: # not yet while a saved round comes back
@@ -779,6 +806,8 @@ func carried() -> Dictionary[StatUpgrade, int]:
 
 ## What an item does. That of a stone depends on the form.
 func item_text(item: StatUpgrade) -> String:
+	if item.is_fused():
+		return item.text + " " + FusedItems.origin(item)
 	if item.stat == StatUpgrade.Stat.REGENERATION:
 		return Figures.healing(sheet)
 	return shape.form.text() if shape.form and item == shape.form.stone else item.text
@@ -912,19 +941,22 @@ func _on_enemy_defeated(enemy: Enemy) -> void:
 		pickups.leave(enemy.position + Vector2(8, 4), Pickups.Kind.BERRY, 0)
 	else:
 		finds.leave(enemy.position)
-	if enemy is Boss and swarm.bosses().size() == 1:
+	if enemy is Boss:
 		say(Say.text("%s ist besiegt!") % enemy.species.title)
-		fight.lose(enemy as Boss)
-	elif enemy == swarm.boss:
-		say(Say.text("%s ist besiegt!") % enemy.species.title)
-		finish_stage(true)
+		if fight.is_decided_by(enemy as Boss):
+			finish_stage(true)
+		else:
+			fight.lose(enemy as Boss)
 
 
 ## The boss is gone. Everybody else goes too, and everything that lies around comes flying to the leader.
 func finish_stage(was_beaten: bool) -> void:
 	if _is_stage_done or state != State.RUNNING:
 		return
-	log_book.fought_boss(swarm.boss.species.number, fight.lost_share(), fight.clock, was_beaten, fight.was_hurt)
+	if stage.is_finale:
+		log_book.won_finale(swarm.boss.species.number, fight.clock, fight.was_hurt)
+	else:
+		log_book.fought_boss(swarm.boss.species.number, fight.lost_share(), fight.clock, was_beaten, fight.was_hurt)
 	if was_beaten and stage.gym:
 		log_book.won_badge(stage.gym)
 		say(Say.text("Orden von %s erhalten!") % GymBook.find(stage.gym).title)
@@ -984,7 +1016,7 @@ func balls() -> Array[Vector2]:
 
 ## Not where only bosses come, and not where nobody fights.
 func _has_places() -> bool:
-	return setup.is_wide() and setup.mode != RoundMode.Kind.SAFARI
+	return setup.is_wide() and setup.mode != RoundMode.Kind.SAFARI and not (stage and stage.is_finale)
 
 
 ## Most of them give items or health.
@@ -1012,7 +1044,7 @@ func _leave_fight() -> void:
 		_end()
 	elif progress.can_rise():
 		_level_up()
-	elif setup.is_rush() or setup.challenge:
+	elif setup.is_rush() or setup.challenge or stage.is_finale:
 		_went_home = true
 		_end()
 	else:

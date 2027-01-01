@@ -50,6 +50,8 @@ func show_stage(stage: StageSetup) -> void:
 	boss_share = -1.0
 	boss_seconds = -1
 	is_boss_gone = false
+	if stage.is_finale: # there are no waves
+		wave = 0
 	_shown_boss = 1.0
 	queue_redraw()
 

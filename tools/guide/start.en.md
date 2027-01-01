@@ -270,6 +270,12 @@ Choose one of the three suggestions or "All arenas". "Elite Four" opens once you
 
 **Note:** There is only room for one saved run. A new run deletes it. The game asks first.
 
+### Finale
+
+After nine stages of a journey, every rest also offers the finale under "Continue". Mewtwo waits there, without waves before it. At 60 % of its HP it calls Venusaur and Blastoise, at 25 % it becomes Mega Mewtwo. Once Mewtwo is beaten you have won, even if the others are still standing.
+
+A win ends the run. Your Pokémon then wears a crown in the Pokédex and enters the hall of fame. Mewtwo is not caught this way. If you lose, you keep everything the run has brought, as always. You can also travel on and try later, but Mewtwo gets stronger with every stage.
+
 ### Challenges
 
 Under "Arenas", "Challenge" lets you build your own run. You choose the arena, the boss, the goal, the difficulty, the type of your Pokémon and up to 7 rules.
@@ -283,7 +289,7 @@ The last 12 challenges stay in the list with your best time.
 
 ## Pokédex
 
-"Pokémon" only shows yours, sorted by newest, level or type. "Pokédex" shows all of them by generation. "Sorted" switches to the stats: pick total, HP, attack and so on at the top, the highest value comes first. Select one to open its page:
+"Pokémon" only shows yours, sorted by newest, level or type. "Pokédex" shows all of them by generation. "Filter" sets the order (number, values or size) and can show a single type or only Pokémon you are missing. For the stats, pick total, HP, attack and so on at the top, the highest value comes first. Select one to open its page:
 
 | Entry | What it does |
 |---|---|

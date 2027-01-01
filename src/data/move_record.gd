@@ -7,6 +7,8 @@ enum Category { PHYSICAL, SPECIAL }
 enum Use { FLY, HIT, AREA }
 ## One enemy, all enemies, everybody around the user, or whoever is unlucky.
 enum Target { ONE, FOES, ALL, RANDOM }
+## Whose weight makes it stronger: nobody's, that of the target, or that of the user compared with the target.
+enum Weighs { NOBODY, TARGET, USER }
 
 ## English name in small letters: "flame_wheel".
 var key: String = ""
@@ -30,6 +32,7 @@ var strikes: int = 1
 var strikes_vary: bool = false
 ## Rule of its own in the games, "hit" for most: "two_turns_attack".
 var effect: String = "hit"
+var weighs: Weighs = Weighs.NOBODY
 var extras: Array[MoveExtra] = []
 ## Shares of the damage that hurt or heal the user.
 var recoil: float = 0.0
@@ -63,6 +66,7 @@ func _init(own_key: String, data: Dictionary) -> void:
 	strikes = int(data.get("strikes", 1.0) as float)
 	strikes_vary = data.get("vary", false)
 	effect = data.get("effect", "hit")
+	weighs = Weighs.TARGET if effect == "low_kick" else Weighs.USER if effect == "heat_crash" else Weighs.NOBODY
 	for extra: Array in data.get("extras", []) as Array:
 		extras.append(MoveExtra.new(extra))
 	recoil = data.get("recoil", 0.0)

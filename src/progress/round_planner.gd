@@ -168,6 +168,21 @@ func stage_for(id: StringName, target: int = 0) -> StageSetup:
 	return stage
 
 
+## The last fight of the running round, in the best arena for whoever waits there. Nobody else lives in it.
+func finale() -> StageSetup:
+	var data: RoundData = load("res://data/round.tres")
+	var homes: Array[ArenaTable.Arena] = ArenaTable.homes_of(data.finale_boss, _collection.generation)
+	var own: Array[ArenaTable.Arena] = homes.filter(func(arena: ArenaTable.Arena) -> bool: return arena.types[0] == SpeciesBook.record(data.finale_boss).types[0])
+	var stage: StageSetup = stage_for((own if not own.is_empty() else homes)[0].id)
+	stage.is_finale = true
+	stage.boss = data.finale_boss
+	stage.boss_is_legend = true
+	stage.boss_fights = 1
+	stage.boss_health = 1.0
+	stage.gym = 0
+	return stage
+
+
 ## How far the eggs are of those who live there.
 func _note_prices(stage: StageSetup) -> void:
 	for type: PokeType.Kind in stage.families:

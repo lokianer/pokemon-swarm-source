@@ -7,8 +7,11 @@ signal changed
 ## The leader or a helper uses an attack.
 signal used(slot: AttackSlot)
 signal struck(enemy: Enemy, slot: AttackSlot, amount: int)
+## Somebody defeated takes those around with it.
+signal burst(at: Vector2, reach: float)
 
 const _PUSH: float = 95.0
+const _BURST_REACH: float = 44.0
 const _CLEARING: Shader = preload("res://src/battlefield/fusions/clearing.gdshader")
 
 var slots: Array[AttackSlot] = []
@@ -178,6 +181,8 @@ func strike(enemy: Enemy, slot: AttackSlot, way: Vector2, later: float = 0.0) ->
 	var effectiveness: float = PokeType.effectiveness(type, enemy.species.types)
 	var exact: float = DamageRules.exact(slot.values().power * enemy.softness(), type, sheet.attack(category), sheet.record.types,
 			_defense_of(enemy, category), enemy.species.types) * slot.share * _sheet.weather(type)
+	if attack.move and attack.parts.is_empty() and attack.move.weighs != MoveRecord.Weighs.NOBODY:
+		exact *= AttackBook.weight_factor(attack.move, DexText.weight_of(sheet.record.number), DexText.weight_of(enemy.species.number))
 	if slot.user == null:
 		exact *= _sheet.boost(attack, effectiveness)
 		if enemy.is_frozen():
@@ -188,6 +193,8 @@ func strike(enemy: Enemy, slot: AttackSlot, way: Vector2, later: float = 0.0) ->
 		if enemy is Boss:
 			exact *= _sheet.against_bosses()
 	_hit.amount = slot.whole(exact)
+	if slot.user == null and not enemy is Boss and enemy.hp - _hit.amount < enemy.max_hp * _sheet.bonus(StatUpgrade.Stat.FINISH):
+		_hit.amount = maxi(_hit.amount, enemy.hp)
 	_hit.effectiveness = effectiveness
 	_numbers.show_hit(enemy.middle() - Vector2(0, 6.0 * enemy.species.picture_scale), _hit)
 	_marks.add(enemy.middle(), look_of(slot) if type == attack.type else TypeLook.of(type), way, later, attack.form == AttackData.Form.POOL)
@@ -202,12 +209,30 @@ func strike(enemy: Enemy, slot: AttackSlot, way: Vector2, later: float = 0.0) ->
 		push *= _add_extras(attack.parts[1].move.extras, enemy, slot)
 	if attack.show:
 		push *= _add_extras([attack.show.extra], enemy, slot)
+	if slot.user == null:
+		for item: StatUpgrade in _sheet.items:
+			if item.stat == StatUpgrade.Stat.AFFLICT and _happens(item.amount * _sheet.extras()):
+				ailments.afflict(item.ailment, enemy, _hit.amount, slot)
 	var drain: float = _sheet.bonus(StatUpgrade.Stat.DRAIN) + (attack.move.drain * rules.drain_share if attack.move else 0.0) + (attack.parts[1].move.drain * rules.drain_share if not attack.parts.is_empty() else 0.0)
 	if drain > 0.0:
 		var healed: float = minf(minf(_hit.amount, enemy.hp) * drain * (1.0 + _sheet.bonus(StatUpgrade.Stat.ROOT)), _drain_left)
 		_drain_left -= healed
 		_player.mend(healed)
-	swarm.hurt(enemy, _hit.amount, way * push)
+	var done: int = _hit.amount
+	swarm.hurt(enemy, done, way * push)
+	if slot.user == null and not enemy.alive:
+		_burst(enemy, slot, roundi(done * _sheet.bonus(StatUpgrade.Stat.BLAST)))
+
+
+## Whoever is defeated takes those around with it. They do not burst themselves.
+func _burst(fallen: Enemy, slot: AttackSlot, amount: int) -> void:
+	if amount <= 0:
+		return
+	burst.emit(fallen.middle(), _BURST_REACH)
+	for enemy: Enemy in swarm.near(fallen.middle(), _BURST_REACH):
+		if not enemy.is_resting:
+			struck.emit(enemy, slot, amount)
+			swarm.hurt(enemy, amount, Vector2.ZERO)
 
 
 ## Gives back the factor for the push.

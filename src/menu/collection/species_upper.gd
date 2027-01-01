@@ -128,6 +128,9 @@ func draw_plates(on: CanvasItem) -> void:
 	for type: PokeType.Kind in known.record().types:
 		at = Plate.paint_type(on, at, type, arrival(0.06, 0.22))
 	var shown: float = arrival(0.12, 0.22)
+	if known.has_crown and shown > 0.0:
+		RankMark.crown(on, (at + Vector2(7, -5)).round())
+		at += Vector2(18.0, -18.0 * Slant.RISE)
 	if badge:
 		Plate.paint(on, at, badge, _gold, shown)
 	elif is_shiny:

@@ -153,3 +153,7 @@ func _book_leader(result: RoundResult, reward: RoundReward) -> void:
 		var after: Array[Mastery.Task] = Mastery.finished(_collection.entry(number))
 		if after.size() > before.size():
 			reward.mastery[number] = after.filter(func(task: Mastery.Task) -> bool: return not task in before)
+	if result.finale_boss > 0: # for what it was in that fight
+		var last: int = result.leader_stages[-1] if not result.leader_stages.is_empty() else 0
+		if _collection.owns(last) and _collection.crown(last):
+			reward.crowned = last

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/icy_rock.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/never_melt_ice.tres" id="first"]
+[ext_resource type="Resource" path="res://data/items/snowball.tres" id="second"]
+
+[resource]
+script = ExtResource("script")
+title = "Eisbrocken"
+text = "Treffer frieren zu 5 % ein."
+icon = ExtResource("icon")
+stat = 50
+amount = 0.05
+most_levels = 1
+ailment = 2
+first = ExtResource("first")
+second = ExtResource("second")

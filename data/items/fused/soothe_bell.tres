@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/soothe_bell.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/leftovers.tres" id="first"]
+[ext_resource type="Resource" path="res://data/items/shell_bell.tres" id="second"]
+
+[resource]
+script = ExtResource("script")
+title = "Sanftglocke"
+text = "Heilung über volle KP wird zum Schild, bis 30 % der KP."
+icon = ExtResource("icon")
+stat = 47
+amount = 0.3
+most_levels = 1
+first = ExtResource("first")
+second = ExtResource("second")

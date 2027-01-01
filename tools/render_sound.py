@@ -60,7 +60,7 @@ PARTS = ("music", "fanfares", "effects", "cries")
 # Loudness in LUFS: of the whole piece for music, of the loudest 0.2 seconds for everything short.
 LOUDNESS = {"music": -20.0, "fanfares": -17.0, "effects": -20.0, "cries": -20.0}
 PEAK = 0.84  # highest value in a file, leaves room for what Vorbis adds
-QUALITY = {"music": 2.0, "fanfares": 3.0, "cries": 1.0}  # of Ogg Vorbis
+QUALITY = {"music": 0.0, "fanfares": 3.0, "cries": 1.0}  # of Ogg Vorbis
 CRY_RATE = 22050
 CRY_SECONDS = 140 / 59.7275  # the game cuts every cry after 140 frames
 LONGEST_SETTLING = 10.0  # seconds after the start of the round in which its two rounds have to become the same

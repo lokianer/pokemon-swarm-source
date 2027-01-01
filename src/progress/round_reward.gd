@@ -37,7 +37,9 @@ var place: int = 0
 var is_best_try: bool = false
 ## The longest daily round of its day so far.
 var is_best_of_day: bool = false
-## For a win against an Elite Four, else null.
+## Who has won a crown in the finale, 0 for nobody or if it had one already.
+var crowned: int = 0
+## For a win against an Elite Four or in a finale, else null.
 var hall: HallEntry
 ## Generation that opened because of this round, 0 if none.
 var opened_generation: int = 0

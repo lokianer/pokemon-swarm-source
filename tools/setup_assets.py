@@ -16,6 +16,7 @@ STEPS = (
     ("Pokédex texts", ["fetch_entries.py"]),
     ("Pokémon, attacks, items, letters", ["import_assets.py"]),
     ("pictures of the menus", ["import_menu.py"]),
+    ("pictures of the older games", ["fetch_retro.py"]),
     ("other forms", ["form_sheets.py"]),
     ("arenas", ["arena_tiles.py"]),
     ("special places", ["draw_places.py"]),
@@ -33,7 +34,7 @@ def keep(source):
 def main():
     try: import PIL                                                      # noqa: F401
     except ImportError: sys.exit("Pillow is missing: python -m pip install Pillow")
-    missing = [program for program in ("ffmpeg", "godot") if not shutil.which(program)]
+    missing = [program for program in ("ffmpeg", "git", "godot") if not shutil.which(program)]
     if missing: sys.exit(f"Not in the PATH: {', '.join(missing)}")
     if len(sys.argv) > 1: keep(os.path.abspath(sys.argv[1]).replace("\\", "/"))
     for title, (script, *options) in STEPS:

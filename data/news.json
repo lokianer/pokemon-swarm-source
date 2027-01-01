@@ -1,4 +1,11 @@
 {
+	"1.2.4": [
+		["ITEM-FUSION", "Zwei volle Items werden eins."],
+		["POKÉDEX", "Filtern nach Typ, Größe, Gewicht."],
+		["FRÜHERE BILDER", "Im Pokédex, seit Rot und Blau."],
+		["FINALE", "Nach 9 Etappen wartet Mewtu."],
+		["SICHERUNG", "Der Spielstand der letzten 7 Tage."]
+	],
 	"1.2.3": [
 		["GESPEICHERTE RUNDE", "Geht im Hauptmenü nicht verloren."]
 	],

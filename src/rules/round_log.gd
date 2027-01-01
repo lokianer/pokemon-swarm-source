@@ -136,6 +136,14 @@ func fought_boss(number: int, lost: float, seconds: float, was_beaten: bool, was
 		_notes.fastest_boss = whole if _notes.fastest_boss == 0 else mini(_notes.fastest_boss, whole)
 
 
+## The last fight of the round is won. It catches nobody, and a legend loses none of its health for other rounds.
+func won_finale(number: int, seconds: float, was_hurt: bool) -> void:
+	_notes.stages += 1
+	_notes.finale_boss = number
+	_notes.finale_seconds = maxi(1, roundi(seconds))
+	_deeds().beat_boss(seconds, was_hurt, _notes.grade > 0)
+
+
 func beat_gang() -> void:
 	_notes.gangs += 1
 
@@ -181,6 +189,8 @@ func copy() -> RoundResult:
 	result.stages = _notes.stages
 	result.bosses = _notes.bosses.duplicate()
 	result.fastest_boss = _notes.fastest_boss
+	result.finale_boss = _notes.finale_boss
+	result.finale_seconds = _notes.finale_seconds
 	result.boss_damage = _notes.boss_damage.duplicate()
 	result.arenas = _notes.arenas.duplicate()
 	result.damage_by_move = _notes.damage_by_move.duplicate()

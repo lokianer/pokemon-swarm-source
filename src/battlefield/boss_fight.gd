@@ -3,6 +3,8 @@ extends RefCounted
 ## The boss at the end of a stage, sometimes two at once: who comes, how it is met and how much of it is left.
 
 signal health_changed(share: float)
+## The boss of a finale has called somebody.
+signal helpers_came
 
 const _IN_SIGHT: float = 30.0 # pixels from the edge of the screen
 const _GLIDE: float = 0.45 # seconds the camera needs to a legend, and back
@@ -13,6 +15,8 @@ var clock: float = 0.0
 var fallen_hp: int = 0
 ## Something has hit the leader since the boss came.
 var was_hurt: bool = false
+## The boss of the finale has had its help already.
+var has_called: bool = false
 
 var _known_hp: int = 0 # that everybody knows of
 var _legend: Boss # everybody looks at it in this moment
@@ -28,6 +32,7 @@ func begin() -> void:
 	_known_hp = 0
 	fallen_hp = 0
 	was_hurt = false
+	has_called = false
 
 
 ## The waves are over.
@@ -42,6 +47,8 @@ func start(seen: Rect2) -> void:
 		order.strength *= _field.round_data.rush_health[mini(_field.waves.stage, _field.round_data.rush_health.size() - 1)]
 	if _field.setup.mode == RoundMode.Kind.LEAGUE:
 		order.strength *= _field.round_data.league_health
+	if _field.stage.is_finale:
+		order.strength *= _field.round_data.finale_health
 	if _field.stage.partner:
 		order.strength *= _field.round_data.pair_health
 	var boss: Boss = _field.swarm.spawn_boss(kind, order, _field.player, seen)
@@ -56,6 +63,8 @@ func start(seen: Rect2) -> void:
 	boss.is_met = not _field.stage.boss_is_legend
 	if _field.stage.partner:
 		_field.say(Say.text("Bosse: %s und %s!") % [kind.title, SpeciesBook.record(_field.stage.partner).title])
+	elif _field.stage.is_finale:
+		_field.say(Say.text("Finale: %s!") % kind.title)
 	elif _field.stage.gym:
 		_field.say(Say.text("%s: %s!") % [GymBook.find(_field.stage.gym).title, kind.title])
 	elif _field.setup.mode == RoundMode.Kind.LEAGUE:
@@ -91,8 +100,10 @@ func partner() -> int:
 	return best[luck.randi() % best.size()] if not best.is_empty() else 0
 
 
-## Share of the health that all bosses of the stage have together.
+## Share of the health that all bosses of the stage have together. In a finale only the one it is about counts.
 func health() -> float:
+	if _field.stage.is_finale:
+		return float(_field.swarm.boss.hp) / _field.swarm.boss.max_hp if _field.swarm.boss and _field.swarm.boss.alive else 0.0
 	var left: float = 0.0
 	var whole: float = fallen_hp
 	for boss: Boss in _field.swarm.bosses():
@@ -111,12 +122,13 @@ func to_table(boss: Boss) -> Dictionary:
 
 
 ## It stands where it stood, with the health it had.
-func restore(data: Dictionary, number: int) -> void:
+func restore(data: Dictionary, number: int, was_called: bool = false) -> void:
 	var order: WaveDirector.Order = WaveDirector.Order.new()
 	order.level = SaveFile.take_int(data, "level", 1)
 	order.strength = SaveFile.take_float(data, "strength", 1.0)
 	order.touch = SaveFile.take_float(data, "touch")
-	var boss: Boss = _field.swarm.spawn_boss(SpeciesData.boss(number), order, _field.player, _field.view())
+	var kind: SpeciesData = SpeciesData.boss(number)
+	var boss: Boss = _field.swarm.spawn_called(kind, order, _field.player, _field.view()) if was_called else _field.swarm.spawn_boss(kind, order, _field.player, _field.view())
 	boss.arrive_hurt(_field.stage.boss_health, _field.stage.boss_fights)
 	boss.wound(SaveFile.take_int(data, "hp"))
 	boss.position = RoundMemory.place(data.get("at"))
@@ -149,14 +161,48 @@ func _on_roared(boss: Boss) -> void:
 		_field.marks.spread(boss.position, 70.0 + 35.0 * i, PokeType.COLORS[boss.species.types[0]], 0.45 + 0.15 * i, 7.0)
 
 
+## Nobody else has to be beaten.
+func is_decided_by(fallen: Boss) -> bool:
+	return fallen == _field.swarm.boss if _field.stage.is_finale else _field.swarm.bosses().is_empty()
+
+
+## Everybody that the boss of a finale calls comes at once.
+func _call_helpers() -> void:
+	has_called = true
+	var caller: Boss = _field.swarm.boss
+	var order: WaveDirector.Order = WaveDirector.Order.new()
+	_field.measure_out(order)
+	var names: PackedStringArray = []
+	for number: int in _field.round_data.finale_helpers:
+		var kind: SpeciesData = SpeciesData.boss(number)
+		order.strength = float(caller.max_hp) * _field.round_data.finale_helper_health / kind.max_hp
+		_listen_to(_field.swarm.spawn_called(kind, order, _field.player, _field.view()))
+		names.append(kind.title)
+	_field.say(Say.text("%s ruft %s!") % [caller.species.title, Say.text(" und ").join(names)])
+	_field.marks.spread(caller.position, 90.0, PokeType.COLORS[caller.species.types[0]], 0.6, 8.0)
+	helpers_came.emit()
+
+
+func to_list() -> Array:
+	return _field.swarm.called.filter(func(one: Boss) -> bool: return one.alive).map(func(one: Boss) -> Dictionary: return to_table(one).merged({ "number": one.species.number }))
+
+
+func _wants_to_awaken(boss: Boss) -> bool:
+	if _field.stage.is_finale:
+		return boss == _field.swarm.boss and float(boss.hp) / boss.max_hp <= _field.round_data.finale_mega
+	return boss.is_half_beaten() or float(boss.hp) / boss.max_hp < _field.round_data.primal_below
+
+
 func step(delta: float) -> void:
 	var boss: Boss = _field.swarm.boss
 	if not boss.is_met and _is_in_sight(boss):
 		_meet(boss)
 	clock += delta
 	for one: Boss in _field.swarm.bosses():
-		if one.is_met and one.species.form == null and (one.is_half_beaten() or float(one.hp) / one.max_hp < _field.round_data.primal_below):
+		if one.is_met and one.species.form == null and _wants_to_awaken(one):
 			_awaken(one)
+	if _field.stage.is_finale and not has_called and float(boss.hp) / boss.max_hp <= _field.round_data.finale_call:
+		_call_helpers()
 	_field.hud.show_boss(boss.species.record(), _field.stage.boss_is_legend, health(), _field.swarm.partner.species.record() if _field.swarm.partner else null)
 	var points: int = boss.hp + (_field.swarm.partner.hp if _field.swarm.partner else 0)
 	if points != _known_hp:
@@ -221,7 +267,7 @@ func _awaken(boss: Boss) -> void:
 
 ## Null if it stays as it is. World and stage decide between X and Y.
 func _form_for(boss: Boss) -> SpeciesForm:
-	var is_late: bool = _field.waves.stage + 1 >= RoundMode.MEGA_FROM and boss.is_half_beaten()
+	var is_late: bool = _field.stage.is_finale or _field.waves.stage + 1 >= RoundMode.MEGA_FROM and boss.is_half_beaten()
 	var found: Array[SpeciesForm] = SpeciesForm.with_stone(boss.species.number).filter(func(form: SpeciesForm) -> bool: return is_late or form.key.ends_with("_primal"))
 	return found[Luck.in_stage(_field.setup.world_seed, _field.waves.stage, "mega").randi() % found.size()] if not found.is_empty() else null
 
@@ -231,8 +277,11 @@ func lost_share() -> float:
 	return _field.stage.boss_health - float(_field.swarm.boss.hp) / _field.swarm.boss.max_hp
 
 
-## Of two bosses one is left.
+## Of two bosses one is left, or somebody that was called is gone.
 func lose(fallen: Boss) -> void:
+	if fallen in _field.swarm.called:
+		_field.swarm.lose(fallen)
+		return
 	fallen_hp = fallen.max_hp
 	_field.swarm.lose(fallen)
 	_field.stage.boss = _field.swarm.boss.species.number

@@ -30,7 +30,7 @@ func step(delta: float, seen: Rect2) -> void:
 
 ## The gangs stay away when the rival comes.
 func plan() -> void:
-	var is_allowed: bool = _field.setup.mode in [RoundMode.Kind.JOURNEY, RoundMode.Kind.CHALLENGE] and _field.setup.is_wide() or _field.setup.is_endless() and _field.setup.is_wide()
+	var is_allowed: bool = not _field.stage.is_finale and (_field.setup.mode in [RoundMode.Kind.JOURNEY, RoundMode.Kind.CHALLENGE] and _field.setup.is_wide() or _field.setup.is_endless() and _field.setup.is_wide())
 	rival.wins = _field.setup.rival_wins + _field.log_book.rivals_beaten()
 	rival.plan(_field.round_data, _field.setup.world_seed, _field.waves.stage, _field.stage, _field.setup.generation, _field.sheet.species.types, is_allowed)
 	gang.plan(_field.round_data, _field.setup.world_seed, _field.waves.stage, Gang.of_generations(_field.setup.starters_from), is_allowed and not rival.is_planned())
@@ -39,7 +39,7 @@ func plan() -> void:
 ## Somebody rare comes once in some stages. World and stage alone decide when.
 func plan_rare() -> void:
 	var luck: RandomNumberGenerator = Luck.in_stage(_field.setup.world_seed, _field.waves.stage, "rare")
-	rare_from = luck.randf_range(_field.round_data.rare_from, _field.round_data.rare_until) if not _field.setup.is_rush() and luck.randf() < _field.round_data.rare_chance else INF
+	rare_from = luck.randf_range(_field.round_data.rare_from, _field.round_data.rare_until) if not _field.setup.is_rush() and not _field.stage.is_finale and luck.randf() < _field.round_data.rare_chance else INF
 
 
 ## For a while only one family comes, best one whose egg is still missing. World and stage alone decide when and who, so a round

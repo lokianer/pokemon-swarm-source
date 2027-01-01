@@ -9,8 +9,8 @@ const _ATTACKS: Array[StatUpgrade.Stat] = [StatUpgrade.Stat.CRITICAL, StatUpgrad
 	StatUpgrade.Stat.COUNT, StatUpgrade.Stat.SIZE, StatUpgrade.Stat.STAY, StatUpgrade.Stat.FROZEN, StatUpgrade.Stat.PINCH, StatUpgrade.Stat.BOSS, StatUpgrade.Stat.STEADY, StatUpgrade.Stat.RAGE]
 const _SUPPORT: Array[StatUpgrade.Stat] = [StatUpgrade.Stat.MAGNET, StatUpgrade.Stat.EXPERIENCE, StatUpgrade.Stat.TREASURES, StatUpgrade.Stat.HELPERS]
 const _GENERATIONS: int = 9
-const _GROUPS_DE: Array[String] = ["Werte", "Attacken", "Schutz und Heilung", "Unterstützung", "Typen", "Verflucht", "Nur im Pokémarkt"]
-const _GROUPS_EN: Array[String] = ["Stats", "Attacks", "Protection and healing", "Support", "Types", "Cursed", "Only at the Poké Mart"]
+const _GROUPS_DE: Array[String] = ["Werte", "Attacken", "Schutz und Heilung", "Unterstützung", "Typen", "Verflucht", "Nur im Pokémarkt", "Fusionen"]
+const _GROUPS_EN: Array[String] = ["Stats", "Attacks", "Protection and healing", "Support", "Types", "Cursed", "Only at the Poké Mart", "Fusions"]
 
 
 func _initialize() -> void:
@@ -38,6 +38,8 @@ func _items(english: bool) -> Array:
 		if item.price > 0:
 			often = ("%d coins" if english else "%d Münzen") % item.price
 		(groups[_group_of(item)][1] as Array).append([item.title, text, often, _light(item.type) if item.stat == StatUpgrade.Stat.TYPE else ""])
+	for fused: StatUpgrade in (load("res://data/round.tres") as RoundData).fusions:
+		(groups[-1][1] as Array).append([fused.title, fused.text, FusedItems.origin(fused), ""])
 	return groups
 
 

@@ -1,6 +1,6 @@
 class_name HallUpper
 extends NumberUpper
-## The hall of fame: who has beaten an Elite Four, the newest one first, some at a time.
+## The hall of fame: who has beaten an Elite Four or won a finale, the newest one first, some at a time.
 
 const EACH: int = 5
 
@@ -23,12 +23,21 @@ static func parts(profile: Profile) -> int:
 
 func draw_section(on: CanvasItem) -> void:
 	if wins.is_empty():
-		draw_nothing(on, Say.text("Noch kein Sieg gegen die Top Vier."))
+		draw_nothing(on, Say.text("Noch kein Sieg."))
 		return
 	var above: float = top() - 12.0
 	var pitch: float = floorf(minf(38.0, (size.y - 4.0 - above) / EACH))
 	for i: int in wins.size():
 		_draw_win(on, wins[i], above + i * pitch, pitch - 3.0, i)
+
+
+## As many of its attacks as fit, none after the Elite Four.
+func _moves_of(win: HallEntry, wide: float) -> String:
+	var shown: HallEntry = HallEntry.new()
+	shown.moves = win.moves.duplicate()
+	while not shown.moves.is_empty() and Lettering.width(Lettering.FINE, shown.moves_text()) > wide:
+		shown.moves.remove_at(shown.moves.size() - 1)
+	return shown.moves_text()
 
 
 func _draw_win(on: CanvasItem, win: HallEntry, y: float, high: float, place: int) -> void:
@@ -39,7 +48,10 @@ func _draw_win(on: CanvasItem, win: HallEntry, y: float, high: float, place: int
 	if WalkingSheets.has(SpeciesBook.generation_of(win.leader)):
 		Herd.paint(on, win.leader, 0, false, Vector2(left + 12.0, y + high - 2.0 - left * Slant.RISE).round(), Color(0, 0, 0, 0), win.shiny)
 	Lettering.write(on, Lettering.TEXT, Vector2(left + 32.0, middle - 1.0).round(), "%s, %s" % [win.title(), Say.text("Level %d") % win.level], Ramp.pale(ramp))
-	var about: String = "%s, %s" % [Say.text("Generation %d") % win.generation, LocalText.day(win.at)]
+	var about: String = "%s, %s" % [Say.text("Finale") if win.is_finale() else Say.text("Generation %d") % win.generation, LocalText.day(win.at)]
+	var moves: String = _moves_of(win, edge(y + high) - left - 130.0)
+	if moves:
+		about = Say.text("Finale mit %s") % moves
 	if win.grade > 0:
 		about = "%s, %s" % [about, Say.text(RoundMode.GRADES[win.grade]).capitalize()]
 	Lettering.write(on, Lettering.FINE, Vector2(left + 32.0, middle + 10.0).round(), about, ramp[Ramp.LIGHT])

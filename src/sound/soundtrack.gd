@@ -67,6 +67,7 @@ func follow(field: Battlefield) -> void:
 	field.family_counted.connect(_on_family_counted)
 	field.boss_appeared.connect(_on_boss_appeared)
 	field.boss_gone.connect(_on_boss_gone)
+	field.fight.helpers_came.connect(_on_helpers_came)
 	field.second_wind_used.connect(_on_second_wind_used)
 	field.attacks.used.connect(func(slot: AttackSlot) -> void: jukebox.play_effect(_attacks[slot.attack.type]))
 	field.attacks.struck.connect(_on_struck)
@@ -235,6 +236,12 @@ func _on_boss_appeared(number: int, is_legend: bool) -> void:
 	for boss: Boss in _field.swarm.bosses():
 		if not boss.roared.is_connected(_on_roared):
 			boss.roared.connect(_on_roared.bind(boss))
+
+
+func _on_helpers_came() -> void:
+	for boss: Boss in _field.swarm.called:
+		jukebox.play_cry(boss.species.number, _GIANT)
+		boss.roared.connect(_on_roared.bind(boss))
 
 
 func _on_roared(boss: Boss) -> void:

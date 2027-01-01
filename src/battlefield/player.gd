@@ -16,6 +16,9 @@ const _PUSH_ENDS: float = 540.0 # pixels per second it loses in a second
 
 var hp: int = 1
 var max_hp: int = 1
+## Healing beyond the full health, up to `most_shield`. It takes hits first.
+var shield: float = 0.0
+var most_shield: float = 0.0
 ## Nothing brings health back otherwise, see Challenge.
 var can_heal: bool = true
 var move: Vector2 = Vector2.ZERO
@@ -68,8 +71,10 @@ func is_safe() -> bool:
 
 ## A small hit gives no time in which nobody can hurt it, else it would be a shield against the large ones.
 func hurt(amount: int, is_small: bool = false) -> void:
-	lost.emit(float(mini(amount, hp)) / max_hp)
-	hp = maxi(0, hp - amount)
+	var caught: int = mini(amount, floori(shield))
+	shield -= caught
+	lost.emit(float(mini(amount - caught, hp)) / max_hp)
+	hp = maxi(0, hp - amount + caught)
 	if not is_small:
 		_safe = _SAFE_AFTER_HIT
 	flash()
@@ -87,17 +92,24 @@ func heal(amount: int) -> void:
 
 ## Gets up again, whatever the rules say.
 func revive(amount: int) -> void:
+	_protect_with(maxi(0, hp + amount - max_hp))
 	hp = mini(max_hp, hp + amount)
 	_tell()
 
 
 ## Heals a little at a time. Whole points count as soon as they are together.
 func mend(amount: float) -> void:
+	if hp >= max_hp and can_heal:
+		_protect_with(amount)
 	_mended = _mended + amount if hp < max_hp and hp > 0 and can_heal else 0.0
 	if _mended >= 1.0:
 		_untold += mini(floori(_mended), max_hp - hp)
 		heal(floori(_mended))
 		_mended = fmod(_mended, 1.0)
+
+
+func _protect_with(amount: float) -> void:
+	shield = minf(shield + amount, most_shield)
 
 
 ## Loses a little at a time, but never the last point.

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/focus_band.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/focus_sash.tres" id="first"]
+[ext_resource type="Resource" path="res://data/items/sitrus_berry.tres" id="second"]
+
+[resource]
+script = ExtResource("script")
+title = "Fokusband"
+text = "Noch eine Wiederbelebung bei 0 KP."
+icon = ExtResource("icon")
+stat = 8
+amount = 1.0
+most_levels = 1
+first = ExtResource("first")
+second = ExtResource("second")

@@ -31,6 +31,8 @@ var height: float = 0.0
 ## Pixels from the place on the ground up to the middle of the body.
 var middle: float = 9.0
 var way: Way = Way.WALK
+## Factor for how far hits throw it, from its weight. Only for the many, a giant has its own.
+var thrown: float = 1.0
 ## Flags of the WorldGenerator that it cannot cross.
 var blocked_by: int = WorldGenerator.SOLID | WorldGenerator.WET
 var touch_type: PokeType.Kind = PokeType.Kind.NORMAL
@@ -100,6 +102,7 @@ static func person(picture: String, name_for_all: String) -> SpeciesData:
 		data.radius = 8.0
 		data.middle = 11.0
 		data.blocked_by = 0
+		data.thrown = 1.0
 		_people[picture] = data
 	return _people[picture]
 
@@ -151,7 +154,7 @@ func _init(national: int, is_shiny: bool, role: _Role, other: SpeciesForm = null
 		blocked_by = WorldGenerator.SOLID
 	match role:
 		_Role.ENEMY:
-			pass
+			thrown = rules.thrown(DexText.weight_of(national))
 		_Role.LEADER:
 			attack = rules.value(_record.attack)
 			max_hp = rules.value(_record.hp) * rules.leader_health

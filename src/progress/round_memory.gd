@@ -116,6 +116,7 @@ static func of_stage(stage: StageSetup) -> Dictionary:
 		"gym": stage.gym,
 		"partner": stage.partner,
 		"boss_health": stage.boss_health,
+		"is_finale": stage.is_finale,
 	}
 
 
@@ -146,6 +147,7 @@ static func stage_from(data: Dictionary) -> StageSetup:
 	stage.gym = int(_number(data, "gym")) if GymBook.find(int(_number(data, "gym"))) else 0
 	stage.partner = int(_number(data, "partner")) if _exists(int(_number(data, "partner"))) else 0
 	stage.boss_fights = maxi(1, int(_number(data, "boss_fights", 1.0)))
+	stage.is_finale = data.get("is_finale") == true and stage.boss > 0
 	stage.boss_health = clampf(_number(data, "boss_health", 1.0), 0.01, 1.0)
 	return stage
 
@@ -177,6 +179,7 @@ static func of_result(result: RoundResult) -> Dictionary:
 		"stages": result.stages,
 		"bosses": result.bosses.duplicate(),
 		"fastest_boss": result.fastest_boss,
+		"finale": [result.finale_boss, result.finale_seconds],
 		"boss_damage": result.boss_damage.duplicate(),
 		"arenas": result.arenas.map(func(id: StringName) -> String: return String(id)),
 		"damage_by_move": result.damage_by_move.duplicate(),
@@ -224,6 +227,10 @@ static func result_from(data: Dictionary) -> RoundResult:
 	result.stages = int(_number(data, "stages"))
 	result.bosses = _whole(_list(data, "bosses"))
 	result.fastest_boss = int(_number(data, "fastest_boss"))
+	var finale: Array[int] = _whole(_list(data, "finale"))
+	if finale.size() == 2 and _exists(finale[0]):
+		result.finale_boss = finale[0]
+		result.finale_seconds = maxi(1, finale[1])
 	result.director = _number(data, "director")
 	for id: Variant in _list(data, "arenas"):
 		result.arenas.append(StringName(str(id)))

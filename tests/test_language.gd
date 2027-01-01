@@ -10,7 +10,7 @@ func test_every_text_has_an_english_one() -> void:
 	for path: String in _files("res://src", ".gd"):
 		for found: RegExMatch in literal.search_all(FileAccess.get_file_as_string(path)):
 			_look_up(found.get_string(1), missing)
-	for item: StatUpgrade in (load("res://data/round.tres") as RoundData).upgrades:
+	for item: StatUpgrade in (load("res://data/round.tres") as RoundData).upgrades + (load("res://data/round.tres") as RoundData).fusions:
 		_look_up(item.title, missing)
 		_look_up(item.text, missing)
 	for form: AttackForm in AttackBook.rules().forms:

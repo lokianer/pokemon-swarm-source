@@ -2,7 +2,7 @@ class_name Card
 extends RefCounted
 ## One of the choices after a level-up.
 
-enum Kind { NEW_ATTACK, STRONGER_ATTACK, ITEM, NEW_HELPER, STRONGER_HELPER, FORM, EVOLVE, STAY, FUSION, MACHINE, DECLINE, FORGET, BACK, SKIP, LEAVE, MORE, BERRY, REROLL }
+enum Kind { NEW_ATTACK, STRONGER_ATTACK, ITEM, NEW_HELPER, STRONGER_HELPER, FORM, EVOLVE, STAY, FUSION, MACHINE, DECLINE, FORGET, BACK, SKIP, LEAVE, MORE, BERRY, REROLL, ITEM_FUSION }
 ## What grows at the berry trees.
 enum Berry { HEAL, SPEED, ATTACK }
 ## What taking it means for what is there already.
@@ -74,6 +74,12 @@ static func for_item(offered: StatUpgrade, next_level: int) -> Card:
 	var card: Card = Card.new()
 	card.item = offered
 	card.level = next_level
+	return card
+
+
+static func for_item_fusion(offered: StatUpgrade) -> Card:
+	var card: Card = for_item(offered, 1)
+	card.kind = Kind.ITEM_FUSION
 	return card
 
 
@@ -231,6 +237,8 @@ func text() -> String:
 			return _stronger(sheet, attack, 1.0) if sheet and is_brief else _with(_stronger(sheet, attack, 1.0) if sheet else "", attack.levels[level - 1].text)
 		Kind.FUSION:
 			return _with(Say.text("Aus %s und %s.") % [slot.attack.title, other.attack.title], _with(Figures.force(sheet.force_of(attack, level)) + "." if sheet else "", attack.text))
+		Kind.ITEM_FUSION:
+			return item.text + " " + FusedItems.origin(item) # the last sentence goes first if there is no room
 		Kind.NEW_HELPER:
 			return Say.text("Kämpft mit: %s.") % AttackBook.for_helper(helper.record()).title
 		Kind.STRONGER_HELPER:
@@ -309,7 +317,7 @@ func tag() -> String:
 
 
 func change() -> Change:
-	if kind == Kind.FUSION:
+	if kind in [Kind.FUSION, Kind.ITEM_FUSION]:
 		return Change.FUSED
 	if item and item.is_cursed:
 		return Change.CURSED
@@ -339,6 +347,8 @@ func detail() -> String:
 		return Say.text("Entwicklung")
 	if needs_a_place():
 		return Say.text("Ersetzt eine Attacke")
+	if sheet and kind == Kind.ITEM and FusedItems.partners(item).any(func(one: StatUpgrade) -> bool: return sheet.items.has(one)):
+		return Say.text("Fusion möglich")
 	return Say.text("Attacke") if attack else Say.text("Helfer") if helper else Say.text("Item")
 
 

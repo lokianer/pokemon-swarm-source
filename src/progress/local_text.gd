@@ -67,6 +67,13 @@ static func day(unix_time: int) -> String:
 	return "%02d.%02d.%d" % [date["day"], date["month"], date["year"]]
 
 
+## 20261226 → "26.12.2026"
+static func day_of(number: int) -> String:
+	var year: int = floori(number / 10000.0)
+	var month: int = clampi(floori(number / 100.0) % 100, 1, 12)
+	return "%d %s %d" % [number % 100, _MONTHS[month - 1], year] if Say.is_english else "%02d.%02d.%d" % [number % 100, month, year]
+
+
 ## Unix time → 20261226, the day on this device as a number that grows.
 static func day_number(unix_time: int) -> int:
 	var shift: int = Time.get_time_zone_from_system()["bias"]

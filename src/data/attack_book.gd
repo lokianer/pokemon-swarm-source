@@ -183,6 +183,21 @@ static func strength_of(move: MoveRecord) -> float:
 	return pow(clampf(power, limits.least_power, limits.most_power) / limits.usual_power, limits.power_share)
 
 
+## Factor for a move that depends on weight, in kilograms, by the steps of the games. 1 for all others, and if nobody knows the weight.
+static func weight_factor(move: MoveRecord, user: float, target: float) -> float:
+	if move.weighs == MoveRecord.Weighs.NOBODY or user <= 0.0 or target <= 0.0:
+		return 1.0
+	var steps: PackedFloat32Array = [0.0, 2.0, 3.0, 4.0, 5.0]
+	if move.weighs == MoveRecord.Weighs.TARGET:
+		steps = [10.0, 25.0, 50.0, 100.0, 200.0]
+	var worth: float = target if move.weighs == MoveRecord.Weighs.TARGET else user / target
+	var power: float = 20.0
+	for step: float in steps:
+		power += 20.0 if worth >= step else 0.0
+	var limits: AttackRules = rules()
+	return pow(clampf(power, limits.least_power, limits.most_power) / limits.usual_power, limits.power_share)
+
+
 ## What the four best attacks of a kind do together at this level compared to those of others. Without its balance.
 static func might_at(record: SpeciesRecord, level: int) -> float:
 	var formula: SpeciesRules = SpeciesRules.values()
@@ -265,6 +280,8 @@ static func _make(move: MoveRecord) -> AttackData:
 		attack.extra = "Heilt dich."
 	elif not move.extras.is_empty():
 		attack.extra = MoveExtra.TEXTS[move.extras[0].kind]
+	elif move.weighs != MoveRecord.Weighs.NOBODY:
+		attack.extra = "Stärker gegen schwere Gegner." if move.weighs == MoveRecord.Weighs.TARGET else "Stärker, je schwerer du bist."
 	for shared: AttackLevel in form.levels:
 		var level: AttackLevel = shared.duplicate()
 		level.power *= rules().overall * form.factor * strength_of(move)

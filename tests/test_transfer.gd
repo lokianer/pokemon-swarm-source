@@ -83,6 +83,44 @@ func test_on_a_new_device() -> void:
 	_end()
 
 
+## The save of each day is kept, the oldest one goes, and the player can go back.
+func test_back_to_an_earlier_day() -> void:
+	_begin()
+	SaveFile.write(_folder + "one.json", Profiles.evenings().to_table())
+	var path: String = _folder + "one.json"
+	var owned: Array[int] = Profile.load_or_new(path).owned()
+	equal(Profile.load_or_new(path).kept_days().size(), 1, "one for today, however often it starts")
+	var profile: Profile = Profile.load_or_new(path)
+	for day: int in range(20260101, 20260110):
+		SaveDays.keep(path, day, profile)
+	equal(profile.kept_days().size(), SaveDays.KEPT, "a week")
+	profile.erase()
+	equal(SaveDays.all(path), [] as Array[int], "deleting leaves nothing")
+
+	SaveFile.write(path, Profiles.evenings().to_table())
+	profile = Profile.load_or_new(path)
+	var day: StringName = StringName(str(profile.kept_days()[0]))
+	profile.take_over(SaveTransfer.unpack(SaveTransfer.pack(_beginner().to_table(), {})))
+	check(profile.owned() != owned, "the save has become another one")
+	var flow: MenuFlow = MenuFlow.new(profile)
+	flow.open_main()
+	flow.open(SettingsPage.new())
+	flow.choose_entry(&"transfer")
+	flow.choose_entry(&"days")
+	flow.choose_entry(day)
+	check(flow.page() is ImportPage, "it asks first")
+	flow.choose_entry(&"take")
+	equal(profile.owned(), owned, "everything is there again")
+	flow.close_all()
+	_end()
+
+
+func _beginner() -> Profile:
+	var fresh: Profile = Profile.new({})
+	fresh.choose_first(7)
+	return fresh
+
+
 func _begin() -> void:
 	DirAccess.make_dir_recursive_absolute(_folder)
 

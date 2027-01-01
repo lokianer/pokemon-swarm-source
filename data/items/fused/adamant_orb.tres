@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/adamant_orb.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/life_orb.tres" id="first"]
+[ext_resource type="Resource" path="res://data/items/expert_belt.tres" id="second"]
+
+[resource]
+script = ExtResource("script")
+title = "Adamant-Orb"
+text = "+15 % Angriff. KP ohne Abzug."
+icon = ExtResource("icon")
+stat = 1
+amount = 0.15
+most_levels = 1
+other_stat = 0
+other_amount = 0.2
+first = ExtResource("first")
+second = ExtResource("second")

@@ -33,6 +33,13 @@ const _FILE: String = "res://data/species_rules.tres"
 ## Pixels between the ground and somebody who flies.
 @export var flying_height: float = 9.0
 
+## A hit throws somebody of this many kilograms as far as it says. Who is lighter flies farther, who is heavier less far: that ratio
+## to this power, within the two limits.
+@export var usual_weight: float = 25.0
+@export var weight_power: float = 0.3
+@export var least_thrown: float = 0.4
+@export var most_thrown: float = 1.5
+
 @export_group("The leader")
 @export var leader_speed: float = 66.0
 @export var leader_speed_per_point: float = 0.12
@@ -79,6 +86,11 @@ func experience_of(record: SpeciesRecord) -> int:
 
 func radius_of(record: SpeciesRecord) -> float:
 	return clampf(radius_flat + record.body.size.x * radius_share, smallest_radius, largest_radius)
+
+
+## Factor for how far hits throw somebody of this many kilograms.
+func thrown(kilograms: float) -> float:
+	return clampf(pow(usual_weight / kilograms, weight_power), least_thrown, most_thrown) if kilograms > 0.0 else 1.0
 
 
 func boss_scale_of(record: SpeciesRecord) -> int:

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/protective_pads.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/rocky_helmet.tres" id="first"]
+[ext_resource type="Resource" path="res://data/items/assault_vest.tres" id="second"]
+
+[resource]
+script = ExtResource("script")
+title = "Schutzpolster"
+text = "Berührende nehmen doppelt Schaden. +15 % Verteidigung."
+icon = ExtResource("icon")
+stat = 15
+amount = 42.0
+most_levels = 1
+other_stat = 2
+other_amount = 0.15
+first = ExtResource("first")
+second = ExtResource("second")

@@ -14,6 +14,14 @@ const _SMALL: Array[Rect2] = [Rect2(0, -2, 1, 5), Rect2(-1, -1, 3, 3), Rect2(-2,
 const _HEART_ROWS: Array[Rect2] = [Rect2(-3, -3, 2, 1), Rect2(2, -3, 2, 1), Rect2(-4, -2, 4, 1), Rect2(1, -2, 4, 1), Rect2(-4, -1, 9, 2), Rect2(-3, 1, 7, 1), Rect2(-2, 2, 5, 1), Rect2(-1, 3, 3, 1), Rect2(0, 4, 1, 1)]
 
 
+const CROWN: Color = Color("ffd84a")
+const _CROWN_ROWS: Array[Rect2] = [Rect2(-4, -3, 1, 1), Rect2(0, -4, 1, 2), Rect2(4, -3, 1, 1), Rect2(-4, -2, 2, 1), Rect2(-1, -2, 3, 1), Rect2(3, -2, 2, 1), Rect2(-4, -1, 9, 2), Rect2(-3, 1, 7, 1), Rect2(-3, 3, 7, 1)]
+
+
+static func crown(on: CanvasItem, middle: Vector2) -> void:
+	_paint(on, _CROWN_ROWS, middle, CROWN, _INK)
+
+
 static func heart(on: CanvasItem, middle: Vector2) -> void:
 	_paint(on, _HEART_ROWS, middle, HEART, _INK)
 

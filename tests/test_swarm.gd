@@ -326,6 +326,23 @@ func test_the_same_seed_gives_the_same_crowd() -> void:
 	check(places[0] == places[1], "two crowds from one seed stand in different places")
 
 
+## The same hit throws a Taubsi far and a Relaxo hardly at all. A giant and the boss have their own weight.
+func test_the_heavy_ones_hold_their_ground() -> void:
+	_begin(101)
+	var ways: Array[float] = []
+	for who: int in [16, 143]: # 1.8 and 460 kg
+		_field.swarm.clear()
+		_let_come(1, who)
+		var enemy: Enemy = _field.swarm.enemies[0]
+		enemy.hp = 1000
+		_field.swarm.hurt(enemy, 1, Vector2(100, 0))
+		ways.append(enemy.push.x)
+	near(ways[0], 150.0, "a light one", 0.5)
+	near(ways[1], 41.8, "a heavy one", 0.5)
+	equal([SpeciesData.alpha(143).thrown, SpeciesData.boss(143).thrown, SpeciesRules.values().thrown(0.0)], [1.0, 1.0, 1.0], "everybody else as before")
+	_end()
+
+
 func _begin(world_seed: int, arena: StringName = &"village_green") -> void:
 	_screen = SubViewport.new() # as large as in the game, whatever the window is
 	_screen.size = ScreenPlan.FIELD
@@ -375,3 +392,16 @@ func _steps(count: int) -> void:
 
 func _end() -> void:
 	_screen.free()
+
+
+## The steps of the games: what hits heavy ones harder, and what is stronger the heavier the user is.
+func test_weight_in_attacks() -> void:
+	for key: String in ["low_kick", "grass_knot", "heavy_slam", "heat_crash"]:
+		check(SpeciesBook.move(key).weighs != MoveRecord.Weighs.NOBODY, key + " weighs")
+	var kick: MoveRecord = SpeciesBook.move("low_kick")
+	var slam: MoveRecord = SpeciesBook.move("heavy_slam")
+	check(AttackBook.weight_factor(kick, 50.0, 300.0) > 1.3, "hard on a heavy one")
+	check(AttackBook.weight_factor(kick, 50.0, 5.0) < 0.8, "weak on a light one")
+	check(AttackBook.weight_factor(slam, 460.0, 20.0) > 1.3, "a heavy user")
+	check(AttackBook.weight_factor(slam, 5.0, 20.0) < 0.9, "a light one")
+	equal([AttackBook.weight_factor(kick, 50.0, 0.0), AttackBook.weight_factor(SpeciesBook.move("tackle"), 460.0, 5.0)], [1.0, 1.0], "nothing known, and all others")

@@ -143,7 +143,7 @@ static func _count(id: StringName, profile: Profile) -> int:
 		&"legends", &"many_legends": return numbers.legends
 		&"collector", &"half", &"everybody": return profile.owned().size()
 		&"badges", &"all_badges": return profile.badges().size()
-		&"champion", &"league": return numbers.hall.size()
+		&"champion", &"league": return numbers.hall.filter(func(win: HallEntry) -> bool: return not win.is_finale()).size()
 		&"elite": return int(numbers.best_grade >= RoundMode.GRADES.size() - 1)
 		&"mastered", &"more_mastered", &"all_mastered": return profile.owned().filter(func(number: int) -> bool: return profile.is_mastered(number) or profile.entry(number).stars > 0).size()
 		&"bosses", &"many_bosses", &"most_bosses": return numbers.bosses

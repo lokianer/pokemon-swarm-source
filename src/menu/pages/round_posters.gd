@@ -84,6 +84,12 @@ static func attack(field: Battlefield, slot: AttackSlot) -> Poster:
 static func item(field: Battlefield, which: StatUpgrade) -> Poster:
 	var show: Poster = Poster.make(light(field), Say.text("ITEM"), which.title.to_upper(), Lettering.wrap(Lettering.TEXT, field.item_text(which), 190.0), picture(field))
 	show.icon = which.icon
+	if which.is_fused():
+		show.lines.append(Say.text("Beide Items wirken voll weiter."))
+		return _over_field(show)
+	var partners: PackedStringArray = FusedItems.partners(which).map(func(one: StatUpgrade) -> String: return one.title)
+	if not partners.is_empty():
+		show.lines.append_array(Lettering.wrap(Lettering.TEXT, Say.text("Verschmilzt mit: %s.") % ", ".join(partners), 190.0))
 	show.lines.append(Say.text("Stufe %d%s") % [field.carried()[which], Say.text(" von %d") % which.most_levels if which.most_levels > 0 else ""])
 	return _over_field(show)
 

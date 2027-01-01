@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/reaper_cloth.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/spell_tag.tres" id="first"]
+[ext_resource type="Resource" path="res://data/items/liechi_berry.tres" id="second"]
+
+[resource]
+script = ExtResource("script")
+title = "Düsterumhang"
+text = "Besiegte explodieren mit 25 % des Schadens."
+icon = ExtResource("icon")
+stat = 48
+amount = 0.25
+most_levels = 1
+first = ExtResource("first")
+second = ExtResource("second")

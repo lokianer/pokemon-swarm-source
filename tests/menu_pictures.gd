@@ -259,6 +259,8 @@ func _walk() -> void:
 	await _menu("nature", [&"pokemon", _first_owned(), &"nature"], &"nature")
 	await _menu("ability", [&"dex", _first_owned()], &"ability")
 	await _menu("entry", [&"dex", _first_owned()], &"entry")
+	await _menu("entry_long", [&"dex", &"899"], &"entry")
+	await _menu("entry_kind", [&"dex", &"450"], &"entry")
 	await _mastery()
 	await _ranks()
 	await _menu("heart", [&"dex", _first_owned(), &"heart"], &"heart")
@@ -267,15 +269,22 @@ func _walk() -> void:
 	await _menu("leader", [&"arenas", &"0", &"leader"])
 	await _menu("pokemon", [&"pokemon"])
 	await _menu("dex", [&"dex"], &"25")
-	await _menu("dex_values", [&"dex", &"sort"], &"value_attack")
-	await _menu("dex_total", [&"dex", &"sort", &"value_total"])
+	await _menu("dex_values", [&"dex", &"sort", &"order_values", &"back"], &"value_attack")
+	await _menu("dex_total", [&"dex", &"sort", &"order_values", &"back", &"value_total"])
+	await _menu("dex_size", [&"dex", &"sort", &"order_size", &"back", &"size_weight"])
+	await _menu("filter", [&"dex", &"sort", &"missing", &"type_%d" % PokeType.Kind.DRAGON])
+	await _menu("dex_filter", [&"dex", &"sort", &"type_%d" % PokeType.Kind.DRAGON, &"back"])
 	await _menu("species", [&"dex", &"25"])
 	await _menu("name", [&"dex", &"25", &"name"], &"letter_K")
 	await _menu("moves", [&"dex", &"25"], &"moves")
+	await _menu("retro", [&"dex", &"6"], &"retro")
+	await _menu("retro_2", [&"dex", &"6", &"retro"], &"retro")
+	await _menu("retro_last", [&"dex", &"6", &"retro", &"retro", &"retro", &"retro", &"retro", &"retro", &"retro", &"retro", &"retro", &"retro"], &"retro")
 	await _menu("ditto", [&"dex", &"132"], &"moves")
 	_main.menus.flow.open_main(NewsPage.new())
 	await _save("news")
 	await _menu("transfer", [&"settings", &"transfer"])
+	await _days()
 	await _menu("settings_map", [&"settings"], &"map")
 	await _menu("settings_erase", [&"settings"], &"erase")
 	await _menu("erase", [&"settings", &"erase"])
@@ -295,6 +304,7 @@ func _walk() -> void:
 	await _in_round("give_up_now", [&"give_up"], &"give_up_now")
 	for entry: StringName in [&"home", &"on", &"put_aside"]:
 		await _rest("rest_" + entry, entry)
+	await _finale()
 	await _result("result")
 	await _saved("saved", [], &"go")
 	await _saved("saved_new_round", [&"arenas", &"0", &"go"])
@@ -307,6 +317,28 @@ func _menu(title: String, way: Array[StringName], marked: StringName = &"") -> v
 	_main.menus.flow.open_main()
 	await _go(way, marked)
 	await _save(title)
+
+
+## With copies of the last days, which only a save on the disk has.
+func _days() -> void:
+	if not (_is_wanted("days") or _is_wanted("day") or _is_wanted("transfer_days")):
+		return
+	var own: Profile = _main.profile
+	var folder: String = "user://test/pictures%d/" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(folder)
+	SaveFile.write(folder + "profile.json", own.to_table())
+	for day: int in 7:
+		SaveDays.keep(folder + "profile.json", 20261225 + day, Profiles.evenings() if day < 5 else own)
+	_main.profile = Profile.load_or_new(folder + "profile.json")
+	_main.menus.flow.profile = _main.profile
+	await _menu("transfer_days", [&"settings", &"transfer"], &"days")
+	await _menu("days", [&"settings", &"transfer", &"days"], &"20261230")
+	await _menu("day", [&"settings", &"transfer", &"days", &"20261230"])
+	_main.profile = own
+	_main.menus.flow.profile = own
+	for file: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder + file)
+	DirAccess.remove_absolute(folder)
 
 
 ## The same from the start menu, in a round that has gone on for a while.
@@ -330,6 +362,47 @@ func _rest(title: String, marked: StringName) -> void:
 	_main.menus.show_rest(_example(), 1)
 	await _go([], marked)
 	await _save(title)
+
+
+## The last fight of a round: the offers at the rest, its rewards, and the crown in the Pokédex.
+func _finale() -> void:
+	if not _is_wanted("finale_rest"):
+		return
+	_play()
+	var flow: MenuFlow = _main.menus.flow
+	flow.field = _main.field
+	var so_far: RoundResult = _example()
+	so_far.mode = RoundMode.Kind.JOURNEY
+	so_far.stages = 8
+	flow.show_round()
+	flow.open(ArenasPage.new(so_far))
+	await _go([], &"2")
+	await _save("finale_before")
+	so_far.stages = 9
+	flow.show_round()
+	_main.menus.show_rest(so_far, 1)
+	await _go([], &"on")
+	await _save("finale_rest")
+	flow.open(ArenasPage.new(so_far))
+	await _go([], &"finale")
+	await _save("finale_offer")
+	var reward: RoundReward = RoundReward.new()
+	reward.crowned = so_far.leader_stages[-1]
+	so_far.stages = 10
+	so_far.finale_boss = 150
+	so_far.finale_seconds = 154
+	reward.hall = _main.profile._hall_entry(so_far)
+	_main.profile.numbers.hall.append(reward.hall)
+	_main.profile._collection.crown(reward.crowned)
+	var page: ResultPage = ResultPage.new(reward, so_far)
+	flow.open(page)
+	page._show(1)
+	await _save("finale_hall")
+	page._show(2)
+	await _save("finale_crown")
+	await _menu("finale_statistics", [&"more", &"statistics"], &"hall")
+	await _menu("finale_dex", [&"dex"], StringName(str(reward.crowned)))
+	await _menu("finale_pokemon", [&"pokemon"], StringName(str(reward.crowned)))
 
 
 ## Somebody in the nest who can evolve in several ways, before and after the question. Needs a save with a mark.

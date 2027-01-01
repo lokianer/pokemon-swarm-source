@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/damp_rock.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/mystic_water.tres" id="first"]
+[ext_resource type="Resource" path="res://data/items/lum_berry.tres" id="second"]
+
+[resource]
+script = ExtResource("script")
+title = "Nassbrocken"
+text = "Heilt 12 % der KP pro Minute."
+icon = ExtResource("icon")
+stat = 7
+amount = 0.002
+most_levels = 1
+first = ExtResource("first")
+second = ExtResource("second")

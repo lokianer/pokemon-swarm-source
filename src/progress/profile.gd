@@ -109,11 +109,28 @@ static func load_or_new(path: String = PATH) -> Profile:
 	var kept: Variant = data.get("run")
 	if kept is Dictionary and RoundMemory.is_usable(kept as Dictionary):
 		profile.run = kept
+		profile._keep_day()
 		return profile
 	var interrupted: RoundResult = RoundMemory.result_from(data)
 	if interrupted.defeated > 0:
 		profile.recovered = profile.finish_round(interrupted)
+	profile._keep_day()
 	return profile
+
+
+## A copy for each day, see SaveDays. At the start, and after a round if the game has been open since yesterday.
+func _keep_day() -> void:
+	if _path != "" and not needs_first_choice():
+		SaveDays.keep(_path, today(), self)
+
+
+## Days to which the player can go back, the last one first.
+func kept_days() -> Array[int]:
+	return SaveDays.all(_path) if _path != "" else ([] as Array[int])
+
+
+func kept_day(day: int) -> SaveTransfer:
+	return SaveDays.read(_path, day)
 
 
 func save() -> Error:
@@ -261,6 +278,13 @@ func goals() -> Array[Goal]:
 ## Three recommended arenas for the next round. At a rest give the running round: what it has brought so far counts already.
 func offers(so_far: RoundResult = null) -> Array[ArenaOffer]:
 	return _planner(so_far).offers()
+
+
+## The finale of the running round, null as long as it has not come far enough. Only a journey has one.
+func finale(so_far: RoundResult) -> StageSetup:
+	if so_far == null or so_far.mode != RoundMode.Kind.JOURNEY or so_far.challenge or so_far.stages + 1 < (load("res://data/round.tres") as RoundData).finale_from:
+		return null
+	return _planner(so_far).finale()
 
 
 ## Keys of all arenas that are open, for choosing freely before a round. A type opens its arenas when three families of the open generations have it.
@@ -605,7 +629,7 @@ func erase() -> void:
 		var folder: String = _path.get_base_dir()
 		var own: String = _path.get_file().get_basename()
 		for file: String in DirAccess.get_files_at(folder):
-			if file.begins_with(own + ".json") or file.begins_with(own + "_round.json") or file.begins_with(own + "_before_import.json"):
+			if file.begins_with(own + ".json") or file.begins_with(own + "_round.json") or file.begins_with(own + "_before_import.json") or file.begins_with(own + "_day_"):
 				DirAccess.remove_absolute(folder.path_join(file))
 	recovered = null
 	_is_loading = true
@@ -629,6 +653,7 @@ func finish_round(result: RoundResult) -> RoundReward:
 		_tell()
 	if _checkpoint != null and save_error == OK:
 		_checkpoint.clear()
+	_keep_day()
 	return reward
 
 
@@ -643,6 +668,9 @@ func _book(result: RoundResult) -> RoundReward:
 		else:
 			numbers.evolutions += 1
 	if result.mode == RoundMode.Kind.LEAGUE and result.won and result.league > 0 and not result.leader_stages.is_empty():
+		reward.hall = _hall_entry(result)
+		numbers.hall.append(reward.hall)
+	elif result.finale_boss > 0 and not result.leader_stages.is_empty():
 		reward.hall = _hall_entry(result)
 		numbers.hall.append(reward.hall)
 	var levels: Vector2i = _rules.levels_of(result)
@@ -674,15 +702,27 @@ func _book(result: RoundResult) -> RoundReward:
 
 func _hall_entry(result: RoundResult) -> HallEntry:
 	var entered: HallEntry = HallEntry.new()
-	entered.generation = result.league
+	entered.generation = result.league if result.league > 0 else SpeciesBook.since(result.finale_boss)
 	entered.leader = result.leader_stages[-1]
 	entered.shiny = is_shiny(entered.leader)
 	entered.nickname = entry(result.leader_stages[0]).nickname
 	entered.level = result.level
 	entered.seconds = result.seconds
+	if result.finale_boss > 0:
+		entered.boss = result.finale_boss
+		entered.seconds = result.finale_seconds
+		entered.moves = _strongest_moves(result)
 	entered.grade = result.grade
 	entered.at = roundi(clock.call() as float)
 	return entered
+
+
+## What the leader knew at the end, those with the most damage first.
+func _strongest_moves(result: RoundResult) -> PackedStringArray:
+	var known: Array = Array(result.learned.get(result.leader_stages[-1], PackedStringArray()) as PackedStringArray)
+	known = known.filter(func(key: String) -> bool: return result.damage_by_move.get(key, 0.0) > 0.0)
+	known.sort_custom(func(one: String, other: String) -> bool: return result.damage_by_move[one] > result.damage_by_move[other])
+	return PackedStringArray(known.slice(0, HallEntry.MOVES))
 
 
 func _planner(so_far: RoundResult = null) -> RoundPlanner:

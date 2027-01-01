@@ -95,6 +95,8 @@ ITEMS = {
     "pp_max": ("pp_max", "pp_max"),
     "shiny_charm": ("shiny_charm", "shiny_charm"),
     "rare_candy": ("rare_candy", "rare_candy"),
+    **{fused: (fused, fused) for fused in ("soothe_bell", "razor_fang", "heat_rock", "sticky_barb", "icy_rock", "cell_battery", "lucky_punch", "safety_goggles", "float_stone", "macho_brace", "utility_umbrella",
+        "focus_band", "oval_charm", "adamant_orb", "silph_scope", "clear_amulet", "eject_button", "reaper_cloth", "protective_pads", "smooth_rock", "revival_herb", "damp_rock")},
     **{f"tm_{kind}": ("tm", f"{kind}_tm_hm") for kind in ("normal", "fire", "water", "electric", "grass", "ice", "fighting", "poison", "ground", "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy")},
 }
 # The sources have no shiny egg: the usual one with golden spots on a bluish shell.

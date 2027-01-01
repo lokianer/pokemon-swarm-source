@@ -35,7 +35,7 @@ Das Spiel gibt es auf Deutsch und Englisch. Beim Start fragt es auf GitHub nach 
 
 <img src="docs/guide/de/cards.png" alt="Eine Runde" width="100%">
 
-Du läufst, dein Pokémon greift von selbst an. Bei jedem Level wählst du eine von drei Karten: neue Attacke, Verbesserung oder Item. Zwei Attacken auf höchstem Level lassen sich fusionieren.
+Du läufst, dein Pokémon greift von selbst an. Bei jedem Level wählst du eine von drei Karten: neue Attacke, Verbesserung oder Item. Zwei Attacken auf höchstem Level lassen sich fusionieren, zwei Items ebenso.
 
 </td>
 <td width="50%" valign="top">
@@ -44,7 +44,7 @@ Du läufst, dein Pokémon greift von selbst an. Bei jedem Level wählst du eine 
 
 <img src="docs/guide/de/legend.png" alt="Bosse" width="100%">
 
-Am Ende jeder Etappe wartet ein Boss: Arenaleiter, legendäre Pokémon und die Top Vier jeder Generation. Zwischendurch tauchen Team Rocket und ein Rivale auf.
+Am Ende jeder Etappe wartet ein Boss: Arenaleiter, legendäre Pokémon und die Top Vier jeder Generation. Zwischendurch tauchen Team Rocket und ein Rivale auf. Nach neun Etappen kannst du im Finale gegen Mewtu antreten.
 
 </td>
 </tr>
@@ -55,7 +55,7 @@ Am Ende jeder Etappe wartet ein Boss: Arenaleiter, legendäre Pokémon und die T
 
 <img src="docs/guide/de/species.png" alt="Pokémon" width="100%">
 
-1025 Pokémon und 57 Regionalformen mit ihren Typen, Werten, Attacken und Entwicklungen. Einige haben eine Mega-Entwicklung. Was du einmal freigeschaltet hast, geht in jeder späteren Runde.
+1025 Pokémon und 57 Regionalformen mit ihren Typen, Werten, Attacken, Entwicklungen und ihren Bildern aus älteren Spielen. Einige haben eine Mega-Entwicklung. Was du einmal freigeschaltet hast, geht in jeder späteren Runde.
 
 </td>
 <td width="50%" valign="top">
@@ -95,9 +95,18 @@ Besiegte Pokémon und Level bezahlen die Eier. So bekommst du neue Pokémon, man
 - acht Spielarten: Reise, Endlos, Tagesrunde, Boss-Rausch, Verteidigung, Safari, Top Vier und eigene Herausforderungen mit Code zum Teilen, mit vier Schwierigkeitsstufen
 - bis zu zwei Helfer aus deiner Sammlung, in jeder Runde andere
 - eine Karte, die Gelände und Pokébälle zeigt
-- 60 Items für eine Runde, 92 Titel, Wochenaufgaben und jeden Tag ein kostenloses Los
+- 72 Items für eine Runde und 22 weitere durch Fusion, 92 Titel, Wochenaufgaben und jeden Tag ein kostenloses Los
 - eine Runde lässt sich unterbrechen und später fortsetzen
-- der Spielstand lässt sich exportieren und auf einem anderen Gerät importieren
+- der Spielstand lässt sich exportieren und auf einem anderen Gerät importieren, und das Spiel hebt den Stand der letzten 7 Spieltage auf
+
+## Neu in 1.2.4
+
+- **Finale:** nach neun Etappen kannst du einen Kampf in drei Teilen gegen Mewtu wählen. Ein Sieg bringt eine Krone und einen Platz in der Ruhmeshalle
+- **Item-Fusion:** zwei Items auf höchstem Level werden zu einem neuen, 22 Rezepte
+- **Pokédex:** nach Typ und fehlenden Pokémon filtern, nach Größe und Gewicht sortieren und sehen, wie ein Pokémon in den älteren Spielen aussah
+- das Gewicht zählt: leichte Gegner fliegen bei Treffern weiter, und vier Attacken richten sich danach
+- das Spiel sichert den Spielstand der letzten 7 Tage, an denen du gespielt hast
+- die Downloads sind 11 bis 16 % kleiner
 
 ## Neu in 1.2.3
 

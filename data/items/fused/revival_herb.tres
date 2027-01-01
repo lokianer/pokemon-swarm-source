@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/revival_herb.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/big_root.tres" id="first"]
+[ext_resource type="Resource" path="res://data/items/miracle_seed.tres" id="second"]
+
+[resource]
+script = ExtResource("script")
+title = "Vitalkraut"
+text = "Heilt 3 % des Schadens."
+icon = ExtResource("icon")
+stat = 13
+amount = 0.03
+most_levels = 1
+first = ExtResource("first")
+second = ExtResource("second")

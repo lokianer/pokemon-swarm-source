@@ -3,7 +3,7 @@ extends RefCounted
 ## Draws the cards for a level-up: different sorts, nothing twice and nothing that is of no use.
 
 ## In the order of RoundData.card_weights.
-enum Sort { NEW_ATTACK, STRONGER_ATTACK, NEW_ITEM, STRONGER_ITEM, NEW_HELPER, STRONGER_HELPER, FORM, FUSION }
+enum Sort { NEW_ATTACK, STRONGER_ATTACK, NEW_ITEM, STRONGER_ITEM, NEW_HELPER, STRONGER_HELPER, FORM, FUSION, ITEM_FUSION }
 
 const _NEW_FORM: float = 1.6 # a form that is not there yet comes more often
 const _BETTER: float = 1.1 # a fifth attack has to be worth so many times as much as the weakest one
@@ -122,7 +122,7 @@ static func cursed_items(at: Situation, rng: RandomNumberGenerator, count: int) 
 static func sold_items(at: Situation, rng: RandomNumberGenerator, count: int) -> Array[Card]:
 	var pool: Array[Card] = []
 	for item: StatUpgrade in at.data.upgrades:
-		if item.price > 0 and _is_of_use(item, at) and (item.most_levels == 0 or at.sheet.level_of(item) == 0 and at.sheet.items.size() < at.data.item_slots):
+		if item.price > 0 and _is_of_use(item, at) and (item.most_levels == 0 or not at.sheet.holds(item) and at.sheet.items.size() < at.data.item_slots):
 			pool.append(Card.for_item(item, 1))
 	return _some(pool, rng, count)
 
@@ -154,7 +154,7 @@ static func _some(pool: Array[Card], rng: RandomNumberGenerator, count: int) -> 
 
 
 static func _pools(at: Situation) -> Array[Array]:
-	var pools: Array[Array] = [_new_attacks(at), _stronger_attacks(at), _items(at, false), _items(at, true), _new_helpers(at), _stronger_helpers(at), _forms(at), _fusions(at)]
+	var pools: Array[Array] = [_new_attacks(at), _stronger_attacks(at), _items(at, false), _items(at, true), _new_helpers(at), _stronger_helpers(at), _forms(at), _fusions(at), _item_fusions(at)]
 	for i: int in pools.size():
 		pools[i] = pools[i].filter(func(card: Card) -> bool: return not card.subject() in at.locked)
 	return pools
@@ -200,10 +200,19 @@ static func _items(at: Situation, known: bool) -> Array[Card]:
 		return found
 	for item: StatUpgrade in at.data.upgrades:
 		var level: int = at.sheet.level_of(item)
+		if level == 0 and at.sheet.holds(item): # it is a part of a fused one
+			continue
 		if item.price == 0 and item.most_levels > 0 and (level > 0) == known and level < item.most_levels and _is_of_use(item, at):
 			found.append(Card.for_item(item, level + 1))
 			found[-1].weight = at.data.cursed_weight if item.is_cursed else 1.0
+			if _fits(item, at):
+				found[-1].weight *= at.data.partner_weight
 	return found
+
+
+## Whether it can become one with something that is carried.
+static func _fits(item: StatUpgrade, at: Situation) -> bool:
+	return at.data.fusions.any(func(fused: StatUpgrade) -> bool: return fused.first == item and at.sheet.items.has(fused.second) or fused.second == item and at.sheet.items.has(fused.first))
 
 
 static func _is_of_use(item: StatUpgrade, at: Situation) -> bool:
@@ -297,6 +306,15 @@ static func _fusions(at: Situation) -> Array[Card]:
 			if not known.has(pair):
 				known[pair] = true
 				found.append(Card.for_fusion(ready[i], ready[k]))
+	return found
+
+
+## What two complete items can become.
+static func _item_fusions(at: Situation) -> Array[Card]:
+	var found: Array[Card] = []
+	for fused: StatUpgrade in at.data.fusions:
+		if at.sheet.level_of(fused.first) >= fused.first.most_levels and at.sheet.level_of(fused.second) >= fused.second.most_levels:
+			found.append(Card.for_item_fusion(fused))
 	return found
 
 

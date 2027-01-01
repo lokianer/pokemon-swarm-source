@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/smooth_rock.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/grip_claw.tres" id="first"]
+[ext_resource type="Resource" path="res://data/items/soft_sand.tres" id="second"]
+
+[resource]
+script = ExtResource("script")
+title = "Glattbrocken"
+text = "+20 % Attackengröße."
+icon = ExtResource("icon")
+stat = 24
+amount = 0.2
+most_levels = 1
+first = ExtResource("first")
+second = ExtResource("second")

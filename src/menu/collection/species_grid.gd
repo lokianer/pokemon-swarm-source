@@ -32,6 +32,7 @@ class Face:
 	var is_pinned: bool = false
 	## It has the heart of the player.
 	var is_favorite: bool = false
+	var has_crown: bool = false
 	## It has done its three tasks: a golden frame.
 	var is_mastered: bool = false
 	## Of its Prestige.

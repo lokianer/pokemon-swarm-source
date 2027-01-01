@@ -105,13 +105,22 @@ func level_of(item: StatUpgrade) -> int:
 	return items.get(item, 0)
 
 
+## Whether it is there, also as a part of a fused one.
+func holds(item: StatUpgrade) -> bool:
+	return items.has(item) or items.keys().any(func(one: StatUpgrade) -> bool: return one.first == item or one.second == item)
+
+
+## Two complete items become one, and a place is free.
+func fuse(fused: StatUpgrade) -> void:
+	items.erase(fused.first)
+	items.erase(fused.second)
+	items[fused] = 1
+
+
 func bonus(stat: StatUpgrade.Stat) -> float:
 	var sum: float = 0.0
 	for item: StatUpgrade in items:
-		if item.stat == stat:
-			sum += item.amount * items[item]
-		if item.other_stat == stat:
-			sum += item.other_amount * items[item]
+		sum += item.worth(stat, items[item])
 	if _has(AbilityBook.Effect.STAT) and ability.about[0] == stat:
 		sum += ability.amount
 	return sum
@@ -126,11 +135,19 @@ func weather(type: PokeType.Kind) -> float:
 func boost(attack_data: AttackData, effectiveness: float) -> float:
 	var sum: float = 1.0 + _ability_for(attack_data, effectiveness)
 	for item: StatUpgrade in items:
-		if _helps(item.stat, item, attack_data, effectiveness):
-			sum += item.amount * items[item]
-		if item.other_amount != 0.0 and _helps(item.other_stat, item, attack_data, effectiveness):
-			sum += item.other_amount * items[item]
+		sum += _boost_of(item, items[item], attack_data, effectiveness)
 	return maxf(0.1, sum)
+
+
+func _boost_of(item: StatUpgrade, at_level: int, attack_data: AttackData, effectiveness: float) -> float:
+	var sum: float = 0.0
+	if _helps(item.stat, item, attack_data, effectiveness):
+		sum += item.amount * at_level
+	if item.other_amount != 0.0 and _helps(item.other_stat, item, attack_data, effectiveness):
+		sum += item.other_amount * at_level
+	if item.is_fused():
+		sum += _boost_of(item.first, item.first.most_levels, attack_data, effectiveness) + _boost_of(item.second, item.second.most_levels, attack_data, effectiveness)
+	return sum
 
 
 func _helps(stat: StatUpgrade.Stat, item: StatUpgrade, attack_data: AttackData, effectiveness: float) -> bool:

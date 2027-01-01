@@ -4,7 +4,7 @@ extends SceneTree
 ## Needs real rendering, so not with --headless.
 
 const _SIZES: Array[Vector2i] = [Vector2i(310, 270), Vector2i(270, 276), Vector2i(230, 270)]
-const _STATES: Array[String] = ["ready", "early", "late", "boss", "table", "cards", "helpers", "swap", "forms", "evolution", "ways", "fusion", "machine", "forget", "none"]
+const _STATES: Array[String] = ["ready", "early", "late", "boss", "table", "cards", "helpers", "swap", "forms", "evolution", "ways", "fusion", "machine", "forget", "none", "items"]
 
 
 func _initialize() -> void:
@@ -92,7 +92,7 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 		panel.show_shares([0.46, 0.08, 0.31, 0.15])
 	if state == "ready":
 		panel.show_state(Battlefield.State.READY)
-	elif state in ["cards", "helpers", "swap", "forms", "evolution", "ways", "fusion", "machine", "forget", "none"]:
+	elif state in ["cards", "helpers", "swap", "forms", "evolution", "ways", "fusion", "machine", "forget", "none", "items"]:
 		var hand: Array[Card] = [Card.for_attack(AttackBook.for_move(SpeciesBook.move("flamethrower")), 1), Card.for_attack(slots[0].attack, 3, slots[0]), Card.for_item(data.upgrades[2], 2)]
 		if state == "swap":
 			hand[2] = Card.for_attack(AttackBook.for_move(SpeciesBook.move("surf")), 1)
@@ -113,6 +113,10 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 				slots[-1].level = 5
 			hand = [Card.for_fusion(slots[0], slots[1]), Card.for_fusion(slots[2], slots[0]), Card.for_item(data.upgrades[2], 2)]
 			panel.show_build([AttackSlot.new(hand[0].attack), slots[2]] as Array[AttackSlot], items, [320, 90] as PackedInt32Array)
+		if state == "items":
+			var bell: StatUpgrade = load("res://data/items/fused/soothe_bell.tres") as StatUpgrade
+			hand = [Card.for_item_fusion(bell), Card.for_item(bell.second, 3), Card.for_item(load("res://data/items/scope_lens.tres") as StatUpgrade, 1)]
+			sheet.items[load("res://data/items/kings_rock.tres") as StatUpgrade] = 3
 		if state in ["machine", "forget"]:
 			var offered: AttackData = AttackBook.for_move(SpeciesBook.move("draco_meteor"))
 			hand = [Card.for_machine(offered), Card.for_declining(offered)]

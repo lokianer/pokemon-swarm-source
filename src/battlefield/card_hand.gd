@@ -103,6 +103,9 @@ func choose(index: int) -> void:
 			_field.attacks.fuse(card.slot, card.other, card.attack)
 			_field.log_book.took_card(card.attack)
 			_field.say(Say.text("Attacken verschmolzen!"))
+		Card.Kind.ITEM_FUSION:
+			_field.fuse_items(card.item)
+			_field.say(Say.text("Items verschmolzen!"))
 		Card.Kind.NEW_HELPER:
 			_field.helpers.add(card.helper.number, _field.player, _field.progress.level)
 		Card.Kind.STRONGER_HELPER:

@@ -25,6 +25,13 @@ static func best_of(record: SpeciesRecord) -> String:
 	return "%s %d" % [Say.text(_TITLES[best]), values[best]]
 
 
+static func total_of(record: SpeciesRecord) -> int:
+	var total: int = 0
+	for value: int in values_of(record):
+		total += value
+	return total
+
+
 func draw_section(on: CanvasItem) -> void:
 	var values: PackedInt32Array = values_of(known.record())
 	var highest: int = 0

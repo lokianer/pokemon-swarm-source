@@ -133,7 +133,7 @@ func draw_list(on: CanvasItem) -> void:
 			_draw_word(on, areas[i], grid.face(list.entries[i]), is_roomy)
 	for i: int in areas:
 		if i != here:
-			_draw_signs(on, i, areas[i], grid.face(list.entries[i]))
+			_draw_signs(on, i, areas[i], grid.face(list.entries[i]), is_roomy)
 	if here >= 0:
 		_draw_marked(on, here, areas[here], is_roomy)
 	_draw_place(on)
@@ -211,7 +211,7 @@ func _draw_word(on: CanvasItem, area: Rect2, face: SpeciesGrid.Face, is_roomy: b
 
 
 ## What makes it special, in the upper right corner.
-func _draw_signs(on: CanvasItem, i: int, area: Rect2, face: SpeciesGrid.Face) -> void:
+func _draw_signs(on: CanvasItem, i: int, area: Rect2, face: SpeciesGrid.Face, is_roomy: bool) -> void:
 	if face.is_shiny:
 		Sparkle.paint(on, Rect2(Slant.to_screen(area.position.x + 14.0, area.position.y + 8.0), Vector2(20, 20)), 2, age + i * 0.73, 3.0, _gold[Ramp.GLOW])
 	_draw_prestige(on, area, face)
@@ -219,6 +219,9 @@ func _draw_signs(on: CanvasItem, i: int, area: Rect2, face: SpeciesGrid.Face) ->
 		Slant.fill(on, Rect2(area.end.x - 10.0, area.position.y + 3.0, 7.0, 4.0), _gold[Ramp.LIGHT])
 	if face.is_favorite:
 		RankMark.heart(on, Slant.to_screen(area.position.x + 8.0, area.position.y + 9.0).round())
+	if face.has_crown:
+		var feet: Vector2 = _feet(area, is_roomy) # right above it, although the cell leans
+		RankMark.crown(on, Vector2(feet.x, area.position.y + 6.0 - feet.x * Slant.RISE).round())
 	for k: int in face.fits if face.fits > 0 else 0:
 		Slant.fill(on, Rect2(area.end.x - 11.0 - k * 7.0, area.position.y + 5.0, 5.0, 4.0), _own(face)[Ramp.LIGHT])
 
@@ -248,7 +251,7 @@ func _draw_marked(on: CanvasItem, i: int, area: Rect2, is_roomy: bool) -> void:
 	Slant.fill(on, Rect2(area.position.x + area.size.x * 0.62, area.position.y - open + 1.0, 4.0, area.size.y + open * 2.0 - 4.0), light[Ramp.DEEP])
 	_draw_walker(on, i, area, is_roomy, light)
 	_draw_word(on, area, face, is_roomy, true)
-	_draw_signs(on, i, area, face)
+	_draw_signs(on, i, area, face, is_roomy)
 
 
 ## Along the right edge: which part of the list this is.

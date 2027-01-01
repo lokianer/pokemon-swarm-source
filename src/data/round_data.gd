@@ -5,6 +5,8 @@ extends Resource
 
 ## All items that can be on a card.
 @export var upgrades: Array[StatUpgrade] = []
+## What two of them can become together as soon as both have their highest level.
+@export var fusions: Array[StatUpgrade] = []
 
 @export_group("Level")
 @export var start_level: int = 5
@@ -19,8 +21,10 @@ extends Resource
 
 @export_group("Cards")
 ## How often each sort comes, in the order of CardDeck.Sort, and how much less often when it is in the hand already.
-@export var card_weights: PackedFloat32Array = [3.0, 3.5, 2.0, 2.6, 1.6, 1.4, 1.5, 3.0]
+@export var card_weights: PackedFloat32Array = [3.0, 3.5, 2.0, 2.6, 1.6, 1.4, 1.5, 3.0, 3.0]
 @export var card_again: float = 0.25
+## An item that fits one that is carried comes so many times as often as another one.
+@export var partner_weight: float = 6.0
 ## Below this share of the health one of the cards is a berry.
 @export var berry_below: float = 0.4
 @export var item_slots: int = 5
@@ -317,6 +321,19 @@ extends Resource
 @export var pair_from: int = 3
 @export var pair_chance: float = 0.6
 @export var pair_health: float = 0.6
+
+@export_group("Finale")
+## The first stage that can be the finale, and who waits there.
+@export var finale_from: int = 10
+@export var finale_boss: int = 150
+## Share of the health of an ordinary boss of that stage. Those take minutes already.
+@export var finale_health: float = 0.5
+## It calls these at this share of its health. Each has this share of its own.
+@export var finale_call: float = 0.6
+@export var finale_helpers: PackedInt32Array = [3, 9]
+@export var finale_helper_health: float = 0.25
+## From this share on it stands there in its mega form.
+@export var finale_mega: float = 0.25
 
 @export_group("Horde")
 ## In this share of the stages only one family comes for so many seconds. It begins in one of these waves, so many seconds after it.

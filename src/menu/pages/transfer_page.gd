@@ -12,9 +12,13 @@ func title() -> String:
 
 
 func rows() -> Array[Array]:
-	if profile.needs_first_choice():
-		return [[&"import"], [BACK]]
-	return [[&"export"], [&"import"], [BACK]]
+	var all: Array[Array] = [[&"import"]]
+	if not profile.needs_first_choice():
+		all.push_front([&"export"])
+	if not profile.kept_days().is_empty():
+		all.append([&"days"])
+	all.append([BACK])
+	return all
 
 
 func kind(_entry: StringName) -> PokeType.Kind:
@@ -27,6 +31,8 @@ func look(entry: StringName) -> EntryLook:
 			return EntryLook.make(Say.text("EXPORTIEREN"), Lettering.LARGE, [Say.text("Als Datei speichern")], kind(entry))
 		&"import":
 			return EntryLook.make(Say.text("IMPORTIEREN"), Lettering.LARGE, [Say.text("Aus einer Datei laden")], kind(entry))
+		&"days":
+			return EntryLook.make(Say.text("SICHERUNGEN"), Lettering.LARGE, [Say.text("Zu einem früheren Tag zurück")], kind(entry))
 	return super(entry)
 
 
@@ -54,6 +60,9 @@ static func summary(of: Profile, with_run: bool, kicker: String) -> Poster:
 
 
 func choose(entry: StringName) -> void:
+	if entry == &"days":
+		flow.open(DaysPage.new())
+		return
 	var saving: bool = entry == &"export"
 	if not DeviceFile.ask(self, Say.text("SPIELSTAND"), OS.SYSTEM_DIR_DOCUMENTS, _FILE if saving else "", "json", write_to if saving else read_from):
 		_tell(Say.text("Auf diesem Gerät nicht möglich."))

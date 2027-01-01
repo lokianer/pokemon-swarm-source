@@ -77,6 +77,8 @@ var origin_arena: StringName = &""
 
 ## It stands in front wherever the player chooses among the own ones.
 var is_favorite: bool = false
+## It has won a finale.
+var has_crown: bool = false
 ## Keys of the attacks it has used in a round.
 var moves: PackedStringArray = []
 
@@ -186,6 +188,10 @@ func to_table(is_shiny: bool) -> Dictionary:
 		data["favorite"] = true
 	else:
 		data.erase("favorite")
+	if has_crown:
+		data["crown"] = true
+	else:
+		data.erase("crown")
 	if nickname:
 		data["nickname"] = nickname
 	else:
@@ -217,5 +223,6 @@ func restore(data: Dictionary) -> void:
 		rounds_before = clampi(int(saved[1] as float), 0, rounds)
 		_level_since = maxi(0, int(saved[2] as float))
 	is_favorite = SaveFile.take_bool(data, "favorite")
+	has_crown = SaveFile.take_bool(data, "crown")
 	moves = RoundMemory.moves(SaveFile.take_list(data, "moves"))
 	_rest = data

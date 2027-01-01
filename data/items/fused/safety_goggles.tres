@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StatUpgrade" format=3]
+
+[ext_resource type="Script" path="res://src/data/stat_upgrade.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/safety_goggles.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/choice_specs.tres" id="first"]
+[ext_resource type="Resource" path="res://data/items/wise_glasses.tres" id="second"]
+
+[resource]
+script = ExtResource("script")
+title = "Schutzbrille"
+text = "+15 % Attackengröße. Physisches ohne Abzug."
+icon = ExtResource("icon")
+stat = 24
+amount = 0.15
+most_levels = 1
+other_stat = 11
+other_amount = 0.4
+first = ExtResource("first")
+second = ExtResource("second")

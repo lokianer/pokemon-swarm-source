@@ -21,6 +21,8 @@ var boss_is_legend: bool = false
 var partner: int = 0
 ## The gym leader it belongs to, see GymBook. 0 for none.
 var gym: int = 0
+## The last fight of a round: nobody but the boss comes, it calls for help and changes its form, and a win ends the round.
+var is_finale: bool = false
 ## Its full health is worth that of so many ordinary bosses: 1, for legends 2 or 3.
 var boss_fights: int = 1
 ## Share of the full health that is left at the beginning, 1 for ordinary bosses.

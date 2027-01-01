@@ -31,6 +31,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | Hinweis auf neue Versionen | Das Spiel fragt beim Start einmal bei GitHub nach dem neuesten Release. Ist er neuer, steht das im Hauptmenü und öffnet die Download-Seite. Ohne Antwort passiert nichts, abschaltbar in den Einstellungen |
 | Runde unterbrechen | Startmenü oder Rast → „Ins Hauptmenü“ speichert. Es gibt einen Platz: Eine neue Runde löscht die alte, nach Rückfrage |
 | Geräte abgleichen | der ganze Spielstand in einer Datei. Einstellungen bleiben beim Gerät |
+| Sicherung | eine Kopie je Spieltag neben dem Spielstand, die letzten 7 (`save_days.gd`). Zurückholen fragt vorher und hebt den jetzigen Stand auf. „Alles löschen“ löscht auch sie |
 | Karten zeigen, was sie ändern | „Neu“, „Verbessert“ mit alter und neuer Stufe, bei vier belegten Plätzen „Ersetzt eine Attacke“, „Sofort“ |
 | Attacken passen zum Pokémon | nur, was die Art oder ihre Vorstufe in den Spielen lernen kann (PokéAPI, alle Hauptspiele). Ausnahmen: Ditto und Farbeagle können alles, Karpador außerdem Wasser. Icognito, Gufa, Cosmog und Cosmovum bekommen etwas dazu, 20 weitere behalten einzelne Attacken von Hand (`data/attacks/kept.json`) |
 | nichts am Boden ist groß | höchstens 11 Pixel |
@@ -48,6 +49,9 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
   oder die man schon besitzt. Die ersten drei stehen auf einer Seite, „Weitere“ blättert. Ein Item wird nur verbraucht, wenn man seine Entwicklung wählt.
 - **Zugabe** für das Nest: +10 / +15 / +25 Level für Boss 1 / 2 / 3 und jeden weiteren.
 - **Zweite Luft:** Einmal je Runde fängt sich das Pokémon beim Umfallen mit 40 % KP und stößt alle weg.
+- **Gewicht:** Treffer stoßen Gegner zurück · (25 kg / Gewicht)^0,3, von 0,4 (ab etwa 530 kg) bis 1,5 (bis etwa 6,5 kg). Alphas und Bosse haben ihr eigenes.
+- **Gewicht bei Attacken:** Fußkick und Strauchler zählen das Gewicht des Gegners (Stärke 20 bis 120 in den Stufen der Spiele: 10, 25, 50, 100, 200 kg), Rammboss und Brandstempel das eigene geteilt durch das des Gegners (40 bis 120 bei 2-, 3-, 4-, 5-fach). Gegen die übliche
+  Stärke gerechnet sind das ×0,76 bis ×1,41. Gilt auch gegen Alphas und Bosse, nicht für Fusionen.
 - **Pause** nur mit Start, oder wenn die App in den Hintergrund geht. Wer nichts tut, spielt weiter.
 
 `x` = Minuten der Wellenuhr (steht beim Boss still), `n` = Level − 5, `K` = Regisseur.
@@ -110,6 +114,11 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 - **Zwei Bosse:** ab der dritten Etappe einer Reise in 60 % der Etappen, jeder mit 60 % der KP und einer gemeinsamen Leiste, auf der
   beide Namen stehen, bis einer fällt. Der zweite hält
   aus, wogegen der erste schwach ist. Legendäre und Arenaleiter kommen allein.
+- **Finale** (`StageSetup.is_finale`, Werte in `RoundData` unter „Finale“): Ab der zehnten Etappe einer Reise steht es bei jeder Rast unter den drei Arenen,
+  freiwillig und mit jeder Etappe stärker. Keine Wellen, Orte, Alphas und Besucher, nur Mewtu. Bei 60 % KP ruft es Bisaflor und Turtok, bei 25 % nimmt es eine Mega-Form an. Die Leiste zeigt nur
+  Mewtu: Fällt es, ist das Finale gewonnen, auch wenn die anderen noch stehen. Der Sieg beendet die Runde, zählt als Etappe, kommt mit Kampfzeit und den stärksten Attacken in die Ruhmeshalle und gibt
+  dem Anführer in seiner letzten Form eine Krone im Pokédex. Gefangen wird Mewtu dabei nicht, und es verliert keine KP für andere Runden. Mewtu hat halb so viele KP wie ein Boss dieser Etappe, Bisaflor und Turtok je ein
+  Viertel davon. `tests/bot_finale.gd`: Vier Bots, die neun Etappen ohne Schaden überstanden haben, gewinnen 14 von 16 Kämpfen in 2:30 bis 5:30.
 - **Fossilien:** In Arenen mit Gestein als erstem oder zweitem Boden lässt 0,07 % der Besiegten eines fallen, höchstens eines je Etappe. Es bezahlt
   das Ei seiner Familie.
 - **Schillernde Jagd:** 1 von 12000 Gegnern schillert. Je 400 Besiegte derselben Familie in der Runde kommt die Grundchance noch einmal dazu. Er hat
@@ -227,6 +236,11 @@ Schwierigkeit: normal, schwer, Experte, Meister mit KP der Gegner · 1 / 1,35 / 
   Schneeball braucht eine Eis-Attacke, die einfriert, Scharfklaue die Scope-Linse, EP-Teiler einen Helfer, Griffklaue eine Fläche am Boden.
 - **Zustände** aus den echten Attacken: Brand und Gift schaden drei Sekunden lang, Frost, Schlaf und Verwirrung halten fest,
   Paralyse bremst, gesenkte Verteidigung macht weich. Wer festsitzt, tut nicht weh. Bosse lassen sich nicht festhalten.
+- **Item-Fusion** (`data/items/fused/`, `StatUpgrade.first/second`): Haben beide Items ihre höchste Stufe, kommt eine Karte, die sie verschmilzt
+  (`card_weights`, so oft wie die Attacken-Fusion). Das neue Item zählt beide voll und bringt dazu etwas Eigenes, ein Platz wird frei. Seine Teile kommen
+  nicht noch einmal. Ein neues Item, das zu einem eigenen passt, trägt „Fusion möglich“ und kommt sechsmal so oft (`partner_weight`): Bei 14 bis 30 Karten sieht man so in 9 bis 44 % der Runden eine Fusion, wer darauf hinspielt in 39 bis 87 % (je 300 simulierte Runden), ohne das nur in 2 bis 7 %. Neue Wirkungen: Schild aus überschüssiger Heilung (bis 30 % der KP),
+  Zustände bei Treffern, Besiegen unter 10 % KP (nicht bei Bossen), Explosion Besiegter im Umkreis von 44 Pixeln. Die Explosion löst keine weitere aus.
+  Tabelle am Ende dieser Datei.
 - **Items:** bis zu fünf verschiedene in einer Runde (bis 1.1.3 vier), ein Mega-Stein kommt dazu.
 - **Helfer:** ein Pokémon aus der eigenen Sammlung läuft mit und benutzt eine feste Attacke mit halber Kraft (von Hand gewählt, `data/attacks/helpers.json`; je weiter entwickelt, desto stärker), höchstens zwei,
   jeder fünf Stufen. Wer als Karte kommt, ist in jeder Runde reiner Zufall (bis 1.2.0 die zuletzt Geschlüpften zuerst).
@@ -308,3 +322,30 @@ Main ─┬─ Menüs (src/menu)      ── liest und bedient ──> Profile (
 ```
 
 `Battlefield` kennt `Profile` nicht, `Profile` keine Szene. `RoundSetup` und `RoundResult` sind die einzigen Übergaben.
+
+## Rezepte der Item-Fusion
+
+| Neu | Aus | Dazu |
+|---|---|---|
+| Sanftglocke | Überreste + Seegesang | Heilung über volle KP wird zum Schild, bis 30 % der KP. |
+| Scharfzahn | King-Stein + Scope-Linse | Treffer verwirren zu 6 %. |
+| Heißbrocken | Heiß-Orb + Holzkohle | Treffer verbrennen zu 15 %. Kostet keine KP mehr. |
+| Klettdorn | Toxik-Orb + Giftstich | Treffer vergiften zu 15 %. Nur noch -25 % KP. |
+| Eisbrocken | Ewiges Eis + Schneeball | Treffer frieren zu 5 % ein. |
+| Akku | Kugelblitz + Flinkklaue | Treffer lähmen zu 10 %. |
+| Lucky Punch | Wahlband + Muskelband | Besiegt Gegner unter 10 % KP sofort. Spezielles ohne Abzug. |
+| Schutzbrille | Wahlbrille + Schlauglas | +15 % Attackengröße. Physisches ohne Abzug. |
+| Leichtstein | Wahlschal + Carbon | 8 % ausweichen. Verteidigung ohne Abzug. |
+| Machoschiene | Eisenkugel + Plateauschuhe | -20 % Schaden durch Geschosse. Tempo ohne Abzug. |
+| Allzweckschirm | Luftballon + Blendpuder | Blockt alle 15 s einen Treffer. |
+| Fokusband | Fokusgurt + Tsitrubeere | Noch eine Wiederbelebung bei 0 KP. |
+| Ovalpin | Glücks-Ei + Magnet | +20 % EP. |
+| Adamant-Orb | Leben-Orb + Expertengurt | +15 % Angriff. KP ohne Abzug. |
+| Silph Scope | Zoomlinse + Großlinse | +25 % Schaden gegen Bosse. |
+| Neutralschmuck | Seelentau + Schwächenschutz | +20 % Angriff. |
+| Fluchtknopf | Rauchball + Rote Karte | Beide wirken doppelt so oft. |
+| Düsterumhang | Bannsticker + Lydzibeere | Besiegte explodieren mit 25 % des Schadens. |
+| Schutzpolster | Beulenhelm + Offensivweste | Berührende nehmen doppelt Schaden. +15 % Verteidigung. |
+| Glattbrocken | Griffklaue + Pudersand | +20 % Attackengröße. |
+| Vitalkraut | Großwurzel + Wundersaat | Heilt 3 % des Schadens. |
+| Nassbrocken | Zauberwasser + Prunusbeere | Heilt 12 % der KP pro Minute. |

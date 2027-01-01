@@ -3,6 +3,8 @@ extends MenuPage
 ## Everything about one species. An own one can lead, one that is missing can become the next goal, and then the way to it
 ## begins right here.
 
+const _LONG: int = 110 # letters of an entry
+
 var number: int
 ## Its shiny colours are there, but the usual ones are wanted for a moment.
 var is_plain: bool = false
@@ -11,6 +13,7 @@ var _known: DexEntry
 var _family: Array[FamilyUpper.Member] = []
 var _goal: Goal # for the round on the way to it, if it is pinned
 var _part: int = 0 # of its attacks
+var _look: int = 0 # of those from older games
 var _stood_at: Vector2 = Vector2.INF
 
 
@@ -56,7 +59,7 @@ func rows() -> Array[Array]:
 	elif field == null:
 		all.append([&"lead", &"heart"])
 	if _is_met():
-		all.append([&"values", &"moves"])
+		all.append([&"values", &"moves", &"retro"] if RetroBook.of(number).size() > 1 else [&"values", &"moves"])
 		all.append([&"nature", &"ability", &"entry"] if _is_owned() and field == null else [&"ability", &"entry"])
 	all.append([&"family", &"mastery", &"past"] if _is_owned() else [&"family", &"past"])
 	if _goal != null:
@@ -105,9 +108,11 @@ func look(entry: StringName) -> EntryLook:
 			pin.is_secret = not _is_met()
 			return pin
 		&"values":
-			return EntryLook.make(Say.text("WERTE"), Lettering.MEDIUM, [ValuesUpper.best_of(record)], light)
+			return EntryLook.make(Say.text("WERTE"), Lettering.MEDIUM, [ValuesUpper.best_of(record) if RetroBook.of(number).is_empty() else Say.text("Summe %d") % ValuesUpper.total_of(record)], light)
 		&"moves":
 			return EntryLook.make(Say.text("ATTACKEN"), Lettering.MEDIUM, [MovesUpper.count_of(_known)], light)
+		&"retro":
+			return EntryLook.make(Say.text("FRÜHER"), Lettering.MEDIUM, [Say.text("%d Bilder") % RetroBook.of(number).size()], light)
 		&"nature":
 			return EntryLook.make(Say.text("WESEN"), Lettering.MEDIUM, [NatureBook.title_of(_known.nature)], light)
 		&"ability":
@@ -144,8 +149,8 @@ func _can_take_star() -> bool:
 func upper_key(entry: StringName) -> String:
 	if entry == BACK:
 		return ""
-	var what: String = entry if entry in [&"values", &"moves", &"nature", &"ability", &"family", &"past", &"entry", &"mastery"] else &"portrait"
-	return "species %d %s %s %d" % [number, what, "shiny" if _is_shiny() else "plain", hash(_known.nature) if entry == &"nature" else _part if entry == &"moves" else profile.pinned]
+	var what: String = entry if entry in [&"values", &"moves", &"nature", &"ability", &"family", &"past", &"entry", &"mastery", &"retro"] else &"portrait"
+	return "species %d %s %s %d" % [number, what, "shiny" if _is_shiny() else "plain", hash(_known.nature) if entry == &"nature" else _part if entry == &"moves" else _look if entry == &"retro" else profile.pinned]
 
 
 func upper(entry: StringName) -> PageView:
@@ -153,6 +158,7 @@ func upper(entry: StringName) -> PageView:
 	match entry:
 		&"values": view = ValuesUpper.new(profile, number, _is_shiny())
 		&"moves": view = MovesUpper.new(profile, number, _is_shiny(), _part)
+		&"retro": view = RetroUpper.new(profile, number, _look)
 		&"nature": view = NaturesUpper.new(profile, number, _is_shiny(), _known.nature)
 		&"ability": view = AbilityUpper.new(profile, number, _is_shiny())
 		&"family": view = FamilyUpper.new(profile, number, _is_shiny())
@@ -166,7 +172,9 @@ func upper(entry: StringName) -> PageView:
 				lines.append(Say.text("Sterne: %d von %d") % [_known.stars, Prestige.MOST])
 			view = SpeciesUpper.new(profile, number, lines, _is_shiny())
 			view.badge = Say.text("GEMEISTERT") if Mastery.is_mastered(_known) else ""
-		&"entry": view = SpeciesUpper.new(profile, number, [DexText.of(number)], _is_shiny())
+		&"entry":
+			view = SpeciesUpper.new(profile, number, entry_words(number), _is_shiny())
+			view.poster.kicker = SpeciesUpper.capitals(DexText.kind_of(number)) if DexText.kind_of(number) else view.poster.kicker
 		_ when _is_met():
 			view = DetailUpper.new(profile, number, _is_shiny())
 		_:
@@ -176,6 +184,17 @@ func upper(entry: StringName) -> PageView:
 	view.stood_at = _stood_at if view.is_wide() else Vector2.INF
 	_stood_at = view.feet()
 	return view
+
+
+## How large and heavy it is, and what the Pokédex writes about it.
+static func entry_words(which: int) -> Array[String]:
+	var text: String = DexText.of(which)
+	if DexText.weight_of(which) <= 0.0:
+		return [text]
+	var size: String = Say.text("%s m groß, %s kg schwer.") % [LocalText.decimal(DexText.height_of(which)), LocalText.decimal(DexText.weight_of(which))]
+	if text.length() > _LONG: # a line of its own would push it into the picture
+		return [size + " " + text]
+	return [size, text]
 
 
 func choose(entry: StringName) -> void:
@@ -200,6 +219,9 @@ func choose(entry: StringName) -> void:
 			flow.open(NaturePage.new(number))
 		&"moves": # the next ones
 			_part = (_part + 1) % MovesUpper.parts(_known, room.upper.y)
+			flow.change_picture()
+		&"retro":
+			_look = (_look + 1) % RetroBook.of(number).size()
 			flow.change_picture()
 		&"mastery":
 			if _can_take_star():

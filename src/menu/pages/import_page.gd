@@ -1,13 +1,17 @@
 class_name ImportPage
 extends MenuPage
-## Shows what is in the chosen file, and asks before it takes the place of the present save.
+## Shows what is in the chosen file or the copy of a day, and asks before it takes the place of the present save.
 
 var transfer: SaveTransfer
+## The day of the copy, "" for a file.
+var day: String = ""
+
 var _has_failed: bool = false
 
 
-func _init(from_file: SaveTransfer = null) -> void:
+func _init(from_file: SaveTransfer = null, from_day: String = "") -> void:
 	transfer = from_file
+	day = from_day
 
 
 func read() -> void:
@@ -16,7 +20,7 @@ func read() -> void:
 
 
 func title() -> String:
-	return Say.text("IMPORTIEREN")
+	return day if day else Say.text("IMPORTIEREN")
 
 
 func rows() -> Array[Array]:
@@ -35,9 +39,9 @@ func look(entry: StringName) -> EntryLook:
 	match entry:
 		NOTE:
 			var now: String = Say.text("Jetzt: %d Pokémon, %s") % [profile.owned().size(), LocalText.many(profile.numbers.rounds, Say.text("Runde"), Say.text("Runden"))]
-			return EntryLook.make(Say.text("ERSETZEN?"), Lettering.LARGE, [Say.text("Import fehlgeschlagen.") if _has_failed else now])
+			return EntryLook.make(Say.text("ERSETZEN?"), Lettering.LARGE, [(Say.text("Hat nicht geklappt.") if day else Say.text("Import fehlgeschlagen.")) if _has_failed else now])
 		&"take":
-			return EntryLook.make(Say.text("IMPORTIEREN"), Lettering.LARGE, [Say.text("Ersetzt den aktuellen Spielstand")], kind(entry))
+			return EntryLook.make(Say.text("ZURÜCKHOLEN") if day else Say.text("IMPORTIEREN"), Lettering.LARGE, [Say.text("Ersetzt den aktuellen Spielstand")], kind(entry))
 	return super(entry)
 
 
@@ -46,7 +50,7 @@ func upper_key(_entry: StringName) -> String:
 
 
 func poster(_entry: StringName) -> Poster:
-	return TransferPage.summary(transfer.preview(), transfer.has_run(), Say.text("DATEI"))
+	return TransferPage.summary(transfer.preview(), transfer.has_run(), day if day else Say.text("DATEI"))
 
 
 func choose(entry: StringName) -> void:
