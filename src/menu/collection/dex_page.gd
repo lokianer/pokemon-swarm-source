@@ -2,15 +2,58 @@ class_name DexPage
 extends SpeciesGrid
 ## The collection. All open generations follow each other in one grid, and a tab leads to each of them. The next generation is
 ## still closed: it shows shapes and says what opens it.
+##
+## They can also be sorted by their values. Then the tabs are the values, and the highest one comes first.
+
+## Changes between the order of the numbers and that of the values.
+const SORT: StringName = &"sort"
+const TOTAL: StringName = &"value_total"
+
+## In the order of ValuesUpper.values_of(), behind the sum of them all.
+const _VALUES: Array[StringName] = [TOTAL, &"value_hp", &"value_attack", &"value_defense", &"value_special_attack", &"value_special_defense", &"value_speed"]
+const _SHORT: Array[String] = ["GES.", "KP", "ANG.", "VERT.", "SP.A", "SP.V", "INIT."]
+const _LONG: Array[String] = ["Gesamt", "KP", "Angriff", "Verteidigung", "Sp.-Angriff", "Sp.-Verteid.", "Initiative"]
 
 ## Who stands for a generation as long as nobody from it is there, found out only once.
 static var _heralds: Dictionary[int, int] = {}
 
+var _is_by_value: bool = false
+var _value: StringName = TOTAL # the one that was looked at last
+var _sorted: Dictionary[StringName, Array] = {} # value -> numbers, only those that were looked at
+
 
 func read() -> void:
+	_sorted.clear()
+	if _is_by_value:
+		fill(_in_order(_value))
+		return
 	var all: Array[int] = []
 	all.assign(Array(SpeciesBook.numbers_up_to(profile.open_generation())))
 	fill(all)
+
+
+# --- Values
+
+func _in_order(value: StringName) -> Array[int]:
+	if not _sorted.has(value):
+		_sorted[value] = _sort(value)
+	return _sorted[value]
+
+
+## The highest one first, among equals the lower number. Whoever was not met yet keeps its values for itself and comes last.
+func _sort(value: StringName) -> Array[int]:
+	var all: Array[int] = []
+	all.assign(Array(SpeciesBook.numbers_up_to(profile.open_generation())))
+	var worth: Dictionary[int, int] = {}
+	for number: int in all:
+		worth[number] = _worth(number, value) if profile.entry(number).state != DexEntry.State.UNKNOWN else -1
+	all.sort_custom(func(a: int, b: int) -> bool: return worth[a] > worth[b] if worth[a] != worth[b] else a < b)
+	return all
+
+
+static func _worth(number: int, value: StringName) -> int:
+	var record: SpeciesRecord = SpeciesBook.record(number)
+	return record.total() if value == TOTAL else ValuesUpper.values_of(record)[_VALUES.find(value) - 1]
 
 
 # --- Generations
@@ -24,6 +67,8 @@ static func generation_of(tab: StringName) -> int:
 
 
 func tabs() -> Array[StringName]:
+	if _is_by_value:
+		return _VALUES
 	var all: Array[StringName] = []
 	for generation: int in range(1, mini(SpeciesBook.GENERATIONS, profile.open_generation() + 1) + 1):
 		all.append(tab_of(generation))
@@ -32,18 +77,38 @@ func tabs() -> Array[StringName]:
 
 
 func is_closed(tab: StringName) -> bool:
-	return generation_of(tab) > profile.open_generation() and generation_of(tab) != SpeciesBook.REGIONAL
+	return not _is_by_value and generation_of(tab) > profile.open_generation() and generation_of(tab) != SpeciesBook.REGIONAL
 
 
 func tab_in_view() -> StringName:
-	return tab_of(SpeciesBook.generation_of(int(list.entries[place_in_view()])))
+	return _value if _is_by_value else tab_of(SpeciesBook.generation_of(int(list.entries[place_in_view()])))
 
 
 func turn_to(tab: StringName) -> void:
-	pull_to(tab)
+	if not _is_by_value:
+		pull_to(tab)
+	elif tab != _value:
+		_value = tab
+		fill(_in_order(tab))
+
+
+func rows() -> Array[Array]:
+	return [tabs(), [LIST], [BACK, SORT, COUNT]]
+
+
+## The count needs the most room in the last row.
+func cut(row: int, column: int) -> float:
+	return [0.3, 0.61][column] if row == 2 else 0.0
+
+
+## The last row is entered at the way back, whatever the column.
+func entry_in(row: Array, side: int) -> StringName:
+	return BACK if BACK in row else super(row, side)
 
 
 func first_behind(tab: StringName) -> StringName:
+	if _is_by_value:
+		return StringName(str(_in_order(tab)[0]))
 	var generation: int = generation_of(tab) if not is_closed(tab) else profile.open_generation()
 	if generation == SpeciesBook.REGIONAL:
 		return list.entries[SpeciesBook.last_of(profile.open_generation())]
@@ -88,6 +153,9 @@ func make_face(entry: StringName) -> Face:
 	made.stars = known.stars
 	made.is_lit = known.state == DexEntry.State.EGG_READY
 	made.is_pinned = profile.pinned == known.number and known.state != DexEntry.State.OWNED
+	if _is_by_value:
+		made.word = str(_worth(known.number, _value))
+		made.is_word_first = known.state != DexEntry.State.UNKNOWN
 	if known.state == DexEntry.State.UNKNOWN:
 		made.light = Light.SHAPE
 		made.word = str(made.record.national)
@@ -100,13 +168,27 @@ func title() -> String:
 	return Say.text("POKÉDEX")
 
 
+## A value shows who is the best in it.
+func _to_show(entry: StringName) -> StringName:
+	return first_behind(entry) if _is_by_value and entry in tabs() else first_behind(tab_in_view()) if entry == SORT else super(entry)
+
+
 func kind(entry: StringName) -> PokeType.Kind:
+	if entry == SORT or _is_by_value and entry in tabs():
+		return super(_to_show(entry))
 	if entry in tabs():
 		return SpeciesBook.record(_hero_of(generation_of(entry))).types[0]
 	return super(entry)
 
 
 func look(entry: StringName) -> EntryLook:
+	if entry == SORT:
+		return EntryLook.make(Say.text("SORTIERT"), Lettering.SMALL, [Say.text("Werte") if _is_by_value else Say.text("Nummer")])
+	if _is_by_value and entry in tabs():
+		return EntryLook.make(Say.text(_SHORT[_VALUES.find(entry)]), Lettering.SMALL, [], kind(entry))
+	if _is_by_value and entry == COUNT:
+		var owned: int = profile.owned().size()
+		return EntryLook.make(Say.text("%d VON %d") % [owned, list.entries.size()], Lettering.SMALL, [Say.text(_LONG[_VALUES.find(_value)])], PokeType.Kind.NORMAL, null, float(owned) / list.entries.size())
 	if entry in tabs():
 		var generation: int = generation_of(entry)
 		var word: String = Say.text("GEN. %d") % generation if tabs().size() <= 5 else str(generation)
@@ -177,6 +259,10 @@ static func _missing(count: int) -> String:
 
 
 func choose(entry: StringName) -> void:
+	if entry == SORT:
+		_is_by_value = not _is_by_value
+		flow.refresh()
+		return
 	super(entry)
 	if list.has(entry):
 		flow.open(SpeciesPage.new(int(entry)))

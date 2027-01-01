@@ -117,6 +117,9 @@ static func prepare_fusion(pair: String) -> void:
 	for title: String in _fusion_sheets:
 		if _fusion_sheets[title] == sheet:
 			fusion(title)
+	for value: Variant in (FusionShow.all()[pair] as FusionShow).motion.values(): # some of its pictures can be in another sheet
+		if value is String and _fusion_sheets.has(value):
+			fusion(value as String)
 
 
 ## Gives the memory back. What is needed again is loaded again.

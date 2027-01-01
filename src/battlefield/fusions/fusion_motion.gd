@@ -12,16 +12,16 @@ const _FAINT: float = 0.5
 static func make(show: FusionShow, field: Attacks) -> FusionMotion:
 	EffectBook.prepare_fusion(show.pair)
 	match show.motion.get("kind", ""):
+		"arcs": return ArcsMotion.new(field, show)
 		"outbreak": return OutbreakMotion.new(field, show)
 		"rain": return RainMotion.new(field, show)
 		"rays": return RaysMotion.new(field, show)
+		"rings": return RingsMotion.new(field, show)
 		"seekers": return SeekersMotion.new(field, show)
 		"swing": return SwingMotion.new(field, show)
 		"volley": return VolleyMotion.new(field, show)
 	match show.pair:
 		"BUG+BUG": return HiveFuryMotion.new(field, show.form)
-		"DRAGON+DRAGON": return DragonEmperorMotion.new(field, show.form)
-		"DRAGON+WATER": return SeaSerpentMotion.new(field, show.form)
 		"ELECTRIC+ICE": return NorthernLightsMotion.new(field, show.form)
 		"ELECTRIC+STEEL": return RailgunMotion.new(field, show.form)
 		"FIRE+FIRE": return SupernovaMotion.new(field, show.form)
@@ -29,9 +29,6 @@ static func make(show: FusionShow, field: Attacks) -> FusionMotion:
 		"FIRE+ROCK": return VolcanoMotion.new(field, show.form)
 		"FLYING+ROCK": return MeteoriteMotion.new(field, show.form)
 		"FLYING+FLYING": return CycloneMotion.new(field, show.form)
-		"GHOST+GHOST": return DanseMacabreMotion.new(field, show.form)
-		"GHOST+WATER": return GhostShipMotion.new(field, show.form)
-		"GRASS+GROUND": return WorldTreeMotion.new(field, show.form)
 		"NORMAL+NORMAL": return RawPowerMotion.new(field, show.form)
 		"STEEL+STEEL": return ThousandBladesMotion.new(field, show.form)
 		"WATER+WATER": return TsunamiMotion.new(field, show.form)

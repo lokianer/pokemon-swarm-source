@@ -283,7 +283,7 @@ The last 12 challenges stay in the list with your best time.
 
 ## Pokédex
 
-"Pokémon" only shows yours, sorted by newest, level or type. "Pokédex" shows all of them by generation. Select one to open its page:
+"Pokémon" only shows yours, sorted by newest, level or type. "Pokédex" shows all of them by generation. "Sorted" switches to the stats: pick total, HP, attack and so on at the top, the highest value comes first. Select one to open its page:
 
 | Entry | What it does |
 |---|---|

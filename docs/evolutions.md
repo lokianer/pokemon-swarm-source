@@ -170,7 +170,7 @@ These are the families, with all their evolutions:
 | Hypno Tide | Water + Psychic |
 | Swamp Plague | Water + Bug |
 | Cliffbreaker | Water + Rock |
-| Ghost Ship | Water + Ghost |
+| Ghost Tide | Water + Ghost |
 | Sea Serpent | Water + Dragon |
 | Deep Sea | Water + Dark |
 | Harpoon | Water + Steel |
@@ -194,7 +194,7 @@ These are the families, with all their evolutions:
 | Winter Rose | Grass + Ice |
 | Thorn Fist | Grass + Fighting |
 | Nightshade | Grass + Poison |
-| World Tree | Grass + Ground |
+| Tangled Roots | Grass + Ground |
 | Petal Storm | Grass + Flying |
 | Dream Bloom | Grass + Psychic |
 | Thorn Brood | Grass + Bug |

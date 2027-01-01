@@ -114,9 +114,12 @@ dem Maßstab aus `tests/attack_yardstick.gd`: Jede Stufe macht das Anderthalbfac
 - **Fusion mit eigener Animation:** Eintrag in `data/attacks/fusion_shows.json`, Bilder und Icon in einem Teil von
   `tools/fusion_art.py`. `"motion"` wählt einen gemeinsamen Ablauf: `outbreak` (etwas bricht aus dem Boden, als Fläche, Linie, Fächer,
   Kreis, Spirale oder Ring, der sich schließt), `rain` (etwas fällt vom Himmel), `volley` (vieles fliegt oder rollt los, auch hin und
-  zurück oder an einer Kette), `swing` (Schweres kreist um dich), `rays` (Strahlen drehen sich), `seekers` (jedes sucht sich ein Ziel). Sonst bekommt sie eine eigene
+  zurück oder an einer Kette), `swing` (Schweres kreist um dich), `rays` (Strahlen drehen sich), `seekers` (jedes sucht sich ein Ziel), `arcs`
+  (Blitze springen aus dir), `rings` (Ringe laufen nach außen). Sonst bekommt sie eine eigene
   Klasse in `src/battlefield/fusions`. Jeder Teil
-  von `tools/fusion_art.py` hat sein eigenes Bild in `assets/effects/fusions`, geladen wird es erst, wenn die Fusion entsteht. Danach
+  von `tools/fusion_art.py` hat sein eigenes Bild in `assets/effects/fusions`, geladen wird es erst, wenn die Fusion entsteht.
+  Wie groß ein Bild im Spiel ist, steht in `tools/fusion_sizes.json`. Keine großen Figuren in der Mitte, und höchstens etwa ein Drittel
+  des Bildes verdecken. Danach
   Stärke (`tests/attack_yardstick.gd -- shows`) und Tempo (`tests/paint_speed.gd`) messen
 - **Item:** `data/items/name.tres` (`StatUpgrade`), Bild in `ITEMS` von `tools/import_assets.py`
 - **Test** (ohne Eintrag): `tests/test_name.gd` mit `extends TestCase`, jede Methode `test_…` läuft auf einem frischen Exemplar

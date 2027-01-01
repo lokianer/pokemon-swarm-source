@@ -99,13 +99,12 @@ Defeated Pokémon and gained levels pay for eggs. That is how you get new Pokém
 - a round can be stopped and continued later
 - the save can be exported and imported on another device
 
-## New in 1.2.1
+## New in 1.2.2
 
-- Stones, Linking Cords and other evolution items are only needed once per evolution
-- Poké Balls and special places are closer, Alpha Pokémon are rarer
-- the large side of the menus shows stats, types and weaknesses, favorites have a heart
-- every Pokémon raises your chances in the daily lot
-- all 20 natures with full friendship
+- most fusions are smaller and clearer, 54 have a new animation
+- all fusions cover about the same share of the screen
+- Iron Fist and Harpoon push enemies away instead of pulling them in
+- the Pokédex can be sorted by stats
 
 All changes are in the [releases](https://github.com/lokianer/pokemon-swarm-source/releases).
 

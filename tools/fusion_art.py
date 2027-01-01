@@ -9,6 +9,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import type_effects
 
+# How large each picture is shown, as a share of how it is drawn, and how much of a ground can be seen. 0: nobody uses it, so it is left out.
+SIZES = json.loads((pathlib.Path(__file__).resolve().parent / "fusion_sizes.json").read_text(encoding="utf-8"))
+
 OUT = pathlib.Path(__file__).resolve().parent.parent / "assets" / "effects" / "fusions"
 WIDTH = 1024
 LARGEST = 4096       # what every graphics card can take
@@ -23,7 +26,7 @@ PARTS = ("fusion_art_tree", "fusion_art_volcano", "fusion_art_sky", "fusion_art_
          "fusion_art_currents", "fusion_art_flights", "fusion_art_embers", "fusion_art_visions",
          "fusion_art_insects", "fusion_art_punches", "fusion_art_lairs", "fusion_art_thickets",
          "fusion_art_broods", "fusion_art_knuckles", "fusion_art_plagues", "fusion_art_gazes",
-         "fusion_art_stings", "fusion_art_brawls", "fusion_art_sparks", "fusion_art_spells")       # more of the same, each with its own pictures() and icons()
+         "fusion_art_stings", "fusion_art_brawls", "fusion_art_sparks", "fusion_art_spells", "fusion_art_calm")       # more of the same, each with its own pictures() and icons()
 noise = type_effects.noise
 
 
@@ -74,10 +77,33 @@ def outlined(im, colour, wrap=False):
     return out
 
 
+def resized(im, share, seen=1.0):
+    """Smaller without new colours: each pixel gets the colour that covers most of it, the dark line around a shape counts a little more."""
+    w, h = im.size; wide, high = max(1, round(w * share)), max(1, round(h * share)); a = im.load(); out = Image.new("RGBA", (wide, high)); b = out.load()
+    parts = lambda i, n, whole: [(k, min(k + 1, (i + 1) * whole / n) - max(k, i * whole / n)) for k in range(int(i * whole / n), min(whole, math.ceil((i + 1) * whole / n)))]
+    columns = [parts(x, wide, w) for x in range(wide)]
+    for y in range(high):
+        rows = parts(y, high, h)
+        for x in range(wide):
+            found = {}
+            for j, tall in rows:
+                for i, broad in columns[x]:
+                    c = a[i, j]; c = c if c[3] else (0, 0, 0, 0)
+                    found[c] = found.get(c, 0) + tall * broad * (1.25 if c[3] and sum(c[:3]) < 200 else 1)
+            empty = found.pop((0, 0, 0, 0), 0)
+            if found and sum(found.values()) >= empty: c = max(found, key=found.get); b[x, y] = (*c[:3], round(c[3] * seen))
+    return out
+
+
+def sized(name, row):
+    share, seen = SIZES.get(name, (1, 1))
+    return row if share == seen == 1 else ([resized(im, share, seen) for im in row[0]], *row[1:])
+
+
 def made_by(name):
     """The pictures of a part in a sheet of their own, and its icons, which all share one."""
     part = importlib.import_module(name)
-    return packed(name.removeprefix("fusion_art_"), {n: type_effects.entry(*row) for n, row in part.pictures().items()}), {pair: type_effects.entry([im], 1, 1) for pair, im in part.icons().items()}
+    return packed(name.removeprefix("fusion_art_"), {n: type_effects.entry(*sized(n, row)) for n, row in part.pictures().items() if SIZES.get(n, (1, 1))[0]}), {pair: type_effects.entry([im], 1, 1) for pair, im in part.icons().items()}
 
 
 def packed(title, made):

@@ -328,6 +328,8 @@ func _lay_out() -> void:
 					share = page.splits()[i]
 					if size.x < 300.0: # little room: closer to the middle
 						share = lerpf(share, 0.5, 0.6)
+				elif page.cut(i, column) > 0.0:
+					share = page.cut(i, column)
 				right = size.x * share + (y + next) * 0.5 * Slant.LEAN - _GAP * 0.5
 			_add_cell(row[column] as StringName, Rect2(left, top, right - left, bottom - top))
 			left = right + _GAP

@@ -201,7 +201,13 @@ func _draw_word(on: CanvasItem, area: Rect2, face: SpeciesGrid.Face, is_roomy: b
 		Lettering.write_right(on, Lettering.SMALL, Slant.to_screen(area.end.x - 5.0, area.end.y - 6.0).floor(), face.word, _own(face)[Ramp.GLOW] if is_here else _own(face)[Ramp.LIGHT])
 	else:
 		var at: Vector2 = Slant.to_screen(area.position.x + 3.0, area.end.y - 3.0).floor()
-		Lettering.write(on, Lettering.FINE, Vector2(maxf(at.x, 2.0), at.y), face.word, _own(face)[Ramp.GLOW] if is_here else ramp[Ramp.LIGHT].lerp(ramp[Ramp.INK], 0.25))
+		at.x = maxf(at.x, 2.0)
+		if face.is_word_first:
+			for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN, Vector2.ONE] as Array[Vector2]:
+				Lettering.write(on, Lettering.FINE, at + way, face.word, ramp[Ramp.INK])
+			Lettering.write(on, Lettering.FINE, at, face.word, ramp[Ramp.GLOW])
+			return
+		Lettering.write(on, Lettering.FINE, at, face.word, _own(face)[Ramp.GLOW] if is_here else ramp[Ramp.LIGHT].lerp(ramp[Ramp.INK], 0.25))
 
 
 ## What makes it special, in the upper right corner.

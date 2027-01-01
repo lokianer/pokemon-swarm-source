@@ -365,7 +365,4 @@ def pictures():
     }
 
 
-def icons():
-    """For cards and lists, at most 50 pixels wide and high: the tree of light on its roots."""
-    tree = light_tree(6, .34, 3); roots = root_web(6, (48, 22), 23, 7, 26, 4); im = Image.new("RGBA", (48, 50)); im.alpha_composite(roots, (0, 28)); im.alpha_composite(tree, ((48 - tree.width) // 2, 40 - tree.height))
-    return {"GRASS+GROUND": im.point([*range(256)] * 3 + [255 if a else 0 for a in range(256)])}
+def icons(): return {}

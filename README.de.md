@@ -99,13 +99,12 @@ Besiegte Pokémon und Level bezahlen die Eier. So bekommst du neue Pokémon, man
 - eine Runde lässt sich unterbrechen und später fortsetzen
 - der Spielstand lässt sich exportieren und auf einem anderen Gerät importieren
 
-## Neu in 1.2.1
+## Neu in 1.2.2
 
-- Steine, Verbindungsschnur und andere Entwicklungsitems braucht jede Entwicklung nur noch einmal
-- Pokébälle und besondere Orte liegen näher, Alpha-Pokémon sind seltener
-- die große Seite der Menüs zeigt Werte, Typen und Schwächen, Lieblinge haben ein Herz
-- jedes Pokémon erhöht die Chancen beim Glückslos
-- alle 20 Wesen mit voller Freundschaft
+- die meisten Fusionen sind kleiner und übersichtlicher, 54 haben eine neue Animation
+- alle Fusionen verdecken ungefähr gleich viel vom Bild
+- Eisenfaust und Harpune stoßen Gegner weg, statt sie heranzuziehen
+- der Pokédex lässt sich nach Werten sortieren
 
 Alle Änderungen stehen bei den [Releases](https://github.com/lokianer/pokemon-swarm-source/releases).
 

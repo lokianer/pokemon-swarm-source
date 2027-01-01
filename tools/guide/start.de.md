@@ -283,7 +283,7 @@ Die letzten 12 Herausforderungen bleiben mit deiner Bestzeit in der Liste.
 
 ## Pokédex
 
-„Pokémon“ zeigt nur deine, sortiert nach neuesten, Level oder Typ. „Pokédex“ zeigt alle, nach Generation. Wähle eins aus, um seine Seite zu öffnen:
+„Pokémon“ zeigt nur deine, sortiert nach neuesten, Level oder Typ. „Pokédex“ zeigt alle, nach Generation. „Sortiert“ wechselt zu den Werten: Oben wählst du Gesamt, KP, Angriff und so weiter, der höchste Wert steht vorn. Wähle eins aus, um seine Seite zu öffnen:
 
 | Eintrag | Funktion |
 |---|---|

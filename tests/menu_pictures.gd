@@ -267,6 +267,8 @@ func _walk() -> void:
 	await _menu("leader", [&"arenas", &"0", &"leader"])
 	await _menu("pokemon", [&"pokemon"])
 	await _menu("dex", [&"dex"], &"25")
+	await _menu("dex_values", [&"dex", &"sort"], &"value_attack")
+	await _menu("dex_total", [&"dex", &"sort", &"value_total"])
 	await _menu("species", [&"dex", &"25"])
 	await _menu("name", [&"dex", &"25", &"name"], &"letter_K")
 	await _menu("moves", [&"dex", &"25"], &"moves")

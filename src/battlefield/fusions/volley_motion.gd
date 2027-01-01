@@ -11,6 +11,8 @@ var _first: float = 0.2
 var _every: float = 0.1
 ## They turn round at the end and come back.
 var _returns: bool = false
+## Also on their way back they push everybody away from the user.
+var _pushes: bool = false
 ## How far they stray: radians to each side, and pixels beside the user where they begin.
 var _spread: float = 0.0
 var _beside: float = 0.0
@@ -79,7 +81,7 @@ func _move(body: Body, _delta: float) -> void:
 				body.hit[number] = body.time
 				if _strike_picture and (enemy.number + i) % _strike_each == 0:
 					_show_hit(body, enemy.middle())
-				_field.strike(enemy, body.slot, -way if comes_back else way)
+				_field.strike(enemy, body.slot, -way if comes_back and not _pushes else way)
 
 
 func _gone(body: Body, i: int) -> float:

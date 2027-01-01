@@ -170,7 +170,7 @@ Diese Familien gehören dazu, mit allen Entwicklungen:
 | Hypnoflut | Wasser + Psycho |
 | Sumpfplage | Wasser + Käfer |
 | Klippenbrecher | Wasser + Gestein |
-| Geisterschiff | Wasser + Geist |
+| Geisterflut | Wasser + Geist |
 | Seeschlange | Wasser + Drache |
 | Tiefsee | Wasser + Unlicht |
 | Harpune | Wasser + Stahl |
@@ -194,7 +194,7 @@ Diese Familien gehören dazu, mit allen Entwicklungen:
 | Winterrose | Pflanze + Eis |
 | Dornenfaust | Pflanze + Kampf |
 | Tollkirsche | Pflanze + Gift |
-| Weltenbaum | Pflanze + Boden |
+| Wurzelwerk | Pflanze + Boden |
 | Blütensturm | Pflanze + Flug |
 | Traumblüte | Pflanze + Psycho |
 | Dornenbrut | Pflanze + Käfer |

@@ -292,6 +292,47 @@ func test_the_shoulder_buttons_turn_the_tabs() -> void:
 	equal(flow.marked(), _entry(1), "and back, but not over the end")
 
 
+func test_everybody_can_be_sorted_by_value() -> void:
+	var profile: Profile = Profiles.evenings()
+	var page: DexPage = DexPage.new()
+	var flow: MenuFlow = _opened(page, profile)
+	var by_number: Array[StringName] = page.list.entries
+	flow.choose_entry(DexPage.SORT)
+	equal(page.marked, DexPage.SORT, "the mark stays on the button")
+	equal(page.tabs().size(), 7, "the sum and six values")
+	for i: int in page.tabs().size():
+		flow.mark(page.tabs()[i])
+		page.step(_TICK)
+		equal(page.tab_in_view(), page.tabs()[i], "marking a value is enough")
+		equal(page.list.entries.size(), by_number.size(), "nobody is missing")
+		var last: int = 9999
+		for entry: StringName in page.list.entries:
+			var record: SpeciesRecord = SpeciesBook.record(int(entry))
+			if profile.entry(int(entry)).state == DexEntry.State.UNKNOWN:
+				last = -1
+				equal(page.face(entry).word, str(record.national), "a shape does not tell its value")
+				continue
+			var worth: int = record.total() if i == 0 else ValuesUpper.values_of(record)[i - 1]
+			check(worth <= last, "%s comes behind those with more" % record.title)
+			equal(page.face(entry).word, str(worth), "the value of %s" % record.title)
+			last = worth
+	flow.choose_entry(page.tabs()[2])
+	equal(page.marked, page.list.entries[0], "taking a value leads to the best one")
+	flow.choose_entry(DexPage.SORT)
+	equal(page.list.entries, by_number, "and back to the numbers")
+	equal(page.tab_in_view(), &"gen_1", "with the generations")
+
+
+func test_sorting_everybody_does_not_make_the_menu_wait() -> void:
+	var page: DexPage = DexPage.new()
+	var flow: MenuFlow = _opened(page, Profiles.everything())
+	var started: int = Time.get_ticks_usec()
+	flow.choose_entry(DexPage.SORT)
+	var took: float = (Time.get_ticks_usec() - started) / 1000.0
+	print("        sorting everybody takes %.1f ms" % took)
+	check(took < 250.0, "it takes %.1f ms" % took)
+
+
 # --- The page of one species
 
 

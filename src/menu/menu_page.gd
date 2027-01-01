@@ -62,6 +62,11 @@ func splits() -> Array[float]:
 	return []
 
 
+## Where an entry of a row with more than two ends, as a share of the width. 0 if all are equally wide.
+func cut(_row: int, _column: int) -> float:
+	return 0.0
+
+
 ## In capitals, for example POKÉDEX. Stands at the head of the lower screen and says where the player is.
 func title() -> String:
 	return (get_script() as Script).get_global_name().trim_suffix("Page").to_upper()

@@ -1,14 +1,12 @@
 class_name RawPowerMotion
 extends FusionMotion
-## The head of a spirit beast appears above the user and roars: waves of pressure run through everybody in front of it.
+## Waves of pressure run from the user through everybody in front.
 
 const _WAVES: int = 4
 const _FIRST: float = 0.3 # seconds
 const _BETWEEN: float = 0.24
 const _WIDE: float = 0.72 # radians to each side
 const _ARCS: int = 7 # pieces of a wave
-const _HIGH: float = 40.0
-const _ROARS: float = 1.25 # seconds until the head is torn apart
 
 
 func use(slot: AttackSlot) -> bool:
@@ -46,7 +44,6 @@ func paint_ground(canvas: CanvasItem) -> void:
 
 func paint_air(canvas: CanvasItem) -> void:
 	var ring: EffectPicture = EffectBook.fusion("force_ring")
-	var beast: EffectPicture = EffectBook.fusion("beast")
 	for body: Body in bodies:
 		for wave: int in _WAVES:
 			var out: float = _out(body, wave)
@@ -56,10 +53,3 @@ func paint_air(canvas: CanvasItem) -> void:
 			for i: int in _ARCS:
 				var way: Vector2 = body.way.rotated(_WIDE * (2.0 * i / (_ARCS - 1.0) - 1.0))
 				ring.paint(canvas, body.at + way * out, clampi(1 + floori(share * (ring.frames - 1) + 0.8 * AttackPaint.noise(i, wave)), 1, ring.frames - 1), _clear((1.0 - share) * 4.0), way.x < 0.0, i % 2 == 0, body.large)
-		var frame: int = floori(body.time * beast.speed)
-		if frame >= 3:
-			frame = 3 + (frame - 3) % 3
-		if body.time >= _ROARS:
-			frame = 6 + floori((body.time - _ROARS) * beast.speed * 0.7)
-		if frame < beast.frames:
-			beast.paint(canvas, body.at - Vector2(0, _HIGH), frame, Color.WHITE, body.way.x < 0.0, false, body.large)

@@ -542,9 +542,5 @@ def pictures():
 def icons():
     """For cards and lists, at most 50 pixels wide and high."""
     dance = Image.new("RGBA", (44, 40)); dance.alpha_composite(ghost_flame(0), (1, 20)); dance.alpha_composite(ghost_flame(2), (31, 20)); dance.alpha_composite(dancer(1), (6, 0))
-    head = dragon_head(0, 1); big = ship(0).load(); boat = Image.new("RGBA", (46, 44)); b = boat.load()
-    for y in range(44):          # half as large: of every four pixels the brightest, if two of them are filled
-        for x in range(46):
-            four = [c for c in (big[x * 2 + i, y * 2 + j] for i in (0, 1) for j in (0, 1)) if c[3]]
-            if len(four) > 1: b[x, y] = max(four, key=lambda c: (c[3] == 255, c[1]))[:3] + (255,)
-    return {"GHOST+WATER": boat, "GHOST+GHOST": dance.crop(dance.getbbox()), "DRAGON+DRAGON": head.crop(head.getbbox())}
+    head = dragon_head(0, 1)
+    return {"GHOST+GHOST": dance.crop(dance.getbbox()), "DRAGON+DRAGON": head.crop(head.getbbox())}

@@ -7,8 +7,8 @@ const _AFTER: float = 0.85
 const _ABOVE: float = 34.0 # pixels
 const _DUST: int = 26
 const _FIRST: float = 26.0 # pixels to the first ring of fire: the user stays visible
-const _RING: float = 25.0
-const _BESIDE: float = 24.0
+const _RING: float = 32.0
+const _BESIDE: float = 32.0
 const _ASTRAY: float = 9.0
 
 

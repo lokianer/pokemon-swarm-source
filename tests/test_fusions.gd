@@ -16,6 +16,22 @@ func test_a_second_use_takes_nothing_from_the_first() -> void:
 		check(share > 1.5 and share < 2.25, "%s, two uses one shortly after the other: %d hits after %d" % [pair, twice, once])
 
 
+## Where its things stand around the middle, as seen from above.
+func _places(pair: String) -> PackedVector2Array:
+	var field: AttackField = AttackField.new(tree)
+	field.add(40, 100000.0)
+	field.gather(200)
+	field.attacks.learn(FormBench.fused(pair))
+	field.attacks.slots[0].wait = 0.0
+	field.attacks.step(AttackField.TICK, field.field.sheet)
+	var body: AttackMotion.Body = field.attacks._motion_of(field.attacks.slots[0]).bodies[0]
+	var found: PackedVector2Array = []
+	for place: Vector2 in body.points:
+		found.append((place - body.at) / Vector2(1.0, OutbreakMotion.FLAT))
+	field.close()
+	return found
+
+
 ## Nobody moves and nobody falls, so each use hits the same.
 func _hits(pair: String, uses: int) -> int:
 	var field: AttackField = AttackField.new(tree)
@@ -28,3 +44,18 @@ func _hits(pair: String, uses: int) -> int:
 		field.attacks.step(AttackField.TICK, field.field.sheet)
 	field.close()
 	return field.hits
+
+
+## Four bent arms look like a swastika. So nothing may stand in the same places again after a quarter turn.
+func test_no_spiral_has_four_arms() -> void:
+	for pair: String in FusionShow.all():
+		if FusionShow.all()[pair].motion.get("layout", "") != "spiral":
+			continue
+		var places: PackedVector2Array = _places(pair)
+		var again: int = 0
+		for place: Vector2 in places:
+			for other: Vector2 in places:
+				if place.rotated(TAU / 4).distance_to(other) < 6.0:
+					again += 1
+					break
+		check(places.size() > 0 and again < places.size() * 0.5, "%s: %d of %d stand there again after a quarter turn" % [pair, again, places.size()])

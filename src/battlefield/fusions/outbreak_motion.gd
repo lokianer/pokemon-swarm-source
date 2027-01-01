@@ -3,11 +3,11 @@ extends FusionMotion
 ## A net spreads over the ground and things break out of it: all over a place, in a line, in the arms of a spiral or in a ring that
 ## closes. Many shows work like this one, what makes them different are their pictures and the values under "motion" in fusion_shows.json.
 
-const _FLAT: float = 0.75
+const FLAT: float = 0.75
 const _GOLDEN: float = 2.4 # radians from one thing to the next, so that they never stand in rows
 const _AGAIN: float = 0.15
 const _FADE: float = 0.4
-const _ARMS: int = 4
+const _ARMS: int = 6 # like a snowflake. Never four: bent like these they look like a swastika
 const _WIDE: float = 0.62 # radians to each side of a fan
 const _WINDS: float = 1.5 # radians from the beginning of an arm to its end
 
@@ -34,6 +34,8 @@ var _lands: float = 0.0
 var _strike_picture: String = ""
 ## Its picture looks to the right, and it is turned to the middle.
 var _faces: bool = false
+## Turned away from the middle instead.
+var _outwards: bool = false
 ## Seconds until the first one, and from one to the next.
 var _first: float = 0.35
 var _every: float = 0.1
@@ -120,15 +122,18 @@ func _place(body: Body, i: int) -> Vector2:
 		var apex: Vector2 = body.at - body.way * body.slot.attack.reach * 0.55
 		return apex + body.way.rotated(_WIDE * (2.0 * fposmod(i * 0.618 + 0.5, 1.0) - 1.0)) * _out(body, i)
 	if _layout == "circle":
-		return body.at + Vector2.from_angle(TAU * (i % _count + 0.5 * floorf(float(i) / _count)) / _count + body.at.x * 0.37) * Vector2(1.0, _FLAT) * body.size
+		return body.at + Vector2.from_angle(TAU * (i % _count + 0.5 * floorf(float(i) / _count)) / _count + body.at.x * 0.37) * Vector2(1.0, FLAT) * body.size
 	if _layout == "spiral":
-		return body.at + Vector2.from_angle(TAU * (i % _ARMS) / _ARMS + _WINDS * _out(body, i) / body.size + body.at.x * 0.37) * Vector2(1.0, _FLAT) * _out(body, i)
-	return body.at + Vector2.from_angle(i * _GOLDEN + body.at.x * 0.37) * Vector2(1.0, _FLAT) * _out(body, i)
+		var place: int = i % _count
+		var beside: int = mini(_ARMS, _count - place + place % _ARMS) # the last ones share the whole circle
+		return body.at + Vector2.from_angle(TAU * (place % _ARMS) / beside + _WINDS * _out(body, i) / body.size + body.at.x * 0.37) * Vector2(1.0, FLAT) * _out(body, i)
+	return body.at + Vector2.from_angle(i * _GOLDEN + body.at.x * 0.37) * Vector2(1.0, FLAT) * _out(body, i)
 
 
 func paint_ground(canvas: CanvasItem) -> void:
 	for body: Body in bodies:
-		_net(canvas, _web, body.at + Vector2(0, 5), body.time, _stays - 0.1, _web_grows, _web_beats, body.large)
+		if _web:
+			_net(canvas, _web, body.at + Vector2(0, 5), body.time, _stays - 0.1, _web_grows, _web_beats, body.large)
 		if _crown and _crown_behind:
 			_paint_crown(canvas, body)
 
@@ -159,7 +164,7 @@ func _paint_things(canvas: CanvasItem, body: Body) -> void:
 	for i: int in there:
 		var frame: int = thing.frame_at(body.time - _breaks_out(body, i))
 		if _stands:
-			thing.stand(canvas, body.points[i] + Vector2(0, 6), frame, Color.WHITE, body.points[i].x > body.at.x if _faces else i % 2 == 0, body.large)
+			thing.stand(canvas, body.points[i] + Vector2(0, 6), frame, Color.WHITE, (body.points[i].x > body.at.x) != _outwards if _faces else i % 2 == 0, body.large)
 		else:
 			thing.paint(canvas, body.points[i], frame, Color.WHITE, i % 2 == 0, false, body.large)
 
@@ -170,5 +175,5 @@ func _paint_motes(canvas: CanvasItem, body: Body) -> void:
 	for i: int in _motes:
 		var age: float = body.time - _first - (_stays - _first - lasts) * i / _motes
 		if age >= 0.0 and age < lasts:
-			var at: Vector2 = body.at + Vector2.from_angle(TAU * AttackPaint.noise(i, 71)) * Vector2(1.0, _FLAT) * body.size * sqrt(AttackPaint.noise(i, 72))
+			var at: Vector2 = body.at + Vector2.from_angle(TAU * AttackPaint.noise(i, 71)) * Vector2(1.0, FLAT) * body.size * sqrt(AttackPaint.noise(i, 72))
 			mote.paint(canvas, at + Vector2(4.0 * sin(age * 6.0 + i), -8.0 - _rises * age), mote.frame_at(age), _clear((lasts - age) * 6.0), i % 2 == 0)

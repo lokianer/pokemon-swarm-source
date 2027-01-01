@@ -1,6 +1,6 @@
 class_name RaysMotion
 extends FusionMotion
-## An eye opens above the user. Its gaze are rays that turn around the user. The values are under "motion" in fusion_shows.json.
+## Rays turn around the user. They come from an eye that opens above the user, or out of the user. The values are under "motion" in fusion_shows.json.
 
 const _OPENS: float = 0.4 # seconds
 const _CLOSES: float = 0.3
@@ -58,19 +58,21 @@ func _end(body: Body, ray: int, time: float) -> Vector2:
 
 func paint_ground(canvas: CanvasItem) -> void:
 	for body: Body in bodies:
-		_net(canvas, _web, body.at + Vector2(0, 6), body.time, _OPENS + _looks, 4, 4, body.large)
+		if _web:
+			_net(canvas, _web, body.at + Vector2(0, 6), body.time, _OPENS + _looks, 4, 4, body.large)
 
 
 func paint_air(canvas: CanvasItem) -> void:
 	var burst: EffectPicture = EffectBook.fusion(_burst)
 	for body: Body in bodies:
-		var eye: Vector2 = body.at - Vector2(0, _high)
+		var eye: Vector2 = body.at - Vector2(0, _high if _eye else 0.0)
 		if _is_open(body):
 			for ray: int in _rays:
 				_paint_ray(canvas, body, ray, eye)
 				burst.paint(canvas, _end(body, ray, body.time), floori(body.time * burst.speed) % 3)
 		_paint_hits(canvas, body, burst)
-		_net(canvas, _eye, eye, body.time, _OPENS + _looks, 4, 4, 1.0, 1.0)
+		if _eye:
+			_net(canvas, _eye, eye, body.time, _OPENS + _looks, 4, 4, 1.0, 1.0)
 
 
 func _paint_ray(canvas: CanvasItem, body: Body, ray: int, eye: Vector2) -> void:

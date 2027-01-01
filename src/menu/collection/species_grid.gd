@@ -24,6 +24,8 @@ class Face:
 	var is_shiny: bool = false
 	## A number or a level.
 	var word: String = ""
+	## The word matters more than the picture: it is bright and has a rim.
+	var is_word_first: bool = false
 	## Something waits here: a golden lamp.
 	var is_lit: bool = false
 	## The player wants it next.
