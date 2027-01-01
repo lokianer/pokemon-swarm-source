@@ -99,6 +99,11 @@ Defeated Pokémon and gained levels pay for eggs. That is how you get new Pokém
 - a round can be stopped and continued later
 - the save can be exported and imported on another device, and the game keeps a copy of the last 7 days you played
 
+## New in 1.3.0
+
+- **Keys:** on a PC you can change keys and gamepad buttons, also the one for one or two windows: Settings, Keys
+- the EXE is 16 MB smaller, with the same picture, sound and speed
+
 ## New in 1.2.4
 
 - **Finale:** after nine stages you can choose a fight against Mewtwo in three parts. A win brings a crown and a place in the hall of fame
@@ -129,6 +134,8 @@ All changes are in the [releases](https://github.com/lokianer/pokemon-swarm-sour
 | Choose a card | `1` `2` `3` or arrows and Enter | d-pad and bottom button | tap |
 | Menu | `Esc` | Start | button at the top right |
 | Arrangement of the screens | `Tab` | Select | |
+
+On a PC you can change the keys and buttons in the settings.
 
 Everything else is in the guide: [first start](https://lokianer.github.io/pokemon-swarm-source/start.html) · [evolutions](https://lokianer.github.io/pokemon-swarm-source/evolving.html) · [items](https://lokianer.github.io/pokemon-swarm-source/items.html) · [attacks](https://lokianer.github.io/pokemon-swarm-source/attacks.html) · [fusions](https://lokianer.github.io/pokemon-swarm-source/fusions.html) · [next generation](https://lokianer.github.io/pokemon-swarm-source/generations.html)
 

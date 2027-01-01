@@ -283,6 +283,10 @@ func _walk() -> void:
 	await _menu("ditto", [&"dex", &"132"], &"moves")
 	_main.menus.flow.open_main(NewsPage.new())
 	await _save("news")
+	await _menu("settings_keys", [&"settings"], &"keys")
+	for entry: StringName in [&"up", &"view", &"lock", &"reset"]:
+		await _menu("keys_" + entry, [&"settings", &"keys"], entry)
+	await _menu("keys_wait", [&"settings", &"keys", &"view"])
 	await _menu("transfer", [&"settings", &"transfer"])
 	await _days()
 	await _menu("settings_map", [&"settings"], &"map")

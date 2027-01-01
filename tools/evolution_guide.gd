@@ -168,7 +168,7 @@ const _FUSION_DE: String = """
 
 | Was | Regel |
 |---|---|
-| Kraft | %s-mal so stark wie die stärkere der beiden. |
+| Kraft | Im Vergleich zur stärkeren der beiden: %s. |
 | Muster | Jede Fusion hat ein eigenes. Auf der Karte steht, aus welchen Attacken sie wird. |
 | Typen | Sie hat beide. Bei jedem Gegner zählt der bessere. |
 | Zustände | Sie behält die von beiden, zum Beispiel Brand und Paralyse. |
@@ -194,7 +194,7 @@ const _FUSION_EN: String = """
 
 | What | Rule |
 |---|---|
-| Power | %s times as strong as the stronger of the two. |
+| Power | Compared with the stronger of the two: %s. |
 | Pattern | Every fusion has its own. The card says which attacks it is made of. |
 | Types | It has both. Against each enemy the better one counts. |
 | Status effects | It keeps those of both, such as burn and paralysis. |
@@ -243,7 +243,9 @@ func _guide(english: bool) -> String:
 ## Every pair of types and what its attack is called.
 func _fusions(english: bool) -> String:
 	var rules: AttackRules = AttackBook.rules()
-	var factor: String = str(rules.fused) if english else str(rules.fused).replace(".", ",")
+	var factor: String = ("%.1f times on level 1, %.1f times on level %d" if english else "%.1f-mal auf Stufe 1, %.1f-mal auf Stufe %d") % [rules.fused[0], rules.fused[-1], rules.fused.size()]
+	if not english:
+		factor = factor.replace("1.", "1,").replace("2.", "2,")
 	var text: String = (_FUSION_EN if english else _FUSION_DE) % [AttackBook.for_move(SpeciesBook.move("ember")).levels.size(), factor, FusionBook.title(PokeType.Kind.FIRE, PokeType.Kind.ELECTRIC)]
 	for first: PokeType.Kind in PokeType.Kind.values() as Array[PokeType.Kind]:
 		for second: PokeType.Kind in PokeType.Kind.values() as Array[PokeType.Kind]:

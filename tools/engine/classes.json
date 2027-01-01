@@ -1,0 +1,16 @@
+{
+	"disabled_classes": [
+		"AcceptDialog", "AnimatedSprite2D", "AnimatedTexture", "AnimationMixer", "AnimationNode", "AnimationNodeStateMachinePlayback", "AnimationNodeStateMachineTransition",
+		"AspectRatioContainer", "AudioEffectAmplify", "AudioEffectCapture", "AudioEffectChorus", "AudioEffectCompressor", "AudioEffectDelay", "AudioEffectDistortion",
+		"AudioEffectEQ", "AudioEffectFilter", "AudioEffectLimiter", "AudioEffectPanner", "AudioEffectPhaser", "AudioEffectPitchShift", "AudioEffectRecord",
+		"AudioEffectReverb", "AudioEffectSpectrumAnalyzer", "AudioEffectStereoEnhance", "AudioListener2D", "AudioStreamGenerator", "AudioStreamMicrophone",
+		"AudioStreamPlayer2D", "AudioStreamPlaylist", "AudioStreamRandomizer", "AudioStreamSynchronized", "BackBufferCopy", "BoxContainer", "CameraTexture", "CanvasGroup",
+		"CanvasTexture", "CenterContainer", "CheckBox", "CheckButton", "CodeEdit", "ColorPickerButton", "CurveTexture", "CurveXYZTexture", "FlowContainer",
+		"FoldableContainer", "GPUParticles2D", "GraphEdit", "GraphElement", "GridContainer", "ItemList", "LightOccluder2D", "Line2D", "LineEdit", "LinkButton",
+		"MarginContainer", "Marker2D", "MenuBar", "MenuButton", "MeshInstance2D", "MeshTexture", "NinePatchRect", "NoiseTexture2D", "OptionButton", "Parallax2D",
+		"ParallaxBackground", "ParallaxLayer", "ParticleProcessMaterial", "Path2D", "PathFollow2D", "Polygon2D", "Popup", "Range", "ReferenceRect", "RemoteTransform2D",
+		"RichTextEffect", "RichTextLabel", "ScrollContainer", "Separator", "Skeleton2D", "SkeletonModification2D", "SkeletonModificationStack2D", "SplitContainer",
+		"SpriteFrames", "SyntaxHighlighter", "TabBar", "TabContainer", "TextEdit", "TextureButton", "TileMap", "TileMapLayer", "TileMapPattern", "TileSet", "TileSetSource",
+		"TouchScreenButton", "Tree", "VideoStream", "VideoStreamPlayer", "VirtualJoystick", "VisibleOnScreenNotifier2D", "VisualShader", "VisualShaderNode"
+	]
+}

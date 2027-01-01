@@ -1,0 +1,130 @@
+diff --git a/core/math/SCsub b/core/math/SCsub
+index ab81175..333bc3e 100644
+--- a/core/math/SCsub
++++ b/core/math/SCsub
+@@ -3,4 +3,7 @@ from misc.utility.scons_hints import *
+ 
+ Import("env")
+ 
++if env["optimize"].startswith("size"):  # this part has to be fast
++    env = env.Clone(OPTIMIZELEVEL="/O2" if env.msvc else "-O3")
++
+ env.add_source_files(env.core_sources, "*.cpp")
+diff --git a/core/object/SCsub b/core/object/SCsub
+index ba67482..b394547 100644
+--- a/core/object/SCsub
++++ b/core/object/SCsub
+@@ -3,6 +3,9 @@ from misc.utility.scons_hints import *
+ 
+ Import("env")
+ 
++if env["optimize"].startswith("size"):  # this part has to be fast
++    env = env.Clone(OPTIMIZELEVEL="/O2" if env.msvc else "-O3")
++
+ import make_virtuals
+ 
+ env.CommandNoCache("gdvirtual.gen.h", "make_virtuals.py", env.Run(make_virtuals.run))
+diff --git a/core/string/SCsub b/core/string/SCsub
+index ab81175..333bc3e 100644
+--- a/core/string/SCsub
++++ b/core/string/SCsub
+@@ -3,4 +3,7 @@ from misc.utility.scons_hints import *
+ 
+ Import("env")
+ 
++if env["optimize"].startswith("size"):  # this part has to be fast
++    env = env.Clone(OPTIMIZELEVEL="/O2" if env.msvc else "-O3")
++
+ env.add_source_files(env.core_sources, "*.cpp")
+diff --git a/core/templates/SCsub b/core/templates/SCsub
+index ab81175..333bc3e 100644
+--- a/core/templates/SCsub
++++ b/core/templates/SCsub
+@@ -3,4 +3,7 @@ from misc.utility.scons_hints import *
+ 
+ Import("env")
+ 
++if env["optimize"].startswith("size"):  # this part has to be fast
++    env = env.Clone(OPTIMIZELEVEL="/O2" if env.msvc else "-O3")
++
+ env.add_source_files(env.core_sources, "*.cpp")
+diff --git a/core/variant/SCsub b/core/variant/SCsub
+index ab81175..333bc3e 100644
+--- a/core/variant/SCsub
++++ b/core/variant/SCsub
+@@ -3,4 +3,7 @@ from misc.utility.scons_hints import *
+ 
+ Import("env")
+ 
++if env["optimize"].startswith("size"):  # this part has to be fast
++    env = env.Clone(OPTIMIZELEVEL="/O2" if env.msvc else "-O3")
++
+ env.add_source_files(env.core_sources, "*.cpp")
+diff --git a/drivers/gles3/SCsub b/drivers/gles3/SCsub
+index 4f4b33d..31bd8b1 100644
+--- a/drivers/gles3/SCsub
++++ b/drivers/gles3/SCsub
+@@ -3,6 +3,9 @@ from misc.utility.scons_hints import *
+ 
+ Import("env")
+ 
++if env["optimize"].startswith("size"):  # this part has to be fast
++    env = env.Clone(OPTIMIZELEVEL="/O2" if env.msvc else "-O3")
++
+ env.add_source_files(env.drivers_sources, "*.cpp")
+ 
+ SConscript("shaders/SCsub")
+diff --git a/modules/gdscript/SCsub b/modules/gdscript/SCsub
+index f39b1a0..f4d37c0 100644
+--- a/modules/gdscript/SCsub
++++ b/modules/gdscript/SCsub
+@@ -6,6 +6,9 @@ Import("env_modules")
+ 
+ env_gdscript = env_modules.Clone()
+ 
++if env["optimize"].startswith("size"):  # this part has to be fast
++    env_gdscript = env_gdscript.Clone(OPTIMIZELEVEL="/O2" if env.msvc else "-O3")
++
+ env_gdscript.add_source_files(env.modules_sources, "*.cpp")
+ 
+ if env.editor_build:
+diff --git a/scene/2d/SCsub b/scene/2d/SCsub
+index 027026d..2b4e5e0 100644
+--- a/scene/2d/SCsub
++++ b/scene/2d/SCsub
+@@ -3,6 +3,9 @@ from misc.utility.scons_hints import *
+ 
+ Import("env")
+ 
++if env["optimize"].startswith("size"):  # this part has to be fast
++    env = env.Clone(OPTIMIZELEVEL="/O2" if env.msvc else "-O3")
++
+ env.add_source_files(env.scene_sources, "*.cpp")
+ 
+ # Chain load SCsubs
+diff --git a/scene/main/SCsub b/scene/main/SCsub
+index 374dc21..ec8cd46 100644
+--- a/scene/main/SCsub
++++ b/scene/main/SCsub
+@@ -3,4 +3,7 @@ from misc.utility.scons_hints import *
+ 
+ Import("env")
+ 
++if env["optimize"].startswith("size"):  # this part has to be fast
++    env = env.Clone(OPTIMIZELEVEL="/O2" if env.msvc else "-O3")
++
+ env.add_source_files(env.scene_sources, "*.cpp")
+diff --git a/servers/rendering/SCsub b/servers/rendering/SCsub
+index b7d8d26..07d11c1 100644
+--- a/servers/rendering/SCsub
++++ b/servers/rendering/SCsub
+@@ -3,6 +3,9 @@ from misc.utility.scons_hints import *
+ 
+ Import("env")
+ 
++if env["optimize"].startswith("size"):  # this part has to be fast
++    env = env.Clone(OPTIMIZELEVEL="/O2" if env.msvc else "-O3")
++
+ env.add_source_files(env.servers_sources, "instance_uniforms.cpp")
+ env.add_source_files(env.servers_sources, "renderer_canvas_cull.cpp")
+ env.add_source_files(env.servers_sources, "renderer_canvas_render.cpp")

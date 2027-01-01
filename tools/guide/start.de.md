@@ -93,6 +93,7 @@ In der Runde läufst du nur. Angriffe passieren von selbst.
 
 - Die Knöpfe sind wie beim Xbox-Controller benannt. Bei Nintendo sind A und B sowie X und Y vertauscht.
 - In Menüs und bei den Karten geht auch die Maus.
+- Am PC lassen sich Tasten und Knöpfe ändern: Einstellungen, Tasten.
 
 ## Ablauf
 
@@ -150,7 +151,7 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 | Aufwertung | Erhöht die Stufe einer Attacke. Höchstens Stufe 5. |
 | [Item](items.html) | Bis zu 5 verschiedene. Verfluchte Items haben auch einen Nachteil. |
 | Helfer | Ein zufälliges Pokémon aus deiner Sammlung kämpft mit halber Kraft mit, immer mit derselben Attacke. Entwickelte haben meist eine stärkere. Höchstens 2. |
-| Verschmelzen | Macht aus zwei Attacken auf Stufe 5 eine stärkere. Siehe [Verschmelzen](fusions.html). |
+| Verschmelzen | Macht aus zwei Attacken auf Stufe 5 eine stärkere. Siehe [Verschmelzen](fusions.html). Aus zwei passenden Items auf höchster Stufe wird ein neues. Siehe [Item-Fusionen](items.html#item-fusionen). |
 | Beere | Heilt 20 % der KP. Kommt nur unter 40 % KP. |
 
 - **Über Level 100:** Jedes weitere Level gibt einen Punkt auf KP, Angriff, Verteidigung oder Tempo, zufällig.
@@ -159,6 +160,23 @@ Bis Level 20 bekommst du bei jedem zweiten Level drei Karten, danach bei jedem v
 - **Keine Karte:** Geht immer, nach einer Rückfrage. Du bekommst dafür nichts.
 
 ![Drei Karten zur Wahl](cards.png)
+
+## Item-Fusionen
+
+1. Bring zwei Items, die zusammenpassen, auf ihre höchste Stufe. Welche das sind, steht in der Liste.
+2. Bei den nächsten Karten kann jetzt „Verschmelzen“ dabei sein. Kommt es nicht, zieh neu oder warte auf das nächste Mal.
+3. Nimm die Karte. Aus den beiden Items wird eins.
+
+| Was | Regel |
+|---|---|
+| Wirkung | Beide Items wirken mit ihrer höchsten Stufe weiter. Dazu kommt, was in der Liste steht. |
+| Plätze | Ein Platz wird frei. Die beiden Items kommen in dieser Runde nicht noch einmal. |
+| „Fusion möglich“ | Steht auf der Karte eines neuen Items, wenn es zu einem von deinen passt. Passende Items kommen öfter. |
+| Woher | Nur von den Karten beim Levelaufstieg, nicht aus Pokébällen oder von besonderen Orten. |
+| Noch einmal verschmelzen | Geht nicht. Zwei andere Items kannst du weiter verschmelzen. |
+| Dauer | Gilt nur für die laufende Runde. |
+
+![Oben eine Item-Fusion, unten ein Item, das zu einem eigenen passt](item_fusion.png)
 
 ## Ereignisse
 
@@ -409,6 +427,7 @@ Im Dezember und Januar steht unter „Mehr“ „Dein Jahr“. Dort siehst du de
 |---|---|
 | Musik, Geräusche, Rufe | Lautstärke. Links und rechts ändern den Wert. |
 | Helligkeit | Bildhelligkeit. |
+| Tasten | Nur am PC. Gibt jeder Aktion eine andere Taste oder einen anderen Gamepad-Knopf: Eintrag wählen, dann die neue Taste drücken. Ist sie schon vergeben, tauschen die beiden. „Standard“ setzt alles zurück. Pfeiltasten, Enter, Esc, F1, Stick und Steuerkreuz gehen immer. |
 | Stick | Größe des Touch-Sticks. |
 | Vibration, Schadenszahlen | An oder aus. |
 | Karte | Aus, klein in der Ecke oder groß. Zeigt das Gelände, das du schon gesehen hast, und alle Pokébälle der Etappe. Liegt einer weiter weg, steht er am Rand in seiner Richtung. |

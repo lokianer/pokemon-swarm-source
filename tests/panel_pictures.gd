@@ -115,7 +115,7 @@ func _fill(panel: ControlPanel, state: String, leader: int) -> void:
 			panel.show_build([AttackSlot.new(hand[0].attack), slots[2]] as Array[AttackSlot], items, [320, 90] as PackedInt32Array)
 		if state == "items":
 			var bell: StatUpgrade = load("res://data/items/fused/soothe_bell.tres") as StatUpgrade
-			hand = [Card.for_item_fusion(bell), Card.for_item(bell.second, 3), Card.for_item(load("res://data/items/scope_lens.tres") as StatUpgrade, 1)]
+			hand = [Card.for_item_fusion(bell), Card.for_item(data.upgrades[1], 3), Card.for_item(load("res://data/items/scope_lens.tres") as StatUpgrade, 1)]
 			sheet.items[load("res://data/items/kings_rock.tres") as StatUpgrade] = 3
 		if state in ["machine", "forget"]:
 			var offered: AttackData = AttackBook.for_move(SpeciesBook.move("draco_meteor"))

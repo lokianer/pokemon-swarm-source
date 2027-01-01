@@ -93,6 +93,7 @@ You only walk during a run. Attacks happen by themselves.
 
 - Buttons are named as on an Xbox controller. On Nintendo controllers A and B, and X and Y, are swapped.
 - The mouse works in menus and for cards.
+- On a PC you can change keys and buttons: Settings, Keys.
 
 ## Stages
 
@@ -150,7 +151,7 @@ Up to level 20 you get three cards at every second level, after that at every fo
 | Upgrade | Raises the level of an attack, up to level 5. |
 | [Item](items.html) | Up to 5 different ones. Cursed items also have a drawback. |
 | Helper | A random Pokémon from your collection fights along with half its power, always with the same attack. Evolved ones usually have a stronger one. Up to 2. |
-| Fuse | Turns two attacks at level 5 into a stronger one. See [Fusions](fusions.html). |
+| Fuse | Turns two attacks at level 5 into a stronger one. See [Fusions](fusions.html). Two items that fit, both at their highest level, become a new one. See [Item fusions](items.html#item-fusions). |
 | Berry | Heals 20 % of your HP. Only appears below 40 % HP. |
 
 - **Beyond level 100:** Every further level gives one point to HP, attack, defense or speed, at random.
@@ -159,6 +160,23 @@ Up to level 20 you get three cards at every second level, after that at every fo
 - **No card:** Always possible, after a question. You get nothing for it.
 
 ![Three cards to choose from](cards.png)
+
+## Item fusions
+
+1. Bring two items that fit together to their highest level. The list shows which ones do.
+2. From now on "Fuse" can be among your cards. If it is not, draw again or wait for the next cards.
+3. Take the card. The two items become one.
+
+| What | Rule |
+|---|---|
+| Effect | Both items keep working at their highest level. What the list says comes on top. |
+| Places | One place becomes free. The two items do not come again in this run. |
+| "Can be fused" | Is on the card of a new item if it fits one of yours. Items that fit come more often. |
+| Where from | Only from the cards for a new level, not from Poké Balls or special places. |
+| Fusing again | Not possible. You can still fuse two other items. |
+| Duration | Only lasts for the current run. |
+
+![An item fusion at the top, and at the bottom an item that fits one you have](item_fusion.png)
 
 ## Events
 
@@ -409,6 +427,7 @@ In December and January "More" has the entry "Your year". It shows your favorite
 |---|---|
 | Music, sounds, cries | Volume. Left and right change the value. |
 | Brightness | Brightness of the picture. |
+| Keys | Only on a PC. Gives an action another key or gamepad button: choose the entry, then press the new one. If it is taken, the two change places. "Default" resets everything. Arrow keys, Enter, Esc, F1, stick and D-pad always work. |
 | Stick | Size of the touch stick. |
 | Vibration, damage numbers | On or off. |
 | Map | Off, small in the corner or large. Shows the ground you have already seen and all Poké Balls of the stage. One that is farther away is at the edge, in its direction. |

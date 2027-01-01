@@ -181,7 +181,7 @@ func _make_field() -> void:
 
 
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("switch_arrangement"):
+	if Input.is_action_just_pressed("switch_arrangement") and not (menus.flow and menus.flow.page().listens()):
 		arrangement.switch_mode()
 	_uncover()
 	if field and menus.is_in_round():
@@ -267,6 +267,7 @@ func _hold(still: bool) -> void:
 ## What the player has set works at once, also in a round.
 func _apply_settings() -> void:
 	menus.light = profile.settings.light
+	KeyBook.apply(profile.settings)
 	SettingsPage.can_turn = arrangement.mode == ScreenArrangement.Mode.ONE_SCREEN
 	arrangement.upright = profile.settings.upright or _option("--view") == "tall"
 	if OS.has_feature("mobile"):

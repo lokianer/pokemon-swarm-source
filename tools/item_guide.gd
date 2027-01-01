@@ -9,8 +9,8 @@ const _ATTACKS: Array[StatUpgrade.Stat] = [StatUpgrade.Stat.CRITICAL, StatUpgrad
 	StatUpgrade.Stat.COUNT, StatUpgrade.Stat.SIZE, StatUpgrade.Stat.STAY, StatUpgrade.Stat.FROZEN, StatUpgrade.Stat.PINCH, StatUpgrade.Stat.BOSS, StatUpgrade.Stat.STEADY, StatUpgrade.Stat.RAGE]
 const _SUPPORT: Array[StatUpgrade.Stat] = [StatUpgrade.Stat.MAGNET, StatUpgrade.Stat.EXPERIENCE, StatUpgrade.Stat.TREASURES, StatUpgrade.Stat.HELPERS]
 const _GENERATIONS: int = 9
-const _GROUPS_DE: Array[String] = ["Werte", "Attacken", "Schutz und Heilung", "Unterstützung", "Typen", "Verflucht", "Nur im Pokémarkt", "Fusionen"]
-const _GROUPS_EN: Array[String] = ["Stats", "Attacks", "Protection and healing", "Support", "Types", "Cursed", "Only at the Poké Mart", "Fusions"]
+const _GROUPS_DE: Array[String] = ["Werte", "Attacken", "Schutz und Heilung", "Unterstützung", "Typen", "Verflucht", "Nur im Pokémarkt", "Item-Fusionen"]
+const _GROUPS_EN: Array[String] = ["Stats", "Attacks", "Protection and healing", "Support", "Types", "Cursed", "Only at the Poké Mart", "Item fusions"]
 
 
 func _initialize() -> void:
@@ -21,7 +21,7 @@ func _initialize() -> void:
 	quit()
 
 
-## Groups of items: title and [name, what it does, how often, type or ""].
+## Groups of items: title and [name, what it does, how often, type or ""]. Fused ones say what they are made of instead of how often.
 func _items(english: bool) -> Array:
 	var groups: Array = []
 	for title: String in _GROUPS_EN if english else _GROUPS_DE:
@@ -39,8 +39,13 @@ func _items(english: bool) -> Array:
 			often = ("%d coins" if english else "%d Münzen") % item.price
 		(groups[_group_of(item)][1] as Array).append([item.title, text, often, _light(item.type) if item.stat == StatUpgrade.Stat.TYPE else ""])
 	for fused: StatUpgrade in (load("res://data/round.tres") as RoundData).fusions:
-		(groups[-1][1] as Array).append([fused.title, fused.text, FusedItems.origin(fused), ""])
+		(groups[-1][1] as Array).append([fused.title, fused.text, "%s + %s" % [_complete(fused.first, english), _complete(fused.second, english)], ""])
 	return groups
+
+
+## "Leftovers (level 3)", the level it needs for a fusion.
+func _complete(item: StatUpgrade, english: bool) -> String:
+	return ("%s (level\u00a0%d)" if english else "%s (Stufe\u00a0%d)") % [item.title, item.most_levels]
 
 
 func _group_of(item: StatUpgrade) -> int:

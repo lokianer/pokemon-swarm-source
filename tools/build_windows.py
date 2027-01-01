@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 
+import pack_data
 import places
 import slim_engine
 
@@ -50,7 +51,7 @@ def main() -> int:
         if not os.path.exists(program) or not os.path.exists(data):
             print((result.stdout + result.stderr)[-3000:])
             return 1
-        join(program, data, target)
+        join(program, pack_data.packed(program, data), target)
     print(f"{target}: {os.path.getsize(target) / 1e6:.0f} MB")
     return 0
 

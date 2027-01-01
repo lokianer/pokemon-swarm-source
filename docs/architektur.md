@@ -245,7 +245,10 @@ Bildern so starten, nie direkt.
   dann `godot --headless --main-pack x.pck --fixed-fps 60 --script res://tests/bot_round.gd -- 101`. Das Preset darf `tests/`
   dafür nicht ausschließen.
 - **Schlanke Engine:** Die fertigen Builds laufen auf einem eigenen Godot ohne 3D, Physik, Navigation, Vulkan und die meisten
-  Module (`tools/engine/slim.py`). Klassen daraus gibt es im Editor und in den Tests, im Build aber nicht, zum Beispiel
+  Module (`tools/engine/slim.py`) und ohne die Klassen aus `tools/engine/classes.json`. Wer eine davon braucht, zum Beispiel `LineEdit`,
+  streicht sie dort und baut die Engine neu. Mit `--tests` entsteht eine Engine, auf der alle Tests laufen:
+  `python tools/test.py --engine=ORDNER/slim/windows-tests.exe`. `tools/pack_data.py` packt die Dateien in der EXE,
+  lesen kann das nur diese Engine. Klassen daraus gibt es im Editor und in den Tests, im Build aber nicht, zum Beispiel
   `QuadMesh` oder `Area2D`. Deshalb jede neue EXE einmal starten. `python tools/engine/build.py windows` baut die Engine (gut
   5 Minuten, `android` ebenso), `tools/slim_engine.py` setzt sie ein. Fehlt sie, nehmen die Builds die offizielle. Auf dem Mac
   bleibt ANGLE drin: Die virtuellen Macs von GitHub zeichnen nur damit, ohne lässt sich der Build dort nicht prüfen.

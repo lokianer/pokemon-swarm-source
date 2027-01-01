@@ -162,7 +162,16 @@ func _fit() -> void:
 	flow.refresh()
 
 
+func _input(event: InputEvent) -> void:
+	if flow and flow.page().listens() and flow.page().hear(event):
+		get_viewport().set_input_as_handled()
+
+
 func _process(delta: float) -> void:
+	if flow.page().listens():
+		flow.page().step(delta)
+		_is_stick_free = false
+		return
 	var direction: Vector2i = _read_direction(delta)
 	flow.page().step(delta)
 	if direction != Vector2i.ZERO and not is_in_round():

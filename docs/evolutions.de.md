@@ -108,7 +108,7 @@ Diese Familien gehören dazu, mit allen Entwicklungen:
 
 | Was | Regel |
 |---|---|
-| Kraft | [1,60000002384186, 1,89999997615814, 2,20000004768372, 2,5, 2,79999995231628]-mal so stark wie die stärkere der beiden. |
+| Kraft | Im Vergleich zur stärkeren der beiden: 1,6-mal auf Stufe 1, 2,8-mal auf Stufe 5. |
 | Muster | Jede Fusion hat ein eigenes. Auf der Karte steht, aus welchen Attacken sie wird. |
 | Typen | Sie hat beide. Bei jedem Gegner zählt der bessere. |
 | Zustände | Sie behält die von beiden, zum Beispiel Brand und Paralyse. |

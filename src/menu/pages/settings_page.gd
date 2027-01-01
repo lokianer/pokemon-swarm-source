@@ -6,6 +6,8 @@ extends MenuPage
 ## The same text as docs/evolutions.md, for the browser.
 const _GUIDE: String = "https://lokianer.github.io/pokemon-swarm-source/"
 const _STEP: float = 0.1 # of a slider
+## Has a page of its own instead of a value.
+const _KEYS: StringName = &"keys"
 const _ORDER: Array[StringName] = [&"music", &"effects", &"cries", &"light", &"stick_size", &"vibration", &"damage_numbers", &"map", &"trainer", &"frame_rate", &"language", &"updates"]
 ## Least and most of those with a slider. The others only have two sides.
 const _SLIDERS: Dictionary[StringName, Vector2] = {
@@ -20,6 +22,7 @@ const _TITLES: Dictionary[StringName, String] = {
 	&"effects": "GERÄUSCHE",
 	&"cries": "RUFE",
 	&"light": "HELLIGKEIT",
+	&"keys": "TASTEN",
 	&"stick_size": "STICK",
 	&"vibration": "VIBRATION",
 	&"damage_numbers": "SCHADENSZAHLEN",
@@ -36,6 +39,7 @@ const _TEXTS: Dictionary[StringName, String] = {
 	&"effects": "Lautstärke der Geräusche.",
 	&"cries": "Lautstärke der Pokémon-Rufe.",
 	&"light": "Gilt für Menüs und Runde.",
+	&"keys": "Tastatur und Gamepad selbst belegen.",
 	&"stick_size": "Größe des Touch-Sticks.",
 	&"vibration": "Vibriert bei Treffern und Bossen.",
 	&"damage_numbers": "Zeigt den Schaden über Gegnern.",
@@ -47,12 +51,13 @@ const _TEXTS: Dictionary[StringName, String] = {
 	&"discord": "Zeigt in Discord, was du spielst.",
 	&"upright": "Gilt bei einem Bildschirm.",
 }
-## Somebody who can do that: sings, booms, calls, glows, grabs, shakes the ground, hits, sees everything from above, plays a part, runs, talks, lives in the net, sits in devices, turns.
+## Somebody who can do that: sings, booms, calls, glows, scratches with its claws, grabs, shakes the ground, hits, sees everything from above, plays a part, runs, talks, lives in the net, sits in devices, turns.
 const _FACES: Dictionary[StringName, int] = {
 	&"music": 39,
 	&"effects": 101,
 	&"cries": 18,
 	&"light": 4,
+	&"keys": 52,
 	&"stick_size": 66,
 	&"vibration": 50,
 	&"damage_numbers": 57,
@@ -79,6 +84,8 @@ func _init() -> void:
 
 func read() -> void:
 	var all: Array[StringName] = _ORDER.duplicate()
+	if KeyBook.is_possible():
+		all.insert(all.find(&"stick_size"), _KEYS)
 	if DiscordStatus.is_possible():
 		all.append(&"discord")
 	if can_turn:
@@ -132,6 +139,8 @@ func closed() -> void:
 # --- Values
 
 func value_text(entry: StringName) -> String:
+	if entry == _KEYS:
+		return Say.text("UMLEGEN")
 	if entry == &"upright":
 		return Say.text("HOCHFORMAT") if profile.settings.upright else Say.text("QUERFORMAT")
 	if entry == &"language":
@@ -197,7 +206,7 @@ func _set_share(entry: StringName, share: float) -> void:
 
 
 func turn(entry: StringName, direction: int) -> bool:
-	if not list.has(entry):
+	if not list.has(entry) or entry == _KEYS:
 		return false
 	_set_share(entry, _share(entry) + direction * _stride(entry))
 	return true
@@ -207,6 +216,9 @@ func turn(entry: StringName, direction: int) -> bool:
 func choose(entry: StringName) -> void:
 	if entry == &"guide":
 		WebPage.open(guide_page())
+		return
+	if entry == _KEYS:
+		flow.open(KeysPage.new())
 		return
 	if entry == &"erase":
 		flow.open(ErasePage.new())
@@ -245,6 +257,8 @@ func draw_cell(on: CanvasItem, entry: StringName, area: Rect2, view: EntriesLowe
 	var word: Color = light[Ramp.GLOW] if here else Ramp.pale(view.ramp)
 	Lettering.write(on, Lettering.SMALL, Slant.to_screen(area.position.x + 14.0, line).floor(), Say.text(_TITLES[entry]), word, light[Ramp.MID] if here else Color(0, 0, 0, 0))
 	Lettering.write_right(on, Lettering.SMALL, Slant.to_screen(area.end.x - 20.0, line).floor(), value_text(entry), light[Ramp.LIGHT] if here else word)
+	if entry == _KEYS:
+		return
 	var bar: Rect2 = _bar(area)
 	var full: Color = light[Ramp.LIGHT] if here else view.ramp[Ramp.LIGHT].lerp(view.ramp[Ramp.INK], 0.45)
 	if _SLIDERS.has(entry):

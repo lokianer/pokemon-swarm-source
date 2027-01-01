@@ -42,6 +42,16 @@ func step(_delta: float) -> void:
 	pass
 
 
+## Whether it waits for a key or a button. Then none of them does what it usually does.
+func listens() -> bool:
+	return false
+
+
+## Something was pressed while it waits. Says whether the page has taken it.
+func hear(_event: InputEvent) -> bool:
+	return false
+
+
 ## The page has been left for good, not only covered by another one.
 func closed() -> void:
 	pass

@@ -170,14 +170,14 @@ func test_there_is_no_dead_end() -> void:
 			ways.append(way + [&"START"])
 			continue
 		var rows: Array[Array] = flow.page().all_rows()
-		for row: Array in rows if flow.page().list == null or rows.size() < 14 else rows.slice(0, 2) + rows.slice(-1):
+		for row: Array in rows if flow.page().list == null or rows.size() < 18 else rows.slice(0, 2) + rows.slice(-1):
 			for entry: StringName in row:
 				ways.append(way + [entry])
 		for i: int in 8:
 			if not (flow.page() is MainPage or flow.page() is RoundPage):
 				flow.back()
 		check(flow.page() is MainPage or flow.page() is RoundPage or flow.page() is TitlePage, "the way back from %s ends on %s" % [name, _name(flow.page())])
-	for name: String in ["ArenasPage", "AllArenasPage", "DeparturePage", "PokemonPage", "SpeciesPage", "DexPage", "MorePage", "TrainerPage", "TrainerPartPage", "TitlesPage", "BagPage", "LotteryPage", "QuizPage", "ChallengePage", "ChallengeStartPage", "ChallengeBuildPage", "ChallengeRulesPage", "ChallengePickPage", "CodePage", "NestPage", "StatisticsPage", "SettingsPage", "StartPage in a round", "ValuesPage in a round", "AttacksPage in a round", "GiveUpPage in a round", "DexPage in a round", "SettingsPage in a round"]:
+	for name: String in ["ArenasPage", "AllArenasPage", "DeparturePage", "PokemonPage", "SpeciesPage", "DexPage", "MorePage", "TrainerPage", "TrainerPartPage", "TitlesPage", "BagPage", "LotteryPage", "QuizPage", "ChallengePage", "ChallengeStartPage", "ChallengeBuildPage", "ChallengeRulesPage", "ChallengePickPage", "CodePage", "NestPage", "StatisticsPage", "SettingsPage", "KeysPage", "StartPage in a round", "ValuesPage in a round", "AttacksPage in a round", "GiveUpPage in a round", "DexPage in a round", "SettingsPage in a round"]:
 		check(seen.has(name), "%s can be reached, only %s" % [name, seen.keys()])
 	Say.is_english = false # it has pressed the language as well
 

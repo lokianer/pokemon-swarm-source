@@ -30,6 +30,7 @@ Zahlen mit * sind mit Bots eingestellt. Sie stehen in Dateien unter `data/`, nie
 | Deutsch und Englisch | umschaltbar in den Einstellungen, auch Namen und Attacken. Am Anfang gilt die Sprache des Geräts |
 | Hinweis auf neue Versionen | Das Spiel fragt beim Start einmal bei GitHub nach dem neuesten Release. Ist er neuer, steht das im Hauptmenü und öffnet die Download-Seite. Ohne Antwort passiert nichts, abschaltbar in den Einstellungen |
 | Runde unterbrechen | Startmenü oder Rast → „Ins Hauptmenü“ speichert. Es gibt einen Platz: Eine neue Runde löscht die alte, nach Rückfrage |
+| Tasten umlegen | nur am PC: jede Aktion bekommt eine andere Taste oder einen anderen Gamepad-Knopf, auch LT und RT. Ist er zur selben Zeit vergeben, tauschen beide. Pfeile, Enter, Esc, F1, Ziffernblock, Stick und Steuerkreuz bleiben immer |
 | Geräte abgleichen | der ganze Spielstand in einer Datei. Einstellungen bleiben beim Gerät |
 | Sicherung | eine Kopie je Spieltag neben dem Spielstand, die letzten 7 (`save_days.gd`). Zurückholen fragt vorher und hebt den jetzigen Stand auf. „Alles löschen“ löscht auch sie |
 | Karten zeigen, was sie ändern | „Neu“, „Verbessert“ mit alter und neuer Stufe, bei vier belegten Plätzen „Ersetzt eine Attacke“, „Sofort“ |

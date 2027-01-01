@@ -1,4 +1,4 @@
-"""Runs the tests in several Godots at once and sums up:  python tools/test.py [part ...] [--at-once=4]
+"""Runs the tests in several Godots at once and sums up:  python tools/test.py [part ...] [--at-once=4] [--engine=windows-tests.exe]
 
 A part is the name of a file in tests/ without test_ and .gd. Without parts all of them run. How long each one took is kept in
 .godot/test_times.json, so that the next run spreads them evenly. Ends with 1 if a test failed or a Godot broke off.
@@ -32,6 +32,7 @@ def run(tests):
 def main():
     sys.stdout.reconfigure(errors="replace")
     parts = [a for a in sys.argv[1:] if not a.startswith("--")]
+    COMMAND[0] = next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--engine=")), COMMAND[0]) # the slim one, see tools/engine/build.py
     at_once = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--at-once=")), 4))
     every = {p.stem.removeprefix("test_"): re.findall(r"^func (test_\w+)", p.read_text(encoding="utf-8"), re.M)
              for p in sorted((ROOT / "tests").glob("test_*.gd")) if p.stem != "test_case"}

@@ -108,7 +108,7 @@ These are the families, with all their evolutions:
 
 | What | Rule |
 |---|---|
-| Power | [1.60000002384186, 1.89999997615814, 2.20000004768372, 2.5, 2.79999995231628] times as strong as the stronger of the two. |
+| Power | Compared with the stronger of the two: 1.6 times on level 1, 2.8 times on level 5. |
 | Pattern | Every fusion has its own. The card says which attacks it is made of. |
 | Types | It has both. Against each enemy the better one counts. |
 | Status effects | It keeps those of both, such as burn and paralysis. |

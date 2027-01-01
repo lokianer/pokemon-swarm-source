@@ -99,6 +99,11 @@ Besiegte Pokémon und Level bezahlen die Eier. So bekommst du neue Pokémon, man
 - eine Runde lässt sich unterbrechen und später fortsetzen
 - der Spielstand lässt sich exportieren und auf einem anderen Gerät importieren, und das Spiel hebt den Stand der letzten 7 Spieltage auf
 
+## Neu in 1.3.0
+
+- **Tasten:** am PC lassen sich Tasten und Gamepad-Knöpfe umlegen, auch der Wechsel zwischen ein und zwei Fenstern: Einstellungen, Tasten
+- die EXE ist 16 MB kleiner, Bild, Ton und Tempo sind gleich
+
 ## Neu in 1.2.4
 
 - **Finale:** nach neun Etappen kannst du einen Kampf in drei Teilen gegen Mewtu wählen. Ein Sieg bringt eine Krone und einen Platz in der Ruhmeshalle
@@ -129,6 +134,8 @@ Alle Änderungen stehen bei den [Releases](https://github.com/lokianer/pokemon-s
 | Karte wählen | `1` `2` `3` oder Pfeile und Enter | Steuerkreuz und untere Taste | antippen |
 | Menü | `Esc` | Start | Knopf oben rechts |
 | Anordnung der Bildschirme | `Tab` | Select | |
+
+Am PC lassen sich Tasten und Knöpfe in den Einstellungen ändern.
 
 Alles Weitere steht in der Anleitung: [erster Start](https://lokianer.github.io/pokemon-swarm-source/de/start.html) · [Entwicklungen](https://lokianer.github.io/pokemon-swarm-source/de/evolving.html) · [Items](https://lokianer.github.io/pokemon-swarm-source/de/items.html) · [Attacken](https://lokianer.github.io/pokemon-swarm-source/de/attacks.html) · [Fusionen](https://lokianer.github.io/pokemon-swarm-source/de/fusions.html) · [nächste Generation](https://lokianer.github.io/pokemon-swarm-source/de/generations.html)
 

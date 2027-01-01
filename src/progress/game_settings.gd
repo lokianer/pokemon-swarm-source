@@ -81,6 +81,16 @@ var discord: bool = false:
 		discord = value
 		changed.emit()
 
+## Keys and buttons of a gamepad that are not the usual ones, see KeyBook.
+var keys: Dictionary[StringName, int] = {}:
+	set(value):
+		keys = value
+		changed.emit()
+var buttons: Dictionary[StringName, int] = {}:
+	set(value):
+		buttons = value
+		changed.emit()
+
 var _rest: Dictionary = {}
 
 
@@ -89,6 +99,7 @@ func to_table() -> Dictionary:
 	data.merge({
 		"music": music, "effects": effects, "cries": cries, "light": light, "vibration": vibration, "damage_numbers": damage_numbers, "map": map,
 		"stick_size": stick_size, "frame_rate": frame_rate, "language": language, "upright": upright, "updates": updates, "discord": discord, "trainer": trainer,
+		"keys": keys, "buttons": buttons,
 	}, true)
 	return data
 
@@ -108,4 +119,16 @@ func restore(data: Dictionary) -> void:
 	updates = SaveFile.take_bool(data, "updates", updates)
 	discord = SaveFile.take_bool(data, "discord", discord)
 	trainer = SaveFile.take_bool(data, "trainer", trainer)
+	keys = _take_numbers(data, "keys")
+	buttons = _take_numbers(data, "buttons")
 	_rest = data
+
+
+static func _take_numbers(data: Dictionary, name: String) -> Dictionary[StringName, int]:
+	var found: Dictionary[StringName, int] = {}
+	var table: Dictionary = SaveFile.take_table(data, name)
+	for what: String in table.keys():
+		var number: int = SaveFile.take_int(table, what, KeyBook.NOTHING)
+		if StringName(what) in KeyBook.ORDER and number != KeyBook.NOTHING:
+			found[StringName(what)] = number
+	return found
