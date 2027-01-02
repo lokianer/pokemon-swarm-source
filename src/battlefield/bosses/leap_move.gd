@@ -7,6 +7,7 @@ const _FADE: float = 0.3 # share of the way in which somebody disappears
 
 var _place: Vector2
 var _fades: bool = false
+var _radius: float = _rules.leap_radius
 
 
 func _init(boss: Boss) -> void:
@@ -64,7 +65,7 @@ func is_away() -> bool:
 
 
 func threatens(point: Vector2) -> bool:
-	return _struck < _flight() + _rules.hurts_for and point.distance_to(_place) <= _rules.leap_radius
+	return _struck < _flight() + _rules.hurts_for and point.distance_to(_place) <= _radius
 
 
 func hits(point: Vector2) -> bool:
@@ -72,17 +73,17 @@ func hits(point: Vector2) -> bool:
 
 
 func places() -> PackedVector2Array:
-	return _around(_place, _rules.leap_radius * 0.7)
+	return _around(_place, _radius * 0.7)
 
 
 func paint_ground(canvas: CanvasItem) -> void:
 	if _struck < _flight():
-		_paint_place(canvas, _place, _rules.leap_radius, clampf((_shown - _rules.leap_warning) / _flight(), 0.0, 1.0))
+		_paint_place(canvas, _place, _radius, clampf((_shown - _rules.leap_warning) / _flight(), 0.0, 1.0))
 
 
 func paint_air(canvas: CanvasItem) -> void:
 	if _struck >= _flight():
-		_paint_burst(canvas, _place, _rules.leap_radius, clampf((_struck - _flight()) / _rules.leap_rest, 0.0, 1.0))
+		_paint_burst(canvas, _place, _radius, clampf((_struck - _flight()) / _rules.leap_rest, 0.0, 1.0))
 	elif _fades and is_away():
 		for i: int in 10:
 			var way: Vector2 = Vector2.from_angle(TAU * i / 10.0 + _struck * 5.0)

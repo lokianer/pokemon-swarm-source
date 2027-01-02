@@ -209,6 +209,8 @@ func step(delta: float) -> void:
 		_known_hp = points
 		health_changed.emit(health())
 	for one: Boss in _field.swarm.bosses():
+		if one.is_busy():
+			_field.player.drift += one.move.pull(_field.player.position)
 		if one.hits(_field.player.position) and not _field.player.is_safe():
 			_field.player.shake(5.0)
 			_field.hurt_player(_field.hit_by(one, one.touch * _field.boss_power * one.move.power))

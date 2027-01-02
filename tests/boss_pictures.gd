@@ -1,7 +1,8 @@
 extends SceneTree
 ## Shows how bosses fight, one row for each, from the first warning to the rest afterwards:
 ##   python tools/hidden.py 60 godot --path . --fixed-fps 60 --disable-vsync --script res://tests/boss_pictures.gd -- "--to=FILE.png" --bosses=143,128,3,94
-## [--moves=FAN,NOVA] [--arena=volcano] [--cell=300x200]. Needs real rendering, so not with --headless.
+## [--moves=FAN,NOVA] [--arena=volcano] [--cell=300x200] [--film=FOLDER: every third picture of one attack instead]
+## [--old: as it was before 1.4, when a boss stood still while it attacked]. Needs real rendering, so not with --headless.
 
 const _TICK: float = 1.0 / 60.0
 const _MOMENTS: int = 6
@@ -14,6 +15,17 @@ const _WHEN: Dictionary[BossMove.Kind, Array] = {
 	BossMove.Kind.FAN: [0.25, 0.9, 0.03, 0.15, 0.3],
 	BossMove.Kind.NOVA: [0.25, 0.9, 0.1, 0.7, 1.3],
 	BossMove.Kind.QUAKE: [0.25, 0.85, 0.1, 0.35, 0.7],
+	BossMove.Kind.DASH: [0.25, 0.9, 0.2, 0.6, 1.0],
+	BossMove.Kind.HOPS: [0.4, 0.5, 0.4, 1.6, 2.8],
+	BossMove.Kind.CIRCLE: [0.4, 0.85, 0.3, 1.0, 1.65],
+	BossMove.Kind.VOLLEY: [0.25, 0.85, 0.1, 0.55, 1.4],
+	BossMove.Kind.TRAIL: [0.25, 0.85, 0.1, 0.8, 1.6],
+	BossMove.Kind.WAVE: [0.25, 0.9, 0.15, 0.6, 1.1],
+	BossMove.Kind.HUNT: [0.4, 0.85, 0.8, 2.0, 3.8],
+	BossMove.Kind.STRIPES: [0.25, 0.9, 0.1, 0.8, 1.02],
+	BossMove.Kind.SHELTER: [0.5, 1.5, 0.03, 0.2, 0.4],
+	BossMove.Kind.SWEEP: [0.25, 0.9, 0.2, 0.6, 1.1],
+	BossMove.Kind.PULL: [0.4, 1.5, 0.05, 0.2, 0.35],
 }
 
 
@@ -24,6 +36,9 @@ func _initialize() -> void:
 func _run() -> void:
 	var errors: ErrorLog = ErrorLog.new()
 	OS.add_logger(errors)
+	if "--old" in OS.get_cmdline_user_args():
+		BossRules.values().throw_pace = 0.0
+		BossRules.values().circles_within = 0.0
 	var numbers: PackedStringArray = _option("--bosses", "143,128,3,94").split(",")
 	var cell: Vector2i = Vector2i(_option("--cell", "300x200").get_slice("x", 0).to_int(), _option("--cell", "300x200").get_slice("x", 1).to_int())
 	var sheet: Image = Image.create_empty(_MOMENTS * (cell.x + 4), numbers.size() * (cell.y + 4), false, Image.FORMAT_RGB8)
@@ -64,8 +79,16 @@ func _fight(number: int, cell: Vector2i, wanted_move: String) -> Array[Image]:
 	var kind: BossMove.Kind = BossMove.Kind[wanted_move] if wanted_move else BossMove.kind_for(SpeciesBook.record(number))
 	var when: Array = _WHEN[kind]
 	var wanted: Array[Array] = [[Boss.Mood.WARN, when[0]], [Boss.Mood.WARN, when[1]], [Boss.Mood.ACT, when[2]], [Boss.Mood.ACT, when[3]], [Boss.Mood.ACT, when[4]], [Boss.Mood.TIRED, 0.5]]
+	var folder: String = _option("--film", "")
+	var shot: int = 0
 	for i: int in 60 * 40:
 		field.player.hp = field.player.max_hp
+		if boss != null: # only the boss counts
+			field.swarm.most = 0
+			field.fire.shots.clear()
+			for enemy: Enemy in field.swarm.enemies.duplicate():
+				if not enemy is Boss:
+					enemy.position = boss.position + Vector2(3000, 0)
 		field._physics_process(_TICK)
 		boss = field.swarm.boss
 		if boss == null:
@@ -75,6 +98,13 @@ func _fight(number: int, cell: Vector2i, wanted_move: String) -> Array[Image]:
 		field.set_move(Vector2.ZERO if boss.mood == Boss.Mood.WALK else Vector2.RIGHT * 0.2)
 		time = time + _TICK if boss.mood == before else 0.0
 		before = boss.mood
+		if folder:
+			if boss.move == boss.moves[0] and boss._attacks < 2 and i % 3 == 0:
+				(await _picture(screen, field, boss, cell)).save_png("%s/%s_%03d.png" % [folder, BossMove.Kind.keys()[kind], shot])
+				shot += 1
+			if boss._attacks >= 2 or shot >= 200:
+				break
+			continue
 		if boss.mood == wanted[found.size()][0] and time >= (wanted[found.size()][1] as float):
 			found.append(await _picture(screen, field, boss, cell))
 			if found.size() == wanted.size():

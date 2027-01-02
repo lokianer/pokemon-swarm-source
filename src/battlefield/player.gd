@@ -28,6 +28,9 @@ var glance: Vector2 = Vector2.ZERO
 ## Pixels per second by which it can change its speed on slippery ground, 0 on any other.
 var grip: float = 0.0
 
+## Pixels per second by which something draws it along. Counts for one step only.
+var drift: Vector2 = Vector2.ZERO
+
 var _safe: float = 0.0
 var _speed: Vector2 = Vector2.ZERO
 var _push: Vector2 = Vector2.ZERO # somebody has thrown it back
@@ -52,7 +55,8 @@ func step(delta: float, speed: float, world: World) -> void:
 	var before: Vector2 = position
 	var wanted: Vector2 = move.limit_length() * speed
 	_speed = _speed.move_toward(wanted, grip * delta) if grip > 0.0 else wanted
-	position = world.slide(position, (_speed + _push) * delta, _HALF, WorldGenerator.SOLID | WorldGenerator.WET)
+	position = world.slide(position, (_speed + _push + drift) * delta, _HALF, WorldGenerator.SOLID | WorldGenerator.WET)
+	drift = Vector2.ZERO
 	_push = _push.move_toward(Vector2.ZERO, _PUSH_ENDS * delta)
 	walk(position - before if move != Vector2.ZERO else Vector2.ZERO)
 	_safe = maxf(0.0, _safe - delta)

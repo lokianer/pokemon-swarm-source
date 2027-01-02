@@ -1,8 +1,9 @@
 class_name Boss
 extends Enemy
 ## Walks up, shows where it is going to strike and strikes. After every third time it is tired and easy to hurt.
+## It never stands around: between two attacks it circles around the leader, and many attacks it does on its way.
 ## It knows several attacks, each of them is a BossMove. Below half of its health it gets angry: it has one more, warns shorter and sometimes
-## attacks twice. Once in each half it gathers strength for a blast that enough damage breaks off.
+## attacks twice, in the last third nearly always and then in two different ways. Once in each half it gathers strength for a blast that enough damage breaks off.
 
 ## The text says what has happened to it.
 signal got_tired(text: String)
@@ -14,6 +15,8 @@ signal told(text: String)
 signal roared
 ## An attack is over and has struck at these places.
 signal struck(places: PackedVector2Array)
+
+const _SIMPLE: int = 3 # attacks
 
 enum Mood { WALK, WARN, ACT, TIRED, ROAR }
 
@@ -42,6 +45,7 @@ var _serious: int = 0 # health from which on it uses everything
 var _whole: int = 1 # health of this fight
 var _blasts: int = 0 # that are still to come in this half
 var _hp_before: int = 0 # when it began to gather strength
+var _side: float = 1.0 # of two ways around the leader
 var _is_second: bool = false # of two attacks without a break
 var _ground: Node2D
 var _air: Node2D
@@ -68,6 +72,7 @@ func appear(kind: SpeciesData, at: Vector2, order: WaveDirector.Order) -> void:
 	_whole = max_hp
 	_serious = roundi(max_hp * 0.5)
 	_time = _rules.walk_time
+	_side = 1.0
 
 
 ## From now on it knows only these, without the blast.
@@ -78,15 +83,27 @@ func learn(kinds: Array[BossMove.Kind]) -> void:
 
 
 ## Never the same twice in a row. The blast is the last one before it has to rest.
-func _choose_move() -> void:
+func _choose_move(as_second: bool = false, distance: float = 0.0) -> void:
 	if _blasts > 0 and not is_gentle and _attacks % _rules.tired_after == _rules.tired_after - 1:
 		_blasts -= 1
 		move = blast
 		return
-	var count: int = moves.size() if hp <= _serious else maxi(1, moves.size() - 1)
-	var others: Array[BossMove] = moves.slice(0, count).filter(func(one: BossMove) -> bool: return one != move)
+	var others: Array[BossMove] = _usable().filter(func(one: BossMove) -> bool: return one != move)
+	if as_second: # after one on the spot comes one on its way, and the other way round
+		var others_fitting: Array[BossMove] = others.filter(func(one: BossMove) -> bool: return one.is_moving() != move.is_moving() and _reaches(one, distance))
+		others = others if others_fitting.is_empty() else others_fitting
 	if not others.is_empty():
 		move = others[rng.randi_range(0, others.size() - 1)]
+
+
+## The very first boss only knows the simple ones, and the last one comes when it gets serious.
+func _usable() -> Array[BossMove]:
+	return moves.slice(0, _SIMPLE if is_gentle else moves.size() if hp <= _serious else maxi(1, moves.size() - 1))
+
+
+## It has little left.
+func _is_desperate() -> bool:
+	return is_angry and hp - _enough <= _whole * _rules.last_share
 
 
 func _reaches(one: BossMove, distance: float) -> bool:
@@ -95,8 +112,7 @@ func _reaches(one: BossMove, distance: float) -> bool:
 
 ## Takes another attack that gets as far as the leader. False if it has none.
 func _choose_reaching(distance: float) -> bool:
-	var count: int = moves.size() if hp <= _serious else maxi(1, moves.size() - 1)
-	var others: Array[BossMove] = moves.slice(0, count).filter(func(one: BossMove) -> bool: return _reaches(one, distance))
+	var others: Array[BossMove] = _usable().filter(func(one: BossMove) -> bool: return _reaches(one, distance))
 	if others.is_empty():
 		return false
 	if move == blast: # it comes later
@@ -114,10 +130,15 @@ func steer(way: Vector2, distance: float, delta: float) -> Vector2:
 				_roar()
 			elif is_met and _time <= 0.0 and (_reaches(move, distance) or (_time < -_rules.patience and _choose_reaching(distance))):
 				_warn()
+			elif is_met and not is_gentle and _time > 0.0 and distance < _rules.circles_within: # it looks for an opening
+				if free_way(way.rotated(_side * _rules.circles_by), 12.0) < 8.0:
+					_side = -_side
+				speed = way.rotated(_side * _rules.circles_by) * species.speed * _rules.circles_pace
 			else: # nobody can keep it waiting by staying just out of reach
 				speed = way * species.speed * (_rules.hurry if distance > _rules.far or (is_met and _time <= 0.0 and not is_gentle) else 1.0)
 		Mood.WARN:
 			move.step(delta / move.haste)
+			speed = move.sway(delta)
 			if move == blast and broken() >= 1.0:
 				_break_off()
 			elif _time <= 0.0:
@@ -128,6 +149,10 @@ func steer(way: Vector2, distance: float, delta: float) -> Vector2:
 			move.step(delta)
 			_shake()
 			speed = move.speed(delta)
+			if move.backfired:
+				move.backfired = false
+				_knock_out()
+				return Vector2.ZERO
 			if _time <= 0.0 and not is_gentle:
 				struck.emit(move.places())
 			if _time <= 0.0 and _attacks % _rules.tired_after == 0:
@@ -136,12 +161,14 @@ func steer(way: Vector2, distance: float, delta: float) -> Vector2:
 				got_tired.emit(moves[0].tired_text() % species.title)
 				_choose_move()
 			elif _time <= 0.0:
-				_choose_move()
-				_is_second = is_angry and not _is_second and move != blast and distance < move.reach() and move.is_open() and rng.randf() < _rules.twice_chance
+				var is_last: bool = _is_desperate()
+				_choose_move(is_last and not _is_second, distance)
+				_is_second = is_angry and not _is_second and move != blast and _reaches(move, distance) and rng.randf() < (_rules.last_chance if is_last else _rules.twice_chance)
 				if _is_second:
 					_warn()
 				else:
 					_change(Mood.WALK, _rules.walk_time)
+					_side = 1.0 if rng.randf() < 0.5 else -1.0
 		Mood.TIRED:
 			if _time <= 0.0:
 				_change(Mood.WALK, _rules.walk_time * 0.6)
@@ -178,6 +205,15 @@ func _break_off() -> void:
 	_attacks = 0
 	_change(Mood.TIRED, _rules.broken_time)
 	got_tired.emit(Say.text("Unterbrochen! %s ist erschöpft.") % species.title)
+	_choose_move()
+
+
+## Its own attack has hit it.
+func _knock_out() -> void:
+	_attacks = 0
+	_is_second = false
+	_change(Mood.TIRED, _rules.broken_time)
+	got_tired.emit(Say.text("Eigentor! %s ist benommen.") % species.title)
 	_choose_move()
 
 

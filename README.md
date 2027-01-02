@@ -99,6 +99,12 @@ Defeated Pokémon and gained levels pay for eggs. That is how you get new Pokém
 - a round can be stopped and continued later
 - the save can be exported and imported on another device, and the game keeps a copy of the last 7 days you played
 
+## New in 1.4.0
+
+- **Bosses:** eleven new attacks, among them a wave with a gap, an orb that follows you and a pull. Each boss uses six of them, and a seventh below half of its HP
+- bosses keep moving between their attacks
+- lure the orb into the boss and it is dazed for a moment
+
 ## New in 1.3.1
 
 - the pictures from older games in the Pokédex no longer vanish for a moment

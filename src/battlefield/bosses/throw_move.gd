@@ -1,6 +1,6 @@
 class_name ThrowMove
 extends BossMove
-## Throws its type high up. It comes down in circles, one of them where the leader stands.
+## Throws its type high up and walks around the leader meanwhile. It comes down in circles, one of them where the leader stands.
 
 const _FALL: float = 0.42 # seconds from the sky to the ground
 const _HIGH: float = 150.0
@@ -15,6 +15,7 @@ func reach() -> float:
 
 func begin() -> float:
 	super()
+	_choose_side()
 	_places = [_boss.goal]
 	var turn: float = _boss.rng.randf() * TAU
 	for i: int in range(1, _rules.throw_count):
@@ -26,6 +27,14 @@ func begin() -> float:
 func strike() -> float:
 	super()
 	return _rules.throw_gap * _places.size() + _rules.throw_time
+
+
+func sway(_delta: float) -> Vector2:
+	return _orbit(_rules.throw_pace)
+
+
+func speed(_delta: float) -> Vector2:
+	return _orbit(_rules.throw_pace)
 
 
 func threatens(point: Vector2) -> bool:

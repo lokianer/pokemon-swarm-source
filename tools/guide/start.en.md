@@ -122,11 +122,15 @@ The result page shows the levels for the nest, new Pokémon and records.
 
 ## Bosses
 
-Bosses have 3 attacks and a fourth one below half HP. After 3 attacks the boss is exhausted and takes 50 % more damage. Attack then.
+Bosses have 6 attacks and a seventh one below half HP. One of them fits their type. They circle around you and often attack while moving. After 3 attacks the boss is exhausted and takes 50 % more damage. Attack then.
 
 | What happens | What to do |
 |---|---|
 | Marked area | The next attack hits there. Leave it. |
+| Green circle, green arrows | Only there it is safe. Go inside. |
+| Stripes | Every second one strikes, then the others. Go where it has just struck. |
+| Ball | Follows you slowly. Lead it into the boss, and the boss is dazed for 5 seconds. |
+| Pull | It draws you in. Walk against it until you are out of the circle. |
 | "is charging up!" | Deal enough damage to empty the bar above the boss. It then stops and is exhausted for 5 seconds. If you can't, leave the large circle. |
 | "gets angry!" | At half HP. It pushes you back, attacks faster and often twice in a row. |
 | Fire, poison | Stays on the ground for 5 seconds and hurts you. Don't walk into it. |

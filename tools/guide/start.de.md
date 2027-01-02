@@ -122,11 +122,15 @@ Auf der Ergebnisseite stehen die Level für das Nest, neue Pokémon und Rekorde.
 
 ## Bosse
 
-Bosse haben 3 Angriffe und unter halben KP einen vierten. Nach 3 Angriffen ist der Boss erschöpft und nimmt 50 % mehr Schaden. Greif dann an.
+Bosse haben 6 Angriffe und unter halben KP einen siebten. Einer davon passt zu ihrem Typ. Sie umkreisen dich und greifen oft im Laufen an. Nach 3 Angriffen ist der Boss erschöpft und nimmt 50 % mehr Schaden. Greif dann an.
 
 | Was passiert | Was du tun solltest |
 |---|---|
 | Fläche am Boden | Dort trifft der nächste Angriff. Geh heraus. |
+| Grüner Kreis, grüne Pfeile | Nur dort ist es sicher. Geh hinein. |
+| Streifen | Jeder zweite schlägt zu, dann die anderen. Geh dorthin, wo es gerade eingeschlagen hat. |
+| Kugel | Folgt dir langsam. Lock sie in den Boss: Dann ist er 5 Sekunden benommen. |
+| Sog | Er zieht dich an. Lauf dagegen an, bis du aus dem Kreis bist. |
 | „lädt auf!“ | Mach genug Schaden, bis der Balken über dem Boss leer ist. Dann bricht er ab und ist 5 Sekunden erschöpft. Schaffst du es nicht, geh aus dem großen Kreis. |
 | „wird wütend!“ | Bei halben KP. Er stößt dich zurück, greift schneller an und oft zweimal nacheinander. |
 | Feuer, Gift | Bleibt 5 Sekunden am Boden und schadet dir. Nicht hineinlaufen. |

@@ -17,7 +17,7 @@ Main ─┬─ Battlefield        Kampffeld, 480 × 270 Spielpixel   ┐ kennen 
 |---|---|
 | `src/main/main.gd` | setzt alles zusammen, verbindet die Signale, nimmt Tasten und Stick an, hält den Spielstand und wendet die Einstellungen an. `new_round(setup)` startet eine Runde ohne Menü, `steering` ist der Eingang für Bots |
 | `src/main/web_page.gd` | öffnet Seiten im Browser, ohne Fenster (Tests) nie |
-| `src/battlefield/` | die Runde: `battlefield` (Zustände und Takt) mit seinen Teilen `card_hand` (Karten), `boss_fight`, `finds` (Fundsachen), `visits` (Schwarm, Seltene, Team Rocket, Rivale) und `leader_form` (Mega und andere Formen), `walker` → `player` und `enemy` → `boss`, `swarm` (alle Gegner: erscheinen, laufen, Abstand halten, suchen), `attacks` + `forms/` (zehn Formen von Attacken), `bosses/` (sieben Arten anzugreifen), `enemy_fire` (Schüsse, Würfe und Wolken wilder Pokémon; wer es kann, steht in `data/ranged_book`), `helpers`, `effects`, `damage_numbers`, `pickups`, `field_hud` + `field_letters` (Schrift über dem Feld) und `way_arrows` (Pfeile zu Team Rocket), `palette` (Farben), `white.tres` (malt eine Figur weiß) |
+| `src/battlefield/` | die Runde: `battlefield` (Zustände und Takt) mit seinen Teilen `card_hand` (Karten), `boss_fight`, `finds` (Fundsachen), `visits` (Schwarm, Seltene, Team Rocket, Rivale) und `leader_form` (Mega und andere Formen), `walker` → `player` und `enemy` → `boss`, `swarm` (alle Gegner: erscheinen, laufen, Abstand halten, suchen), `attacks` + `forms/` (zehn Formen von Attacken), `bosses/` (18 Arten anzugreifen), `enemy_fire` (Schüsse, Würfe und Wolken wilder Pokémon; wer es kann, steht in `data/ranged_book`), `helpers`, `effects`, `damage_numbers`, `pickups`, `field_hud` + `field_letters` (Schrift über dem Feld) und `way_arrows` (Pfeile zu Team Rocket), `palette` (Farben), `white.tres` (malt eine Figur weiß) |
 | `src/rules/` | Regeln ohne Szenen, gut testbar: `poke_type`, `damage_rules`, `progress` (EP und Level), `stat_sheet` (Werte aus Art, Level und Items), `attack_slot`, `card`, `card_deck`, `wave_director` |
 | `src/data/`, `data/` | Klassen für Daten und die Werte der heutigen Runde (`round.tres`, `species/`, `attacks/`, `items/`), dazu die beiden Bücher, siehe unten |
 | `src/world/` | `season` (Jahreszeit und Halloween nach dem Datum der Runde), endlose Welt: `world_generator` (rechnet ein Stück nur aus Startzahl und Ort aus), `world` (lädt Stücke um die Kamera, `is_blocked`, `slide`), `flow_field` (Wege um Hindernisse), `landmarks`, `world_tiles` |
@@ -69,11 +69,12 @@ Main ─┬─ Battlefield        Kampffeld, 480 × 270 Spielpixel   ┐ kennen 
   Pause, Rast und Ergebnis sind Seiten der Menüs
 
 **Bosse** (`boss.gd`, `bosses/`): Ein Boss läuft, warnt, handelt und ist nach drei Angriffen müde (`Mood`). Unter halben KP brüllt er
-(`ROAR`, `is_angry`) und greift manchmal zweimal direkt nacheinander an. Der letzte Angriff vor der ersten Pause jeder Hälfte ist `BlastMove`, den genug
+(`ROAR`, `is_angry`) und greift manchmal zweimal direkt nacheinander an, im letzten Drittel fast immer: einmal im Stand und einmal in Bewegung. Der letzte Angriff vor der ersten Pause jeder Hälfte ist `BlastMove`, den genug
 Schaden abbricht (`broken()`). Wie viel kürzer eine Ansage ist, steht in `BossMove.haste`. Was am Boden bleibt, macht `BossTraces` aus `places()`.
 In der allerersten Runde gilt nichts davon (`is_gentle`).
-`BossMove.kind_for(record)` sagt nach seinen Werten, was er am besten kann, `kinds_for` nennt alle vier Angriffe. Der vierte kommt
-erst unter halben KP, nie kommt zweimal derselbe. Jede Art ist eine Klasse mit `begin`, `strike`, `step`, `threatens(point)`
+`BossMove.kind_for(record)` sagt nach seinen Werten, was er am besten kann, `kinds_for` nennt alle sieben Angriffe: den besten, zwei im Stand, den zu seinem
+ersten Typ (`_SPECIAL`), zwei in Bewegung (`_MOVING`) und einen weiteren aus `_SPECIAL`, der erst unter halben KP kommt. Nie kommt zweimal derselbe. Zwischen zwei Angriffen umkreist er den Anführer
+(`circles_within`). `sway` bewegt ihn während der Ansage, `speed` während des Angriffs, `_orbit` um den Anführer herum. `pull` zieht den Anführer mit, und wer `backfired` setzt, hat den Boss selbst getroffen. Jede Art ist eine Klasse mit `begin`, `strike`, `step`, `threatens(point)`
 (das wird gleich getroffen, für Bots) und eigenem Malen. Alle Zeiten und Größen stehen in `data/bosses.tres` (`BossRules`). Eine neue Art: Klasse schreiben, Wert an `Kind` anhängen, in `BossMove.make` eintragen.
 
 **Karten aus Chunks:** Hat eine Arena `ArenaData.chunks` (`data/chunks/*.tres`, `ChunkBook`), wird sie aus gezeichneten Stücken von 16 x 16 Feldern

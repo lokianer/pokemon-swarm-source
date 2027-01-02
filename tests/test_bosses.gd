@@ -4,7 +4,9 @@ extends TestCase
 const _TICK: float = 1.0 / 60.0
 ## Relaxo, Tauros, Bisaflor, Gengar, and for what everybody can do Glurak, Mewtu, Geowaz.
 const _WHO: Dictionary[BossMove.Kind, int] = {BossMove.Kind.STOMP: 143, BossMove.Kind.RAM: 128, BossMove.Kind.THROW: 3, BossMove.Kind.LEAP: 94,
-		BossMove.Kind.FAN: 6, BossMove.Kind.NOVA: 150, BossMove.Kind.QUAKE: 76}
+		BossMove.Kind.FAN: 6, BossMove.Kind.NOVA: 150, BossMove.Kind.QUAKE: 76,
+		BossMove.Kind.DASH: 59, BossMove.Kind.HOPS: 106, BossMove.Kind.CIRCLE: 20, BossMove.Kind.VOLLEY: 9, BossMove.Kind.TRAIL: 110,
+		BossMove.Kind.WAVE: 130, BossMove.Kind.HUNT: 49, BossMove.Kind.STRIPES: 26, BossMove.Kind.SHELTER: 68, BossMove.Kind.SWEEP: 149, BossMove.Kind.PULL: 18}
 ## What it can do best.
 const _BEST: Array[BossMove.Kind] = [BossMove.Kind.STOMP, BossMove.Kind.RAM, BossMove.Kind.THROW, BossMove.Kind.LEAP]
 
@@ -59,8 +61,7 @@ func test_everything_is_announced() -> void:
 			var here: Vector2 = _field.player.position
 			if boss.hits(here):
 				shortest = minf(shortest, INF if was_hit else shown)
-				shown = 0.0
-			elif boss.threatens(here):
+			if boss.threatens(here):
 				shown += _TICK
 			else:
 				shown = 0.0
@@ -98,16 +99,16 @@ func test_it_only_hurts_where_it_was_announced() -> void:
 			_end()
 
 
-## Three different ones from the beginning, never the same twice in a row, and a fourth one when it gets serious.
+## Six different ones from the beginning, never the same twice in a row, and a seventh one when it gets serious.
 func test_a_boss_knows_several_attacks() -> void:
 	var sets: Dictionary[Array, bool] = {}
 	for number: int in range(1, SpeciesBook.count() + 1):
 		var kinds: Array[BossMove.Kind] = BossMove.kinds_for(SpeciesBook.record(number))
 		sets[kinds] = true
-		check(kinds.size() == 4 and kinds[0] == BossMove.kind_for(SpeciesBook.record(number)), SpeciesBook.record(number).title)
-		for i: int in 4:
+		check(kinds.size() == 7 and kinds[0] == BossMove.kind_for(SpeciesBook.record(number)), SpeciesBook.record(number).title)
+		for i: int in 7:
 			check(kinds.find(kinds[i]) == i, "%s knows each one once" % SpeciesBook.record(number).title)
-	check(sets.size() >= 12, "%d ways to fight" % sets.size())
+	check(sets.size() >= 60, "%d ways to fight" % sets.size())
 	for is_serious: bool in [false, true]:
 		_begin(143)
 		var boss: Boss = _field.swarm.boss
@@ -116,15 +117,34 @@ func test_a_boss_knows_several_attacks() -> void:
 		var seen: Dictionary[BossMove, bool] = {}
 		var last: BossMove = null
 		var before: Boss.Mood = boss.mood
-		for i: int in 60 * 90:
+		for i: int in 60 * 220:
 			_step(Vector2.ZERO)
 			if boss.mood == Boss.Mood.WARN and before != Boss.Mood.WARN:
 				check(boss.move != last, "not the same again")
 				last = boss.move
 				seen[last] = true
 			before = boss.mood
-		equal(seen.size(), 5 if is_serious else 4, "with the blast, serious: %s" % is_serious)
+		equal(seen.size(), 8 if is_serious else 7, "with the blast, serious: %s" % is_serious)
 		equal(boss.is_angry, is_serious, "angry")
+		_end()
+
+
+## Between two attacks it goes around the leader, and the later attacks it does on its way.
+func test_it_never_stands_around() -> void:
+	for kind: BossMove.Kind in [BossMove.Kind.THROW, BossMove.Kind.DASH, BossMove.Kind.HOPS, BossMove.Kind.CIRCLE, BossMove.Kind.VOLLEY, BossMove.Kind.TRAIL,
+			BossMove.Kind.WAVE, BossMove.Kind.HUNT, BossMove.Kind.STRIPES, BossMove.Kind.SHELTER] as Array[BossMove.Kind]:
+		_begin(_WHO[kind])
+		var boss: Boss = _field.swarm.boss
+		boss.learn([kind] as Array[BossMove.Kind])
+		var walked: Dictionary[Boss.Mood, float] = {Boss.Mood.WALK: 0.0, Boss.Mood.ACT: 0.0}
+		for i: int in 60 * 20:
+			var before: Vector2 = boss.position
+			_step(Vector2.ZERO)
+			if kind == BossMove.Kind.SHELTER and boss.mood == Boss.Mood.WARN: # it has to be there before it bursts
+				walked[Boss.Mood.ACT] += boss.position.distance_to(before)
+			walked[boss.mood] = walked.get(boss.mood, 0.0) + boss.position.distance_to(before)
+		for mood: Boss.Mood in [Boss.Mood.WALK, Boss.Mood.ACT] as Array[Boss.Mood]:
+			check(walked[mood] > 60.0, "%s: %.0f pixels in mood %d" % [BossMove.Kind.keys()[kind], walked[mood], mood])
 		_end()
 
 
@@ -195,7 +215,7 @@ func test_what_is_heavy_shakes_the_ground() -> void:
 		var shakes: Array[float] = []
 		_field.swarm.boss.shook.connect(shakes.append)
 		_fight(1, true)
-		equal(shakes.size(), 1 if kind == BossMove.Kind.STOMP else 3 if kind == BossMove.Kind.NOVA else 0, BossMove.Kind.keys()[kind] as String)
+		equal(shakes.size(), 1 if kind in [BossMove.Kind.STOMP, BossMove.Kind.CIRCLE, BossMove.Kind.SHELTER, BossMove.Kind.PULL] else 3 if kind == BossMove.Kind.NOVA else 0, BossMove.Kind.keys()[kind] as String)
 		_end()
 
 
@@ -270,6 +290,93 @@ func test_a_leap_goes_over_everybody() -> void:
 	while boss.is_away():
 		_step(Vector2.RIGHT)
 	check(boss.position.distance_to(from) < 12.0, "%.0f pixels beside" % boss.position.distance_to(from))
+	_end()
+
+
+## Somebody who walks so that the boss is between them and the ball makes it hit itself.
+func test_a_ball_can_be_led_into_the_boss() -> void:
+	_begin(_WHO[BossMove.Kind.HUNT])
+	var boss: Boss = _field.swarm.boss
+	boss.learn([BossMove.Kind.HUNT] as Array[BossMove.Kind])
+	var news: Array[String] = []
+	boss.got_tired.connect(news.append)
+	var thrown: int = 0
+	var knocked: int = 0
+	var before: Boss.Mood = boss.mood
+	for i: int in 60 * 90:
+		var way: Vector2 = Vector2.ZERO
+		if boss.is_busy():
+			var behind: Vector2 = boss.position + (boss.move as HuntMove)._ball.direction_to(boss.position) * 50.0
+			way = (behind - _field.player.position).limit_length(1.0)
+		_step(way)
+		thrown += 1 if boss.mood == Boss.Mood.WARN and before != Boss.Mood.WARN else 0
+		if boss.mood == Boss.Mood.TIRED and before == Boss.Mood.ACT and boss.time_left() > BossRules.values().tired_time:
+			knocked += 1
+			check(news.back().contains("Eigentor"), "everybody reads it")
+			check(not boss.move.backfired, "only once")
+		before = boss.mood
+	check(knocked >= 1, "%d of %d balls" % [knocked, thrown])
+	print("balls led into the boss: %d of %d" % [knocked, thrown])
+	_end()
+
+
+## Whoever stands still is drawn along, and walking is faster.
+func test_a_pull_draws_the_leader_along() -> void:
+	for walks: bool in [false, true]:
+		_begin(_WHO[BossMove.Kind.PULL])
+		var boss: Boss = _field.swarm.boss
+		boss.learn([BossMove.Kind.PULL] as Array[BossMove.Kind])
+		while boss.mood != Boss.Mood.WARN:
+			_step(Vector2.ZERO)
+		var before: float = _field.player.position.distance_to(boss.position)
+		for i: int in 60:
+			_step((_field.player.position - boss.position).normalized() if walks else Vector2.ZERO)
+		var gone: float = _field.player.position.distance_to(boss.position) - before
+		check(gone > 15.0 if walks else gone < -15.0, "walks: %s, %.0f pixels" % [walks, gone])
+		_end()
+
+
+## There is always a place that stays whole, and it is close enough for the slowest one.
+func test_a_shelter_can_be_reached() -> void:
+	for arena: StringName in [&"village_green", &"rock_cave"]:
+		_begin(_WHO[BossMove.Kind.SHELTER], arena)
+		var boss: Boss = _field.swarm.boss
+		boss.learn([BossMove.Kind.SHELTER] as Array[BossMove.Kind])
+		var count: int = 0
+		var before: Boss.Mood = boss.mood
+		for i: int in 60 * 40:
+			_step(Vector2.ZERO)
+			if boss.mood == Boss.Mood.WARN and before != Boss.Mood.WARN:
+				var shelters: PackedVector2Array = (boss.move as ShelterMove)._shelters
+				count += 1
+				check(not shelters.is_empty(), "one is there")
+				check(boss.threatens(_field.player.position), "not where the leader stands")
+				for at: Vector2 in shelters:
+					check(not boss.threatens(at) and not _field.world.is_blocked(at, WorldGenerator.SOLID | WorldGenerator.WET), "safe and free")
+			before = boss.mood
+		check(count >= 3, "%d times" % count)
+		_end()
+
+
+## In the last third two attacks in a row are different: one on the spot and one on its way.
+func test_it_combines_in_the_last_third() -> void:
+	_begin(143)
+	var boss: Boss = _field.swarm.boss
+	boss.hp = roundi(boss.max_hp * 0.2)
+	var twice: int = 0
+	var mixed: int = 0
+	var before: Boss.Mood = boss.mood
+	var last: BossMove = null
+	for i: int in 60 * 120:
+		_step(Vector2.ZERO)
+		if boss.mood == Boss.Mood.WARN and before != Boss.Mood.WARN:
+			if before == Boss.Mood.ACT:
+				twice += 1
+				mixed += 1 if boss.move.is_moving() != last.is_moving() else 0
+			last = boss.move
+		before = boss.mood
+	check(twice >= 4, "%d times without a break" % twice)
+	check(mixed >= twice * 0.8, "%d of %d are mixed" % [mixed, twice])
 	_end()
 
 
@@ -420,6 +527,8 @@ func _way_out(boss: Boss, at: Vector2) -> Vector2:
 			score += (-1.0 if boss.threatens(at + way * far) else 1.0) * (80.0 - far)
 			score -= 60.0 if _field.world.is_blocked(at + way * far, WorldGenerator.SOLID | WorldGenerator.WET) else 0.0
 			score += minf((at + way * far).distance_to(boss.position), 80.0) * 0.2
+		if _field.world.free_way(at, way, 24.0, Swarm.HALF, WorldGenerator.SOLID | WorldGenerator.WET) < 20.0: # a corner that the points above have missed
+			score -= 120.0
 		if score > best_score:
 			best_score = score
 			best = way
